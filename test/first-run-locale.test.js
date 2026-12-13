@@ -9,12 +9,10 @@
 //   - FirstRunOnboarding's lang/dir effect removed                 -> "picking a language" fails (dir)
 //   - Root's onDone dropping `locale` from the parked writes       -> "survives into App" fails (the
 //                                                                     parked-contract assertion)
-//   - App.jsx's useState(getLocale) back to useState('fa')         -> "survives into App" fails: the
-//     stored locale comes back 'fa'. TWO layers carry the choice, and this is why both exist: the
-//     parked writes.locale reaches saveAll → setAppLocale, but setAppLocale is async, and a save
-//     right after onboarding (seenTours) re-renders first, so App's render-scope savedStateRef line
-//     writes the OLD React locale back and the next store.set persists it. Starting React state
-//     from the module locale makes the two agree before that render. Each was broken alone.
+//   - App.jsx's useState(getLocale) back to useState('fa')         -> "survives into App" fails on
+//     the recorded <html dir> sequence (an RTL frame on mount). Before setAppLocale's own race was
+//     fixed (localeTargetRef; test/locale-save-race.test.js) this mutation also made the stored
+//     locale come back 'fa'; it no longer does, which is why the dir sequence is asserted.
 //   - Root detecting regardless of isCleanFirstRun                  -> "a stored locale wins" fails
 //   - showLocale switching even when the bundle failed to load      -> "a bundle that cannot load" fails
 const test = require('node:test');
@@ -229,8 +227,16 @@ test('the choice survives into App after onboarding: stored, and on screen', asy
     const parked = globalThis.__fl.takeParkedOnboarding();
     assert.equal(parked && parked.writes && parked.writes.locale, 'en', 'Root must park the chosen locale in writes');
     globalThis.__fl.parkCompletedOnboarding(parked);
+    // Every direction <html> takes during the hand-over, not just the last one: App.jsx's lang/dir
+    // effect runs on mount, and if its React locale started anywhere but the module locale it would
+    // paint the splash and the first frame of the app right-to-left under an English user.
+    const dirs = [];
+    const observer = new window.MutationObserver(() => dirs.push(document.documentElement.getAttribute('dir')));
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['dir'] });
     await shell.release();
     await tick(150);
+    observer.disconnect();
+    assert.ok(!dirs.includes('rtl'), `<html dir> flipped to RTL during the hand-over: ${dirs.join(' → ')}`);
     const saved = await globalThis.__fl.store.get();
     assert.equal(saved && saved.locale, 'en', 'App.jsx did not persist the language picked on the first screen');
     const nav = document.querySelector('nav.nav');

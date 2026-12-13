@@ -555,10 +555,16 @@ These fail silently, and mostly unsafely, if broken. `../AGENTS.md` repeats the 
   `languageNames.js`). Detection runs only in `Root.jsx`'s clean-first-run branch, so any stored
   locale — returning user, restored backup, wiped vault — wins. `Root.jsx` sets the locale for
   DISPLAY only (module `setLocale` + `<html lang/dir>`) and parks it in `writes.locale`; App.jsx
-  persists it through `setAppLocale`. App.jsx's locale state starts from `getLocale()`, not `'fa'`:
-  the parked write alone loses a race with the next `saveAll` (see `test/first-run-locale.test.js`'s
-  header). Only the picked bundle loads (`ensureOwnBundle`), and a bundle that cannot load leaves the
+  persists it through `setAppLocale`. App.jsx's locale state starts from `getLocale()`, not `'fa'`,
+  so its first render after the hand-over is not one RTL frame under an English user. Only the
+  picked bundle loads (`ensureOwnBundle`), and a bundle that cannot load leaves the
   screen as it was rather than drawing Persian left-to-right.
+- **`setAppLocale` is async, and `localeTargetRef` covers its window** (2026-12-13). It holds the
+  language she last CHOSE, which leads the on-screen `locale` until that bundle loads. The
+  render-scope `savedStateRef` line re-applies it, so a re-render in the window can no longer make
+  the next unrelated `saveAll` store the old language back. And `setAppLocale`'s `.then` drops a
+  superseded pick whose bundle lands late. `test/locale-save-race.test.js` drives both through the
+  Settings picker.
 - **The Calendar tour opens by itself once**, right after onboarding; never under decoy, while
   locked or mid-boot, or for an already-onboarded user. Every other tour is the header `?`.
 - Test the flow by replaying `nextQuestionId()`, not with hand-built drafts, and assert that each

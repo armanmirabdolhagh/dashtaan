@@ -285,6 +285,13 @@ function App(){
   // frames before the parked result's setAppLocale lands. Everywhere else the module is still at
   // its own default ('fa') and the load effect sets both halves as before.
   const[locale,setLocaleState]=useState(getLocale);
+  // The language she most recently CHOSE, which leads `locale` (the language on SCREEN) by however
+  // long that choice's bundle takes to load (2026-12-13). Written synchronously by setAppLocale and
+  // read in two places: the render-scope savedStateRef line, so a re-render inside that window
+  // cannot rebuild the ref from the old `locale` and have the next saveAll store it back; and
+  // setAppLocale's own .then, so a superseded choice whose bundle lands late is dropped.
+  // test/locale-save-race.test.js drives both.
+  const localeTargetRef=useRef(locale);
   const[days,setDays]=useState({});
   const[toast,setToast]=useState(null);
   const[sel,setSel]=useState(null);
@@ -525,6 +532,9 @@ function App(){
   // that followed a saveAll() call touching some OTHER field, clobbering saveAll's own internal
   // ref write moments later. Fixed alongside this edit since it's the same line.
   savedStateRef.current={days,theme,onboarded,calSystem,locale,notifSettings,trackingGoal,cycleStage,perimenopauseFlag,profile,postpartumSince,postpartumBreastfeeding,postpartumHistory,pregnantSince,pregnancyHistory,contraception,contraceptionHistory,emergencyContraception,missedContraceptionDose,lock,deleted,lastExport,lastOpenedAt,doctorVisits,reportInclude,enabledSymptoms,drspEnabled,games,notifRead,profileName,tests,doctors,defaultDoctorsSeeded,visitRecords,mrsAssessments,breastChecks,seenTours,enabledTabs,fertileNoteDismissedFor,noteDismissedFor};
+  // `locale` above is the one on SCREEN; what saveAll must store is what she CHOSE, which leads it
+  // while a bundle loads (localeTargetRef). Equal at every other moment.
+  savedStateRef.current.locale=localeTargetRef.current;
 
   useEffect(()=>{(async()=>{
     const d=await store.get();
@@ -750,7 +760,13 @@ function App(){
   // rather than rejecting when the chunk cannot be fetched — so the write happens either way and a
   // locale whose chunk failed renders Persian text, the same degradation a missing key already
   // produces. The two writes stay inside the one `.then`, so a half-write is still not expressible.
-  const setAppLocale=useCallback((next)=>{ Promise.all([ensureBundle(next), ensureContent(next)]).then(()=>{ setLocale(next); setLocaleState(next); }); },[]);
+  //
+  // ⚠️ And the async window is where two bugs lived until 2026-12-13 (test/locale-save-race.test.js):
+  // a re-render in it rebuilt savedStateRef from the OLD `locale`, so the next saveAll for any other
+  // field stored the old language back; and two picks could land out of order, leaving the screen
+  // on the first while storage held the second. `localeTargetRef` is written HERE, synchronously,
+  // and the .then applies its pair only while `next` is still the latest choice.
+  const setAppLocale=useCallback((next)=>{ localeTargetRef.current=next; Promise.all([ensureBundle(next), ensureContent(next)]).then(()=>{ if(localeTargetRef.current!==next) return; setLocale(next); setLocaleState(next); }); },[]);
 
   // lang/dir follow the locale. `dir` is the consequential half: fa and ar are RTL, en is LTR, and
   // the whole stylesheet is written with logical properties precisely so this one attribute can
