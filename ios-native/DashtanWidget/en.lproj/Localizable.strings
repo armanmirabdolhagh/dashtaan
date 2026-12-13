@@ -1,0 +1,11 @@
+/* The widget gallery's words (row E1, 2026-12-04). GENERIC on purpose: iOS cannot rename a widget to follow the
+   disguised launcher icon, so no name or description here may say what the app is for (no cycle, period or health
+   word). Hand-written per language, like Android's res/values-<l>/strings.xml launcher words; the log button's own
+   words are the app bundle's widget.log.* keys. Native-speaker review outstanding (ur, ps above all). */
+"widget.quickLog.name" = "Log today";
+"widget.quickLog.description" = "Just a button. Shows nothing on the screen.";
+"widget.cycle.name" = "Today";
+"widget.cycle.description" = "Shows only what you turn on in the app. Empty while the app is locked.";
+"widget.mascot.name" = "Time of day";
+"widget.mascot.description" = "A character that changes with the time of day, and a log button.";
+"intent.log.title" = "Log today";

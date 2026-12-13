@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Android 13+ (API 33) runtime notification permission -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- Re-schedule 100% offline local daily notification alarms after device reboot
+         (replaces the PWA's external Cloudflare Web Push wake-up relay without needing INTERNET) -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <!-- Health Connect — READ-ONLY basal body temperature specifically (never general body temp or write) -->
+    <uses-permission android:name="android.permission.health.READ_BASAL_BODY_TEMPERATURE" />
+
+    <!-- Required on Android 11+ to query whether the Health Connect app is installed -->
+    <queries>
+        <package android:name="com.google.android.apps.healthdata" />
+    </queries>
+
+    <application
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="@string/widget_neutral_title"
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+
+        <activity
+            android:name=".ui.MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- The launcher entry is one of two aliases of MainActivity, exactly one enabled
+             (LauncherIcon.kt). The disguised one shows a plain name and icon on the home screen and
+             in the app list. Android still shows the application label in its own settings and on
+             notifications; the in-app description says so. -->
+        <activity-alias
+            android:name=".LauncherDefault"
+            android:targetActivity=".ui.MainActivity"
+            android:exported="true"
+            android:enabled="true"
+            android:icon="@mipmap/ic_launcher"
+            android:roundIcon="@mipmap/ic_launcher_round"
+            android:label="@string/widget_neutral_title">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherDisguised"
+            android:targetActivity=".ui.MainActivity"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_disguised"
+            android:roundIcon="@mipmap/ic_launcher_disguised"
+            android:label="@string/launcher_disguised_label">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <!-- Health Connect permission rationale deep-link into MainActivity's Privacy Policy sheet -->
+        <activity
+            android:name=".notifications.PermissionsRationaleActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
+            </intent-filter>
+        </activity>
+        <activity-alias
+            android:name="ViewPermissionUsageActivity"
+            android:exported="true"
+            android:targetActivity=".notifications.PermissionsRationaleActivity"
+            android:permission="android.permission.START_VIEW_PERMISSION_USAGE">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+                <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
+            </intent-filter>
+        </activity-alias>
+
+        <!-- Offline local notification alarm & boot/timezone receiver -->
+        <receiver
+            android:name=".notifications.DashtanNotificationReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.TIME_CHANGED" />
+                <action android:name="com.dashtan.nativeapp.action.EVALUATE_NOTIFICATIONS" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Home-screen widgets: separate providers by construction (the mascot one is below).
+             QuickLogWidgetProvider contains zero code path that reads line1/line2/detail. -->
+        <receiver
+            android:name=".notifications.QuickLogWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_neutral_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_quicklog_info" />
+        </receiver>
+
+        <receiver
+            android:name=".notifications.CycleWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_neutral_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_cycle_info" />
+        </receiver>
+
+        <!-- The mascot widget (2026-12-02): the clock and the date only, never her data (core/NarengiWidget.kt).
+             Its own provider, so the launcher lists it as a third widget to pick. -->
+        <receiver
+            android:name=".notifications.MascotWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_neutral_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_mascot_info" />
+        </receiver>
+
+        <!-- The widgets' «ثبت» tap. NOT exported: the providers must be exported for the launcher,
+             so any installed app could send them a broadcast; a log action there let another app
+             write a period day into her calendar. Only this app's own PendingIntent reaches this. -->
+        <receiver
+            android:name=".notifications.WidgetLogReceiver"
+            android:exported="false" />
+
+    </application>
+
+</manifest>

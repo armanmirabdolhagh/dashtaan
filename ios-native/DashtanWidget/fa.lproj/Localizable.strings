@@ -1,0 +1,11 @@
+/* The widget gallery's words (row E1, 2026-12-04). GENERIC on purpose: iOS cannot rename a widget to follow the
+   disguised launcher icon, so no name or description here may say what the app is for (no cycle, period or health
+   word). Hand-written per language, like Android's res/values-<l>/strings.xml launcher words; the log button's own
+   words are the app bundle's widget.log.* keys. Native-speaker review outstanding (ur, ps above all). */
+"widget.quickLog.name" = "ثبت امروز";
+"widget.quickLog.description" = "فقط یک دکمه. چیزی روی صفحه نشان نمی‌دهد.";
+"widget.cycle.name" = "امروز";
+"widget.cycle.description" = "فقط چیزی را نشان می‌دهد که در برنامه روشن کنی. وقتی برنامه قفل است، خالی است.";
+"widget.mascot.name" = "وقتِ روز";
+"widget.mascot.description" = "یک شخصیت که با ساعت روز عوض می‌شود، و یک دکمهٔ ثبت.";
+"intent.log.title" = "ثبت امروز";

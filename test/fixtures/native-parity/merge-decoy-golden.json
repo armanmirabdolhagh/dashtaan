@@ -1,0 +1,3036 @@
+{
+ "generatedBy": "scripts/native-parity-merge-decoy-golden.mjs",
+ "merge": [
+  {
+   "name": "local newer wins",
+   "remoteDays": {
+    "2026-06-01": {
+     "flow": "heavy",
+     "_m": 1000
+    }
+   },
+   "localDays": {
+    "2026-06-01": {
+     "flow": "light",
+     "_m": 2000
+    }
+   },
+   "remoteDel": {},
+   "localDel": {},
+   "preferLocalOnConflict": false,
+   "expected": {
+    "days": {
+     "2026-06-01": {
+      "flow": "light",
+      "_m": 2000
+     }
+    },
+    "deleted": {}
+   }
+  },
+  {
+   "name": "remote newer wins",
+   "remoteDays": {
+    "2026-06-01": {
+     "flow": "heavy",
+     "_m": 3000
+    }
+   },
+   "localDays": {
+    "2026-06-01": {
+     "flow": "light",
+     "_m": 2000
+    }
+   },
+   "remoteDel": {},
+   "localDel": {},
+   "preferLocalOnConflict": false,
+   "expected": {
+    "days": {
+     "2026-06-01": {
+      "flow": "heavy",
+      "_m": 3000
+     }
+    },
+    "deleted": {}
+   }
+  },
+  {
+   "name": "tie keeps local",
+   "remoteDays": {
+    "2026-06-01": {
+     "flow": "heavy",
+     "_m": 2000
+    }
+   },
+   "localDays": {
+    "2026-06-01": {
+     "flow": "light",
+     "_m": 2000
+    }
+   },
+   "remoteDel": {},
+   "localDel": {},
+   "preferLocalOnConflict": false,
+   "expected": {
+    "days": {
+     "2026-06-01": {
+      "flow": "light",
+      "_m": 2000
+     }
+    },
+    "deleted": {}
+   }
+  },
+  {
+   "name": "preferLocal keeps an older local",
+   "remoteDays": {
+    "2026-06-01": {
+     "flow": "heavy",
+     "_m": 9000
+    }
+   },
+   "localDays": {
+    "2026-06-01": {
+     "flow": "light",
+     "_m": 1000
+    }
+   },
+   "remoteDel": {},
+   "localDel": {},
+   "preferLocalOnConflict": true,
+   "expected": {
+    "days": {
+     "2026-06-01": {
+      "flow": "light",
+      "_m": 1000
+     }
+    },
+    "deleted": {}
+   }
+  },
+  {
+   "name": "tombstone newer than the entry deletes it",
+   "remoteDays": {
+    "2026-06-01": {
+     "flow": "heavy",
+     "_m": 1000
+    }
+   },
+   "localDays": {},
+   "remoteDel": {},
+   "localDel": {
+    "2026-06-01": 2000
+   },
+   "preferLocalOnConflict": true,
+   "expected": {
+    "days": {},
+    "deleted": {
+     "2026-06-01": 2000
+    }
+   }
+  },
+  {
+   "name": "tombstone tied with the entry deletes it",
+   "remoteDays": {
+    "2026-06-01": {
+     "flow": "heavy",
+     "_m": 2000
+    }
+   },
+   "localDays": {},
+   "remoteDel": {
+    "2026-06-01": 2000
+   },
+   "localDel": {},
+   "preferLocalOnConflict": true,
+   "expected": {
+    "days": {},
+    "deleted": {
+     "2026-06-01": 2000
+    }
+   }
+  },
+  {
+   "name": "entry newer than the tombstone survives and drops it",
+   "remoteDays": {
+    "2026-06-01": {
+     "flow": "heavy",
+     "_m": 3000
+    }
+   },
+   "localDays": {},
+   "remoteDel": {},
+   "localDel": {
+    "2026-06-01": 2000
+   },
+   "preferLocalOnConflict": false,
+   "expected": {
+    "days": {
+     "2026-06-01": {
+      "flow": "heavy",
+      "_m": 3000
+     }
+    },
+    "deleted": {}
+   }
+  },
+  {
+   "name": "no _m and no tombstone: local kept (onboarding seed)",
+   "remoteDays": {},
+   "localDays": {
+    "2026-06-01": {
+     "flow": "medium"
+    }
+   },
+   "remoteDel": {},
+   "localDel": {},
+   "preferLocalOnConflict": true,
+   "expected": {
+    "days": {
+     "2026-06-01": {
+      "flow": "medium"
+     }
+    },
+    "deleted": {}
+   }
+  },
+  {
+   "name": "no _m and no tombstone: remote gained",
+   "remoteDays": {
+    "2026-06-01": {
+     "flow": "medium"
+    }
+   },
+   "localDays": {},
+   "remoteDel": {},
+   "localDel": {},
+   "preferLocalOnConflict": false,
+   "expected": {
+    "days": {
+     "2026-06-01": {
+      "flow": "medium"
+     }
+    },
+    "deleted": {}
+   }
+  },
+  {
+   "name": "no _m against a tombstone: deleted",
+   "remoteDays": {},
+   "localDays": {
+    "2026-06-01": {
+     "flow": "medium"
+    }
+   },
+   "remoteDel": {
+    "2026-06-01": 1
+   },
+   "localDel": {},
+   "preferLocalOnConflict": true,
+   "expected": {
+    "days": {},
+    "deleted": {
+     "2026-06-01": 1
+    }
+   }
+  },
+  {
+   "name": "both tombstones: the later is kept",
+   "remoteDays": {},
+   "localDays": {},
+   "remoteDel": {
+    "2026-06-01": 1000
+   },
+   "localDel": {
+    "2026-06-01": 3000
+   },
+   "preferLocalOnConflict": false,
+   "expected": {
+    "days": {},
+    "deleted": {
+     "2026-06-01": 3000
+    }
+   }
+  },
+  {
+   "name": "sweep 0",
+   "remoteDays": {
+    "2026-06-01": {
+     "flow": "medium",
+     "_m": 1000
+    },
+    "2026-06-02": {
+     "flow": "light",
+     "_m": 2000
+    },
+    "2026-06-03": {
+     "flow": "spotting",
+     "_m": 2000
+    },
+    "2026-06-04": {
+     "flow": "light",
+     "_m": 2000
+    },
+    "2026-06-05": {
+     "flow": "spotting",
+     "_m": 2000
+    },
+    "2026-06-06": {
+     "flow": "medium",
+     "_m": 1000
+    }
+   },
+   "localDays": {
+    "2026-06-01": {
+     "flow": "medium",
+     "_m": 3000
+    },
+    "2026-06-02": {
+     "flow": "medium",
+     "_m": 2000
+    }
+   },
+   "remoteDel": {
+    "2026-06-01": 1000
+   },
+   "localDel": {
+    "2026-06-01": 1000,
+    "2026-06-02": 3000,
+    "2026-06-04": 1000
+   },
+   "preferLocalOnConflict": true,
+   "expected": {
+    "days": {
+     "2026-06-01": {
+      "flow": "medium",
+      "_m": 3000
+     },
+     "2026-06-03": {
+      "flow": "spotting",
+      "_m": 2000
+     },
+     "2026-06-04": {
+      "flow": "light",
+      "_m": 2000
+     },
+     "2026-06-05": {
+      "flow": "spotting",
+      "_m": 2000
+     },
+     "2026-06-06": {
+      "flow": "medium",
+      "_m": 1000
+     }
+    },
+    "deleted": {
+     "2026-06-02": 3000
+    }
+   }
+  },
+  {
+   "name": "sweep 1",
+   "remoteDays": {
+    "2026-06-01": {
+     "flow": "spotting",
+     "_m": 3000
+    },
+    "2026-06-02": {
+     "flow": "heavy"
+    },
+    "2026-06-06": {
+     "flow": "spotting",
+     "_m": 1000
+    }
+   },
+   "localDays": {
+    "2026-06-02": {
+     "flow": "light"
+    },
+    "2026-06-03": {
+     "flow": "heavy",
+     "_m": 2000
+    },
+    "2026-06-04": {
+     "flow": "light"
+    },
+    "2026-06-06": {
+     "flow": "heavy",
+     "_m": 3000
+    }
+   },
+   "remoteDel": {
+    "2026-06-01": 3000,
+    "2026-06-02": 2000,
+    "2026-06-03": 2000,
+    "2026-06-06": 2000
+   },
+   "localDel": {
+    "2026-06-01": 3000
+   },
+   "preferLocalOnConflict": false,
+   "expected": {
+    "days": {
+     "2026-06-06": {
+      "flow": "heavy",
+      "_m": 3000
+     },
+     "2026-06-04": {
+      "flow": "light"
+     }
+    },
+    "deleted": {
+     "2026-06-01": 3000,
+     "2026-06-02": 2000,
+     "2026-06-03": 2000
+    }
+   }
+  },
+  {
+   "name": "sweep 2",
+   "remoteDays": {
+    "2026-06-02": {
+     "flow": "spotting"
+    },
+    "2026-06-04": {
+     "flow": "medium",
+     "_m": 2000
+    },
+    "2026-06-05": {
+     "flow": "heavy",
+     "_m": 1000
+    }
+   },
+   "localDays": {
+    "2026-06-02": {
+     "flow": "medium",
+     "_m": 2000
+    },
+    "2026-06-05": {
+     "flow": "spotting"
+    }
+   },
+   "remoteDel": {},
+   "localDel": {
+    "2026-06-01": 1000,
+    "2026-06-05": 1000,
+    "2026-06-06": 2000
+   },
+   "preferLocalOnConflict": true,
+   "expected": {
+    "days": {
+     "2026-06-02": {
+      "flow": "medium",
+      "_m": 2000
+     },
+     "2026-06-04": {
+      "flow": "medium",
+      "_m": 2000
+     }
+    },
+    "deleted": {
+     "2026-06-01": 1000,
+     "2026-06-05": 1000,
+     "2026-06-06": 2000
+    }
+   }
+  },
+  {
+   "name": "sweep 3",
+   "remoteDays": {
+    "2026-06-01": {
+     "flow": "spotting",
+     "_m": 1000
+    },
+    "2026-06-03": {
+     "flow": "medium",
+     "_m": 3000
+    },
+    "2026-06-04": {
+     "flow": "light"
+    },
+    "2026-06-06": {
+     "flow": "light"
+    }
+   },
+   "localDays": {
+    "2026-06-04": {
+     "flow": "medium",
+     "_m": 3000
+    },
+    "2026-06-05": {
+     "flow": "spotting",
+     "_m": 1000
+    },
+    "2026-06-06": {
+     "flow": "light",
+     "_m": 2000
+    }
+   },
+   "remoteDel": {
+    "2026-06-06": 1000
+   },
+   "localDel": {
+    "2026-06-02": 2000,
+    "2026-06-05": 2000
+   },
+   "preferLocalOnConflict": false,
+   "expected": {
+    "days": {
+     "2026-06-01": {
+      "flow": "spotting",
+      "_m": 1000
+     },
+     "2026-06-03": {
+      "flow": "medium",
+      "_m": 3000
+     },
+     "2026-06-04": {
+      "flow": "medium",
+      "_m": 3000
+     },
+     "2026-06-06": {
+      "flow": "light",
+      "_m": 2000
+     }
+    },
+    "deleted": {
+     "2026-06-02": 2000,
+     "2026-06-05": 2000
+    }
+   }
+  },
+  {
+   "name": "sweep 4",
+   "remoteDays": {
+    "2026-06-02": {
+     "flow": "medium"
+    },
+    "2026-06-03": {
+     "flow": "light",
+     "_m": 2000
+    },
+    "2026-06-04": {
+     "flow": "light",
+     "_m": 2000
+    },
+    "2026-06-06": {
+     "flow": "medium",
+     "_m": 2000
+    }
+   },
+   "localDays": {
+    "2026-06-01": {
+     "flow": "heavy",
+     "_m": 2000
+    },
+    "2026-06-02": {
+     "flow": "spotting",
+     "_m": 2000
+    },
+    "2026-06-03": {
+     "flow": "light",
+     "_m": 1000
+    },
+    "2026-06-04": {
+     "flow": "light",
+     "_m": 1000
+    },
+    "2026-06-05": {
+     "flow": "spotting",
+     "_m": 1000
+    }
+   },
+   "remoteDel": {
+    "2026-06-01": 3000,
+    "2026-06-04": 2000,
+    "2026-06-06": 1000
+   },
+   "localDel": {
+    "2026-06-01": 1000,
+    "2026-06-06": 1000
+   },
+   "preferLocalOnConflict": true,
+   "expected": {
+    "days": {
+     "2026-06-02": {
+      "flow": "spotting",
+      "_m": 2000
+     },
+     "2026-06-03": {
+      "flow": "light",
+      "_m": 1000
+     },
+     "2026-06-06": {
+      "flow": "medium",
+      "_m": 2000
+     },
+     "2026-06-05": {
+      "flow": "spotting",
+      "_m": 1000
+     }
+    },
+    "deleted": {
+     "2026-06-01": 3000,
+     "2026-06-04": 2000
+    }
+   }
+  },
+  {
+   "name": "sweep 5",
+   "remoteDays": {
+    "2026-06-01": {
+     "flow": "medium"
+    },
+    "2026-06-04": {
+     "flow": "heavy",
+     "_m": 2000
+    },
+    "2026-06-06": {
+     "flow": "spotting"
+    }
+   },
+   "localDays": {
+    "2026-06-01": {
+     "flow": "heavy"
+    },
+    "2026-06-02": {
+     "flow": "medium",
+     "_m": 3000
+    },
+    "2026-06-03": {
+     "flow": "light",
+     "_m": 2000
+    },
+    "2026-06-04": {
+     "flow": "light"
+    },
+    "2026-06-05": {
+     "flow": "light"
+    }
+   },
+   "remoteDel": {
+    "2026-06-02": 3000,
+    "2026-06-06": 1000
+   },
+   "localDel": {
+    "2026-06-04": 1000,
+    "2026-06-05": 2000,
+    "2026-06-06": 1000
+   },
+   "preferLocalOnConflict": false,
+   "expected": {
+    "days": {
+     "2026-06-01": {
+      "flow": "heavy"
+     },
+     "2026-06-04": {
+      "flow": "heavy",
+      "_m": 2000
+     },
+     "2026-06-03": {
+      "flow": "light",
+      "_m": 2000
+     }
+    },
+    "deleted": {
+     "2026-06-02": 3000,
+     "2026-06-06": 1000,
+     "2026-06-05": 2000
+    }
+   }
+  },
+  {
+   "name": "sweep 6",
+   "remoteDays": {
+    "2026-06-01": {
+     "flow": "spotting"
+    },
+    "2026-06-02": {
+     "flow": "medium"
+    },
+    "2026-06-03": {
+     "flow": "spotting",
+     "_m": 1000
+    },
+    "2026-06-05": {
+     "flow": "light",
+     "_m": 1000
+    },
+    "2026-06-06": {
+     "flow": "spotting",
+     "_m": 2000
+    }
+   },
+   "localDays": {
+    "2026-06-01": {
+     "flow": "medium",
+     "_m": 1000
+    },
+    "2026-06-03": {
+     "flow": "spotting",
+     "_m": 1000
+    }
+   },
+   "remoteDel": {
+    "2026-06-03": 2000,
+    "2026-06-04": 2000,
+    "2026-06-05": 3000
+   },
+   "localDel": {
+    "2026-06-01": 1000,
+    "2026-06-03": 1000
+   },
+   "preferLocalOnConflict": true,
+   "expected": {
+    "days": {
+     "2026-06-02": {
+      "flow": "medium"
+     },
+     "2026-06-06": {
+      "flow": "spotting",
+      "_m": 2000
+     }
+    },
+    "deleted": {
+     "2026-06-03": 2000,
+     "2026-06-04": 2000,
+     "2026-06-05": 3000,
+     "2026-06-01": 1000
+    }
+   }
+  },
+  {
+   "name": "sweep 7",
+   "remoteDays": {
+    "2026-06-02": {
+     "flow": "heavy"
+    },
+    "2026-06-03": {
+     "flow": "heavy",
+     "_m": 2000
+    },
+    "2026-06-06": {
+     "flow": "light",
+     "_m": 1000
+    }
+   },
+   "localDays": {
+    "2026-06-01": {
+     "flow": "light"
+    },
+    "2026-06-03": {
+     "flow": "heavy",
+     "_m": 3000
+    },
+    "2026-06-04": {
+     "flow": "medium",
+     "_m": 3000
+    },
+    "2026-06-05": {
+     "flow": "spotting",
+     "_m": 1000
+    },
+    "2026-06-06": {
+     "flow": "light",
+     "_m": 2000
+    }
+   },
+   "remoteDel": {
+    "2026-06-03": 3000,
+    "2026-06-05": 2000
+   },
+   "localDel": {
+    "2026-06-03": 3000,
+    "2026-06-05": 1000
+   },
+   "preferLocalOnConflict": false,
+   "expected": {
+    "days": {
+     "2026-06-02": {
+      "flow": "heavy"
+     },
+     "2026-06-06": {
+      "flow": "light",
+      "_m": 2000
+     },
+     "2026-06-01": {
+      "flow": "light"
+     },
+     "2026-06-04": {
+      "flow": "medium",
+      "_m": 3000
+     }
+    },
+    "deleted": {
+     "2026-06-03": 3000,
+     "2026-06-05": 2000
+    }
+   }
+  },
+  {
+   "name": "sweep 8",
+   "remoteDays": {
+    "2026-06-01": {
+     "flow": "heavy"
+    },
+    "2026-06-02": {
+     "flow": "heavy"
+    },
+    "2026-06-03": {
+     "flow": "spotting"
+    },
+    "2026-06-05": {
+     "flow": "medium",
+     "_m": 2000
+    },
+    "2026-06-06": {
+     "flow": "heavy",
+     "_m": 2000
+    }
+   },
+   "localDays": {
+    "2026-06-01": {
+     "flow": "heavy",
+     "_m": 3000
+    },
+    "2026-06-03": {
+     "flow": "spotting"
+    },
+    "2026-06-05": {
+     "flow": "light",
+     "_m": 3000
+    },
+    "2026-06-06": {
+     "flow": "heavy",
+     "_m": 1000
+    }
+   },
+   "remoteDel": {
+    "2026-06-02": 1000,
+    "2026-06-04": 1000
+   },
+   "localDel": {},
+   "preferLocalOnConflict": true,
+   "expected": {
+    "days": {
+     "2026-06-01": {
+      "flow": "heavy",
+      "_m": 3000
+     },
+     "2026-06-03": {
+      "flow": "spotting"
+     },
+     "2026-06-05": {
+      "flow": "light",
+      "_m": 3000
+     },
+     "2026-06-06": {
+      "flow": "heavy",
+      "_m": 1000
+     }
+    },
+    "deleted": {
+     "2026-06-02": 1000,
+     "2026-06-04": 1000
+    }
+   }
+  },
+  {
+   "name": "sweep 9",
+   "remoteDays": {
+    "2026-06-03": {
+     "flow": "heavy"
+    },
+    "2026-06-04": {
+     "flow": "medium",
+     "_m": 3000
+    },
+    "2026-06-05": {
+     "flow": "medium",
+     "_m": 3000
+    },
+    "2026-06-06": {
+     "flow": "spotting"
+    }
+   },
+   "localDays": {
+    "2026-06-03": {
+     "flow": "medium",
+     "_m": 1000
+    },
+    "2026-06-04": {
+     "flow": "spotting"
+    },
+    "2026-06-05": {
+     "flow": "spotting",
+     "_m": 3000
+    }
+   },
+   "remoteDel": {
+    "2026-06-01": 1000,
+    "2026-06-03": 2000,
+    "2026-06-06": 3000
+   },
+   "localDel": {
+    "2026-06-03": 1000,
+    "2026-06-06": 3000
+   },
+   "preferLocalOnConflict": false,
+   "expected": {
+    "days": {
+     "2026-06-04": {
+      "flow": "medium",
+      "_m": 3000
+     },
+     "2026-06-05": {
+      "flow": "spotting",
+      "_m": 3000
+     }
+    },
+    "deleted": {
+     "2026-06-01": 1000,
+     "2026-06-03": 2000,
+     "2026-06-06": 3000
+    }
+   }
+  },
+  {
+   "name": "sweep 10",
+   "remoteDays": {
+    "2026-06-01": {
+     "flow": "light",
+     "_m": 3000
+    },
+    "2026-06-02": {
+     "flow": "spotting",
+     "_m": 2000
+    },
+    "2026-06-03": {
+     "flow": "spotting"
+    },
+    "2026-06-04": {
+     "flow": "medium",
+     "_m": 2000
+    },
+    "2026-06-06": {
+     "flow": "light",
+     "_m": 3000
+    }
+   },
+   "localDays": {
+    "2026-06-02": {
+     "flow": "spotting",
+     "_m": 2000
+    },
+    "2026-06-03": {
+     "flow": "heavy"
+    },
+    "2026-06-04": {
+     "flow": "spotting",
+     "_m": 1000
+    },
+    "2026-06-05": {
+     "flow": "medium",
+     "_m": 2000
+    }
+   },
+   "remoteDel": {
+    "2026-06-02": 3000,
+    "2026-06-03": 3000
+   },
+   "localDel": {
+    "2026-06-04": 2000,
+    "2026-06-06": 2000
+   },
+   "preferLocalOnConflict": true,
+   "expected": {
+    "days": {
+     "2026-06-01": {
+      "flow": "light",
+      "_m": 3000
+     },
+     "2026-06-06": {
+      "flow": "light",
+      "_m": 3000
+     },
+     "2026-06-05": {
+      "flow": "medium",
+      "_m": 2000
+     }
+    },
+    "deleted": {
+     "2026-06-02": 3000,
+     "2026-06-03": 3000,
+     "2026-06-04": 2000
+    }
+   }
+  },
+  {
+   "name": "sweep 11",
+   "remoteDays": {
+    "2026-06-05": {
+     "flow": "medium",
+     "_m": 2000
+    },
+    "2026-06-06": {
+     "flow": "light"
+    }
+   },
+   "localDays": {
+    "2026-06-01": {
+     "flow": "heavy",
+     "_m": 2000
+    },
+    "2026-06-04": {
+     "flow": "medium",
+     "_m": 1000
+    },
+    "2026-06-06": {
+     "flow": "light"
+    }
+   },
+   "remoteDel": {
+    "2026-06-01": 1000,
+    "2026-06-03": 1000,
+    "2026-06-06": 2000
+   },
+   "localDel": {
+    "2026-06-03": 3000,
+    "2026-06-06": 3000
+   },
+   "preferLocalOnConflict": false,
+   "expected": {
+    "days": {
+     "2026-06-05": {
+      "flow": "medium",
+      "_m": 2000
+     },
+     "2026-06-01": {
+      "flow": "heavy",
+      "_m": 2000
+     },
+     "2026-06-04": {
+      "flow": "medium",
+      "_m": 1000
+     }
+    },
+    "deleted": {
+     "2026-06-03": 3000,
+     "2026-06-06": 3000
+    }
+   }
+  },
+  {
+   "name": "sweep 12",
+   "remoteDays": {
+    "2026-06-01": {
+     "flow": "light"
+    },
+    "2026-06-02": {
+     "flow": "heavy",
+     "_m": 1000
+    },
+    "2026-06-04": {
+     "flow": "spotting"
+    },
+    "2026-06-05": {
+     "flow": "medium",
+     "_m": 1000
+    }
+   },
+   "localDays": {
+    "2026-06-01": {
+     "flow": "heavy",
+     "_m": 3000
+    },
+    "2026-06-05": {
+     "flow": "spotting",
+     "_m": 2000
+    },
+    "2026-06-06": {
+     "flow": "spotting"
+    }
+   },
+   "remoteDel": {
+    "2026-06-02": 2000
+   },
+   "localDel": {
+    "2026-06-01": 1000,
+    "2026-06-03": 1000,
+    "2026-06-04": 2000,
+    "2026-06-06": 3000
+   },
+   "preferLocalOnConflict": true,
+   "expected": {
+    "days": {
+     "2026-06-01": {
+      "flow": "heavy",
+      "_m": 3000
+     },
+     "2026-06-05": {
+      "flow": "spotting",
+      "_m": 2000
+     }
+    },
+    "deleted": {
+     "2026-06-02": 2000,
+     "2026-06-03": 1000,
+     "2026-06-04": 2000,
+     "2026-06-06": 3000
+    }
+   }
+  },
+  {
+   "name": "sweep 13",
+   "remoteDays": {
+    "2026-06-01": {
+     "flow": "spotting",
+     "_m": 2000
+    },
+    "2026-06-02": {
+     "flow": "light"
+    },
+    "2026-06-03": {
+     "flow": "heavy",
+     "_m": 3000
+    },
+    "2026-06-05": {
+     "flow": "light",
+     "_m": 3000
+    },
+    "2026-06-06": {
+     "flow": "heavy"
+    }
+   },
+   "localDays": {
+    "2026-06-01": {
+     "flow": "light",
+     "_m": 1000
+    },
+    "2026-06-03": {
+     "flow": "medium",
+     "_m": 2000
+    },
+    "2026-06-04": {
+     "flow": "medium"
+    }
+   },
+   "remoteDel": {
+    "2026-06-02": 2000,
+    "2026-06-04": 2000,
+    "2026-06-05": 3000,
+    "2026-06-06": 1000
+   },
+   "localDel": {
+    "2026-06-02": 3000,
+    "2026-06-04": 1000
+   },
+   "preferLocalOnConflict": false,
+   "expected": {
+    "days": {
+     "2026-06-01": {
+      "flow": "spotting",
+      "_m": 2000
+     },
+     "2026-06-03": {
+      "flow": "heavy",
+      "_m": 3000
+     }
+    },
+    "deleted": {
+     "2026-06-02": 3000,
+     "2026-06-04": 2000,
+     "2026-06-05": 3000,
+     "2026-06-06": 1000
+    }
+   }
+  },
+  {
+   "name": "sweep 14",
+   "remoteDays": {
+    "2026-06-01": {
+     "flow": "heavy",
+     "_m": 2000
+    },
+    "2026-06-02": {
+     "flow": "light"
+    },
+    "2026-06-03": {
+     "flow": "medium"
+    },
+    "2026-06-04": {
+     "flow": "light",
+     "_m": 2000
+    },
+    "2026-06-06": {
+     "flow": "medium",
+     "_m": 2000
+    }
+   },
+   "localDays": {
+    "2026-06-02": {
+     "flow": "medium"
+    },
+    "2026-06-03": {
+     "flow": "heavy",
+     "_m": 3000
+    },
+    "2026-06-05": {
+     "flow": "medium"
+    },
+    "2026-06-06": {
+     "flow": "medium"
+    }
+   },
+   "remoteDel": {
+    "2026-06-01": 1000
+   },
+   "localDel": {
+    "2026-06-04": 1000
+   },
+   "preferLocalOnConflict": true,
+   "expected": {
+    "days": {
+     "2026-06-01": {
+      "flow": "heavy",
+      "_m": 2000
+     },
+     "2026-06-02": {
+      "flow": "medium"
+     },
+     "2026-06-03": {
+      "flow": "heavy",
+      "_m": 3000
+     },
+     "2026-06-04": {
+      "flow": "light",
+      "_m": 2000
+     },
+     "2026-06-06": {
+      "flow": "medium"
+     },
+     "2026-06-05": {
+      "flow": "medium"
+     }
+    },
+    "deleted": {}
+   }
+  },
+  {
+   "name": "sweep 15",
+   "remoteDays": {
+    "2026-06-01": {
+     "flow": "spotting",
+     "_m": 1000
+    }
+   },
+   "localDays": {
+    "2026-06-01": {
+     "flow": "medium",
+     "_m": 3000
+    },
+    "2026-06-03": {
+     "flow": "medium"
+    },
+    "2026-06-04": {
+     "flow": "light",
+     "_m": 1000
+    },
+    "2026-06-05": {
+     "flow": "spotting"
+    },
+    "2026-06-06": {
+     "flow": "medium",
+     "_m": 2000
+    }
+   },
+   "remoteDel": {
+    "2026-06-03": 1000
+   },
+   "localDel": {},
+   "preferLocalOnConflict": false,
+   "expected": {
+    "days": {
+     "2026-06-01": {
+      "flow": "medium",
+      "_m": 3000
+     },
+     "2026-06-04": {
+      "flow": "light",
+      "_m": 1000
+     },
+     "2026-06-05": {
+      "flow": "spotting"
+     },
+     "2026-06-06": {
+      "flow": "medium",
+      "_m": 2000
+     }
+    },
+    "deleted": {
+     "2026-06-03": 1000
+    }
+   }
+  },
+  {
+   "name": "sweep 16",
+   "remoteDays": {
+    "2026-06-03": {
+     "flow": "heavy",
+     "_m": 1000
+    },
+    "2026-06-06": {
+     "flow": "spotting",
+     "_m": 3000
+    }
+   },
+   "localDays": {
+    "2026-06-01": {
+     "flow": "medium",
+     "_m": 2000
+    },
+    "2026-06-02": {
+     "flow": "light",
+     "_m": 3000
+    },
+    "2026-06-03": {
+     "flow": "heavy"
+    },
+    "2026-06-04": {
+     "flow": "spotting"
+    },
+    "2026-06-05": {
+     "flow": "medium",
+     "_m": 3000
+    },
+    "2026-06-06": {
+     "flow": "light",
+     "_m": 1000
+    }
+   },
+   "remoteDel": {
+    "2026-06-02": 2000,
+    "2026-06-03": 3000
+   },
+   "localDel": {
+    "2026-06-01": 3000,
+    "2026-06-04": 1000,
+    "2026-06-05": 2000
+   },
+   "preferLocalOnConflict": true,
+   "expected": {
+    "days": {
+     "2026-06-06": {
+      "flow": "light",
+      "_m": 1000
+     },
+     "2026-06-02": {
+      "flow": "light",
+      "_m": 3000
+     },
+     "2026-06-05": {
+      "flow": "medium",
+      "_m": 3000
+     }
+    },
+    "deleted": {
+     "2026-06-03": 3000,
+     "2026-06-01": 3000,
+     "2026-06-04": 1000
+    }
+   }
+  },
+  {
+   "name": "sweep 17",
+   "remoteDays": {
+    "2026-06-01": {
+     "flow": "light",
+     "_m": 1000
+    },
+    "2026-06-02": {
+     "flow": "light"
+    },
+    "2026-06-03": {
+     "flow": "light",
+     "_m": 2000
+    },
+    "2026-06-04": {
+     "flow": "spotting"
+    },
+    "2026-06-05": {
+     "flow": "spotting",
+     "_m": 1000
+    }
+   },
+   "localDays": {
+    "2026-06-03": {
+     "flow": "medium",
+     "_m": 2000
+    },
+    "2026-06-04": {
+     "flow": "medium",
+     "_m": 2000
+    },
+    "2026-06-05": {
+     "flow": "heavy",
+     "_m": 1000
+    },
+    "2026-06-06": {
+     "flow": "light",
+     "_m": 3000
+    }
+   },
+   "remoteDel": {
+    "2026-06-02": 3000,
+    "2026-06-03": 3000,
+    "2026-06-04": 3000,
+    "2026-06-06": 3000
+   },
+   "localDel": {
+    "2026-06-01": 1000,
+    "2026-06-02": 1000,
+    "2026-06-05": 3000
+   },
+   "preferLocalOnConflict": false,
+   "expected": {
+    "days": {},
+    "deleted": {
+     "2026-06-02": 3000,
+     "2026-06-03": 3000,
+     "2026-06-04": 3000,
+     "2026-06-06": 3000,
+     "2026-06-01": 1000,
+     "2026-06-05": 3000
+    }
+   }
+  },
+  {
+   "name": "sweep 18",
+   "remoteDays": {
+    "2026-06-01": {
+     "flow": "light"
+    },
+    "2026-06-02": {
+     "flow": "spotting",
+     "_m": 1000
+    },
+    "2026-06-03": {
+     "flow": "light",
+     "_m": 1000
+    },
+    "2026-06-04": {
+     "flow": "medium"
+    },
+    "2026-06-06": {
+     "flow": "medium"
+    }
+   },
+   "localDays": {
+    "2026-06-01": {
+     "flow": "heavy",
+     "_m": 3000
+    },
+    "2026-06-03": {
+     "flow": "spotting",
+     "_m": 1000
+    },
+    "2026-06-04": {
+     "flow": "light"
+    },
+    "2026-06-05": {
+     "flow": "heavy",
+     "_m": 3000
+    }
+   },
+   "remoteDel": {
+    "2026-06-04": 1000
+   },
+   "localDel": {},
+   "preferLocalOnConflict": true,
+   "expected": {
+    "days": {
+     "2026-06-01": {
+      "flow": "heavy",
+      "_m": 3000
+     },
+     "2026-06-02": {
+      "flow": "spotting",
+      "_m": 1000
+     },
+     "2026-06-03": {
+      "flow": "spotting",
+      "_m": 1000
+     },
+     "2026-06-06": {
+      "flow": "medium"
+     },
+     "2026-06-05": {
+      "flow": "heavy",
+      "_m": 3000
+     }
+    },
+    "deleted": {
+     "2026-06-04": 1000
+    }
+   }
+  },
+  {
+   "name": "sweep 19",
+   "remoteDays": {
+    "2026-06-03": {
+     "flow": "spotting"
+    },
+    "2026-06-05": {
+     "flow": "medium",
+     "_m": 3000
+    },
+    "2026-06-06": {
+     "flow": "light",
+     "_m": 3000
+    }
+   },
+   "localDays": {
+    "2026-06-02": {
+     "flow": "heavy",
+     "_m": 2000
+    },
+    "2026-06-04": {
+     "flow": "heavy"
+    },
+    "2026-06-05": {
+     "flow": "heavy",
+     "_m": 1000
+    }
+   },
+   "remoteDel": {
+    "2026-06-02": 2000,
+    "2026-06-04": 1000
+   },
+   "localDel": {
+    "2026-06-03": 2000,
+    "2026-06-06": 2000
+   },
+   "preferLocalOnConflict": false,
+   "expected": {
+    "days": {
+     "2026-06-05": {
+      "flow": "medium",
+      "_m": 3000
+     },
+     "2026-06-06": {
+      "flow": "light",
+      "_m": 3000
+     }
+    },
+    "deleted": {
+     "2026-06-02": 2000,
+     "2026-06-04": 1000,
+     "2026-06-03": 2000
+    }
+   }
+  },
+  {
+   "name": "sweep 20",
+   "remoteDays": {
+    "2026-06-01": {
+     "flow": "heavy",
+     "_m": 1000
+    },
+    "2026-06-02": {
+     "flow": "spotting",
+     "_m": 3000
+    },
+    "2026-06-03": {
+     "flow": "light",
+     "_m": 2000
+    }
+   },
+   "localDays": {
+    "2026-06-03": {
+     "flow": "light"
+    },
+    "2026-06-04": {
+     "flow": "medium",
+     "_m": 3000
+    },
+    "2026-06-05": {
+     "flow": "heavy",
+     "_m": 1000
+    }
+   },
+   "remoteDel": {
+    "2026-06-04": 2000,
+    "2026-06-05": 1000
+   },
+   "localDel": {
+    "2026-06-06": 2000
+   },
+   "preferLocalOnConflict": true,
+   "expected": {
+    "days": {
+     "2026-06-01": {
+      "flow": "heavy",
+      "_m": 1000
+     },
+     "2026-06-02": {
+      "flow": "spotting",
+      "_m": 3000
+     },
+     "2026-06-03": {
+      "flow": "light"
+     },
+     "2026-06-04": {
+      "flow": "medium",
+      "_m": 3000
+     }
+    },
+    "deleted": {
+     "2026-06-05": 1000,
+     "2026-06-06": 2000
+    }
+   }
+  },
+  {
+   "name": "sweep 21",
+   "remoteDays": {
+    "2026-06-01": {
+     "flow": "light",
+     "_m": 1000
+    },
+    "2026-06-03": {
+     "flow": "medium",
+     "_m": 3000
+    },
+    "2026-06-06": {
+     "flow": "medium"
+    }
+   },
+   "localDays": {
+    "2026-06-03": {
+     "flow": "spotting"
+    },
+    "2026-06-05": {
+     "flow": "light",
+     "_m": 2000
+    },
+    "2026-06-06": {
+     "flow": "light",
+     "_m": 1000
+    }
+   },
+   "remoteDel": {
+    "2026-06-01": 1000,
+    "2026-06-03": 2000,
+    "2026-06-05": 2000,
+    "2026-06-06": 3000
+   },
+   "localDel": {
+    "2026-06-02": 1000,
+    "2026-06-03": 2000
+   },
+   "preferLocalOnConflict": false,
+   "expected": {
+    "days": {
+     "2026-06-03": {
+      "flow": "medium",
+      "_m": 3000
+     }
+    },
+    "deleted": {
+     "2026-06-01": 1000,
+     "2026-06-05": 2000,
+     "2026-06-06": 3000,
+     "2026-06-02": 1000
+    }
+   }
+  },
+  {
+   "name": "sweep 22",
+   "remoteDays": {
+    "2026-06-01": {
+     "flow": "medium",
+     "_m": 3000
+    },
+    "2026-06-02": {
+     "flow": "light",
+     "_m": 1000
+    },
+    "2026-06-03": {
+     "flow": "light",
+     "_m": 2000
+    },
+    "2026-06-04": {
+     "flow": "light"
+    },
+    "2026-06-05": {
+     "flow": "heavy",
+     "_m": 2000
+    }
+   },
+   "localDays": {
+    "2026-06-01": {
+     "flow": "medium",
+     "_m": 2000
+    },
+    "2026-06-02": {
+     "flow": "light",
+     "_m": 1000
+    },
+    "2026-06-03": {
+     "flow": "light"
+    },
+    "2026-06-04": {
+     "flow": "spotting",
+     "_m": 3000
+    }
+   },
+   "remoteDel": {
+    "2026-06-01": 1000,
+    "2026-06-03": 2000,
+    "2026-06-04": 3000
+   },
+   "localDel": {
+    "2026-06-01": 3000,
+    "2026-06-03": 3000
+   },
+   "preferLocalOnConflict": true,
+   "expected": {
+    "days": {
+     "2026-06-02": {
+      "flow": "light",
+      "_m": 1000
+     },
+     "2026-06-05": {
+      "flow": "heavy",
+      "_m": 2000
+     }
+    },
+    "deleted": {
+     "2026-06-01": 3000,
+     "2026-06-03": 3000,
+     "2026-06-04": 3000
+    }
+   }
+  },
+  {
+   "name": "sweep 23",
+   "remoteDays": {
+    "2026-06-02": {
+     "flow": "heavy",
+     "_m": 1000
+    },
+    "2026-06-03": {
+     "flow": "medium",
+     "_m": 2000
+    },
+    "2026-06-04": {
+     "flow": "spotting"
+    }
+   },
+   "localDays": {
+    "2026-06-02": {
+     "flow": "heavy",
+     "_m": 2000
+    },
+    "2026-06-03": {
+     "flow": "heavy"
+    },
+    "2026-06-04": {
+     "flow": "heavy",
+     "_m": 1000
+    },
+    "2026-06-05": {
+     "flow": "heavy",
+     "_m": 1000
+    },
+    "2026-06-06": {
+     "flow": "heavy",
+     "_m": 3000
+    }
+   },
+   "remoteDel": {
+    "2026-06-01": 3000,
+    "2026-06-04": 3000
+   },
+   "localDel": {
+    "2026-06-01": 3000
+   },
+   "preferLocalOnConflict": false,
+   "expected": {
+    "days": {
+     "2026-06-02": {
+      "flow": "heavy",
+      "_m": 2000
+     },
+     "2026-06-03": {
+      "flow": "medium",
+      "_m": 2000
+     },
+     "2026-06-05": {
+      "flow": "heavy",
+      "_m": 1000
+     },
+     "2026-06-06": {
+      "flow": "heavy",
+      "_m": 3000
+     }
+    },
+    "deleted": {
+     "2026-06-01": 3000,
+     "2026-06-04": 3000
+    }
+   }
+  },
+  {
+   "name": "sweep 24",
+   "remoteDays": {
+    "2026-06-02": {
+     "flow": "heavy"
+    },
+    "2026-06-03": {
+     "flow": "light"
+    },
+    "2026-06-04": {
+     "flow": "medium"
+    },
+    "2026-06-06": {
+     "flow": "medium",
+     "_m": 2000
+    }
+   },
+   "localDays": {
+    "2026-06-01": {
+     "flow": "medium",
+     "_m": 2000
+    },
+    "2026-06-03": {
+     "flow": "medium",
+     "_m": 3000
+    },
+    "2026-06-06": {
+     "flow": "medium"
+    }
+   },
+   "remoteDel": {},
+   "localDel": {
+    "2026-06-02": 3000,
+    "2026-06-03": 3000,
+    "2026-06-06": 3000
+   },
+   "preferLocalOnConflict": true,
+   "expected": {
+    "days": {
+     "2026-06-04": {
+      "flow": "medium"
+     },
+     "2026-06-01": {
+      "flow": "medium",
+      "_m": 2000
+     }
+    },
+    "deleted": {
+     "2026-06-02": 3000,
+     "2026-06-03": 3000,
+     "2026-06-06": 3000
+    }
+   }
+  },
+  {
+   "name": "sweep 25",
+   "remoteDays": {
+    "2026-06-01": {
+     "flow": "spotting",
+     "_m": 1000
+    }
+   },
+   "localDays": {
+    "2026-06-02": {
+     "flow": "spotting",
+     "_m": 2000
+    },
+    "2026-06-03": {
+     "flow": "light",
+     "_m": 2000
+    },
+    "2026-06-04": {
+     "flow": "light"
+    },
+    "2026-06-06": {
+     "flow": "spotting",
+     "_m": 3000
+    }
+   },
+   "remoteDel": {
+    "2026-06-01": 1000,
+    "2026-06-06": 3000
+   },
+   "localDel": {
+    "2026-06-05": 3000
+   },
+   "preferLocalOnConflict": false,
+   "expected": {
+    "days": {
+     "2026-06-02": {
+      "flow": "spotting",
+      "_m": 2000
+     },
+     "2026-06-03": {
+      "flow": "light",
+      "_m": 2000
+     },
+     "2026-06-04": {
+      "flow": "light"
+     }
+    },
+    "deleted": {
+     "2026-06-01": 1000,
+     "2026-06-06": 3000,
+     "2026-06-05": 3000
+    }
+   }
+  },
+  {
+   "name": "sweep 26",
+   "remoteDays": {
+    "2026-06-02": {
+     "flow": "light",
+     "_m": 1000
+    },
+    "2026-06-03": {
+     "flow": "heavy",
+     "_m": 2000
+    },
+    "2026-06-04": {
+     "flow": "light",
+     "_m": 2000
+    },
+    "2026-06-05": {
+     "flow": "medium",
+     "_m": 2000
+    },
+    "2026-06-06": {
+     "flow": "light"
+    }
+   },
+   "localDays": {
+    "2026-06-03": {
+     "flow": "medium"
+    },
+    "2026-06-04": {
+     "flow": "spotting",
+     "_m": 2000
+    }
+   },
+   "remoteDel": {
+    "2026-06-01": 2000,
+    "2026-06-02": 2000,
+    "2026-06-03": 1000,
+    "2026-06-06": 1000
+   },
+   "localDel": {
+    "2026-06-03": 1000
+   },
+   "preferLocalOnConflict": true,
+   "expected": {
+    "days": {
+     "2026-06-04": {
+      "flow": "spotting",
+      "_m": 2000
+     },
+     "2026-06-05": {
+      "flow": "medium",
+      "_m": 2000
+     }
+    },
+    "deleted": {
+     "2026-06-01": 2000,
+     "2026-06-02": 2000,
+     "2026-06-03": 1000,
+     "2026-06-06": 1000
+    }
+   }
+  },
+  {
+   "name": "sweep 27",
+   "remoteDays": {
+    "2026-06-01": {
+     "flow": "heavy",
+     "_m": 1000
+    },
+    "2026-06-02": {
+     "flow": "heavy"
+    },
+    "2026-06-03": {
+     "flow": "medium",
+     "_m": 3000
+    },
+    "2026-06-04": {
+     "flow": "heavy",
+     "_m": 2000
+    },
+    "2026-06-05": {
+     "flow": "medium"
+    }
+   },
+   "localDays": {
+    "2026-06-01": {
+     "flow": "light",
+     "_m": 3000
+    },
+    "2026-06-02": {
+     "flow": "heavy",
+     "_m": 2000
+    },
+    "2026-06-03": {
+     "flow": "heavy",
+     "_m": 2000
+    }
+   },
+   "remoteDel": {
+    "2026-06-04": 2000
+   },
+   "localDel": {
+    "2026-06-03": 3000,
+    "2026-06-05": 1000
+   },
+   "preferLocalOnConflict": false,
+   "expected": {
+    "days": {
+     "2026-06-01": {
+      "flow": "light",
+      "_m": 3000
+     },
+     "2026-06-02": {
+      "flow": "heavy",
+      "_m": 2000
+     }
+    },
+    "deleted": {
+     "2026-06-04": 2000,
+     "2026-06-03": 3000,
+     "2026-06-05": 1000
+    }
+   }
+  },
+  {
+   "name": "sweep 28",
+   "remoteDays": {
+    "2026-06-03": {
+     "flow": "spotting",
+     "_m": 3000
+    },
+    "2026-06-04": {
+     "flow": "heavy"
+    },
+    "2026-06-05": {
+     "flow": "light",
+     "_m": 3000
+    }
+   },
+   "localDays": {
+    "2026-06-01": {
+     "flow": "light"
+    },
+    "2026-06-06": {
+     "flow": "spotting",
+     "_m": 3000
+    }
+   },
+   "remoteDel": {
+    "2026-06-01": 2000,
+    "2026-06-05": 1000
+   },
+   "localDel": {
+    "2026-06-01": 1000,
+    "2026-06-02": 2000,
+    "2026-06-05": 2000,
+    "2026-06-06": 2000
+   },
+   "preferLocalOnConflict": true,
+   "expected": {
+    "days": {
+     "2026-06-03": {
+      "flow": "spotting",
+      "_m": 3000
+     },
+     "2026-06-04": {
+      "flow": "heavy"
+     },
+     "2026-06-05": {
+      "flow": "light",
+      "_m": 3000
+     },
+     "2026-06-06": {
+      "flow": "spotting",
+      "_m": 3000
+     }
+    },
+    "deleted": {
+     "2026-06-01": 2000,
+     "2026-06-02": 2000
+    }
+   }
+  },
+  {
+   "name": "sweep 29",
+   "remoteDays": {
+    "2026-06-02": {
+     "flow": "medium",
+     "_m": 3000
+    },
+    "2026-06-06": {
+     "flow": "light",
+     "_m": 2000
+    }
+   },
+   "localDays": {
+    "2026-06-01": {
+     "flow": "spotting",
+     "_m": 3000
+    },
+    "2026-06-03": {
+     "flow": "heavy",
+     "_m": 2000
+    },
+    "2026-06-04": {
+     "flow": "spotting",
+     "_m": 3000
+    },
+    "2026-06-05": {
+     "flow": "medium",
+     "_m": 3000
+    },
+    "2026-06-06": {
+     "flow": "heavy",
+     "_m": 1000
+    }
+   },
+   "remoteDel": {
+    "2026-06-03": 3000,
+    "2026-06-04": 3000,
+    "2026-06-05": 3000
+   },
+   "localDel": {
+    "2026-06-03": 3000,
+    "2026-06-05": 3000
+   },
+   "preferLocalOnConflict": false,
+   "expected": {
+    "days": {
+     "2026-06-02": {
+      "flow": "medium",
+      "_m": 3000
+     },
+     "2026-06-06": {
+      "flow": "light",
+      "_m": 2000
+     },
+     "2026-06-01": {
+      "flow": "spotting",
+      "_m": 3000
+     }
+    },
+    "deleted": {
+     "2026-06-03": 3000,
+     "2026-06-04": 3000,
+     "2026-06-05": 3000
+    }
+   }
+  },
+  {
+   "name": "sweep 30",
+   "remoteDays": {
+    "2026-06-01": {
+     "flow": "heavy"
+    },
+    "2026-06-05": {
+     "flow": "light",
+     "_m": 3000
+    }
+   },
+   "localDays": {
+    "2026-06-03": {
+     "flow": "light"
+    },
+    "2026-06-04": {
+     "flow": "light",
+     "_m": 3000
+    },
+    "2026-06-05": {
+     "flow": "spotting",
+     "_m": 3000
+    }
+   },
+   "remoteDel": {
+    "2026-06-02": 2000,
+    "2026-06-04": 1000
+   },
+   "localDel": {
+    "2026-06-04": 1000,
+    "2026-06-05": 3000
+   },
+   "preferLocalOnConflict": true,
+   "expected": {
+    "days": {
+     "2026-06-01": {
+      "flow": "heavy"
+     },
+     "2026-06-03": {
+      "flow": "light"
+     },
+     "2026-06-04": {
+      "flow": "light",
+      "_m": 3000
+     }
+    },
+    "deleted": {
+     "2026-06-02": 2000,
+     "2026-06-05": 3000
+    }
+   }
+  },
+  {
+   "name": "sweep 31",
+   "remoteDays": {
+    "2026-06-01": {
+     "flow": "light",
+     "_m": 1000
+    },
+    "2026-06-02": {
+     "flow": "light",
+     "_m": 1000
+    },
+    "2026-06-03": {
+     "flow": "heavy"
+    },
+    "2026-06-04": {
+     "flow": "light"
+    },
+    "2026-06-05": {
+     "flow": "heavy",
+     "_m": 3000
+    },
+    "2026-06-06": {
+     "flow": "light",
+     "_m": 3000
+    }
+   },
+   "localDays": {
+    "2026-06-01": {
+     "flow": "medium",
+     "_m": 3000
+    },
+    "2026-06-04": {
+     "flow": "spotting",
+     "_m": 1000
+    },
+    "2026-06-05": {
+     "flow": "light",
+     "_m": 3000
+    },
+    "2026-06-06": {
+     "flow": "light",
+     "_m": 2000
+    }
+   },
+   "remoteDel": {
+    "2026-06-02": 1000
+   },
+   "localDel": {
+    "2026-06-03": 3000,
+    "2026-06-04": 3000
+   },
+   "preferLocalOnConflict": false,
+   "expected": {
+    "days": {
+     "2026-06-01": {
+      "flow": "medium",
+      "_m": 3000
+     },
+     "2026-06-05": {
+      "flow": "light",
+      "_m": 3000
+     },
+     "2026-06-06": {
+      "flow": "light",
+      "_m": 3000
+     }
+    },
+    "deleted": {
+     "2026-06-02": 1000,
+     "2026-06-03": 3000,
+     "2026-06-04": 3000
+    }
+   }
+  },
+  {
+   "name": "sweep 32",
+   "remoteDays": {
+    "2026-06-02": {
+     "flow": "heavy",
+     "_m": 2000
+    },
+    "2026-06-04": {
+     "flow": "medium",
+     "_m": 3000
+    },
+    "2026-06-06": {
+     "flow": "medium"
+    }
+   },
+   "localDays": {
+    "2026-06-02": {
+     "flow": "medium",
+     "_m": 2000
+    },
+    "2026-06-03": {
+     "flow": "medium",
+     "_m": 1000
+    },
+    "2026-06-04": {
+     "flow": "heavy",
+     "_m": 1000
+    },
+    "2026-06-05": {
+     "flow": "spotting",
+     "_m": 1000
+    }
+   },
+   "remoteDel": {
+    "2026-06-03": 1000,
+    "2026-06-06": 2000
+   },
+   "localDel": {},
+   "preferLocalOnConflict": true,
+   "expected": {
+    "days": {
+     "2026-06-02": {
+      "flow": "medium",
+      "_m": 2000
+     },
+     "2026-06-04": {
+      "flow": "heavy",
+      "_m": 1000
+     },
+     "2026-06-05": {
+      "flow": "spotting",
+      "_m": 1000
+     }
+    },
+    "deleted": {
+     "2026-06-03": 1000,
+     "2026-06-06": 2000
+    }
+   }
+  },
+  {
+   "name": "sweep 33",
+   "remoteDays": {
+    "2026-06-01": {
+     "flow": "spotting"
+    },
+    "2026-06-02": {
+     "flow": "light",
+     "_m": 3000
+    },
+    "2026-06-04": {
+     "flow": "spotting",
+     "_m": 2000
+    },
+    "2026-06-06": {
+     "flow": "light"
+    }
+   },
+   "localDays": {
+    "2026-06-01": {
+     "flow": "medium",
+     "_m": 1000
+    },
+    "2026-06-02": {
+     "flow": "medium",
+     "_m": 3000
+    },
+    "2026-06-04": {
+     "flow": "spotting",
+     "_m": 1000
+    },
+    "2026-06-05": {
+     "flow": "light",
+     "_m": 3000
+    }
+   },
+   "remoteDel": {
+    "2026-06-03": 1000,
+    "2026-06-05": 1000
+   },
+   "localDel": {
+    "2026-06-02": 1000,
+    "2026-06-03": 3000,
+    "2026-06-04": 1000,
+    "2026-06-05": 2000
+   },
+   "preferLocalOnConflict": false,
+   "expected": {
+    "days": {
+     "2026-06-01": {
+      "flow": "medium",
+      "_m": 1000
+     },
+     "2026-06-02": {
+      "flow": "medium",
+      "_m": 3000
+     },
+     "2026-06-04": {
+      "flow": "spotting",
+      "_m": 2000
+     },
+     "2026-06-06": {
+      "flow": "light"
+     },
+     "2026-06-05": {
+      "flow": "light",
+      "_m": 3000
+     }
+    },
+    "deleted": {
+     "2026-06-03": 3000
+    }
+   }
+  },
+  {
+   "name": "sweep 34",
+   "remoteDays": {
+    "2026-06-02": {
+     "flow": "light",
+     "_m": 2000
+    },
+    "2026-06-03": {
+     "flow": "medium",
+     "_m": 2000
+    }
+   },
+   "localDays": {
+    "2026-06-02": {
+     "flow": "light"
+    },
+    "2026-06-03": {
+     "flow": "heavy",
+     "_m": 1000
+    },
+    "2026-06-05": {
+     "flow": "light",
+     "_m": 3000
+    },
+    "2026-06-06": {
+     "flow": "spotting",
+     "_m": 3000
+    }
+   },
+   "remoteDel": {
+    "2026-06-01": 2000,
+    "2026-06-05": 1000
+   },
+   "localDel": {
+    "2026-06-05": 2000,
+    "2026-06-06": 3000
+   },
+   "preferLocalOnConflict": true,
+   "expected": {
+    "days": {
+     "2026-06-02": {
+      "flow": "light"
+     },
+     "2026-06-03": {
+      "flow": "heavy",
+      "_m": 1000
+     },
+     "2026-06-05": {
+      "flow": "light",
+      "_m": 3000
+     }
+    },
+    "deleted": {
+     "2026-06-01": 2000,
+     "2026-06-06": 3000
+    }
+   }
+  },
+  {
+   "name": "sweep 35",
+   "remoteDays": {
+    "2026-06-01": {
+     "flow": "light",
+     "_m": 2000
+    },
+    "2026-06-04": {
+     "flow": "medium",
+     "_m": 2000
+    },
+    "2026-06-05": {
+     "flow": "light",
+     "_m": 3000
+    },
+    "2026-06-06": {
+     "flow": "heavy"
+    }
+   },
+   "localDays": {
+    "2026-06-01": {
+     "flow": "heavy",
+     "_m": 3000
+    },
+    "2026-06-03": {
+     "flow": "spotting",
+     "_m": 3000
+    },
+    "2026-06-04": {
+     "flow": "light"
+    },
+    "2026-06-06": {
+     "flow": "heavy",
+     "_m": 1000
+    }
+   },
+   "remoteDel": {
+    "2026-06-03": 2000,
+    "2026-06-05": 3000
+   },
+   "localDel": {
+    "2026-06-01": 3000,
+    "2026-06-05": 1000
+   },
+   "preferLocalOnConflict": false,
+   "expected": {
+    "days": {
+     "2026-06-04": {
+      "flow": "medium",
+      "_m": 2000
+     },
+     "2026-06-06": {
+      "flow": "heavy",
+      "_m": 1000
+     },
+     "2026-06-03": {
+      "flow": "spotting",
+      "_m": 3000
+     }
+    },
+    "deleted": {
+     "2026-06-05": 3000,
+     "2026-06-01": 3000
+    }
+   }
+  },
+  {
+   "name": "sweep 36",
+   "remoteDays": {
+    "2026-06-02": {
+     "flow": "light"
+    },
+    "2026-06-03": {
+     "flow": "spotting"
+    },
+    "2026-06-04": {
+     "flow": "medium",
+     "_m": 3000
+    },
+    "2026-06-05": {
+     "flow": "medium"
+    },
+    "2026-06-06": {
+     "flow": "spotting",
+     "_m": 3000
+    }
+   },
+   "localDays": {
+    "2026-06-02": {
+     "flow": "light"
+    },
+    "2026-06-04": {
+     "flow": "light"
+    }
+   },
+   "remoteDel": {},
+   "localDel": {
+    "2026-06-05": 3000
+   },
+   "preferLocalOnConflict": true,
+   "expected": {
+    "days": {
+     "2026-06-02": {
+      "flow": "light"
+     },
+     "2026-06-03": {
+      "flow": "spotting"
+     },
+     "2026-06-04": {
+      "flow": "light"
+     },
+     "2026-06-06": {
+      "flow": "spotting",
+      "_m": 3000
+     }
+    },
+    "deleted": {
+     "2026-06-05": 3000
+    }
+   }
+  },
+  {
+   "name": "sweep 37",
+   "remoteDays": {
+    "2026-06-01": {
+     "flow": "light",
+     "_m": 2000
+    },
+    "2026-06-02": {
+     "flow": "spotting",
+     "_m": 2000
+    },
+    "2026-06-03": {
+     "flow": "heavy",
+     "_m": 3000
+    },
+    "2026-06-04": {
+     "flow": "medium",
+     "_m": 2000
+    },
+    "2026-06-05": {
+     "flow": "heavy",
+     "_m": 1000
+    }
+   },
+   "localDays": {
+    "2026-06-01": {
+     "flow": "medium",
+     "_m": 3000
+    },
+    "2026-06-02": {
+     "flow": "medium",
+     "_m": 1000
+    },
+    "2026-06-03": {
+     "flow": "spotting",
+     "_m": 2000
+    },
+    "2026-06-06": {
+     "flow": "light",
+     "_m": 3000
+    }
+   },
+   "remoteDel": {
+    "2026-06-05": 1000
+   },
+   "localDel": {
+    "2026-06-04": 3000,
+    "2026-06-06": 3000
+   },
+   "preferLocalOnConflict": false,
+   "expected": {
+    "days": {
+     "2026-06-01": {
+      "flow": "medium",
+      "_m": 3000
+     },
+     "2026-06-02": {
+      "flow": "spotting",
+      "_m": 2000
+     },
+     "2026-06-03": {
+      "flow": "heavy",
+      "_m": 3000
+     }
+    },
+    "deleted": {
+     "2026-06-05": 1000,
+     "2026-06-04": 3000,
+     "2026-06-06": 3000
+    }
+   }
+  },
+  {
+   "name": "sweep 38",
+   "remoteDays": {
+    "2026-06-02": {
+     "flow": "heavy",
+     "_m": 1000
+    },
+    "2026-06-03": {
+     "flow": "light",
+     "_m": 1000
+    },
+    "2026-06-04": {
+     "flow": "heavy"
+    },
+    "2026-06-05": {
+     "flow": "spotting"
+    },
+    "2026-06-06": {
+     "flow": "spotting",
+     "_m": 1000
+    }
+   },
+   "localDays": {
+    "2026-06-02": {
+     "flow": "medium",
+     "_m": 2000
+    },
+    "2026-06-03": {
+     "flow": "medium",
+     "_m": 3000
+    },
+    "2026-06-04": {
+     "flow": "light",
+     "_m": 1000
+    }
+   },
+   "remoteDel": {
+    "2026-06-03": 2000
+   },
+   "localDel": {
+    "2026-06-02": 3000
+   },
+   "preferLocalOnConflict": true,
+   "expected": {
+    "days": {
+     "2026-06-03": {
+      "flow": "medium",
+      "_m": 3000
+     },
+     "2026-06-04": {
+      "flow": "light",
+      "_m": 1000
+     },
+     "2026-06-05": {
+      "flow": "spotting"
+     },
+     "2026-06-06": {
+      "flow": "spotting",
+      "_m": 1000
+     }
+    },
+    "deleted": {
+     "2026-06-02": 3000
+    }
+   }
+  },
+  {
+   "name": "sweep 39",
+   "remoteDays": {
+    "2026-06-03": {
+     "flow": "light",
+     "_m": 2000
+    },
+    "2026-06-04": {
+     "flow": "spotting",
+     "_m": 2000
+    },
+    "2026-06-06": {
+     "flow": "spotting",
+     "_m": 1000
+    }
+   },
+   "localDays": {
+    "2026-06-01": {
+     "flow": "medium"
+    },
+    "2026-06-03": {
+     "flow": "light",
+     "_m": 2000
+    },
+    "2026-06-06": {
+     "flow": "medium",
+     "_m": 2000
+    }
+   },
+   "remoteDel": {
+    "2026-06-01": 3000
+   },
+   "localDel": {
+    "2026-06-02": 2000,
+    "2026-06-05": 3000
+   },
+   "preferLocalOnConflict": false,
+   "expected": {
+    "days": {
+     "2026-06-03": {
+      "flow": "light",
+      "_m": 2000
+     },
+     "2026-06-04": {
+      "flow": "spotting",
+      "_m": 2000
+     },
+     "2026-06-06": {
+      "flow": "medium",
+      "_m": 2000
+     }
+    },
+    "deleted": {
+     "2026-06-01": 3000,
+     "2026-06-02": 2000,
+     "2026-06-05": 3000
+    }
+   }
+  }
+ ],
+ "decoy": [
+  {
+   "name": "decoy off returns the days unchanged",
+   "isDecoy": false,
+   "days": {
+    "2026-06-01": {
+     "flow": "medium",
+     "sex": {
+      "happened": true,
+      "protected": false
+     },
+     "notes": "a private note",
+     "_m": 1000
+    },
+    "2026-06-02": {
+     "symptoms": [
+      "cramps",
+      "dyspareunia",
+      "headache"
+     ],
+     "sympLevels": {
+      "cramps": 2,
+      "dyspareunia": 3
+     },
+     "_m": 1000
+    },
+    "2026-06-03": {
+     "energy": 3,
+     "pmsSymptoms": [
+      "dyspareunia"
+     ],
+     "postSymptoms": [
+      "dyspareunia",
+      "fatigue"
+     ],
+     "mucus": "moist"
+    },
+    "2026-06-04": {
+     "pain": {
+      "side": "left",
+      "location": "pelvic",
+      "severity": 2,
+      "duration": "hours",
+      "relief": "helped",
+      "impact": "limited",
+      "note": "what happened"
+     }
+    },
+    "2026-06-05": {
+     "bbt": 36.71,
+     "lh": "positive",
+     "mucus": "eggwhite",
+     "drsp": {
+      "1": 3,
+      "2": 6,
+      "24": 1
+     }
+    },
+    "2026-06-06": {
+     "flow": "light",
+     "discharge": {
+      "consistency": "thin_gray",
+      "odor": "fishy"
+     },
+     "disturbances": [
+      "illness"
+     ],
+     "hormonalContraception": true
+    }
+   },
+   "expected": {
+    "2026-06-01": {
+     "flow": "medium",
+     "sex": {
+      "happened": true,
+      "protected": false
+     },
+     "notes": "a private note",
+     "_m": 1000
+    },
+    "2026-06-02": {
+     "symptoms": [
+      "cramps",
+      "dyspareunia",
+      "headache"
+     ],
+     "sympLevels": {
+      "cramps": 2,
+      "dyspareunia": 3
+     },
+     "_m": 1000
+    },
+    "2026-06-03": {
+     "energy": 3,
+     "pmsSymptoms": [
+      "dyspareunia"
+     ],
+     "postSymptoms": [
+      "dyspareunia",
+      "fatigue"
+     ],
+     "mucus": "moist"
+    },
+    "2026-06-04": {
+     "pain": {
+      "side": "left",
+      "location": "pelvic",
+      "severity": 2,
+      "duration": "hours",
+      "relief": "helped",
+      "impact": "limited",
+      "note": "what happened"
+     }
+    },
+    "2026-06-05": {
+     "bbt": 36.71,
+     "lh": "positive",
+     "mucus": "eggwhite",
+     "drsp": {
+      "1": 3,
+      "2": 6,
+      "24": 1
+     }
+    },
+    "2026-06-06": {
+     "flow": "light",
+     "discharge": {
+      "consistency": "thin_gray",
+      "odor": "fishy"
+     },
+     "disturbances": [
+      "illness"
+     ],
+     "hormonalContraception": true
+    }
+   }
+  },
+  {
+   "name": "decoy on strips sex, notes, drsp, pain.note and dyspareunia",
+   "isDecoy": true,
+   "days": {
+    "2026-06-01": {
+     "flow": "medium",
+     "sex": {
+      "happened": true,
+      "protected": false
+     },
+     "notes": "a private note",
+     "_m": 1000
+    },
+    "2026-06-02": {
+     "symptoms": [
+      "cramps",
+      "dyspareunia",
+      "headache"
+     ],
+     "sympLevels": {
+      "cramps": 2,
+      "dyspareunia": 3
+     },
+     "_m": 1000
+    },
+    "2026-06-03": {
+     "energy": 3,
+     "pmsSymptoms": [
+      "dyspareunia"
+     ],
+     "postSymptoms": [
+      "dyspareunia",
+      "fatigue"
+     ],
+     "mucus": "moist"
+    },
+    "2026-06-04": {
+     "pain": {
+      "side": "left",
+      "location": "pelvic",
+      "severity": 2,
+      "duration": "hours",
+      "relief": "helped",
+      "impact": "limited",
+      "note": "what happened"
+     }
+    },
+    "2026-06-05": {
+     "bbt": 36.71,
+     "lh": "positive",
+     "mucus": "eggwhite",
+     "drsp": {
+      "1": 3,
+      "2": 6,
+      "24": 1
+     }
+    },
+    "2026-06-06": {
+     "flow": "light",
+     "discharge": {
+      "consistency": "thin_gray",
+      "odor": "fishy"
+     },
+     "disturbances": [
+      "illness"
+     ],
+     "hormonalContraception": true
+    }
+   },
+   "expected": {
+    "2026-06-01": {
+     "flow": "medium",
+     "_m": 1000
+    },
+    "2026-06-02": {
+     "symptoms": [
+      "cramps",
+      "headache"
+     ],
+     "sympLevels": {
+      "cramps": 2
+     },
+     "_m": 1000
+    },
+    "2026-06-03": {
+     "energy": 3,
+     "pmsSymptoms": [],
+     "postSymptoms": [
+      "fatigue"
+     ],
+     "mucus": "moist"
+    },
+    "2026-06-04": {
+     "pain": {
+      "side": "left",
+      "location": "pelvic",
+      "severity": 2,
+      "duration": "hours",
+      "relief": "helped",
+      "impact": "limited"
+     }
+    },
+    "2026-06-05": {
+     "bbt": 36.71,
+     "lh": "positive",
+     "mucus": "eggwhite"
+    },
+    "2026-06-06": {
+     "flow": "light",
+     "discharge": {
+      "consistency": "thin_gray",
+      "odor": "fishy"
+     },
+     "disturbances": [
+      "illness"
+     ],
+     "hormonalContraception": true
+    }
+   }
+  }
+ ]
+}

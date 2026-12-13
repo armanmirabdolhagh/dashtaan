@@ -1,0 +1,263 @@
+{
+ "_about": "What the BBT FIELD does with the whole text she has typed (src/bbtEntry.js bbtFieldState, 2026-12-03): saved or not, the value, the warning. A text it does not save puts back the value from before the edit (bbtNextStored). Written from the PWA function; test/bbt-field.test.js checks it still matches. It is the one spec for the field on all three platforms. Inputs are as she types them: Latin, Persian (۰–۹) and Arabic-Indic (٠–٩) digits, mixed, and the separators «.», «,» and «٫» (2026-12-04).",
+ "cases": [
+  {
+   "input": "",
+   "saves": true,
+   "value": null,
+   "warnKey": null
+  },
+  {
+   "input": "  ",
+   "saves": true,
+   "value": null,
+   "warnKey": null
+  },
+  {
+   "input": "3",
+   "saves": false,
+   "value": null,
+   "warnKey": "bbtField.warning.incomplete"
+  },
+  {
+   "input": "36",
+   "saves": true,
+   "value": 36,
+   "warnKey": null
+  },
+  {
+   "input": "36.",
+   "saves": false,
+   "value": null,
+   "warnKey": "bbtField.warning.incomplete"
+  },
+  {
+   "input": "36.4",
+   "saves": true,
+   "value": 36.4,
+   "warnKey": null
+  },
+  {
+   "input": "36.45",
+   "saves": true,
+   "value": 36.45,
+   "warnKey": null
+  },
+  {
+   "input": "36,45",
+   "saves": true,
+   "value": 36.45,
+   "warnKey": null
+  },
+  {
+   "input": "36,",
+   "saves": false,
+   "value": null,
+   "warnKey": "bbtField.warning.incomplete"
+  },
+  {
+   "input": "36.4x",
+   "saves": false,
+   "value": null,
+   "warnKey": "bbtField.warning.incomplete"
+  },
+  {
+   "input": "x",
+   "saves": false,
+   "value": null,
+   "warnKey": "bbtField.warning.incomplete"
+  },
+  {
+   "input": "36..4",
+   "saves": false,
+   "value": null,
+   "warnKey": "bbtField.warning.incomplete"
+  },
+  {
+   "input": ".5",
+   "saves": false,
+   "value": null,
+   "warnKey": "bbtField.warning.incomplete"
+  },
+  {
+   "input": "364",
+   "saves": false,
+   "value": null,
+   "warnKey": "bbtField.warning.fahrenheit"
+  },
+  {
+   "input": "98.6",
+   "saves": false,
+   "value": null,
+   "warnKey": "bbtField.warning.fahrenheit"
+  },
+  {
+   "input": "45",
+   "saves": false,
+   "value": null,
+   "warnKey": "bbtField.warning.fahrenheit"
+  },
+  {
+   "input": "450",
+   "saves": false,
+   "value": null,
+   "warnKey": "bbtField.warning.fahrenheit"
+  },
+  {
+   "input": "25",
+   "saves": false,
+   "value": null,
+   "warnKey": "bbtField.warning.tooLow"
+  },
+  {
+   "input": "29.9",
+   "saves": false,
+   "value": null,
+   "warnKey": "bbtField.warning.tooLow"
+  },
+  {
+   "input": "30",
+   "saves": true,
+   "value": 30,
+   "warnKey": "bbtField.warning.outOfRange"
+  },
+  {
+   "input": "34.9",
+   "saves": true,
+   "value": 34.9,
+   "warnKey": "bbtField.warning.outOfRange"
+  },
+  {
+   "input": "35",
+   "saves": true,
+   "value": 35,
+   "warnKey": null
+  },
+  {
+   "input": "38",
+   "saves": true,
+   "value": 38,
+   "warnKey": null
+  },
+  {
+   "input": "38.1",
+   "saves": true,
+   "value": 38.1,
+   "warnKey": "bbtField.warning.outOfRange"
+  },
+  {
+   "input": "44.99",
+   "saves": true,
+   "value": 44.99,
+   "warnKey": "bbtField.warning.outOfRange"
+  },
+  {
+   "input": " 36.45 ",
+   "saves": true,
+   "value": 36.45,
+   "warnKey": null
+  },
+  {
+   "input": "۳۶٫۴۵",
+   "saves": true,
+   "value": 36.45,
+   "warnKey": null
+  },
+  {
+   "input": "٣٦٫٤٥",
+   "saves": true,
+   "value": 36.45,
+   "warnKey": null
+  },
+  {
+   "input": "۳۶.۴۵",
+   "saves": true,
+   "value": 36.45,
+   "warnKey": null
+  },
+  {
+   "input": "٣٦,٤٥",
+   "saves": true,
+   "value": 36.45,
+   "warnKey": null
+  },
+  {
+   "input": "36٫45",
+   "saves": true,
+   "value": 36.45,
+   "warnKey": null
+  },
+  {
+   "input": "۳۶,۴",
+   "saves": true,
+   "value": 36.4,
+   "warnKey": null
+  },
+  {
+   "input": "۳۶",
+   "saves": true,
+   "value": 36,
+   "warnKey": null
+  },
+  {
+   "input": "۳۷",
+   "saves": true,
+   "value": 37,
+   "warnKey": null
+  },
+  {
+   "input": "۳۶۴",
+   "saves": false,
+   "value": null,
+   "warnKey": "bbtField.warning.fahrenheit"
+  },
+  {
+   "input": "٣٦٤",
+   "saves": false,
+   "value": null,
+   "warnKey": "bbtField.warning.fahrenheit"
+  },
+  {
+   "input": "۳",
+   "saves": false,
+   "value": null,
+   "warnKey": "bbtField.warning.incomplete"
+  },
+  {
+   "input": "۳۶٫",
+   "saves": false,
+   "value": null,
+   "warnKey": "bbtField.warning.incomplete"
+  },
+  {
+   "input": "٣٦٫٤x",
+   "saves": false,
+   "value": null,
+   "warnKey": "bbtField.warning.incomplete"
+  },
+  {
+   "input": "۹۸٫۶",
+   "saves": false,
+   "value": null,
+   "warnKey": "bbtField.warning.fahrenheit"
+  },
+  {
+   "input": "۲۵",
+   "saves": false,
+   "value": null,
+   "warnKey": "bbtField.warning.tooLow"
+  },
+  {
+   "input": "3۶.4٥",
+   "saves": true,
+   "value": 36.45,
+   "warnKey": null
+  },
+  {
+   "input": " ۳۶٫۴۵ ",
+   "saves": true,
+   "value": 36.45,
+   "warnKey": null
+  }
+ ]
+}

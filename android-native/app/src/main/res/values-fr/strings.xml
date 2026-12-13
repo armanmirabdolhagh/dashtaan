@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What the launcher reads in this phone language. Rules and review state: values/strings.xml. -->
+    <string name="widget_neutral_title">Dashtaan</string>
+    <string name="launcher_disguised_label">Notes</string>
+    <string name="widget_log_neutral">Noter aujourd’hui</string>
+    <string name="widget_quicklog_description">Juste un bouton pour noter. Aucune donnée de cycle n’apparaît sur l’écran d’accueil.</string>
+    <string name="widget_mascot_description">Le personnage de Dashtaan et un bouton pour noter. Il ne change qu’avec l’heure de la journée et n’affiche aucune donnée de cycle.</string>
+    <string name="widget_cycle_description">Jour du cycle et un bouton pour noter. Les détails du cycle s’activent d’abord dans l’app.</string>
+</resources>

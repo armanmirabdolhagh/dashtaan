@@ -1,0 +1,125 @@
+{
+ "_about": "What a typed BBT value does (src/bbtEntry.js). Written from the PWA function; test/bbt-entry.test.js checks it still matches, android-native BbtEntryTest.kt holds BbtEntry.kt to it. Latin digits only: each platform normalises its own digits first.",
+ "cases": [
+  {
+   "input": "",
+   "store": true,
+   "value": null,
+   "warnKey": null
+  },
+  {
+   "input": "  ",
+   "store": true,
+   "value": null,
+   "warnKey": null
+  },
+  {
+   "input": "abc",
+   "store": false,
+   "value": null,
+   "warnKey": null
+  },
+  {
+   "input": "3",
+   "store": false,
+   "value": null,
+   "warnKey": null
+  },
+  {
+   "input": "9",
+   "store": false,
+   "value": null,
+   "warnKey": null
+  },
+  {
+   "input": "-1",
+   "store": false,
+   "value": null,
+   "warnKey": null
+  },
+  {
+   "input": "12",
+   "store": false,
+   "value": null,
+   "warnKey": "bbtField.warning.tooLow"
+  },
+  {
+   "input": "29.99",
+   "store": false,
+   "value": null,
+   "warnKey": "bbtField.warning.tooLow"
+  },
+  {
+   "input": "30",
+   "store": true,
+   "value": 30,
+   "warnKey": "bbtField.warning.outOfRange"
+  },
+  {
+   "input": "34.99",
+   "store": true,
+   "value": 34.99,
+   "warnKey": "bbtField.warning.outOfRange"
+  },
+  {
+   "input": "35",
+   "store": true,
+   "value": 35,
+   "warnKey": null
+  },
+  {
+   "input": "36.",
+   "store": true,
+   "value": 36,
+   "warnKey": null
+  },
+  {
+   "input": "36.45",
+   "store": true,
+   "value": 36.45,
+   "warnKey": null
+  },
+  {
+   "input": "36,45",
+   "store": true,
+   "value": 36.45,
+   "warnKey": null
+  },
+  {
+   "input": "37.2",
+   "store": true,
+   "value": 37.2,
+   "warnKey": null
+  },
+  {
+   "input": "38",
+   "store": true,
+   "value": 38,
+   "warnKey": null
+  },
+  {
+   "input": "38.01",
+   "store": true,
+   "value": 38.01,
+   "warnKey": "bbtField.warning.outOfRange"
+  },
+  {
+   "input": "44.99",
+   "store": true,
+   "value": 44.99,
+   "warnKey": "bbtField.warning.outOfRange"
+  },
+  {
+   "input": "45",
+   "store": false,
+   "value": null,
+   "warnKey": "bbtField.warning.fahrenheit"
+  },
+  {
+   "input": "98.6",
+   "store": false,
+   "value": null,
+   "warnKey": "bbtField.warning.fahrenheit"
+  }
+ ]
+}

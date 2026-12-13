@@ -1,0 +1,52 @@
+# Runs lint, the full test suite and the production build on every push and pull request.
+# All three must pass before a change is merged.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      # `npm ci` (not `npm install`): installs exactly the lockfile and fails if package.json and
+      # package-lock.json have drifted, which is itself worth knowing.
+      - run: npm ci
+
+      # 0 errors is the bar. Style warnings are documented backlog — oxlint exits non-zero only on
+      # errors, so no flag is needed to allow them.
+      - name: Lint
+        run: npm run lint
+
+      # THE COUNT IS THE POINT, not just the exit code. At Node's default multi-file concurrency
+      # this suite silently TRUNCATES — fewer tests run, still "0 fail", indistinguishable from a
+      # clean pass. `--test-concurrency=1` in package.json prevents it; this assertion is what
+      # would notice if that flag were ever dropped, or if a whole test file stopped being
+      # collected. MIN_TESTS may only ever be RAISED. Measured 1417 from the agent shell on
+      # 2026-09-19, excluding sw-bundle-weight, which does run here.
+      - name: Test
+        env:
+          MIN_TESTS: '1400'
+        run: |
+          set -o pipefail
+          npm test 2>&1 | tee /tmp/test.log
+          total=$(grep -cE '^(ok|not ok) [0-9]+' /tmp/test.log)
+          echo "collected $total test points (floor $MIN_TESTS)"
+          if [ "$total" -lt "$MIN_TESTS" ]; then
+            echo "::error::Only $total tests ran, below the floor of $MIN_TESTS."
+            echo "::error::A green run with too few tests is the silent-truncation failure."
+            echo "::error::Do not fix this by lowering the floor."
+            exit 1
+          fi
+
+      # Stricter than the linter on module PATHS.
+      - name: Build
+        run: npm run build

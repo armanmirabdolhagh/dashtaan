@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- THE DISCREET WIDGET. No cycle text exists in this layout — there is no TextView for it to be
+     written into. See QuickLogWidget.java's header: the absence is the security property.
+     layoutDirection=locale + textAlignment=viewStart so RTL is honoured the same way the app's
+     logical CSS properties do it. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:layoutDirection="locale"
+    android:padding="14dp"
+    android:background="@drawable/widget_bg">
+
+    <TextView
+        android:id="@+id/widget_neutral"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/widget_neutral_title"
+        android:textColor="#F5F5F5"
+        android:includeFontPadding="false"
+        android:fontFamily="@font/vazirmatn_regular"
+        android:textSize="15sp"
+        android:maxLines="1" />
+
+    <!-- minHeight 48dp, above the app's own ≥44px touch-target rule (AGENTS.md) and Android's own
+         48dp guidance — a home-screen mis-tap here writes to her log. -->
+    <TextView
+        android:id="@+id/widget_button"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="10dp"
+        android:gravity="center"
+        android:paddingHorizontal="8dp"
+        android:paddingVertical="4dp"
+        android:background="@drawable/widget_button_bg"
+        android:textColor="#FFFFFF"
+        android:includeFontPadding="false"
+        android:fontFamily="@font/vazirmatn_bold"
+        android:maxLines="3"
+        android:autoSizeTextType="uniform"
+        android:autoSizeMinTextSize="8sp"
+        android:autoSizeMaxTextSize="15sp"
+        android:autoSizeStepGranularity="1sp"
+        android:text="@string/widget_log_neutral" />
+</LinearLayout>

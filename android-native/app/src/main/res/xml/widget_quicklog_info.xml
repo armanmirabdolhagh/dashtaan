@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- updatePeriodMillis is 0 ON PURPOSE. The system's periodic update is capped at 30 minutes and
+     would wake the launcher to re-read a file that only ever changes when the app writes to it.
+     Every refresh this widget needs is pushed: WidgetStore.refreshAll() runs on every snapshot
+     write, every tap and every wipe. Battery matters here — the target device is a low-end
+     Android phone (AGENTS.md). -->
+<!-- minHeight 110dp, two cells (2026-11-14). The layout needs about 106dp (14dp padding twice,
+     a 15sp title line, a 10dp gap and the 48dp button). At the old 40dp, one cell, the launcher
+     clipped its own text. 70n-30 is Android's cell formula: 40dp is one cell, 110dp two. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="110dp"
+    android:minHeight="110dp"
+    android:targetCellWidth="2"
+    android:targetCellHeight="2"
+    android:resizeMode="horizontal"
+    android:updatePeriodMillis="0"
+    android:previewImage="@drawable/widget_preview"
+    android:previewLayout="@layout/widget_quicklog"
+    android:description="@string/widget_quicklog_description"
+    android:initialLayout="@layout/widget_quicklog"
+    android:widgetCategory="home_screen" />

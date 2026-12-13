@@ -1,0 +1,42 @@
+# Architecture & Module Map (`android-native/`)
+
+## 1. Package & File Inventory
+
+All Kotlin source files live under `app/src/main/java/com/dashtan/nativeapp/` and are organized into five decoupled packages following Single Responsibility (SRP) and Dependency Inversion (SOLID):
+
+| Package / File | PWA Source Counterpart(s) | Responsibility |
+| :--- | :--- | :--- |
+| **`core/DateCore.kt`** | `src/date-core.js`, `src/format.js`, `src/locale-core.js`, `src/hijri.js` | Zero-allocation ASCII ISO date math (`isoTime`, `addISO`, `diff`, `forEachIsoInRange`), deterministic test clock (`setToday`, `todayISO`), canonical `isValidIsoDate` / `isValidIsoMonth` / `computeSeededHash32`, `JalaliCalendar` (`g2j`, `j2g`, `daysIn`), `HijriCalendar` (Umm al-Qura `g2h`, `h2g`, `daysIn`, `isAvailable`), and 7-locale `LocaleDigits` (`fa`, `ar`, `en`, `ur`, `ps`, `es`, `fr`, RTL arrow/swipe stepping). |
+| **`engine/CycleEngine.kt`** | `src/engine.js` (core `analyze`, `detectThermalShift`, `pbacDayScore`, `waliddFor`, `mergeDays`, `backtest`) | Pure, locale-free clinical cycle engine: bleed episode clustering, Sensiplan 3-over-6 BBT shift detection, Empirical Bayes luteal shrinkage, conformal prediction intervals, FIGO variability bands, skipped-cycle detection, $O(W)$ symptom window scanning, 5-axis `clinicalCoOccurrence`, LWW + tombstone `mergeDays`, and historical `backtest`. |
+| **`engine/DrspAndMrsEngine.kt`** | `src/engine.js` (DRSP/C-PASS, MRS, clinical notes, `sanitizeEntry`) | 24-item / 8-core-item C-PASS DRSP evaluation (`evaluateDrsp`), 11-item Menopause Rating Scale (`mrsScoreFor`), $O(W)$ window-stepped `vaginalSymptomNoteFor` and `painPatternNoteFor`, `pregnancyDangerSignFor`, `injectableLateFor`, `recentPregnancyEndFor`, `noPeriodNoteFor`, `postcoitalBleedNoteFor`, `offPeriodPainNoteFor`, `heavyFlowNoteFor`, `doctorVisitDue`, and strict `sanitizeEntry`. |
+| **`engine/ForecastAndProfile.kt`** | `src/forecast.js`, `src/calendarMonth.js`, `src/cycle-accuracy.js`, `src/cycleHeadline.js`, `src/profileControls.js` | `currentFertileWindow`, `estimatedFertileEnd` (`+3` mucus / `+2` LH offsets), `claimablePhase`, `phaseClaimBlocked`, `periodDateApplies`, `fertileDayKind` (with hoisted `FertileWindowRange` overload), 4-cycle `forecastWindows`, Saturday-first `jalaliMonthView`, leave-one-out `summarizeCycleAccuracy`, `nextPeriodHeadline`, and profile/fast-log control ranking (`rankLogControls`, `orderDayTabs`, `profileProposals`). |
+| **`engine/BreastCheckTwinAndImporters.kt`** | `src/breastCheck/breastCheck.js`, `src/daily-actions.js`, `src/digital-twin.js`, `src/importers.js`, `src/healthConnect.js`, `src/noteDismissals.js` | Cycle-anchored vs. monthly `breastCheckSchedule` & `sanitizeBreastChecks`, fail-closed `isActionWithheld` (`SAFETY_CLASSES`), `applyTwinDecoy`, `computeHabitWeights`, `pickHabitNudgeCandidate`, circular `computeHourAffinity`, `parseMyCalendar` importer, `mapHealthConnectRecordsToDays` (keeping earliest daily BBT), and cycle-scoped `withNoteDismissed`. |
+| **`engine/HeadlessJsEngineBridge.kt`** | `src/engine.js` (comparison helpers only) | `compareCoreClinicalOutputs`. It runs no JavaScript; real parity is `CycleEngineGoldenTest` / `CycleEngineRichGoldenTest` over the PWA-written fixtures. |
+| **`security/CoercionSafeStore.kt`** | `src/App.jsx` (decoy strip & nested preservation), `src/lib.js` | Coercion threat model: `needsProfileSetup(profile == null)`, `DECOY_PROFILE`, `applyDecoyStrip`, `preserveDecoyHiddenNested` (with the `pain == null` clear-means-clear exception), `wipeAll`, constant-time `verifyPin` (`PinVerifyOutcome`) & `withConfiguredPins`, and 600,000-iteration PBKDF2-HMAC-SHA256 key derivation (`derivePbkdf2KeyBytes`). |
+| **`security/VaultRepository.kt`** | `src/storage.js`, `src/backupProfile.js`, `src/deferredPanels.jsx` (AES-GCM) | `KeyValueStore<V>` abstraction with revision-stamped Primary + Mirror recovery (`wasWiped`, `recovered`), full-state `saveVaultState` / `loadVaultState`, AES-256-GCM encrypted backup export/import (`encryptBackup`, `decryptBackup`), and `applyBackupImport` (`replace` vs. `merge`). |
+| **`notifications/NotificationsAndWidgets.kt`** | `src/notifications.js`, `src/nativeNotifications.js`, `src/feed.js`, `src/narengi.js`, `src/androidWidget.js` | Pure notification evaluation (`evaluateAllNotifications` across all 12 triggers), `nativeIdFor` 31-bit hash, `NotificationGateway` interface (`InMemoryNotificationGateway`), `generateAlertItems`, 10-state Narengi state machine (`computeNarengiState`, `computeNarengiVariant`), and widget snapshot/queue guards (`buildAndSaveWidgetSnapshot`, `selectApplicablePendingLogs`). |
+| **`notifications/NativeAndroidCapabilities.kt`** | `android/app/src/main/java/com/dashtan/app/widget/*`, `PermissionsRationaleActivity.java` | Android OS integration: `NativeNotificationDispatcher` (3 `NotificationChannel`s + `.setPublicVersion()` lockscreen redaction + single-allocation `showNotification`/`dispatchNotification` + `cancelAllOnDecoyOrWipe`), `NativeVaultPersistence` (dual-file `SharedPreferences` primary/mirror bridge), `DashtanNotificationScheduler` & `DashtanNotificationReceiver` (offline `AlarmManager` + background `goAsync()` trigger evaluation), `NativeWidgetStore`, `QuickLogWidgetProvider`, `CycleWidgetProvider`, and `PermissionsRationaleActivity`. |
+| **`ui/MainActivity.kt` & `ui/ComposeScreens.kt`** | `src/App.jsx`, `src/tabs/*.jsx`, `src/components.jsx` | Jetpack Compose RTL dark-mode UI backed by `NativeVaultPersistence`, widget pending-log draining and snapshot sync, 4-substrate `wipeAll`, constant-time `PinUnlockScreen`, `EXTRA_OPEN_PRIVACY_POLICY` deep-link routing, Saturday-first Jalali calendar grid with hoisted `currentFertileWindow`, buffered `DaySheetContent` + 6-tab `DayEditorAccordion`, and multi-step `BackHandler`. |
+
+---
+
+## 2. Clean Code & SOLID Design Patterns
+
+1. **Single Canonical Primitives (DRY)**:
+   - ISO date/month validation (`DateCore.isValidIsoDate`, `DateCore.isValidIsoMonth`), zero-allocation `isoTime` ASCII parsing, bounded date-range iteration (`DateCore.forEachIsoInRange`), and 32-bit seeded hashing (`DateCore.computeSeededHash32`) live solely in `DateCore.kt`.
+   - Premenstrual window calculation (`CycleEngine.computePremenstrualWindow`) is shared between `CycleEngine.analyze` and `DrspAndMrsEngine` (`evaluateDrsp` and `vaginalSymptomNoteFor`).
+   - PBKDF2-HMAC-SHA256 key derivation (`CoercionSafeStore.derivePbkdf2KeyBytes`) is shared between PIN hashing (`verifyPin`, `withConfiguredPins`) and AES-256-GCM backup encryption.
+2. **Structured Request Dataclasses (0–2 Function Parameters)**:
+   - Multi-parameter operations expose 1-argument request/options data classes (`AnalyzeRequest`, `MergeDaysRequest`, `BacktestOptions`, `PremenstrualWindowRequest`, `BreastCheckScheduleRequest`, `NotificationEvaluationRequest`) so callers never have to pass long positional argument lists.
+3. **Dependency Inversion via Interfaces**:
+   - `VaultRepository` depends on `VaultRepository.KeyValueStore<V>` (defaulting to `InMemoryKeyValueStore<V>`), allowing deterministic corruption/recovery unit tests (`saveVaultState` / `loadVaultState`) without Android filesystem dependencies while `NativeVaultPersistence` bridges to Android `SharedPreferences`.
+   - Notification delivery depends on `NotificationsAndWidgets.NotificationGateway`, separating pure clinical/schedule evaluation from `NotificationManagerCompat`.
+
+---
+
+## 3. Runtime Efficiency & Recomposition Invariants
+
+1. **No JS runtime anywhere**: parity is golden vectors written by the real PWA (`../docs/PLATFORM_PARITY.md`).
+2. **$O(W)$ Window Lookups Instead of $O(E \times D)$ Full-Map Scans**: Cycle window evaluators in `DrspAndMrsEngine` (`evaluateDrsp`, `vaginalSymptomNoteFor`, `painPatternNoteFor`) and `CycleEngine` (`symptomPatterns`) step across each episode's date window with `DateCore.forEachIsoInRange` and query `days[iso]` in $O(1)$ rather than iterating over every entry in `days`.
+3. **Hoisted Calendar Fertile Window**: `CalendarScreen` computes `val fertileWindow = remember(analysis) { ForecastAndProfile.currentFertileWindow(analysis) }` once per month view and passes `fertileWindow` into `ForecastAndProfile.fertileDayKind(cellISO, fertileWindow)` for each day cell.
+4. **Day sheet saves every tap** (`ui/DaySheet.kt` → `saveDay`). Only BBT and the note buffer their text, flushed on Done, focus loss and dispose.

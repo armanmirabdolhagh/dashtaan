@@ -1,0 +1,386 @@
+{
+ "fa": [
+  {
+   "q": "تنبلی تخمدان",
+   "ranked": [
+    "pcos",
+    "myths",
+    "irregular-periods-spotting",
+    "bleeding-volume",
+    "contraception-side-effects",
+    "pregnancy-tests",
+    "conception",
+    "missed-pill"
+   ]
+  },
+  {
+   "q": "لکه بینی وسط سیکل",
+   "ranked": [
+    "irregular-periods-spotting",
+    "contraception-side-effects",
+    "first-time"
+   ]
+  },
+  {
+   "q": "بوی ماهی واژن",
+   "ranked": [
+    "vaginal-microbiome",
+    "menstrual-hygiene-materials",
+    "irregular-periods-spotting",
+    "underwear-hot-climate"
+   ]
+  },
+  {
+   "q": "کیست شکلاتی",
+   "ranked": [
+    "endometriosis",
+    "cycle-fundamentals",
+    "pelvic-pain",
+    "contraception-side-effects",
+    "myths"
+   ]
+  },
+  {
+   "q": "پی ام اس عصبی",
+   "ranked": [
+    "pms-pmdd-science",
+    "cycle-fundamentals"
+   ]
+  },
+  {
+   "q": "گر گرفتگی",
+   "ranked": [
+    "menopause",
+    "myths"
+   ]
+  },
+  {
+   "q": "پریود بعد زایمان",
+   "ranked": [
+    "pregnancy-bleeding-postpartum-cycle",
+    "cycle-fundamentals",
+    "endometriosis",
+    "menopause",
+    "pregnancy-tests",
+    "first-gynecologist-visit",
+    "first-time"
+   ]
+  },
+  {
+   "q": "بی بی چک",
+   "ranked": [
+    "pregnancy-tests",
+    "pregnancy-ended",
+    "conception",
+    "myths",
+    "missed-pill"
+   ]
+  },
+  {
+   "q": "بیبی چک کمرنگ",
+   "ranked": [
+    "pregnancy-tests",
+    "conception"
+   ]
+  },
+  {
+   "q": "حاله کمرنگ",
+   "ranked": [
+    "pregnancy-tests",
+    "first-time",
+    "conception",
+    "postpartum-recovery"
+   ]
+  },
+  {
+   "q": "احتمال بارداری با پیشاب",
+   "ranked": [
+    "pregnancy-tests"
+   ]
+  },
+  {
+   "q": "پیشگیری طبیعی",
+   "ranked": [
+    "pregnancy-tests"
+   ]
+  },
+  {
+   "q": "پریودم عقب افتاده",
+   "ranked": [
+    "pregnancy-tests",
+    "irregular-periods-spotting"
+   ]
+  },
+  {
+   "q": "قرص ال دی فراموش",
+   "ranked": [
+    "missed-pill",
+    "myths",
+    "contraception",
+    "menopause",
+    "irregular-periods-spotting"
+   ]
+  },
+  {
+   "q": "ال دی یادم رفت",
+   "ranked": [
+    "missed-pill",
+    "contraception",
+    "myths",
+    "menopause",
+    "irregular-periods-spotting"
+   ]
+  },
+  {
+   "q": "مینی پیل",
+   "ranked": [
+    "missed-pill"
+   ]
+  },
+  {
+   "q": "لکه قهوه ای قبل پریود",
+   "ranked": [
+    "irregular-periods-spotting",
+    "pregnancy-bleeding-postpartum-cycle",
+    "puberty-menarche",
+    "cycle-fundamentals",
+    "menopause"
+   ]
+  },
+  {
+   "q": "بقایای سقط",
+   "ranked": [
+    "pregnancy-ended"
+   ]
+  },
+  {
+   "q": "کیت تخمک گذاری",
+   "ranked": [
+    "conception",
+    "contraception-mechanism",
+    "cycle-exercise",
+    "cycle-sex-comfort",
+    "pcos",
+    "cycle-fundamentals",
+    "libido",
+    "bleeding-volume",
+    "pregnancy-bleeding-postpartum-cycle",
+    "contraception"
+   ]
+  },
+  {
+   "q": "تست ال اچ کی بزنم",
+   "ranked": [
+    "conception"
+   ]
+  },
+  {
+   "q": "یائسگی زودرس",
+   "ranked": [
+    "menopause",
+    "irregular-periods-spotting"
+   ]
+  },
+  {
+   "q": "واژینیسموس درمان",
+   "ranked": [
+    "pelvic-pain",
+    "first-time"
+   ]
+  },
+  {
+   "q": "واژینیسموس زایمان",
+   "ranked": [
+    "pelvic-pain",
+    "first-time"
+   ]
+  },
+  {
+   "q": "زعفران پریود",
+   "ranked": [
+    "myths"
+   ]
+  },
+  {
+   "q": "دمنوش پونه برای پریود",
+   "ranked": [
+    "myths"
+   ]
+  },
+  {
+   "q": "معاینه بکارت",
+   "ranked": [
+    "first-time"
+   ]
+  },
+  {
+   "q": "تست بکارت پزشکی قانونی",
+   "ranked": [
+    "first-time"
+   ]
+  },
+  {
+   "q": "تنبلی تخمدان توروخدا بیاین چیکار",
+   "ranked": [
+    "pcos",
+    "myths",
+    "irregular-periods-spotting",
+    "bleeding-volume",
+    "contraception-side-effects",
+    "pregnancy-tests",
+    "conception",
+    "missed-pill"
+   ]
+  },
+  {
+   "q": "توروخدا بیاین",
+   "ranked": []
+  },
+  {
+   "q": "یه",
+   "ranked": null
+  },
+  {
+   "q": "لکه‌بینی قهوه‌ای",
+   "ranked": [
+    "irregular-periods-spotting",
+    "menopause",
+    "cycle-fundamentals",
+    "pregnancy-bleeding-postpartum-cycle",
+    "puberty-menarche"
+   ]
+  },
+  {
+   "q": "چرخهٔ پريود",
+   "ranked": [
+    "cycle-fundamentals",
+    "cycle-exercise",
+    "myths",
+    "partner-period-care",
+    "irregular-periods-spotting",
+    "pregnancy-bleeding-postpartum-cycle",
+    "endometriosis",
+    "pms-pmdd-science",
+    "cycle-sex-comfort",
+    "menopause"
+   ]
+  },
+  {
+   "q": "ال دی",
+   "ranked": [
+    "missed-pill",
+    "contraception-mechanism",
+    "myths",
+    "contraception-side-effects",
+    "contraception",
+    "menopause",
+    "irregular-periods-spotting"
+   ]
+  },
+  {
+   "q": "ترشح پنیری",
+   "ranked": [
+    "pregnancy-bleeding-postpartum-cycle",
+    "toy-safety",
+    "safety",
+    "vaginal-microbiome",
+    "underwear-hot-climate",
+    "first-time",
+    "pelvic-pain"
+   ]
+  }
+ ],
+ "en": [
+  {
+   "q": "missed pill",
+   "ranked": [
+    "missed-pill",
+    "pregnancy-tests",
+    "menopause",
+    "irregular-periods-spotting"
+   ]
+  },
+  {
+   "q": "pregnancy test faint line",
+   "ranked": [
+    "pregnancy-tests",
+    "conception"
+   ]
+  },
+  {
+   "q": "PCOS",
+   "ranked": [
+    "pcos",
+    "myths",
+    "bleeding-volume",
+    "irregular-periods-spotting",
+    "conception",
+    "contraception-side-effects",
+    "pregnancy-tests"
+   ]
+  },
+  {
+   "q": "vaginismus",
+   "ranked": [
+    "pelvic-pain",
+    "first-time"
+   ]
+  },
+  {
+   "q": "brown spotting",
+   "ranked": [
+    "irregular-periods-spotting",
+    "cycle-fundamentals",
+    "pregnancy-bleeding-postpartum-cycle"
+   ]
+  },
+  {
+   "q": "retained tissue",
+   "ranked": [
+    "pregnancy-ended"
+   ]
+  },
+  {
+   "q": "ovulation kit",
+   "ranked": [
+    "conception"
+   ]
+  },
+  {
+   "q": "early menopause",
+   "ranked": [
+    "menopause",
+    "irregular-periods-spotting",
+    "orgasm"
+   ]
+  },
+  {
+   "q": "virginity test",
+   "ranked": [
+    "first-time"
+   ]
+  },
+  {
+   "q": "pennyroyal",
+   "ranked": [
+    "myths"
+   ]
+  },
+  {
+   "q": "ab",
+   "ranked": null
+  },
+  {
+   "q": "Hot flashes",
+   "ranked": [
+    "underwear-hot-climate",
+    "menopause",
+    "myths",
+    "underwear-buying-guide",
+    "partner-period-care",
+    "boundaries-neuroscience",
+    "freeze-grounding"
+   ]
+  }
+ ]
+}

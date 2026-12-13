@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What the launcher reads in this phone language. Rules and review state: values/strings.xml. -->
+    <string name="widget_neutral_title">دشتان</string>
+    <string name="launcher_disguised_label">ملاحظات</string>
+    <string name="widget_log_neutral">تسجيل اليوم</string>
+    <string name="widget_quicklog_description">زر تسجيل فقط — لا تظهر أي معلومات عن الدورة على الشاشة الرئيسية.</string>
+    <string name="widget_mascot_description">شخصية دشتان وزر تسجيل. تتغيّر بحسب وقت اليوم فقط ولا تعرض أي معلومات عن الدورة.</string>
+    <string name="widget_cycle_description">يوم الدورة وزر تسجيل. يجب تفعيل عرض تفاصيل الدورة من داخل التطبيق أولًا.</string>
+</resources>

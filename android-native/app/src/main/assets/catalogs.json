@@ -1,0 +1,2308 @@
+{
+ "symptoms": {
+  "all": [
+   {
+    "id": "cramps",
+    "labelKey": "symptom.label.cramps"
+   },
+   {
+    "id": "stomach",
+    "labelKey": "symptom.label.stomach"
+   },
+   {
+    "id": "pelvic_heavy",
+    "labelKey": "symptom.label.pelvic_heavy"
+   },
+   {
+    "id": "bloating",
+    "labelKey": "symptom.label.bloating"
+   },
+   {
+    "id": "digestive",
+    "labelKey": "symptom.label.digestive"
+   },
+   {
+    "id": "nausea",
+    "labelKey": "symptom.label.nausea"
+   },
+   {
+    "id": "backache",
+    "labelKey": "symptom.label.backache"
+   },
+   {
+    "id": "headache",
+    "labelKey": "symptom.label.headache"
+   },
+   {
+    "id": "dizziness",
+    "labelKey": "symptom.label.dizziness"
+   },
+   {
+    "id": "breast_tender",
+    "labelKey": "symptom.label.breast_tender"
+   },
+   {
+    "id": "fatigue",
+    "labelKey": "symptom.label.fatigue"
+   },
+   {
+    "id": "leg_weakness",
+    "labelKey": "symptom.label.leg_weakness"
+   },
+   {
+    "id": "insomnia",
+    "labelKey": "symptom.label.insomnia"
+   },
+   {
+    "id": "acne",
+    "labelKey": "symptom.label.acne"
+   },
+   {
+    "id": "food_craving",
+    "labelKey": "symptom.label.food_craving"
+   },
+   {
+    "id": "mood_swings",
+    "labelKey": "symptom.label.mood_swings"
+   },
+   {
+    "id": "irritability",
+    "labelKey": "symptom.label.irritability"
+   },
+   {
+    "id": "anxiety",
+    "labelKey": "symptom.label.anxiety"
+   },
+   {
+    "id": "depression",
+    "labelKey": "symptom.label.depression"
+   },
+   {
+    "id": "brainfog",
+    "labelKey": "symptom.label.brainfog"
+   },
+   {
+    "id": "ovulation_pain",
+    "labelKey": "symptom.label.ovulation_pain"
+   },
+   {
+    "id": "hot_flash",
+    "labelKey": "symptom.label.hot_flash"
+   },
+   {
+    "id": "vaginal_burning",
+    "labelKey": "symptom.label.vaginal_burning"
+   },
+   {
+    "id": "vaginal_itching",
+    "labelKey": "symptom.label.vaginal_itching"
+   },
+   {
+    "id": "vaginal_dryness",
+    "labelKey": "symptom.label.vaginal_dryness"
+   },
+   {
+    "id": "dyspareunia",
+    "labelKey": "symptom.label.dyspareunia"
+   },
+   {
+    "id": "exertion_leakage",
+    "labelKey": "symptom.label.exertion_leakage"
+   },
+   {
+    "id": "urge_leakage",
+    "labelKey": "symptom.label.urge_leakage"
+   },
+   {
+    "id": "pelvic_bulge",
+    "labelKey": "symptom.label.pelvic_bulge"
+   }
+  ],
+  "period": [
+   {
+    "id": "cramps",
+    "labelKey": "symptom.label.cramps"
+   },
+   {
+    "id": "bloating",
+    "labelKey": "symptom.label.bloating"
+   },
+   {
+    "id": "fatigue",
+    "labelKey": "symptom.label.fatigue"
+   },
+   {
+    "id": "headache",
+    "labelKey": "symptom.label.headache"
+   },
+   {
+    "id": "backache",
+    "labelKey": "symptom.label.backache"
+   },
+   {
+    "id": "nausea",
+    "labelKey": "symptom.label.nausea"
+   },
+   {
+    "id": "breast_tender",
+    "labelKey": "symptom.label.breast_tender"
+   },
+   {
+    "id": "dyschezia",
+    "labelKey": "symptom.label.dyschezia"
+   },
+   {
+    "id": "dysuria",
+    "labelKey": "symptom.label.dysuria"
+   }
+  ],
+  "pms": [
+   {
+    "id": "mood_swings",
+    "labelKey": "symptom.label.mood_swings"
+   },
+   {
+    "id": "irritability",
+    "labelKey": "symptom.label.irritability"
+   },
+   {
+    "id": "anxiety",
+    "labelKey": "symptom.label.anxiety"
+   },
+   {
+    "id": "depression",
+    "labelKey": "symptom.label.depression"
+   },
+   {
+    "id": "bloating",
+    "labelKey": "symptom.label.bloating"
+   },
+   {
+    "id": "breast_tender",
+    "labelKey": "symptom.label.breast_tender"
+   },
+   {
+    "id": "food_craving",
+    "labelKey": "symptom.label.food_craving"
+   },
+   {
+    "id": "insomnia",
+    "labelKey": "symptom.label.insomnia"
+   },
+   {
+    "id": "fatigue",
+    "labelKey": "symptom.label.fatigue"
+   },
+   {
+    "id": "acne",
+    "labelKey": "symptom.label.acne"
+   }
+  ],
+  "postPeriod": [
+   {
+    "id": "pp_cramps",
+    "labelKey": "symptom.label.pp_cramps"
+   },
+   {
+    "id": "pp_stomach",
+    "labelKey": "symptom.label.pp_stomach"
+   },
+   {
+    "id": "pp_pelvic_heavy",
+    "labelKey": "symptom.label.pp_pelvic_heavy"
+   },
+   {
+    "id": "pp_bloating",
+    "labelKey": "symptom.label.pp_bloating"
+   },
+   {
+    "id": "pp_digestive",
+    "labelKey": "symptom.label.pp_digestive"
+   },
+   {
+    "id": "pp_fatigue",
+    "labelKey": "symptom.label.pp_fatigue"
+   },
+   {
+    "id": "pp_headache",
+    "labelKey": "symptom.label.pp_headache"
+   },
+   {
+    "id": "pp_backache",
+    "labelKey": "symptom.label.pp_backache"
+   },
+   {
+    "id": "pp_breast_tender",
+    "labelKey": "symptom.label.pp_breast_tender"
+   },
+   {
+    "id": "pp_dizziness",
+    "labelKey": "symptom.label.pp_dizziness"
+   },
+   {
+    "id": "pp_brainfog",
+    "labelKey": "symptom.label.pp_brainfog"
+   },
+   {
+    "id": "pp_mood",
+    "labelKey": "symptom.label.pp_mood"
+   }
+  ],
+  "sheetGroups": [
+   [
+    "fatigue",
+    "mood_swings",
+    "depression",
+    "irritability",
+    "food_craving",
+    "insomnia",
+    "anxiety",
+    "brainfog",
+    "hot_flash"
+   ],
+   [
+    "acne",
+    "breast_tender",
+    "nausea",
+    "headache",
+    "pelvic_heavy",
+    "stomach",
+    "dizziness",
+    "leg_weakness",
+    "backache",
+    "bloating",
+    "digestive",
+    "ovulation_pain",
+    "cramps"
+   ],
+   [
+    "exertion_leakage",
+    "dyspareunia",
+    "vaginal_burning",
+    "vaginal_itching",
+    "vaginal_dryness",
+    "urge_leakage",
+    "pelvic_bulge"
+   ]
+  ],
+  "defaultEnabled": [
+   "cramps",
+   "bloating",
+   "fatigue",
+   "headache",
+   "backache",
+   "mood_swings",
+   "irritability",
+   "anxiety",
+   "breast_tender",
+   "ovulation_pain"
+  ],
+  "vaginalIds": [
+   "vaginal_burning",
+   "vaginal_itching",
+   "vaginal_dryness"
+  ],
+  "drspIdToN": {
+   "anxiety": 4,
+   "mood_swings": 5,
+   "irritability": 7,
+   "brainfog": 10,
+   "fatigue": 11,
+   "food_craving": 13,
+   "insomnia": 15,
+   "breast_tender": 18,
+   "bloating": 19,
+   "headache": 20
+  },
+  "canon": {
+   "pp_cramps": "cramps",
+   "pp_stomach": "stomach",
+   "pp_pelvic_heavy": "pelvic_heavy",
+   "pp_bloating": "bloating",
+   "pp_digestive": "digestive",
+   "pp_fatigue": "fatigue",
+   "pp_headache": "headache",
+   "pp_backache": "backache",
+   "pp_breast_tender": "breast_tender",
+   "pp_dizziness": "dizziness",
+   "pp_brainfog": "brainfog",
+   "pp_mood": "mood_swings"
+  }
+ },
+ "energyLevels": [
+  {
+   "v": 1,
+   "labelKey": "energy.level.1"
+  },
+  {
+   "v": 2,
+   "labelKey": "energy.level.2"
+  },
+  {
+   "v": 3,
+   "labelKey": "energy.level.3"
+  },
+  {
+   "v": 4,
+   "labelKey": "energy.level.4"
+  },
+  {
+   "v": 5,
+   "labelKey": "energy.level.5"
+  }
+ ],
+ "mucusTypes": [
+  {
+   "id": "dry",
+   "labelKey": "mucus.type.dry",
+   "descKey": "mucus.desc.dry"
+  },
+  {
+   "id": "moist",
+   "labelKey": "mucus.type.moist",
+   "descKey": "mucus.desc.moist"
+  },
+  {
+   "id": "sticky",
+   "labelKey": "mucus.type.sticky",
+   "descKey": "mucus.desc.sticky"
+  },
+  {
+   "id": "creamy",
+   "labelKey": "mucus.type.creamy",
+   "descKey": "mucus.desc.creamy"
+  },
+  {
+   "id": "eggwhite",
+   "labelKey": "mucus.type.eggwhite",
+   "descKey": "mucus.desc.eggwhite"
+  }
+ ],
+ "flowLevels": [
+  {
+   "v": "spotting",
+   "level": 1,
+   "labelKey": "flow.label.spotting"
+  },
+  {
+   "v": "light",
+   "level": 2,
+   "labelKey": "flow.label.light"
+  },
+  {
+   "v": "medium",
+   "level": 3,
+   "labelKey": "flow.label.medium"
+  },
+  {
+   "v": "heavy",
+   "level": 4,
+   "labelKey": "flow.label.heavy"
+  }
+ ],
+ "lhResults": [
+  {
+   "v": "negative",
+   "labelKey": "lhPicker.result.negative"
+  },
+  {
+   "v": "positive",
+   "labelKey": "lhPicker.result.positive"
+  },
+  {
+   "v": "peak",
+   "labelKey": "lhPicker.result.peak"
+  }
+ ],
+ "disturbances": [
+  {
+   "id": "illness",
+   "labelKey": "disturbance.label.illness"
+  },
+  {
+   "id": "poor_sleep",
+   "labelKey": "disturbance.label.poor_sleep"
+  },
+  {
+   "id": "stress",
+   "labelKey": "disturbance.label.stress"
+  },
+  {
+   "id": "late_wake",
+   "labelKey": "disturbance.label.late_wake"
+  },
+  {
+   "id": "travel",
+   "labelKey": "disturbance.label.travel"
+  },
+  {
+   "id": "alcohol",
+   "labelKey": "disturbance.label.alcohol"
+  },
+  {
+   "id": "fasting",
+   "labelKey": "disturbance.label.fasting"
+  }
+ ],
+ "discharge": {
+  "consistency": [
+   {
+    "id": "thick_curd_white",
+    "labelKey": "discharge.consistency.thick_curd_white"
+   },
+   {
+    "id": "thin_gray",
+    "labelKey": "discharge.consistency.thin_gray"
+   },
+   {
+    "id": "frothy_yellow_green",
+    "labelKey": "discharge.consistency.frothy_yellow_green"
+   },
+   {
+    "id": "normal",
+    "labelKey": "discharge.consistency.normal"
+   }
+  ],
+  "odor": [
+   {
+    "id": "fishy",
+    "labelKey": "discharge.odor.fishy"
+   },
+   {
+    "id": "yeasty_sweet",
+    "labelKey": "discharge.odor.yeasty_sweet"
+   },
+   {
+    "id": "none",
+    "labelKey": "discharge.odor.none"
+   }
+  ]
+ },
+ "dayRows": [
+  {
+   "id": "clinical",
+   "labelKey": "dayTab.label.clinical"
+  },
+  {
+   "id": "bleed",
+   "labelKey": "dayTab.label.bleed"
+  },
+  {
+   "id": "discharge",
+   "labelKey": "dayTab.label.discharge"
+  },
+  {
+   "id": "energy",
+   "labelKey": "dayTab.label.energy"
+  },
+  {
+   "id": "symptoms",
+   "labelKey": "dayTab.label.symptoms"
+  },
+  {
+   "id": "sex",
+   "labelKey": "dayTab.label.sex"
+  }
+ ],
+ "contraceptionMethods": [
+  {
+   "id": "shortActing",
+   "labelKey": "contraception.method.shortActing"
+  },
+  {
+   "id": "larc",
+   "labelKey": "contraception.method.larc"
+  },
+  {
+   "id": "injectable",
+   "labelKey": "contraception.method.injectable"
+  },
+  {
+   "id": "copperIud",
+   "labelKey": "contraception.method.copperIud"
+  }
+ ],
+ "emergencyContraceptionTypes": [
+  {
+   "id": "lng",
+   "labelKey": "dayEditor.ec.type.lng",
+   "subKey": "dayEditor.ec.dose.lng"
+  },
+  {
+   "id": "upa",
+   "labelKey": "dayEditor.ec.type.upa",
+   "subKey": "dayEditor.ec.dose.upa"
+  }
+ ],
+ "lifeStages": [
+  {
+   "id": "menarche",
+   "labelKey": "lifeStageOption.menarche.label",
+   "subKey": "lifeStageOption.menarche.sub"
+  },
+  {
+   "id": "pregnant",
+   "labelKey": "lifeStageOption.pregnant.label",
+   "subKey": "lifeStageOption.pregnant.sub"
+  },
+  {
+   "id": "postpartum",
+   "labelKey": "lifeStageOption.postpartum.label",
+   "subKey": "lifeStageOption.postpartum.sub"
+  },
+  {
+   "id": "perimenopause",
+   "labelKey": "lifeStageOption.perimenopause.label",
+   "subKey": "lifeStageOption.perimenopause.sub"
+  },
+  {
+   "id": "reproductive",
+   "labelKey": "lifeStageOption.reproductive.label"
+  },
+  {
+   "id": "undisclosed",
+   "labelKey": "lifeStageOption.undisclosed.label",
+   "subKey": "lifeStageOption.undisclosed.sub"
+  }
+ ],
+ "drspItems": [
+  {
+   "n": 1,
+   "screen": 1,
+   "order": 1,
+   "labelKey": "drspItem.n1.label",
+   "promptKey": "drspItem.n1.prompt",
+   "core": true,
+   "domain": "depression",
+   "scored": true
+  },
+  {
+   "n": 4,
+   "screen": 1,
+   "order": 2,
+   "labelKey": "drspItem.n4.label",
+   "promptKey": "drspItem.n4.prompt",
+   "core": true,
+   "domain": "anxiety",
+   "scored": true
+  },
+  {
+   "n": 5,
+   "screen": 1,
+   "order": 3,
+   "labelKey": "drspItem.n5.label",
+   "promptKey": "drspItem.n5.prompt",
+   "core": true,
+   "domain": "mood_lability",
+   "scored": true
+  },
+  {
+   "n": 7,
+   "screen": 1,
+   "order": 4,
+   "labelKey": "drspItem.n7.label",
+   "promptKey": "drspItem.n7.prompt",
+   "core": true,
+   "domain": "anger",
+   "scored": true
+  },
+  {
+   "n": 8,
+   "screen": 2,
+   "order": 5,
+   "labelKey": "drspItem.n8.label",
+   "promptKey": "drspItem.n8.prompt",
+   "core": true,
+   "domain": "anger",
+   "scored": true
+  },
+  {
+   "n": 2,
+   "screen": 2,
+   "order": 6,
+   "labelKey": "drspItem.n2.label",
+   "promptKey": "drspItem.n2.prompt",
+   "core": true,
+   "domain": "depression",
+   "scored": true
+  },
+  {
+   "n": 3,
+   "screen": 2,
+   "order": 7,
+   "labelKey": "drspItem.n3.label",
+   "promptKey": "drspItem.n3.prompt",
+   "core": true,
+   "domain": "depression",
+   "scored": true
+  },
+  {
+   "n": 6,
+   "screen": 2,
+   "order": 8,
+   "labelKey": "drspItem.n6.label",
+   "promptKey": "drspItem.n6.prompt",
+   "core": true,
+   "domain": "mood_lability",
+   "scored": true
+  },
+  {
+   "n": 9,
+   "screen": 2,
+   "order": 9,
+   "labelKey": "drspItem.n9.label",
+   "promptKey": "drspItem.n9.prompt",
+   "core": false,
+   "domain": "interest",
+   "scored": true
+  },
+  {
+   "n": 10,
+   "screen": 2,
+   "order": 10,
+   "labelKey": "drspItem.n10.label",
+   "promptKey": "drspItem.n10.prompt",
+   "core": false,
+   "domain": "concentration",
+   "scored": true
+  },
+  {
+   "n": 16,
+   "screen": 2,
+   "order": 11,
+   "labelKey": "drspItem.n16.label",
+   "promptKey": "drspItem.n16.prompt",
+   "core": false,
+   "domain": "overwhelm",
+   "scored": true
+  },
+  {
+   "n": 17,
+   "screen": 2,
+   "order": 12,
+   "labelKey": "drspItem.n17.label",
+   "promptKey": "drspItem.n17.prompt",
+   "core": false,
+   "domain": "overwhelm",
+   "scored": true
+  },
+  {
+   "n": 11,
+   "screen": 3,
+   "order": 13,
+   "labelKey": "drspItem.n11.label",
+   "promptKey": "drspItem.n11.prompt",
+   "core": false,
+   "domain": "lethargy",
+   "scored": true
+  },
+  {
+   "n": 13,
+   "screen": 3,
+   "order": 14,
+   "labelKey": "drspItem.n13.label",
+   "promptKey": "drspItem.n13.prompt",
+   "core": false,
+   "domain": "appetite",
+   "scored": true
+  },
+  {
+   "n": 12,
+   "screen": 3,
+   "order": 15,
+   "labelKey": "drspItem.n12.label",
+   "promptKey": "drspItem.n12.prompt",
+   "core": false,
+   "domain": "appetite",
+   "scored": true
+  },
+  {
+   "n": 15,
+   "screen": 3,
+   "order": 16,
+   "labelKey": "drspItem.n15.label",
+   "promptKey": "drspItem.n15.prompt",
+   "core": false,
+   "domain": "sleep",
+   "scored": true
+  },
+  {
+   "n": 14,
+   "screen": 3,
+   "order": 17,
+   "labelKey": "drspItem.n14.label",
+   "promptKey": "drspItem.n14.prompt",
+   "core": false,
+   "domain": "sleep",
+   "scored": true
+  },
+  {
+   "n": 18,
+   "screen": 4,
+   "order": 18,
+   "labelKey": "drspItem.n18.label",
+   "promptKey": "drspItem.n18.prompt",
+   "core": false,
+   "domain": "physical",
+   "scored": true
+  },
+  {
+   "n": 19,
+   "screen": 4,
+   "order": 19,
+   "labelKey": "drspItem.n19.label",
+   "promptKey": "drspItem.n19.prompt",
+   "core": false,
+   "domain": "physical",
+   "scored": true
+  },
+  {
+   "n": 21,
+   "screen": 4,
+   "order": 20,
+   "labelKey": "drspItem.n21.label",
+   "promptKey": "drspItem.n21.prompt",
+   "core": false,
+   "domain": "physical",
+   "scored": true
+  },
+  {
+   "n": 20,
+   "screen": 4,
+   "order": 21,
+   "labelKey": "drspItem.n20.label",
+   "promptKey": "drspItem.n20.prompt",
+   "core": false,
+   "domain": null,
+   "scored": false
+  },
+  {
+   "n": 22,
+   "screen": 5,
+   "order": 22,
+   "labelKey": "drspItem.n22.label",
+   "promptKey": "drspItem.n22.prompt",
+   "core": false,
+   "domain": null,
+   "scored": false
+  },
+  {
+   "n": 23,
+   "screen": 5,
+   "order": 23,
+   "labelKey": "drspItem.n23.label",
+   "promptKey": "drspItem.n23.prompt",
+   "core": false,
+   "domain": null,
+   "scored": false
+  },
+  {
+   "n": 24,
+   "screen": 5,
+   "order": 24,
+   "labelKey": "drspItem.n24.label",
+   "promptKey": "drspItem.n24.prompt",
+   "core": false,
+   "domain": null,
+   "scored": false
+  }
+ ],
+ "drspDomainOrder": [
+  "depression",
+  "anxiety",
+  "mood_lability",
+  "anger",
+  "overwhelm",
+  "interest",
+  "concentration",
+  "lethargy",
+  "appetite",
+  "sleep",
+  "physical"
+ ],
+ "drspSourceOrder": [
+  1,
+  4,
+  5,
+  7,
+  8,
+  2,
+  3,
+  6,
+  16,
+  17,
+  9,
+  10,
+  11,
+  13,
+  12,
+  15,
+  14,
+  18,
+  19,
+  21,
+  20,
+  22,
+  23,
+  24
+ ],
+ "drspDomainLabelKeys": {
+  "depression": "drspDomain.label.depression",
+  "anxiety": "drspDomain.label.anxiety",
+  "mood_lability": "drspDomain.label.mood_lability",
+  "anger": "drspDomain.label.anger",
+  "interest": "drspDomain.label.interest",
+  "concentration": "drspDomain.label.concentration",
+  "lethargy": "drspDomain.label.lethargy",
+  "appetite": "drspDomain.label.appetite",
+  "sleep": "drspDomain.label.sleep",
+  "overwhelm": "drspDomain.label.overwhelm",
+  "physical": "drspDomain.label.physical"
+ },
+ "drspScale": [
+  {
+   "v": 1,
+   "labelKey": "drspScale.v1.label",
+   "glossKey": "drspScale.v1.gloss"
+  },
+  {
+   "v": 2,
+   "labelKey": "drspScale.v2.label",
+   "glossKey": "drspScale.v2.gloss"
+  },
+  {
+   "v": 3,
+   "labelKey": "drspScale.v3.label",
+   "glossKey": "drspScale.v3.gloss"
+  },
+  {
+   "v": 4,
+   "labelKey": "drspScale.v4.label",
+   "glossKey": "drspScale.v4.gloss"
+  },
+  {
+   "v": 5,
+   "labelKey": "drspScale.v5.label",
+   "glossKey": "drspScale.v5.gloss"
+  },
+  {
+   "v": 6,
+   "labelKey": "drspScale.v6.label",
+   "glossKey": "drspScale.v6.gloss"
+  }
+ ],
+ "intents": [
+  {
+   "id": "literacy",
+   "labelKey": "intentOption.literacy.label",
+   "subKey": "intentOption.literacy.sub"
+  },
+  {
+   "id": "symptoms",
+   "labelKey": "intentOption.symptoms.label",
+   "subKey": "intentOption.symptoms.sub"
+  },
+  {
+   "id": "avoid",
+   "labelKey": "intentOption.avoid.label",
+   "subKey": "intentOption.avoid.sub"
+  },
+  {
+   "id": "conceive",
+   "labelKey": "intentOption.conceive.label",
+   "subKey": "intentOption.conceive.sub"
+  },
+  {
+   "id": "bleeding",
+   "labelKey": "intentOption.bleeding.label",
+   "subKey": "intentOption.bleeding.sub"
+  },
+  {
+   "id": "patterns",
+   "labelKey": "intentOption.patterns.label",
+   "subKey": "intentOption.patterns.sub"
+  },
+  {
+   "id": "clinical",
+   "labelKey": "intentOption.clinical.label",
+   "subKey": "intentOption.clinical.sub"
+  },
+  {
+   "id": "undecided",
+   "labelKey": "intentOption.undecided.label",
+   "subKey": "intentOption.undecided.sub"
+  }
+ ],
+ "actionTitleKeys": {
+  "metabolic_protein_fiber_first": "twin.action.metabolic_pff.title",
+  "biomechanic_joint_stability": "twin.action.biomechanic_laxity.title",
+  "biomechanic_hypertrophy_push": "twin.action.biomechanic_strength.title",
+  "sleep_room_cooling": "twin.action.sleep_cooling.title",
+  "sleep_heat_dump_shower": "twin.action.sleep_shower.title",
+  "bone_axial_session": "twin.action.bone_axial.title",
+  "cultural_cramp_tea": "twin.action.cultural_cramp.title",
+  "cultural_iron_meal": "twin.action.cultural_iron.title",
+  "cultural_energy_snack": "twin.action.cultural_snack.title",
+  "cultural_relax_tea": "twin.action.cultural_relax.title",
+  "pelvic_kegel_endurance": "twin.action.pelvic_endurance.title",
+  "pelvic_diaphragmatic_breathing": "twin.action.pelvic_relax.title",
+  "creatine_boost": "twin.action.creatine.title",
+  "urolithin_a": "twin.action.urolithin.title",
+  "walk_20min": "twin.action.walk20.title",
+  "zone2_cardio": "twin.action.zone2.title",
+  "hiit_training": "twin.action.hiit.title",
+  "heavy_resistance": "twin.action.heavy_resistance.title",
+  "grip_strength": "twin.action.grip_strength.title",
+  "cramp_heat_breath_routine": "twin.action.crampHeatBreath.title",
+  "posture_shoulder_roll": "twin.action.shoulderRoll.title",
+  "bedtime_shift_nudge": "twin.action.bedtimeShift.title",
+  "pelvic_floor_quick_tap": "twin.action.pelvicQuickTap.title",
+  "gentle_stretch": "twin.action.stretch.title",
+  "protein_prioritization": "twin.action.protein.title",
+  "complex_carbs": "twin.action.carbs.title",
+  "iron_rich_meal": "twin.action.iron.title",
+  "magnesium_boost": "twin.action.magnesium.title",
+  "omega3_focus": "twin.action.omega3.title",
+  "fiber_start": "twin.action.fiber.title",
+  "anti_inflammatory": "twin.action.anti_inflammatory.title",
+  "vit_c_pairing": "twin.action.vitaminC.title",
+  "calcium_source": "twin.action.calcium.title",
+  "wind_down_routine": "twin.action.windDown.title",
+  "screen_reduction": "twin.action.screenReduce.title",
+  "sleep_timing": "twin.action.sleepTiming.title",
+  "power_nap": "twin.action.powerNap.title",
+  "sleep_environment": "twin.action.sleepEnvironment.title",
+  "deep_breathing": "twin.action.breathing.title",
+  "gratitude_journal": "twin.action.journaling.title",
+  "nature_time": "twin.action.nature.title",
+  "social_connection": "twin.action.socialConnect.title",
+  "digital_detox": "twin.action.digitalDetox.title",
+  "morning_water": "twin.action.hydrationGoal.title",
+  "herbal_tea": "twin.action.herbalTea.title",
+  "electrolytes": "twin.action.electrolytes.title",
+  "hydration_track": "twin.action.waterTrack.title"
+ },
+ "dailyActions": [
+  {
+   "id": "metabolic_protein_fiber_first",
+   "safety": "everyday",
+   "category": "nutrition",
+   "phases": [
+    "luteal",
+    "lateLuteal"
+   ],
+   "energyMin": 1,
+   "priority": 7,
+   "targetSymptoms": [
+    "cravings",
+    "brain_fog",
+    "fatigue"
+   ],
+   "avoidWhenSymptoms": [],
+   "graceCompatible": true,
+   "pool": "core",
+   "overlap": null,
+   "titleKey": "twin.action.metabolic_pff.title",
+   "descKey": "twin.action.metabolic_pff.desc"
+  },
+  {
+   "id": "biomechanic_joint_stability",
+   "safety": "everyday",
+   "category": "movement",
+   "phases": [
+    "follicular",
+    "ovulation"
+   ],
+   "energyMin": 2,
+   "priority": 7,
+   "targetSymptoms": [],
+   "avoidWhenSymptoms": [],
+   "graceCompatible": true,
+   "pool": "core",
+   "overlap": null,
+   "titleKey": "twin.action.biomechanic_laxity.title",
+   "descKey": "twin.action.biomechanic_laxity.desc"
+  },
+  {
+   "id": "biomechanic_hypertrophy_push",
+   "safety": "exertion",
+   "category": "movement",
+   "phases": [],
+   "energyMin": 3,
+   "priority": 6,
+   "targetSymptoms": [],
+   "avoidWhenSymptoms": [],
+   "graceCompatible": false,
+   "pool": "core",
+   "overlap": "strengthSession",
+   "titleKey": "twin.action.biomechanic_strength.title",
+   "descKey": "twin.action.biomechanic_strength.desc"
+  },
+  {
+   "id": "sleep_room_cooling",
+   "safety": "everyday",
+   "category": "sleep",
+   "phases": [
+    "luteal",
+    "lateLuteal"
+   ],
+   "energyMin": 1,
+   "priority": 8,
+   "targetSymptoms": [
+    "insomnia",
+    "hot_flash",
+    "night_sweats"
+   ],
+   "avoidWhenSymptoms": [],
+   "graceCompatible": true,
+   "pool": "core",
+   "overlap": "bedroomCooling",
+   "titleKey": "twin.action.sleep_cooling.title",
+   "descKey": "twin.action.sleep_cooling.desc"
+  },
+  {
+   "id": "sleep_heat_dump_shower",
+   "safety": "everyday",
+   "category": "sleep",
+   "phases": [
+    "luteal",
+    "lateLuteal"
+   ],
+   "energyMin": 1,
+   "priority": 7,
+   "targetSymptoms": [
+    "insomnia",
+    "stress"
+   ],
+   "avoidWhenSymptoms": [],
+   "graceCompatible": true,
+   "pool": "core",
+   "overlap": null,
+   "titleKey": "twin.action.sleep_shower.title",
+   "descKey": "twin.action.sleep_shower.desc"
+  },
+  {
+   "id": "bone_axial_session",
+   "safety": "exertion",
+   "category": "movement",
+   "phases": [],
+   "energyMin": 3,
+   "priority": 6,
+   "targetSymptoms": [],
+   "avoidWhenSymptoms": [],
+   "graceCompatible": false,
+   "pool": "core",
+   "overlap": null,
+   "titleKey": "twin.action.bone_axial.title",
+   "descKey": "twin.action.bone_axial.desc"
+  },
+  {
+   "id": "cultural_cramp_tea",
+   "safety": "ingest",
+   "category": "nutrition",
+   "phases": [
+    "menstrual",
+    "lateLuteal"
+   ],
+   "energyMin": 1,
+   "priority": 8,
+   "targetSymptoms": [
+    "cramps",
+    "backache",
+    "fatigue",
+    "cold"
+   ],
+   "avoidWhenSymptoms": [],
+   "graceCompatible": true,
+   "pool": "core",
+   "overlap": "herbalTea",
+   "titleKey": "twin.action.cultural_cramp.title",
+   "descKey": "twin.action.cultural_cramp.desc"
+  },
+  {
+   "id": "cultural_iron_meal",
+   "safety": "everyday",
+   "category": "nutrition",
+   "phases": [
+    "menstrual",
+    "follicular"
+   ],
+   "energyMin": 1,
+   "priority": 8,
+   "targetSymptoms": [
+    "fatigue",
+    "dizzy",
+    "headache"
+   ],
+   "avoidWhenSymptoms": [],
+   "graceCompatible": true,
+   "pool": "core",
+   "overlap": "ironMeal",
+   "titleKey": "twin.action.cultural_iron.title",
+   "descKey": "twin.action.cultural_iron.desc"
+  },
+  {
+   "id": "cultural_energy_snack",
+   "safety": "everyday",
+   "category": "nutrition",
+   "phases": [
+    "luteal",
+    "lateLuteal"
+   ],
+   "energyMin": 1,
+   "priority": 8,
+   "targetSymptoms": [
+    "cravings",
+    "brain_fog",
+    "fatigue"
+   ],
+   "avoidWhenSymptoms": [],
+   "graceCompatible": true,
+   "pool": "core",
+   "overlap": null,
+   "titleKey": "twin.action.cultural_snack.title",
+   "descKey": "twin.action.cultural_snack.desc"
+  },
+  {
+   "id": "cultural_relax_tea",
+   "safety": "ingest",
+   "category": "stress",
+   "phases": [
+    "luteal",
+    "lateLuteal",
+    "menstrual",
+    "ovulation"
+   ],
+   "energyMin": 1,
+   "priority": 8,
+   "targetSymptoms": [
+    "anxiety",
+    "insomnia",
+    "stress",
+    "sad",
+    "mood_swings"
+   ],
+   "avoidWhenSymptoms": [],
+   "graceCompatible": true,
+   "pool": "core",
+   "overlap": "herbalTea",
+   "titleKey": "twin.action.cultural_relax.title",
+   "descKey": "twin.action.cultural_relax.desc"
+  },
+  {
+   "id": "pelvic_kegel_endurance",
+   "safety": "everyday",
+   "category": "movement",
+   "phases": [],
+   "energyMin": 3,
+   "priority": 6,
+   "targetSymptoms": [],
+   "avoidWhenSymptoms": [
+    "dyspareunia",
+    "vaginal_burning"
+   ],
+   "graceCompatible": false,
+   "pool": "core",
+   "overlap": "pelvicFloorSqueeze",
+   "titleKey": "twin.action.pelvic_endurance.title",
+   "descKey": "twin.action.pelvic_endurance.desc"
+  },
+  {
+   "id": "pelvic_diaphragmatic_breathing",
+   "safety": "everyday",
+   "category": "movement",
+   "phases": [
+    "luteal",
+    "lateLuteal",
+    "menstrual"
+   ],
+   "energyMin": 1,
+   "priority": 7,
+   "targetSymptoms": [
+    "dyspareunia",
+    "vaginal_burning"
+   ],
+   "avoidWhenSymptoms": [],
+   "graceCompatible": true,
+   "pool": "core",
+   "overlap": "pacedBreathing",
+   "titleKey": "twin.action.pelvic_relax.title",
+   "descKey": "twin.action.pelvic_relax.desc"
+  },
+  {
+   "id": "creatine_boost",
+   "safety": "ingest",
+   "category": "nutrition",
+   "phases": [],
+   "energyMin": 1,
+   "priority": 6,
+   "targetSymptoms": [],
+   "avoidWhenSymptoms": [],
+   "graceCompatible": true,
+   "pool": "advanced",
+   "overlap": null,
+   "titleKey": "twin.action.creatine.title",
+   "descKey": "twin.action.creatine.desc"
+  },
+  {
+   "id": "urolithin_a",
+   "safety": "ingest",
+   "category": "nutrition",
+   "phases": [],
+   "energyMin": 1,
+   "priority": 9,
+   "targetSymptoms": [],
+   "avoidWhenSymptoms": [],
+   "graceCompatible": true,
+   "pool": "advanced",
+   "overlap": null,
+   "titleKey": "twin.action.urolithin.title",
+   "descKey": "twin.action.urolithin.desc"
+  },
+  {
+   "id": "walk_20min",
+   "safety": "everyday",
+   "category": "movement",
+   "phases": [],
+   "energyMin": 2,
+   "priority": 8,
+   "targetSymptoms": [],
+   "avoidWhenSymptoms": [],
+   "graceCompatible": true,
+   "pool": "core",
+   "overlap": null,
+   "titleKey": "twin.action.walk20.title",
+   "descKey": "twin.action.walk20.desc"
+  },
+  {
+   "id": "zone2_cardio",
+   "safety": "exertion",
+   "category": "movement",
+   "phases": [],
+   "energyMin": 3,
+   "priority": 10,
+   "targetSymptoms": [],
+   "avoidWhenSymptoms": [],
+   "graceCompatible": false,
+   "pool": "advanced",
+   "overlap": null,
+   "titleKey": "twin.action.zone2.title",
+   "descKey": "twin.action.zone2.desc"
+  },
+  {
+   "id": "hiit_training",
+   "safety": "exertion",
+   "category": "movement",
+   "phases": [],
+   "energyMin": 4,
+   "priority": 9,
+   "targetSymptoms": [],
+   "avoidWhenSymptoms": [],
+   "graceCompatible": false,
+   "pool": "advanced",
+   "overlap": null,
+   "titleKey": "twin.action.hiit.title",
+   "descKey": "twin.action.hiit.desc"
+  },
+  {
+   "id": "heavy_resistance",
+   "safety": "exertion",
+   "category": "movement",
+   "phases": [],
+   "energyMin": 4,
+   "priority": 10,
+   "targetSymptoms": [],
+   "avoidWhenSymptoms": [],
+   "graceCompatible": false,
+   "pool": "advanced",
+   "overlap": "strengthSession",
+   "titleKey": "twin.action.heavy_resistance.title",
+   "descKey": "twin.action.heavy_resistance.desc"
+  },
+  {
+   "id": "grip_strength",
+   "safety": "exertion",
+   "category": "movement",
+   "phases": [],
+   "energyMin": 2,
+   "priority": 9,
+   "targetSymptoms": [],
+   "avoidWhenSymptoms": [],
+   "graceCompatible": true,
+   "pool": "core",
+   "overlap": null,
+   "titleKey": "twin.action.grip_strength.title",
+   "descKey": "twin.action.grip_strength.desc"
+  },
+  {
+   "id": "cramp_heat_breath_routine",
+   "safety": "everyday",
+   "category": "stress",
+   "phases": [
+    "menstrual",
+    "lateLuteal"
+   ],
+   "energyMin": 1,
+   "priority": 8,
+   "targetSymptoms": [
+    "cramps"
+   ],
+   "avoidWhenSymptoms": [],
+   "graceCompatible": true,
+   "pool": "core",
+   "overlap": "pacedBreathing",
+   "titleKey": "twin.action.crampHeatBreath.title",
+   "descKey": "twin.action.crampHeatBreath.desc"
+  },
+  {
+   "id": "posture_shoulder_roll",
+   "safety": "everyday",
+   "category": "movement",
+   "phases": [],
+   "energyMin": 1,
+   "priority": 5,
+   "targetSymptoms": [],
+   "avoidWhenSymptoms": [],
+   "graceCompatible": true,
+   "pool": "core",
+   "overlap": null,
+   "titleKey": "twin.action.shoulderRoll.title",
+   "descKey": "twin.action.shoulderRoll.desc"
+  },
+  {
+   "id": "bedtime_shift_nudge",
+   "safety": "everyday",
+   "category": "sleep",
+   "phases": [
+    "luteal",
+    "lateLuteal"
+   ],
+   "energyMin": 1,
+   "priority": 7,
+   "targetSymptoms": [
+    "insomnia"
+   ],
+   "avoidWhenSymptoms": [],
+   "graceCompatible": true,
+   "pool": "core",
+   "overlap": null,
+   "titleKey": "twin.action.bedtimeShift.title",
+   "descKey": "twin.action.bedtimeShift.desc"
+  },
+  {
+   "id": "pelvic_floor_quick_tap",
+   "safety": "everyday",
+   "category": "movement",
+   "phases": [],
+   "energyMin": 1,
+   "priority": 5,
+   "targetSymptoms": [],
+   "avoidWhenSymptoms": [
+    "dyspareunia",
+    "vaginal_burning"
+   ],
+   "graceCompatible": true,
+   "pool": "core",
+   "overlap": "pelvicFloorSqueeze",
+   "titleKey": "twin.action.pelvicQuickTap.title",
+   "descKey": "twin.action.pelvicQuickTap.desc"
+  },
+  {
+   "id": "gentle_stretch",
+   "safety": "everyday",
+   "category": "movement",
+   "phases": [],
+   "energyMin": 1,
+   "priority": 7,
+   "targetSymptoms": [],
+   "avoidWhenSymptoms": [],
+   "graceCompatible": true,
+   "pool": "core",
+   "overlap": null,
+   "titleKey": "twin.action.stretch.title",
+   "descKey": "twin.action.stretch.desc"
+  },
+  {
+   "id": "protein_prioritization",
+   "safety": "everyday",
+   "category": "nutrition",
+   "phases": [
+    "luteal",
+    "lateLuteal"
+   ],
+   "energyMin": 1,
+   "priority": 8,
+   "targetSymptoms": [],
+   "avoidWhenSymptoms": [],
+   "graceCompatible": true,
+   "pool": "core",
+   "overlap": null,
+   "titleKey": "twin.action.protein.title",
+   "descKey": "twin.action.protein.desc"
+  },
+  {
+   "id": "complex_carbs",
+   "safety": "everyday",
+   "category": "nutrition",
+   "phases": [],
+   "energyMin": 1,
+   "priority": 6,
+   "targetSymptoms": [],
+   "avoidWhenSymptoms": [],
+   "graceCompatible": true,
+   "pool": "core",
+   "overlap": null,
+   "titleKey": "twin.action.carbs.title",
+   "descKey": "twin.action.carbs.desc"
+  },
+  {
+   "id": "iron_rich_meal",
+   "safety": "everyday",
+   "category": "nutrition",
+   "phases": [
+    "menstrual"
+   ],
+   "energyMin": 1,
+   "priority": 9,
+   "targetSymptoms": [],
+   "avoidWhenSymptoms": [],
+   "graceCompatible": true,
+   "pool": "core",
+   "overlap": "ironMeal",
+   "titleKey": "twin.action.iron.title",
+   "descKey": "twin.action.iron.desc"
+  },
+  {
+   "id": "magnesium_boost",
+   "safety": "everyday",
+   "category": "nutrition",
+   "phases": [
+    "luteal",
+    "menstrual"
+   ],
+   "energyMin": 1,
+   "priority": 8,
+   "targetSymptoms": [],
+   "avoidWhenSymptoms": [],
+   "graceCompatible": true,
+   "pool": "core",
+   "overlap": null,
+   "titleKey": "twin.action.magnesium.title",
+   "descKey": "twin.action.magnesium.desc"
+  },
+  {
+   "id": "omega3_focus",
+   "safety": "ingest",
+   "category": "nutrition",
+   "phases": [],
+   "energyMin": 1,
+   "priority": 7,
+   "targetSymptoms": [],
+   "avoidWhenSymptoms": [],
+   "graceCompatible": true,
+   "pool": "core",
+   "overlap": null,
+   "titleKey": "twin.action.omega3.title",
+   "descKey": "twin.action.omega3.desc"
+  },
+  {
+   "id": "fiber_start",
+   "safety": "everyday",
+   "category": "nutrition",
+   "phases": [
+    "follicular",
+    "ovulation",
+    "luteal"
+   ],
+   "energyMin": 2,
+   "priority": 7,
+   "targetSymptoms": [],
+   "avoidWhenSymptoms": [],
+   "graceCompatible": true,
+   "pool": "core",
+   "overlap": null,
+   "titleKey": "twin.action.fiber.title",
+   "descKey": "twin.action.fiber.desc"
+  },
+  {
+   "id": "anti_inflammatory",
+   "safety": "ingest",
+   "category": "nutrition",
+   "phases": [
+    "luteal",
+    "menstrual"
+   ],
+   "energyMin": 1,
+   "priority": 8,
+   "targetSymptoms": [],
+   "avoidWhenSymptoms": [],
+   "graceCompatible": true,
+   "pool": "core",
+   "overlap": null,
+   "titleKey": "twin.action.anti_inflammatory.title",
+   "descKey": "twin.action.anti_inflammatory.desc"
+  },
+  {
+   "id": "vit_c_pairing",
+   "safety": "everyday",
+   "category": "nutrition",
+   "phases": [],
+   "energyMin": 1,
+   "priority": 6,
+   "targetSymptoms": [],
+   "avoidWhenSymptoms": [],
+   "graceCompatible": true,
+   "pool": "core",
+   "overlap": null,
+   "titleKey": "twin.action.vitaminC.title",
+   "descKey": "twin.action.vitaminC.desc"
+  },
+  {
+   "id": "calcium_source",
+   "safety": "everyday",
+   "category": "nutrition",
+   "phases": [
+    "luteal"
+   ],
+   "energyMin": 1,
+   "priority": 6,
+   "targetSymptoms": [],
+   "avoidWhenSymptoms": [],
+   "graceCompatible": true,
+   "pool": "core",
+   "overlap": null,
+   "titleKey": "twin.action.calcium.title",
+   "descKey": "twin.action.calcium.desc"
+  },
+  {
+   "id": "wind_down_routine",
+   "safety": "everyday",
+   "category": "sleep",
+   "phases": [],
+   "energyMin": 1,
+   "priority": 9,
+   "targetSymptoms": [],
+   "avoidWhenSymptoms": [],
+   "graceCompatible": true,
+   "pool": "core",
+   "overlap": "screenTime",
+   "titleKey": "twin.action.windDown.title",
+   "descKey": "twin.action.windDown.desc"
+  },
+  {
+   "id": "screen_reduction",
+   "safety": "everyday",
+   "category": "sleep",
+   "phases": [],
+   "energyMin": 1,
+   "priority": 8,
+   "targetSymptoms": [],
+   "avoidWhenSymptoms": [],
+   "graceCompatible": true,
+   "pool": "core",
+   "overlap": "screenTime",
+   "titleKey": "twin.action.screenReduce.title",
+   "descKey": "twin.action.screenReduce.desc"
+  },
+  {
+   "id": "sleep_timing",
+   "safety": "everyday",
+   "category": "sleep",
+   "phases": [],
+   "energyMin": 2,
+   "priority": 7,
+   "targetSymptoms": [],
+   "avoidWhenSymptoms": [],
+   "graceCompatible": true,
+   "pool": "core",
+   "overlap": null,
+   "titleKey": "twin.action.sleepTiming.title",
+   "descKey": "twin.action.sleepTiming.desc"
+  },
+  {
+   "id": "power_nap",
+   "safety": "everyday",
+   "category": "sleep",
+   "phases": [],
+   "energyMin": 1,
+   "priority": 6,
+   "targetSymptoms": [],
+   "avoidWhenSymptoms": [],
+   "graceCompatible": true,
+   "pool": "core",
+   "overlap": null,
+   "titleKey": "twin.action.powerNap.title",
+   "descKey": "twin.action.powerNap.desc"
+  },
+  {
+   "id": "sleep_environment",
+   "safety": "everyday",
+   "category": "sleep",
+   "phases": [],
+   "energyMin": 2,
+   "priority": 5,
+   "targetSymptoms": [],
+   "avoidWhenSymptoms": [],
+   "graceCompatible": true,
+   "pool": "core",
+   "overlap": "bedroomCooling",
+   "titleKey": "twin.action.sleepEnvironment.title",
+   "descKey": "twin.action.sleepEnvironment.desc"
+  },
+  {
+   "id": "deep_breathing",
+   "safety": "everyday",
+   "category": "stress",
+   "phases": [],
+   "energyMin": 1,
+   "priority": 9,
+   "targetSymptoms": [],
+   "avoidWhenSymptoms": [],
+   "graceCompatible": true,
+   "pool": "core",
+   "overlap": "pacedBreathing",
+   "titleKey": "twin.action.breathing.title",
+   "descKey": "twin.action.breathing.desc"
+  },
+  {
+   "id": "gratitude_journal",
+   "safety": "everyday",
+   "category": "stress",
+   "phases": [],
+   "energyMin": 2,
+   "priority": 7,
+   "targetSymptoms": [],
+   "avoidWhenSymptoms": [],
+   "graceCompatible": true,
+   "pool": "core",
+   "overlap": null,
+   "titleKey": "twin.action.journaling.title",
+   "descKey": "twin.action.journaling.desc"
+  },
+  {
+   "id": "nature_time",
+   "safety": "everyday",
+   "category": "stress",
+   "phases": [],
+   "energyMin": 2,
+   "priority": 8,
+   "targetSymptoms": [],
+   "avoidWhenSymptoms": [],
+   "graceCompatible": true,
+   "pool": "core",
+   "overlap": null,
+   "titleKey": "twin.action.nature.title",
+   "descKey": "twin.action.nature.desc"
+  },
+  {
+   "id": "social_connection",
+   "safety": "everyday",
+   "category": "stress",
+   "phases": [],
+   "energyMin": 3,
+   "priority": 6,
+   "targetSymptoms": [],
+   "avoidWhenSymptoms": [],
+   "graceCompatible": false,
+   "pool": "core",
+   "overlap": null,
+   "titleKey": "twin.action.socialConnect.title",
+   "descKey": "twin.action.socialConnect.desc"
+  },
+  {
+   "id": "digital_detox",
+   "safety": "everyday",
+   "category": "stress",
+   "phases": [],
+   "energyMin": 1,
+   "priority": 7,
+   "targetSymptoms": [],
+   "avoidWhenSymptoms": [],
+   "graceCompatible": true,
+   "pool": "core",
+   "overlap": "screenTime",
+   "titleKey": "twin.action.digitalDetox.title",
+   "descKey": "twin.action.digitalDetox.desc"
+  },
+  {
+   "id": "morning_water",
+   "safety": "everyday",
+   "category": "hydration",
+   "phases": [],
+   "energyMin": 1,
+   "priority": 9,
+   "targetSymptoms": [],
+   "avoidWhenSymptoms": [],
+   "graceCompatible": true,
+   "pool": "core",
+   "overlap": null,
+   "titleKey": "twin.action.hydrationGoal.title",
+   "descKey": "twin.action.hydrationGoal.desc"
+  },
+  {
+   "id": "herbal_tea",
+   "safety": "ingest",
+   "category": "hydration",
+   "phases": [
+    "luteal",
+    "menstrual"
+   ],
+   "energyMin": 1,
+   "priority": 8,
+   "targetSymptoms": [],
+   "avoidWhenSymptoms": [],
+   "graceCompatible": true,
+   "pool": "core",
+   "overlap": "herbalTea",
+   "titleKey": "twin.action.herbalTea.title",
+   "descKey": "twin.action.herbalTea.desc"
+  },
+  {
+   "id": "electrolytes",
+   "safety": "everyday",
+   "category": "hydration",
+   "phases": [],
+   "energyMin": 2,
+   "priority": 6,
+   "targetSymptoms": [],
+   "avoidWhenSymptoms": [],
+   "graceCompatible": true,
+   "pool": "core",
+   "overlap": null,
+   "titleKey": "twin.action.electrolytes.title",
+   "descKey": "twin.action.electrolytes.desc"
+  },
+  {
+   "id": "hydration_track",
+   "safety": "everyday",
+   "category": "hydration",
+   "phases": [],
+   "energyMin": 1,
+   "priority": 7,
+   "targetSymptoms": [],
+   "avoidWhenSymptoms": [],
+   "graceCompatible": true,
+   "pool": "core",
+   "overlap": null,
+   "titleKey": "twin.action.waterTrack.title",
+   "descKey": "twin.action.waterTrack.desc"
+  }
+ ],
+ "symptomClusterNotes": [
+  {
+   "key": "endometriosis-leaning",
+   "labelKey": "cluster.note.endometriosis_leaning.label",
+   "textKey": "cluster.note.endometriosis_leaning.text",
+   "symptomIds": [
+    "cramps",
+    "pelvic_heavy",
+    "digestive",
+    "bloating"
+   ]
+  },
+  {
+   "key": "pcos-leaning",
+   "labelKey": "cluster.note.pcos_leaning.label",
+   "textKey": "cluster.note.pcos_leaning.text",
+   "symptomIds": [
+    "acne",
+    "fatigue"
+   ]
+  }
+ ],
+ "symptomMetabolicNoteKeys": {
+  "food_craving": "symptom.metabolic.food_craving",
+  "fatigue": "symptom.metabolic.fatigue"
+ },
+ "symptomContext": {
+  "cramps": {
+   "normalKey": "symptom.context.cramps.normal",
+   "seeDoctorKey": "symptom.context.cramps.seeDoctor"
+  },
+  "stomach": {
+   "normalKey": "symptom.context.stomach.normal",
+   "seeDoctorKey": "symptom.context.stomach.seeDoctor"
+  },
+  "pelvic_heavy": {
+   "normalKey": "symptom.context.pelvic_heavy.normal",
+   "seeDoctorKey": "symptom.context.pelvic_heavy.seeDoctor"
+  },
+  "bloating": {
+   "normalKey": "symptom.context.bloating.normal",
+   "seeDoctorKey": "symptom.context.bloating.seeDoctor"
+  },
+  "digestive": {
+   "normalKey": "symptom.context.digestive.normal",
+   "seeDoctorKey": "symptom.context.digestive.seeDoctor"
+  },
+  "nausea": {
+   "normalKey": "symptom.context.nausea.normal",
+   "seeDoctorKey": "symptom.context.nausea.seeDoctor"
+  },
+  "backache": {
+   "normalKey": "symptom.context.backache.normal",
+   "seeDoctorKey": "symptom.context.backache.seeDoctor"
+  },
+  "headache": {
+   "normalKey": "symptom.context.headache.normal",
+   "seeDoctorKey": "symptom.context.headache.seeDoctor"
+  },
+  "dizziness": {
+   "normalKey": "symptom.context.dizziness.normal",
+   "seeDoctorKey": "symptom.context.dizziness.seeDoctor"
+  },
+  "breast_tender": {
+   "normalKey": "symptom.context.breast_tender.normal",
+   "seeDoctorKey": "symptom.context.breast_tender.seeDoctor"
+  },
+  "fatigue": {
+   "normalKey": "symptom.context.fatigue.normal",
+   "seeDoctorKey": "symptom.context.fatigue.seeDoctor"
+  },
+  "leg_weakness": {
+   "normalKey": "symptom.context.leg_weakness.normal",
+   "seeDoctorKey": "symptom.context.leg_weakness.seeDoctor"
+  },
+  "insomnia": {
+   "normalKey": "symptom.context.insomnia.normal",
+   "seeDoctorKey": "symptom.context.insomnia.seeDoctor"
+  },
+  "acne": {
+   "normalKey": "symptom.context.acne.normal",
+   "seeDoctorKey": "symptom.context.acne.seeDoctor"
+  },
+  "food_craving": {
+   "normalKey": "symptom.context.food_craving.normal",
+   "seeDoctorKey": "symptom.context.food_craving.seeDoctor"
+  },
+  "mood_swings": {
+   "normalKey": "symptom.context.mood_swings.normal",
+   "seeDoctorKey": "symptom.context.mood_swings.seeDoctor"
+  },
+  "irritability": {
+   "normalKey": "symptom.context.irritability.normal",
+   "seeDoctorKey": "symptom.context.irritability.seeDoctor"
+  },
+  "anxiety": {
+   "normalKey": "symptom.context.anxiety.normal",
+   "seeDoctorKey": "symptom.context.anxiety.seeDoctor"
+  },
+  "depression": {
+   "normalKey": "symptom.context.depression.normal",
+   "seeDoctorKey": "symptom.context.depression.seeDoctor"
+  },
+  "brainfog": {
+   "normalKey": "symptom.context.brainfog.normal",
+   "seeDoctorKey": "symptom.context.brainfog.seeDoctor"
+  },
+  "ovulation_pain": {
+   "normalKey": "symptom.context.ovulation_pain.normal",
+   "seeDoctorKey": "symptom.context.ovulation_pain.seeDoctor"
+  },
+  "hot_flash": {
+   "normalKey": "symptom.context.hot_flash.normal",
+   "seeDoctorKey": "symptom.context.hot_flash.seeDoctor"
+  },
+  "vaginal_burning": {
+   "normalKey": "symptom.context.vaginal_burning.normal",
+   "seeDoctorKey": "symptom.context.vaginal_burning.seeDoctor"
+  },
+  "exertion_leakage": {
+   "normalKey": "symptom.context.exertion_leakage.normal",
+   "seeDoctorKey": "symptom.context.exertion_leakage.seeDoctor"
+  },
+  "urge_leakage": {
+   "normalKey": "symptom.context.urge_leakage.normal",
+   "seeDoctorKey": "symptom.context.urge_leakage.seeDoctor"
+  },
+  "pelvic_bulge": {
+   "normalKey": "symptom.context.pelvic_bulge.normal",
+   "seeDoctorKey": "symptom.context.pelvic_bulge.seeDoctor"
+  },
+  "dyschezia": {
+   "normalKey": "symptom.context.dyschezia.normal",
+   "seeDoctorKey": "symptom.context.dyschezia.seeDoctor"
+  },
+  "dysuria": {
+   "normalKey": "symptom.context.dysuria.normal",
+   "seeDoctorKey": "symptom.context.dysuria.seeDoctor"
+  },
+  "dyspareunia": {
+   "normalKey": "symptom.context.dyspareunia.normal",
+   "seeDoctorKey": "symptom.context.dyspareunia.seeDoctor"
+  },
+  "vaginal_itching": {
+   "normalKey": "symptom.context.vaginal_itching.normal",
+   "seeDoctorKey": "symptom.context.vaginal_itching.seeDoctor"
+  },
+  "vaginal_dryness": {
+   "normalKey": "symptom.context.vaginal_dryness.normal",
+   "seeDoctorKey": "symptom.context.vaginal_dryness.seeDoctor"
+  }
+ },
+ "helpScreens": [
+  {
+   "id": "calendar",
+   "labelKey": "helpGuide.screens.calendar.title",
+   "subKey": "helpGuide.screens.calendar.subtitle",
+   "icon": "cal",
+   "steps": [
+    {
+     "titleKey": "helpGuide.screens.calendar.step1.title",
+     "descKey": "helpGuide.screens.calendar.step1.desc",
+     "tipKey": "helpGuide.screens.calendar.step1.tip"
+    },
+    {
+     "titleKey": "helpGuide.screens.calendar.step3.title",
+     "descKey": "helpGuide.screens.calendar.step3.desc",
+     "tipKey": "helpGuide.screens.calendar.step3.tip"
+    },
+    {
+     "titleKey": "helpGuide.screens.calendar.step4.title",
+     "descKey": "helpGuide.screens.calendar.step4.desc",
+     "tipKey": "helpGuide.screens.calendar.step4.tip"
+    }
+   ]
+  },
+  {
+   "id": "insights",
+   "labelKey": "helpGuide.screens.insights.title",
+   "subKey": "helpGuide.screens.insights.subtitle",
+   "icon": "insight",
+   "steps": [
+    {
+     "titleKey": "helpGuide.screens.insights.step1.title",
+     "descKey": "helpGuide.screens.insights.step1.desc",
+     "tipKey": "helpGuide.screens.insights.step1.tip"
+    },
+    {
+     "titleKey": "helpGuide.screens.insights.step2.title",
+     "descKey": "helpGuide.screens.insights.step2.desc",
+     "tipKey": "helpGuide.screens.insights.step2.tip"
+    },
+    {
+     "titleKey": "helpGuide.screens.insights.step3.title",
+     "descKey": "helpGuide.screens.insights.step3.desc",
+     "tipKey": "helpGuide.screens.insights.step3.tip"
+    },
+    {
+     "titleKey": "helpGuide.screens.insights.step4.title",
+     "descKey": "helpGuide.screens.insights.step4.desc",
+     "tipKey": "helpGuide.screens.insights.step4.tip"
+    }
+   ]
+  },
+  {
+   "id": "games",
+   "labelKey": "helpGuide.screens.games.title",
+   "subKey": "helpGuide.screens.games.subtitle",
+   "icon": "game",
+   "steps": [
+    {
+     "titleKey": "helpGuide.screens.games.step1.title",
+     "descKey": "helpGuide.screens.games.step1.desc",
+     "tipKey": "helpGuide.screens.games.step1.tip"
+    },
+    {
+     "titleKey": "helpGuide.screens.games.step2.title",
+     "descKey": "helpGuide.screens.games.step2.desc",
+     "tipKey": "helpGuide.screens.games.step2.tip"
+    },
+    {
+     "titleKey": "helpGuide.screens.games.step3.title",
+     "descKey": "helpGuide.screens.games.step3.desc",
+     "tipKey": "helpGuide.screens.games.step3.tip"
+    },
+    {
+     "titleKey": "helpGuide.screens.games.step4.title",
+     "descKey": "helpGuide.screens.games.step4.desc",
+     "tipKey": "helpGuide.screens.games.step4.tip"
+    }
+   ]
+  },
+  {
+   "id": "data",
+   "labelKey": "helpGuide.screens.data.title",
+   "subKey": "helpGuide.screens.data.subtitle",
+   "icon": "data",
+   "steps": [
+    {
+     "titleKey": "helpGuide.screens.data.step1.title",
+     "descKey": "helpGuide.screens.data.step1.desc",
+     "tipKey": "helpGuide.screens.data.step1.tip"
+    },
+    {
+     "titleKey": "helpGuide.screens.data.step2.title",
+     "descKey": "helpGuide.screens.data.step2.desc",
+     "tipKey": "helpGuide.screens.data.step2.tip"
+    },
+    {
+     "titleKey": "helpGuide.screens.data.step4.title",
+     "descKey": "helpGuide.screens.data.step4.desc",
+     "tipKey": "helpGuide.screens.data.step4.tip"
+    }
+   ]
+  },
+  {
+   "id": "doctor",
+   "labelKey": "helpGuide.screens.doctor.title",
+   "subKey": "helpGuide.screens.doctor.subtitle",
+   "icon": "briefcase",
+   "steps": [
+    {
+     "titleKey": "helpGuide.screens.doctor.step1.title",
+     "descKey": "helpGuide.screens.doctor.step1.desc",
+     "tipKey": "helpGuide.screens.doctor.step1.tip"
+    },
+    {
+     "titleKey": "helpGuide.screens.doctor.step2.title",
+     "descKey": "helpGuide.screens.doctor.step2.desc",
+     "tipKey": "helpGuide.screens.doctor.step2.tip"
+    },
+    {
+     "titleKey": "helpGuide.screens.doctor.step3.title",
+     "descKey": "helpGuide.screens.doctor.step3.desc",
+     "tipKey": "helpGuide.screens.doctor.step3.tip"
+    }
+   ]
+  },
+  {
+   "id": "tests",
+   "labelKey": "helpGuide.screens.tests.title",
+   "subKey": "helpGuide.screens.tests.subtitle",
+   "icon": "microscope",
+   "steps": [
+    {
+     "titleKey": "helpGuide.screens.tests.step1.title",
+     "descKey": "helpGuide.screens.tests.step1.desc",
+     "tipKey": "helpGuide.screens.tests.step1.tip"
+    },
+    {
+     "titleKey": "helpGuide.screens.tests.step2.title",
+     "descKey": "helpGuide.screens.tests.step2.desc",
+     "tipKey": "helpGuide.screens.tests.step2.tip"
+    },
+    {
+     "titleKey": "helpGuide.screens.tests.step3.title",
+     "descKey": "helpGuide.screens.tests.step3.desc",
+     "tipKey": "helpGuide.screens.tests.step3.tip"
+    }
+   ]
+  },
+  {
+   "id": "breastCheck",
+   "labelKey": "helpGuide.screens.breastCheck.title",
+   "subKey": "helpGuide.screens.breastCheck.subtitle",
+   "icon": "self_check",
+   "steps": [
+    {
+     "titleKey": "helpGuide.screens.breastCheck.step1.title",
+     "descKey": "helpGuide.screens.breastCheck.step1.desc",
+     "tipKey": "helpGuide.screens.breastCheck.step1.tip"
+    },
+    {
+     "titleKey": "helpGuide.screens.breastCheck.step2.title",
+     "descKey": "helpGuide.screens.breastCheck.step2.desc",
+     "tipKey": "helpGuide.screens.breastCheck.step2.tip"
+    },
+    {
+     "titleKey": "helpGuide.screens.breastCheck.step3.title",
+     "descKey": "helpGuide.screens.breastCheck.step3.desc",
+     "tipKey": "helpGuide.screens.breastCheck.step3.tip"
+    }
+   ]
+  },
+  {
+   "id": "notifications",
+   "labelKey": "helpGuide.screens.notifications.title",
+   "subKey": "helpGuide.screens.notifications.subtitle",
+   "icon": "bell",
+   "steps": [
+    {
+     "titleKey": "helpGuide.screens.notifications.step1.title",
+     "descKey": "helpGuide.screens.notifications.step1.desc",
+     "tipKey": "helpGuide.screens.notifications.step1.tip"
+    },
+    {
+     "titleKey": "helpGuide.screens.notifications.step2.title",
+     "descKey": "helpGuide.screens.notifications.step2.desc",
+     "tipKey": "helpGuide.screens.notifications.step2.tip"
+    },
+    {
+     "titleKey": "helpGuide.screens.notifications.step3.title",
+     "descKey": "helpGuide.screens.notifications.step3.desc",
+     "tipKey": "helpGuide.screens.notifications.step3.tip"
+    }
+   ]
+  },
+  {
+   "id": "settings",
+   "labelKey": "helpGuide.screens.settings.title",
+   "subKey": "helpGuide.screens.settings.subtitle",
+   "icon": "settings",
+   "steps": [
+    {
+     "titleKey": "helpGuide.screens.settings.step1.title",
+     "descKey": "helpGuide.screens.settings.step1.desc",
+     "tipKey": "helpGuide.screens.settings.step1.tip"
+    },
+    {
+     "titleKey": "helpGuide.screens.settings.step2.title",
+     "descKey": "helpGuide.screens.settings.step2.desc",
+     "tipKey": "helpGuide.screens.settings.step2.tip"
+    },
+    {
+     "titleKey": "helpGuide.screens.settings.step3.title",
+     "descKey": "helpGuide.screens.settings.step3.desc",
+     "tipKey": "helpGuide.screens.settings.step3.tip"
+    },
+    {
+     "titleKey": "helpGuide.screens.data.step3.title",
+     "descKey": "helpGuide.screens.data.step3.desc",
+     "tipKey": "helpGuide.screens.data.step3.tip"
+    }
+   ]
+  },
+  {
+   "id": "profileSettings",
+   "labelKey": "helpGuide.screens.profileSettings.title",
+   "subKey": "helpGuide.screens.profileSettings.subtitle",
+   "icon": "user_circle",
+   "steps": [
+    {
+     "titleKey": "helpGuide.screens.profileSettings.step1.title",
+     "descKey": "helpGuide.screens.profileSettings.step1.desc",
+     "tipKey": "helpGuide.screens.profileSettings.step1.tip"
+    },
+    {
+     "titleKey": "helpGuide.screens.profileSettings.step2.title",
+     "descKey": "helpGuide.screens.profileSettings.step2.desc",
+     "tipKey": "helpGuide.screens.profileSettings.step2.tip"
+    },
+    {
+     "titleKey": "helpGuide.screens.profileSettings.step3.title",
+     "descKey": "helpGuide.screens.profileSettings.step3.desc",
+     "tipKey": "helpGuide.screens.profileSettings.step3.tip"
+    },
+    {
+     "titleKey": "helpGuide.screens.profileSettings.step4.title",
+     "descKey": "helpGuide.screens.profileSettings.step4.desc",
+     "tipKey": "helpGuide.screens.profileSettings.step4.tip"
+    }
+   ]
+  },
+  {
+   "id": "notificationSettings",
+   "labelKey": "helpGuide.screens.notificationSettings.title",
+   "subKey": "helpGuide.screens.notificationSettings.subtitle",
+   "icon": "bell",
+   "steps": [
+    {
+     "titleKey": "helpGuide.screens.notificationSettings.step1.title",
+     "descKey": "helpGuide.screens.notificationSettings.step1.desc",
+     "tipKey": "helpGuide.screens.notificationSettings.step1.tip"
+    },
+    {
+     "titleKey": "helpGuide.screens.notificationSettings.step2.title",
+     "descKey": "helpGuide.screens.notificationSettings.step2.desc",
+     "tipKey": "helpGuide.screens.notificationSettings.step2.tip"
+    },
+    {
+     "titleKey": "helpGuide.screens.notificationSettings.step3.title",
+     "descKey": "helpGuide.screens.notificationSettings.step3.desc",
+     "tipKey": "helpGuide.screens.notificationSettings.step3.tip"
+    }
+   ]
+  },
+  {
+   "id": "symptomSettings",
+   "labelKey": "helpGuide.screens.symptomSettings.title",
+   "subKey": "helpGuide.screens.symptomSettings.subtitle",
+   "icon": "symptoms",
+   "steps": [
+    {
+     "titleKey": "helpGuide.screens.symptomSettings.step1.title",
+     "descKey": "helpGuide.screens.symptomSettings.step1.desc",
+     "tipKey": "helpGuide.screens.symptomSettings.step1.tip"
+    },
+    {
+     "titleKey": "helpGuide.screens.symptomSettings.step2.title",
+     "descKey": "helpGuide.screens.symptomSettings.step2.desc",
+     "tipKey": "helpGuide.screens.symptomSettings.step2.tip"
+    }
+   ]
+  },
+  {
+   "id": "postpartumSettings",
+   "labelKey": "helpGuide.screens.postpartumSettings.title",
+   "subKey": "helpGuide.screens.postpartumSettings.subtitle",
+   "icon": "heart",
+   "steps": [
+    {
+     "titleKey": "helpGuide.screens.postpartumSettings.step1.title",
+     "descKey": "helpGuide.screens.postpartumSettings.step1.desc",
+     "tipKey": "helpGuide.screens.postpartumSettings.step1.tip"
+    },
+    {
+     "titleKey": "helpGuide.screens.postpartumSettings.step2.title",
+     "descKey": "helpGuide.screens.postpartumSettings.step2.desc",
+     "tipKey": "helpGuide.screens.postpartumSettings.step2.tip"
+    }
+   ]
+  },
+  {
+   "id": "mrsSettings",
+   "labelKey": "helpGuide.screens.mrsSettings.title",
+   "subKey": "helpGuide.screens.mrsSettings.subtitle",
+   "icon": "note",
+   "steps": [
+    {
+     "titleKey": "helpGuide.screens.mrsSettings.step1.title",
+     "descKey": "helpGuide.screens.mrsSettings.step1.desc",
+     "tipKey": "helpGuide.screens.mrsSettings.step1.tip"
+    },
+    {
+     "titleKey": "helpGuide.screens.mrsSettings.step2.title",
+     "descKey": "helpGuide.screens.mrsSettings.step2.desc",
+     "tipKey": "helpGuide.screens.mrsSettings.step2.tip"
+    }
+   ]
+  },
+  {
+   "id": "privacy",
+   "labelKey": "helpGuide.screens.privacy.title",
+   "subKey": "helpGuide.screens.privacy.subtitle",
+   "icon": "lock",
+   "steps": [
+    {
+     "titleKey": "helpGuide.screens.privacy.step1.title",
+     "descKey": "helpGuide.screens.privacy.step1.desc",
+     "tipKey": "helpGuide.screens.privacy.step1.tip"
+    },
+    {
+     "titleKey": "helpGuide.screens.privacy.step2.title",
+     "descKey": "helpGuide.screens.privacy.step2.desc",
+     "tipKey": "helpGuide.screens.privacy.step2.tip"
+    }
+   ]
+  }
+ ],
+ "languageLabels": {
+  "fa": "فارسی",
+  "ar": "العربية",
+  "ur": "اردو",
+  "ps": "پښتو",
+  "en": "English",
+  "es": "Español",
+  "fr": "Français"
+ },
+ "languageNameKeys": {
+  "fa": "settings.language.name.fa",
+  "ar": "settings.language.name.ar",
+  "ur": "settings.language.name.ur",
+  "ps": "settings.language.name.ps",
+  "en": "settings.language.name.en",
+  "es": "settings.language.name.es",
+  "fr": "settings.language.name.fr"
+ }
+}

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What the launcher reads in this phone language. Rules and review state: values/strings.xml. -->
+    <string name="widget_neutral_title">Dashtaan</string>
+    <string name="launcher_disguised_label">Notes</string>
+    <string name="widget_log_neutral">Log today</string>
+    <string name="widget_quicklog_description">Just a log button. No cycle information appears on your home screen.</string>
+    <string name="widget_mascot_description">The Dashtaan character and a log button. It changes only with the time of day and shows no cycle information.</string>
+    <string name="widget_cycle_description">Cycle day and a log button. Cycle details must first be turned on inside the app.</string>
+</resources>

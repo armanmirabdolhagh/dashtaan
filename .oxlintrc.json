@@ -1,0 +1,46 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["react", "oxc", "import"],
+  // `env` exists so no-undef below can tell a browser global from a typo. Without it the rule
+  // reports 244 errors (FileReader, IntersectionObserver, and every other platform API) and is
+  // useless; with it, it reported exactly ONE — a real crash.
+  "env": { "browser": true, "es2024": true, "worker": true },
+  // src/ stays browser-only on purpose: a stray `require` or `process` there is a real
+  // mistake in an ESM PWA, and blanket-enabling node globals would hide it. The node
+  // surfaces get their own override instead.
+  "overrides": [
+    {
+      "files": ["test/**", "scripts/**", "push-relay/**", "*.cjs", "*.config.js"],
+      "env": { "node": true, "es2024": true, "browser": true }
+    }
+  ],
+  "rules": {
+    "react/rules-of-hooks": "error",
+    // Added 2026-09-01, and it earned its place immediately: it found DoctorPage.jsx calling
+    // fmtDate() while importing only todayISO, a ReferenceError that had shipped, because every
+    // test fixture passed `visitRecords: []` and the line only runs when there is a record.
+    //
+    // This closes a gap `npm run check` was believed to cover. That script's own banner says it
+    // "catches used-but-not-imported symbols"; it reported OK on that file. It compares against a
+    // list of SHARED symbols, so anything not on the list — or any local const deleted by an edit —
+    // is invisible to it. Deleting HMB_BRANCH from Screening.jsx the same day also passed check AND
+    // lint, and only crashed under ui-smoke. no-undef catches both classes in ~100ms, at author
+    // time, without needing a scenario to happen to reach the line.
+    "no-undef": "error",
+    // Added 2026-09-01 when scripts/check-imports.cjs was retired. This is the one thing
+    // that script was reaching for and never actually did: verifying the module really
+    // exports the name you import. `npm run build` catches it too, but in ~20s rather than
+    // ~300ms, and only if you remember to run it. Negative-controlled by importing a name
+    // format.js does not export.
+    "import/named": "error",
+    "import/default": "error",
+    // Added 2026-09-24 after it would have caught a shipped bug: saveAll read `LOC` one statement
+    // before its `const` (a temporal-dead-zone ReferenceError), so switching language silently did
+    // nothing for every user who reached that branch. no-undef cannot see it — the name IS
+    // declared, just too late. Scoped to SAME-scope use on purpose: functions are hoisted, and a
+    // reference from inside a callback/effect runs after the declaration, so both are allowed.
+    // Negative-controlled against the pre-fix App.jsx: exactly the two `LOC` reads, nothing else.
+    "no-use-before-define": ["error", { "functions": false, "classes": false, "variables": false }],
+    "react/only-export-components": ["warn", { "allowConstantExport": true }]
+  }
+}

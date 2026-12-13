@@ -1,0 +1,20 @@
+# Gradle & Android Studio build outputs
+.gradle/
+build/
+app/build/
+local.properties
+# Release signing: the upload key and its passwords stay on a developer's machine.
+keystore.properties
+*.jks
+*.keystore
+.idea/
+*.iml
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# macOS Artifacts
+.DS_Store
+*.swp
+*~

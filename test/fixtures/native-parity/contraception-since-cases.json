@@ -1,0 +1,240 @@
+{
+ "_about": "Correcting the current contraception start date (src/contraceptionDates.js). Written from the PWA functions; test/contraception-since.test.js checks they still give these answers, android-native ContraceptionDatesTest.kt holds ContraceptionDates.kt to them. expected null = refused.",
+ "cases": [
+  {
+   "name": "no method",
+   "contraception": null,
+   "history": [],
+   "iso": "2026-03-01",
+   "today": "2026-04-01",
+   "bounds": {
+    "min": null,
+    "max": "2026-04-01"
+   },
+   "expected": null
+  },
+  {
+   "name": "stopped",
+   "contraception": {
+    "method": "shortActing",
+    "since": "2026-03-20",
+    "stoppedAt": "2026-03-25"
+   },
+   "history": [],
+   "iso": "2026-03-01",
+   "today": "2026-04-01",
+   "bounds": {
+    "min": null,
+    "max": "2026-04-01"
+   },
+   "expected": null
+  },
+  {
+   "name": "malformed date",
+   "contraception": {
+    "method": "shortActing",
+    "since": "2026-03-20"
+   },
+   "history": [],
+   "iso": "2026-3-1",
+   "today": "2026-04-01",
+   "bounds": {
+    "min": null,
+    "max": "2026-04-01"
+   },
+   "expected": null
+  },
+  {
+   "name": "in the future",
+   "contraception": {
+    "method": "shortActing",
+    "since": "2026-03-20"
+   },
+   "history": [],
+   "iso": "2026-04-02",
+   "today": "2026-04-01",
+   "bounds": {
+    "min": null,
+    "max": "2026-04-01"
+   },
+   "expected": null
+  },
+  {
+   "name": "today",
+   "contraception": {
+    "method": "shortActing",
+    "since": "2026-03-20"
+   },
+   "history": [],
+   "iso": "2026-04-01",
+   "today": "2026-04-01",
+   "bounds": {
+    "min": null,
+    "max": "2026-04-01"
+   },
+   "expected": {
+    "since": "2026-04-01",
+    "history": []
+   }
+  },
+  {
+   "name": "earlier, no history",
+   "contraception": {
+    "method": "shortActing",
+    "since": "2026-03-20"
+   },
+   "history": [],
+   "iso": "2025-12-15",
+   "today": "2026-04-01",
+   "bounds": {
+    "min": null,
+    "max": "2026-04-01"
+   },
+   "expected": {
+    "since": "2025-12-15",
+    "history": []
+   }
+  },
+  {
+   "name": "the previous start itself",
+   "contraception": {
+    "method": "shortActing",
+    "since": "2026-03-20"
+   },
+   "history": [
+    {
+     "method": "larc",
+     "since": "2026-01-01",
+     "stoppedAt": "2026-03-10"
+    }
+   ],
+   "iso": "2026-01-01",
+   "today": "2026-04-01",
+   "bounds": {
+    "min": "2026-01-02",
+    "max": "2026-04-01"
+   },
+   "expected": null
+  },
+  {
+   "name": "the day after the previous start",
+   "contraception": {
+    "method": "shortActing",
+    "since": "2026-03-20"
+   },
+   "history": [
+    {
+     "method": "larc",
+     "since": "2026-01-01",
+     "stoppedAt": "2026-03-10"
+    }
+   ],
+   "iso": "2026-01-02",
+   "today": "2026-04-01",
+   "bounds": {
+    "min": "2026-01-02",
+    "max": "2026-04-01"
+   },
+   "expected": {
+    "since": "2026-01-02",
+    "history": [
+     {
+      "method": "larc",
+      "since": "2026-01-01",
+      "stoppedAt": "2026-01-02"
+     }
+    ]
+   }
+  },
+  {
+   "name": "before the previous end: the end moves back",
+   "contraception": {
+    "method": "shortActing",
+    "since": "2026-03-20"
+   },
+   "history": [
+    {
+     "method": "larc",
+     "since": "2026-01-01",
+     "stoppedAt": "2026-03-10"
+    }
+   ],
+   "iso": "2026-03-01",
+   "today": "2026-04-01",
+   "bounds": {
+    "min": "2026-01-02",
+    "max": "2026-04-01"
+   },
+   "expected": {
+    "since": "2026-03-01",
+    "history": [
+     {
+      "method": "larc",
+      "since": "2026-01-01",
+      "stoppedAt": "2026-03-01"
+     }
+    ]
+   }
+  },
+  {
+   "name": "after the previous end: history unchanged",
+   "contraception": {
+    "method": "shortActing",
+    "since": "2026-03-20"
+   },
+   "history": [
+    {
+     "method": "larc",
+     "since": "2025-10-01",
+     "stoppedAt": "2026-02-01"
+    }
+   ],
+   "iso": "2026-02-15",
+   "today": "2026-04-01",
+   "bounds": {
+    "min": "2025-10-02",
+    "max": "2026-04-01"
+   },
+   "expected": {
+    "since": "2026-02-15",
+    "history": [
+     {
+      "method": "larc",
+      "since": "2025-10-01",
+      "stoppedAt": "2026-02-01"
+     }
+    ]
+   }
+  },
+  {
+   "name": "on the previous end: history unchanged",
+   "contraception": {
+    "method": "shortActing",
+    "since": "2026-03-20"
+   },
+   "history": [
+    {
+     "method": "larc",
+     "since": "2026-01-01",
+     "stoppedAt": "2026-03-10"
+    }
+   ],
+   "iso": "2026-03-10",
+   "today": "2026-04-01",
+   "bounds": {
+    "min": "2026-01-02",
+    "max": "2026-04-01"
+   },
+   "expected": {
+    "since": "2026-03-10",
+    "history": [
+     {
+      "method": "larc",
+      "since": "2026-01-01",
+      "stoppedAt": "2026-03-10"
+     }
+    ]
+   }
+  }
+ ]
+}

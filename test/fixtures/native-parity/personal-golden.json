@@ -1,0 +1,2730 @@
+{
+ "generatedBy": "scripts/native-parity-personal-golden.mjs",
+ "today": "2026-10-03",
+ "cases": [
+  {
+   "seed": 1,
+   "lifeStage": "menarche",
+   "lateness": null,
+   "late": null,
+   "opk": null,
+   "lateCard": false
+  },
+  {
+   "seed": 2,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": null,
+   "lateCard": false
+  },
+  {
+   "seed": 3,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": null,
+   "lateCard": false
+  },
+  {
+   "seed": 4,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": null,
+   "lateCard": false
+  },
+  {
+   "seed": 5,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": null,
+   "lateCard": false
+  },
+  {
+   "seed": 6,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 19,
+    "startDate": "2026-10-01",
+    "basis": "usual"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 7,
+   "lifeStage": "menarche",
+   "lateness": null,
+   "late": null,
+   "opk": null,
+   "lateCard": false
+  },
+  {
+   "seed": 8,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 19,
+    "startDate": "2026-10-01",
+    "basis": "usual"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 9,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": null,
+   "lateCard": true
+  },
+  {
+   "seed": 10,
+   "lifeStage": "menarche",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 28,
+    "startDate": "2026-10-09",
+    "basis": "usual"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 11,
+   "lifeStage": "menarche",
+   "lateness": null,
+   "late": null,
+   "opk": null,
+   "lateCard": false
+  },
+  {
+   "seed": 12,
+   "lifeStage": "menarche",
+   "lateness": {
+    "daysPast": 1,
+    "longestPast": null,
+    "verdict": "tooFewCycles"
+   },
+   "late": {
+    "paragraphs": [
+     "۱ روز از تاریخِ همیشگیِ پریودت گذشته. هنوز چرخه‌های کافی ثبت نشده که بشه گفت این برای تو چقدر عادیه.",
+     "تو سال‌های اولِ بعد از اولین پریود، دیر و زود شدن خیلی شایع و معمولاً طبیعیه."
+    ],
+    "link": "چرا پریودهای سال‌های اول نامنظمه؟",
+    "article": "puberty-menarche"
+   },
+   "opk": {
+    "startCycleDay": 5,
+    "startDate": "2026-09-15",
+    "basis": "usual"
+   },
+   "lateCard": true
+  },
+  {
+   "seed": 13,
+   "lifeStage": "menarche",
+   "lateness": null,
+   "late": null,
+   "opk": null,
+   "lateCard": false
+  },
+  {
+   "seed": 14,
+   "lifeStage": "perimenopause",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 9,
+    "startDate": "2026-09-19",
+    "basis": "usual"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 15,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 5,
+    "startDate": "2026-09-15",
+    "basis": "shortest"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 16,
+   "lifeStage": "menarche",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 14,
+    "startDate": "2026-09-23",
+    "basis": "usual"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 17,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 11,
+    "startDate": "2026-09-20",
+    "basis": "usual"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 18,
+   "lifeStage": "menarche",
+   "lateness": null,
+   "late": null,
+   "opk": null,
+   "lateCard": false
+  },
+  {
+   "seed": 19,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": null,
+   "lateCard": false
+  },
+  {
+   "seed": 20,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": null,
+   "lateCard": false
+  },
+  {
+   "seed": 21,
+   "lifeStage": "menarche",
+   "lateness": null,
+   "late": null,
+   "opk": null,
+   "lateCard": false
+  },
+  {
+   "seed": 22,
+   "lifeStage": "menarche",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 17,
+    "startDate": "2026-09-25",
+    "basis": "shortest"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 23,
+   "lifeStage": "menarche",
+   "lateness": null,
+   "late": null,
+   "opk": null,
+   "lateCard": false
+  },
+  {
+   "seed": 24,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": null,
+   "lateCard": false
+  },
+  {
+   "seed": 25,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 28,
+    "startDate": "2026-10-05",
+    "basis": "usual"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 26,
+   "lifeStage": "reproductive",
+   "lateness": {
+    "daysPast": 5,
+    "longestPast": 6,
+    "verdict": "withinUsual"
+   },
+   "late": {
+    "paragraphs": [
+     "۵ روز از تاریخِ همیشگیِ پریودت گذشته. تو چرخه‌های اخیرت تا ۶ روز دیرتر هم پیش اومده، پس این هنوز توی محدودهٔ خودته.",
+     "اگه ممکنه باردار باشی، تستِ بارداری اولین قدمه."
+    ],
+    "link": "تستِ بارداری: کِی بدم و جوابش رو چطور بخونم؟",
+    "article": "pregnancy-tests"
+   },
+   "opk": {
+    "startCycleDay": 1,
+    "startDate": "2026-09-07",
+    "basis": "shortest"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 27,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": null,
+   "lateCard": false
+  },
+  {
+   "seed": 28,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": null,
+   "lateCard": false
+  },
+  {
+   "seed": 29,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": null,
+   "lateCard": false
+  },
+  {
+   "seed": 30,
+   "lifeStage": "reproductive",
+   "lateness": {
+    "daysPast": 2,
+    "longestPast": 10,
+    "verdict": "withinUsual"
+   },
+   "late": {
+    "paragraphs": [
+     "۲ روز از تاریخِ همیشگیِ پریودت گذشته. تو چرخه‌های اخیرت تا ۱۰ روز دیرتر هم پیش اومده، پس این هنوز توی محدودهٔ خودته.",
+     "اگه ممکنه باردار باشی، تستِ بارداری اولین قدمه."
+    ],
+    "link": "تستِ بارداری: کِی بدم و جوابش رو چطور بخونم؟",
+    "article": "pregnancy-tests"
+   },
+   "opk": {
+    "startCycleDay": 1,
+    "startDate": "2026-09-06",
+    "basis": "shortest"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 31,
+   "lifeStage": "menarche",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 11,
+    "startDate": "2026-09-16",
+    "basis": "usual"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 32,
+   "lifeStage": "menarche",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 12,
+    "startDate": "2026-09-17",
+    "basis": "usual"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 33,
+   "lifeStage": "perimenopause",
+   "lateness": null,
+   "late": null,
+   "opk": null,
+   "lateCard": false
+  },
+  {
+   "seed": 34,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 27,
+    "startDate": "2026-10-01",
+    "basis": "usual"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 35,
+   "lifeStage": "menarche",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 16,
+    "startDate": "2026-09-20",
+    "basis": "usual"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 36,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 22,
+    "startDate": "2026-09-25",
+    "basis": "usual"
+   },
+   "lateCard": true
+  },
+  {
+   "seed": 37,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": null,
+   "lateCard": false
+  },
+  {
+   "seed": 38,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": null,
+   "lateCard": false
+  },
+  {
+   "seed": 39,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": null,
+   "lateCard": false
+  },
+  {
+   "seed": 40,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 28,
+    "startDate": "2026-09-30",
+    "basis": "usual"
+   },
+   "lateCard": true
+  },
+  {
+   "seed": 41,
+   "lifeStage": "reproductive",
+   "lateness": {
+    "daysPast": 6,
+    "longestPast": 2,
+    "verdict": "beyondUsual"
+   },
+   "late": {
+    "paragraphs": [
+     "۶ روز از تاریخِ همیشگیِ پریودت گذشته. این از دیرترین چرخهٔ اخیرت هم دیرتره.",
+     "اگه ممکنه باردار باشی، تستِ بارداری اولین قدمه."
+    ],
+    "link": "تستِ بارداری: کِی بدم و جوابش رو چطور بخونم؟",
+    "article": "pregnancy-tests"
+   },
+   "opk": {
+    "startCycleDay": 3,
+    "startDate": "2026-09-05",
+    "basis": "shortest"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 42,
+   "lifeStage": "reproductive",
+   "lateness": {
+    "daysPast": 8,
+    "longestPast": 0,
+    "verdict": "beyondUsual"
+   },
+   "late": {
+    "paragraphs": [
+     "۸ روز از تاریخِ همیشگیِ پریودت گذشته. این از دیرترین چرخهٔ اخیرت هم دیرتره.",
+     "اگه ممکنه باردار باشی، تستِ بارداری اولین قدمه."
+    ],
+    "link": "تستِ بارداری: کِی بدم و جوابش رو چطور بخونم؟",
+    "article": "pregnancy-tests"
+   },
+   "opk": {
+    "startCycleDay": 5,
+    "startDate": "2026-09-07",
+    "basis": "usual"
+   },
+   "lateCard": true
+  },
+  {
+   "seed": 43,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": null,
+   "lateCard": true
+  },
+  {
+   "seed": 44,
+   "lifeStage": "reproductive",
+   "lateness": {
+    "daysPast": 5,
+    "longestPast": 5,
+    "verdict": "withinUsual"
+   },
+   "late": {
+    "paragraphs": [
+     "۵ روز از تاریخِ همیشگیِ پریودت گذشته. تو چرخه‌های اخیرت تا ۵ روز دیرتر هم پیش اومده، پس این هنوز توی محدودهٔ خودته.",
+     "اگه ممکنه باردار باشی، تستِ بارداری اولین قدمه."
+    ],
+    "link": "تستِ بارداری: کِی بدم و جوابش رو چطور بخونم؟",
+    "article": "pregnancy-tests"
+   },
+   "opk": null,
+   "lateCard": false
+  },
+  {
+   "seed": 45,
+   "lifeStage": "reproductive",
+   "lateness": {
+    "daysPast": 3,
+    "longestPast": null,
+    "verdict": "tooFewCycles"
+   },
+   "late": {
+    "paragraphs": [
+     "۳ روز از تاریخِ همیشگیِ پریودت گذشته. هنوز چرخه‌های کافی ثبت نشده که بشه گفت این برای تو چقدر عادیه.",
+     "اگه ممکنه باردار باشی، تستِ بارداری اولین قدمه."
+    ],
+    "link": "تستِ بارداری: کِی بدم و جوابش رو چطور بخونم؟",
+    "article": "pregnancy-tests"
+   },
+   "opk": null,
+   "lateCard": false
+  },
+  {
+   "seed": 46,
+   "lifeStage": "menarche",
+   "lateness": {
+    "daysPast": 2,
+    "longestPast": 1,
+    "verdict": "beyondUsual"
+   },
+   "late": {
+    "paragraphs": [
+     "۲ روز از تاریخِ همیشگیِ پریودت گذشته. این از دیرترین چرخهٔ اخیرت هم دیرتره.",
+     "تو سال‌های اولِ بعد از اولین پریود، دیر و زود شدن خیلی شایع و معمولاً طبیعیه."
+    ],
+    "link": "چرا پریودهای سال‌های اول نامنظمه؟",
+    "article": "puberty-menarche"
+   },
+   "opk": {
+    "startCycleDay": 13,
+    "startDate": "2026-09-14",
+    "basis": "usual"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 47,
+   "lifeStage": "reproductive",
+   "lateness": {
+    "daysPast": 2,
+    "longestPast": 3,
+    "verdict": "withinUsual"
+   },
+   "late": {
+    "paragraphs": [
+     "۲ روز از تاریخِ همیشگیِ پریودت گذشته. تو چرخه‌های اخیرت تا ۳ روز دیرتر هم پیش اومده، پس این هنوز توی محدودهٔ خودته.",
+     "اگه ممکنه باردار باشی، تستِ بارداری اولین قدمه."
+    ],
+    "link": "تستِ بارداری: کِی بدم و جوابش رو چطور بخونم؟",
+    "article": "pregnancy-tests"
+   },
+   "opk": {
+    "startCycleDay": 10,
+    "startDate": "2026-09-10",
+    "basis": "shortest"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 48,
+   "lifeStage": "reproductive",
+   "lateness": {
+    "daysPast": 2,
+    "longestPast": 12,
+    "verdict": "withinUsual"
+   },
+   "late": {
+    "paragraphs": [
+     "۲ روز از تاریخِ همیشگیِ پریودت گذشته. تو چرخه‌های اخیرت تا ۱۲ روز دیرتر هم پیش اومده، پس این هنوز توی محدودهٔ خودته.",
+     "اگه ممکنه باردار باشی، تستِ بارداری اولین قدمه."
+    ],
+    "link": "تستِ بارداری: کِی بدم و جوابش رو چطور بخونم؟",
+    "article": "pregnancy-tests"
+   },
+   "opk": {
+    "startCycleDay": 4,
+    "startDate": "2026-09-04",
+    "basis": "shortest"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 49,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": null,
+   "lateCard": false
+  },
+  {
+   "seed": 50,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": null,
+   "lateCard": false
+  },
+  {
+   "seed": 51,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": null,
+   "lateCard": false
+  },
+  {
+   "seed": 52,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 21,
+    "startDate": "2026-09-20",
+    "basis": "usual"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 53,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 29,
+    "startDate": "2026-09-28",
+    "basis": "usual"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 54,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": null,
+   "lateCard": false
+  },
+  {
+   "seed": 55,
+   "lifeStage": "reproductive",
+   "lateness": {
+    "daysPast": 13,
+    "longestPast": null,
+    "verdict": "tooFewCycles"
+   },
+   "late": {
+    "paragraphs": [
+     "۱۳ روز از تاریخِ همیشگیِ پریودت گذشته. هنوز چرخه‌های کافی ثبت نشده که بشه گفت این برای تو چقدر عادیه.",
+     "اگه ممکنه باردار باشی، تستِ بارداری اولین قدمه."
+    ],
+    "link": "تستِ بارداری: کِی بدم و جوابش رو چطور بخونم؟",
+    "article": "pregnancy-tests"
+   },
+   "opk": {
+    "startCycleDay": 5,
+    "startDate": "2026-09-03",
+    "basis": "usual"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 56,
+   "lifeStage": "reproductive",
+   "lateness": {
+    "daysPast": 12,
+    "longestPast": 0,
+    "verdict": "beyondUsual"
+   },
+   "late": {
+    "paragraphs": [
+     "۱۲ روز از تاریخِ همیشگیِ پریودت گذشته. این از دیرترین چرخهٔ اخیرت هم دیرتره.",
+     "اگه ممکنه باردار باشی، تستِ بارداری اولین قدمه."
+    ],
+    "link": "تستِ بارداری: کِی بدم و جوابش رو چطور بخونم؟",
+    "article": "pregnancy-tests"
+   },
+   "opk": null,
+   "lateCard": false
+  },
+  {
+   "seed": 57,
+   "lifeStage": "reproductive",
+   "lateness": {
+    "daysPast": 9,
+    "longestPast": 0,
+    "verdict": "beyondUsual"
+   },
+   "late": {
+    "paragraphs": [
+     "۹ روز از تاریخِ همیشگیِ پریودت گذشته. این از دیرترین چرخهٔ اخیرت هم دیرتره.",
+     "اگه ممکنه باردار باشی، تستِ بارداری اولین قدمه."
+    ],
+    "link": "تستِ بارداری: کِی بدم و جوابش رو چطور بخونم؟",
+    "article": "pregnancy-tests"
+   },
+   "opk": {
+    "startCycleDay": 9,
+    "startDate": "2026-09-06",
+    "basis": "usual"
+   },
+   "lateCard": true
+  },
+  {
+   "seed": 58,
+   "lifeStage": "reproductive",
+   "lateness": {
+    "daysPast": 6,
+    "longestPast": null,
+    "verdict": "tooFewCycles"
+   },
+   "late": {
+    "paragraphs": [
+     "۶ روز از تاریخِ همیشگیِ پریودت گذشته. هنوز چرخه‌های کافی ثبت نشده که بشه گفت این برای تو چقدر عادیه.",
+     "اگه ممکنه باردار باشی، تستِ بارداری اولین قدمه."
+    ],
+    "link": "تستِ بارداری: کِی بدم و جوابش رو چطور بخونم؟",
+    "article": "pregnancy-tests"
+   },
+   "opk": {
+    "startCycleDay": 13,
+    "startDate": "2026-09-10",
+    "basis": "usual"
+   },
+   "lateCard": true
+  },
+  {
+   "seed": 59,
+   "lifeStage": "reproductive",
+   "lateness": {
+    "daysPast": 9,
+    "longestPast": 14,
+    "verdict": "withinUsual"
+   },
+   "late": {
+    "paragraphs": [
+     "۹ روز از تاریخِ همیشگیِ پریودت گذشته. تو چرخه‌های اخیرت تا ۱۴ روز دیرتر هم پیش اومده، پس این هنوز توی محدودهٔ خودته.",
+     "اگه ممکنه باردار باشی، تستِ بارداری اولین قدمه."
+    ],
+    "link": "تستِ بارداری: کِی بدم و جوابش رو چطور بخونم؟",
+    "article": "pregnancy-tests"
+   },
+   "opk": {
+    "startCycleDay": 3,
+    "startDate": "2026-08-31",
+    "basis": "shortest"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 60,
+   "lifeStage": "perimenopause",
+   "lateness": {
+    "daysPast": 7,
+    "longestPast": null,
+    "verdict": "tooFewCycles"
+   },
+   "late": {
+    "paragraphs": [
+     "۷ روز از تاریخِ همیشگیِ پریودت گذشته. هنوز چرخه‌های کافی ثبت نشده که بشه گفت این برای تو چقدر عادیه.",
+     "اگه ممکنه باردار باشی، تستِ بارداری اولین قدمه."
+    ],
+    "link": "تستِ بارداری: کِی بدم و جوابش رو چطور بخونم؟",
+    "article": "pregnancy-tests"
+   },
+   "opk": null,
+   "lateCard": false
+  },
+  {
+   "seed": 61,
+   "lifeStage": "menarche",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 8,
+    "startDate": "2026-10-10",
+    "basis": "shortest"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 62,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 2,
+    "startDate": "2026-10-04",
+    "basis": "shortest"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 63,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 16,
+    "startDate": "2026-10-18",
+    "basis": "usual"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 64,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": null,
+   "lateCard": false
+  },
+  {
+   "seed": 65,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 21,
+    "startDate": "2026-10-22",
+    "basis": "usual"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 66,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 12,
+    "startDate": "2026-10-13",
+    "basis": "shortest"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 67,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": null,
+   "lateCard": true
+  },
+  {
+   "seed": 68,
+   "lifeStage": "menarche",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 26,
+    "startDate": "2026-10-26",
+    "basis": "usual"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 69,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 38,
+    "startDate": "2026-11-07",
+    "basis": "usual"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 70,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": null,
+   "lateCard": false
+  },
+  {
+   "seed": 71,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 5,
+    "startDate": "2026-10-04",
+    "basis": "usual"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 72,
+   "lifeStage": "menarche",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 4,
+    "startDate": "2026-10-03",
+    "basis": "shortest"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 73,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 1,
+    "startDate": "2026-09-30",
+    "basis": "shortest"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 74,
+   "lifeStage": "menarche",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 11,
+    "startDate": "2026-10-09",
+    "basis": "usual"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 75,
+   "lifeStage": "perimenopause",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 6,
+    "startDate": "2026-10-04",
+    "basis": "shortest"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 76,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": null,
+   "lateCard": false
+  },
+  {
+   "seed": 77,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 13,
+    "startDate": "2026-10-11",
+    "basis": "usual"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 78,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": null,
+   "lateCard": false
+  },
+  {
+   "seed": 79,
+   "lifeStage": "menarche",
+   "lateness": null,
+   "late": null,
+   "opk": null,
+   "lateCard": false
+  },
+  {
+   "seed": 80,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 9,
+    "startDate": "2026-10-06",
+    "basis": "shortest"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 81,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 21,
+    "startDate": "2026-10-17",
+    "basis": "usual"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 82,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": null,
+   "lateCard": false
+  },
+  {
+   "seed": 83,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": null,
+   "lateCard": false
+  },
+  {
+   "seed": 84,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": null,
+   "lateCard": true
+  },
+  {
+   "seed": 85,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": null,
+   "lateCard": false
+  },
+  {
+   "seed": 86,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 7,
+    "startDate": "2026-10-02",
+    "basis": "usual"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 87,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 1,
+    "startDate": "2026-09-26",
+    "basis": "shortest"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 88,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 11,
+    "startDate": "2026-10-05",
+    "basis": "usual"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 89,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 11,
+    "startDate": "2026-10-05",
+    "basis": "usual"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 90,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 4,
+    "startDate": "2026-09-28",
+    "basis": "shortest"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 91,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 13,
+    "startDate": "2026-10-06",
+    "basis": "usual"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 92,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 16,
+    "startDate": "2026-10-09",
+    "basis": "usual"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 93,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 14,
+    "startDate": "2026-10-07",
+    "basis": "shortest"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 94,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 18,
+    "startDate": "2026-10-11",
+    "basis": "usual"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 95,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": null,
+   "lateCard": true
+  },
+  {
+   "seed": 96,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": null,
+   "lateCard": false
+  },
+  {
+   "seed": 97,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 23,
+    "startDate": "2026-10-15",
+    "basis": "shortest"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 98,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 5,
+    "startDate": "2026-09-26",
+    "basis": "usual"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 99,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": null,
+   "lateCard": false
+  },
+  {
+   "seed": 100,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 4,
+    "startDate": "2026-09-25",
+    "basis": "usual"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 101,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 10,
+    "startDate": "2026-10-01",
+    "basis": "usual"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 102,
+   "lifeStage": "menarche",
+   "lateness": null,
+   "late": null,
+   "opk": null,
+   "lateCard": false
+  },
+  {
+   "seed": 103,
+   "lifeStage": "perimenopause",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 11,
+    "startDate": "2026-10-01",
+    "basis": "usual"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 104,
+   "lifeStage": "menarche",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 16,
+    "startDate": "2026-10-06",
+    "basis": "usual"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 105,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 13,
+    "startDate": "2026-10-02",
+    "basis": "usual"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 106,
+   "lifeStage": "menarche",
+   "lateness": null,
+   "late": null,
+   "opk": null,
+   "lateCard": false
+  },
+  {
+   "seed": 107,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 11,
+    "startDate": "2026-09-30",
+    "basis": "shortest"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 108,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": null,
+   "lateCard": false
+  },
+  {
+   "seed": 109,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": null,
+   "lateCard": false
+  },
+  {
+   "seed": 110,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 22,
+    "startDate": "2026-10-10",
+    "basis": "usual"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 111,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": null,
+   "lateCard": false
+  },
+  {
+   "seed": 112,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": null,
+   "lateCard": false
+  },
+  {
+   "seed": 113,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 5,
+    "startDate": "2026-09-22",
+    "basis": "usual"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 114,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 4,
+    "startDate": "2026-09-21",
+    "basis": "usual"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 115,
+   "lifeStage": "menarche",
+   "lateness": null,
+   "late": null,
+   "opk": null,
+   "lateCard": false
+  },
+  {
+   "seed": 116,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 9,
+    "startDate": "2026-09-25",
+    "basis": "usual"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 117,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": null,
+   "lateCard": false
+  },
+  {
+   "seed": 118,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 10,
+    "startDate": "2026-09-26",
+    "basis": "usual"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 119,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 7,
+    "startDate": "2026-09-22",
+    "basis": "shortest"
+   },
+   "lateCard": false
+  },
+  {
+   "seed": 120,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 15,
+    "startDate": "2026-09-30",
+    "basis": "usual"
+   },
+   "lateCard": false
+  }
+ ],
+ "danger": [
+  {
+   "path": "pregnancy",
+   "ticked": [],
+   "level": "watch",
+   "anySign": false
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "pregnancyWarning.card.signs.bleeding"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "pregnancyWarning.card.signs.pain"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "pregnancyWarning.card.signs.shoulder"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "pregnancyWarning.card.signs.faint"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "pregnancyWarning.card.signs.fever"
+   ],
+   "level": "today",
+   "anySign": true
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "pregnancyWarning.card.signs.headache"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "pregnancyWarning.card.signs.fluid"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "pregnancyWarning.card.signs.movements"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "pregnancyWarning.card.signs.vomiting"
+   ],
+   "level": "today",
+   "anySign": true
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "dangerCheck.pregnancy.signs.spotting"
+   ],
+   "level": "today",
+   "anySign": true
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "pregnancyWarning.card.signs.bleeding",
+    "pregnancyWarning.card.signs.pain",
+    "pregnancyWarning.card.signs.shoulder",
+    "pregnancyWarning.card.signs.faint",
+    "pregnancyWarning.card.signs.fever",
+    "pregnancyWarning.card.signs.headache",
+    "pregnancyWarning.card.signs.fluid",
+    "pregnancyWarning.card.signs.movements",
+    "pregnancyWarning.card.signs.vomiting",
+    "dangerCheck.pregnancy.signs.spotting"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "not-a-sign"
+   ],
+   "level": "watch",
+   "anySign": false
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "pregnancyWarning.card.signs.bleeding",
+    "pregnancyWarning.card.signs.pain"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "pregnancyWarning.card.signs.bleeding",
+    "pregnancyWarning.card.signs.shoulder"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "pregnancyWarning.card.signs.bleeding",
+    "pregnancyWarning.card.signs.faint"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "pregnancyWarning.card.signs.bleeding",
+    "pregnancyWarning.card.signs.fever"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "pregnancyWarning.card.signs.bleeding",
+    "pregnancyWarning.card.signs.headache"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "pregnancyWarning.card.signs.bleeding",
+    "pregnancyWarning.card.signs.fluid"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "pregnancyWarning.card.signs.bleeding",
+    "pregnancyWarning.card.signs.movements"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "pregnancyWarning.card.signs.bleeding",
+    "pregnancyWarning.card.signs.vomiting"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "pregnancyWarning.card.signs.bleeding",
+    "dangerCheck.pregnancy.signs.spotting"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "pregnancyWarning.card.signs.pain",
+    "pregnancyWarning.card.signs.shoulder"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "pregnancyWarning.card.signs.pain",
+    "pregnancyWarning.card.signs.faint"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "pregnancyWarning.card.signs.pain",
+    "pregnancyWarning.card.signs.fever"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "pregnancyWarning.card.signs.pain",
+    "pregnancyWarning.card.signs.headache"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "pregnancyWarning.card.signs.pain",
+    "pregnancyWarning.card.signs.fluid"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "pregnancyWarning.card.signs.pain",
+    "pregnancyWarning.card.signs.movements"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "pregnancyWarning.card.signs.pain",
+    "pregnancyWarning.card.signs.vomiting"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "pregnancyWarning.card.signs.pain",
+    "dangerCheck.pregnancy.signs.spotting"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "pregnancyWarning.card.signs.shoulder",
+    "pregnancyWarning.card.signs.faint"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "pregnancyWarning.card.signs.shoulder",
+    "pregnancyWarning.card.signs.fever"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "pregnancyWarning.card.signs.shoulder",
+    "pregnancyWarning.card.signs.headache"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "pregnancyWarning.card.signs.shoulder",
+    "pregnancyWarning.card.signs.fluid"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "pregnancyWarning.card.signs.shoulder",
+    "pregnancyWarning.card.signs.movements"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "pregnancyWarning.card.signs.shoulder",
+    "pregnancyWarning.card.signs.vomiting"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "pregnancyWarning.card.signs.shoulder",
+    "dangerCheck.pregnancy.signs.spotting"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "pregnancyWarning.card.signs.faint",
+    "pregnancyWarning.card.signs.fever"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "pregnancyWarning.card.signs.faint",
+    "pregnancyWarning.card.signs.headache"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "pregnancyWarning.card.signs.faint",
+    "pregnancyWarning.card.signs.fluid"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "pregnancyWarning.card.signs.faint",
+    "pregnancyWarning.card.signs.movements"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "pregnancyWarning.card.signs.faint",
+    "pregnancyWarning.card.signs.vomiting"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "pregnancyWarning.card.signs.faint",
+    "dangerCheck.pregnancy.signs.spotting"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "pregnancyWarning.card.signs.fever",
+    "pregnancyWarning.card.signs.headache"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "pregnancyWarning.card.signs.fever",
+    "pregnancyWarning.card.signs.fluid"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "pregnancyWarning.card.signs.fever",
+    "pregnancyWarning.card.signs.movements"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "pregnancyWarning.card.signs.fever",
+    "pregnancyWarning.card.signs.vomiting"
+   ],
+   "level": "today",
+   "anySign": true
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "pregnancyWarning.card.signs.fever",
+    "dangerCheck.pregnancy.signs.spotting"
+   ],
+   "level": "today",
+   "anySign": true
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "pregnancyWarning.card.signs.headache",
+    "pregnancyWarning.card.signs.fluid"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "pregnancyWarning.card.signs.headache",
+    "pregnancyWarning.card.signs.movements"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "pregnancyWarning.card.signs.headache",
+    "pregnancyWarning.card.signs.vomiting"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "pregnancyWarning.card.signs.headache",
+    "dangerCheck.pregnancy.signs.spotting"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "pregnancyWarning.card.signs.fluid",
+    "pregnancyWarning.card.signs.movements"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "pregnancyWarning.card.signs.fluid",
+    "pregnancyWarning.card.signs.vomiting"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "pregnancyWarning.card.signs.fluid",
+    "dangerCheck.pregnancy.signs.spotting"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "pregnancyWarning.card.signs.movements",
+    "pregnancyWarning.card.signs.vomiting"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "pregnancyWarning.card.signs.movements",
+    "dangerCheck.pregnancy.signs.spotting"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancy",
+   "ticked": [
+    "pregnancyWarning.card.signs.vomiting",
+    "dangerCheck.pregnancy.signs.spotting"
+   ],
+   "level": "today",
+   "anySign": true
+  },
+  {
+   "path": "afterBirth",
+   "ticked": [],
+   "level": "watch",
+   "anySign": false
+  },
+  {
+   "path": "afterBirth",
+   "ticked": [
+    "postpartumWarning.card.signs.bleeding"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "afterBirth",
+   "ticked": [
+    "postpartumWarning.card.signs.fever"
+   ],
+   "level": "today",
+   "anySign": true
+  },
+  {
+   "path": "afterBirth",
+   "ticked": [
+    "postpartumWarning.card.signs.discharge"
+   ],
+   "level": "today",
+   "anySign": true
+  },
+  {
+   "path": "afterBirth",
+   "ticked": [
+    "postpartumWarning.card.signs.pain"
+   ],
+   "level": "today",
+   "anySign": true
+  },
+  {
+   "path": "afterBirth",
+   "ticked": [
+    "postpartumWarning.card.signs.headache"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "afterBirth",
+   "ticked": [
+    "postpartumWarning.card.signs.breath"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "afterBirth",
+   "ticked": [
+    "postpartumWarning.card.signs.leg"
+   ],
+   "level": "today",
+   "anySign": true
+  },
+  {
+   "path": "afterBirth",
+   "ticked": [
+    "postpartumWarning.card.signs.faint"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "afterBirth",
+   "ticked": [
+    "postpartumWarning.card.signs.mood"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "afterBirth",
+   "ticked": [
+    "postpartumWarning.card.signs.bleeding",
+    "postpartumWarning.card.signs.fever",
+    "postpartumWarning.card.signs.discharge",
+    "postpartumWarning.card.signs.pain",
+    "postpartumWarning.card.signs.headache",
+    "postpartumWarning.card.signs.breath",
+    "postpartumWarning.card.signs.leg",
+    "postpartumWarning.card.signs.faint",
+    "postpartumWarning.card.signs.mood"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "afterBirth",
+   "ticked": [
+    "not-a-sign"
+   ],
+   "level": "watch",
+   "anySign": false
+  },
+  {
+   "path": "afterBirth",
+   "ticked": [
+    "postpartumWarning.card.signs.bleeding",
+    "postpartumWarning.card.signs.fever"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "afterBirth",
+   "ticked": [
+    "postpartumWarning.card.signs.bleeding",
+    "postpartumWarning.card.signs.discharge"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "afterBirth",
+   "ticked": [
+    "postpartumWarning.card.signs.bleeding",
+    "postpartumWarning.card.signs.pain"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "afterBirth",
+   "ticked": [
+    "postpartumWarning.card.signs.bleeding",
+    "postpartumWarning.card.signs.headache"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "afterBirth",
+   "ticked": [
+    "postpartumWarning.card.signs.bleeding",
+    "postpartumWarning.card.signs.breath"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "afterBirth",
+   "ticked": [
+    "postpartumWarning.card.signs.bleeding",
+    "postpartumWarning.card.signs.leg"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "afterBirth",
+   "ticked": [
+    "postpartumWarning.card.signs.bleeding",
+    "postpartumWarning.card.signs.faint"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "afterBirth",
+   "ticked": [
+    "postpartumWarning.card.signs.bleeding",
+    "postpartumWarning.card.signs.mood"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "afterBirth",
+   "ticked": [
+    "postpartumWarning.card.signs.fever",
+    "postpartumWarning.card.signs.discharge"
+   ],
+   "level": "today",
+   "anySign": true
+  },
+  {
+   "path": "afterBirth",
+   "ticked": [
+    "postpartumWarning.card.signs.fever",
+    "postpartumWarning.card.signs.pain"
+   ],
+   "level": "today",
+   "anySign": true
+  },
+  {
+   "path": "afterBirth",
+   "ticked": [
+    "postpartumWarning.card.signs.fever",
+    "postpartumWarning.card.signs.headache"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "afterBirth",
+   "ticked": [
+    "postpartumWarning.card.signs.fever",
+    "postpartumWarning.card.signs.breath"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "afterBirth",
+   "ticked": [
+    "postpartumWarning.card.signs.fever",
+    "postpartumWarning.card.signs.leg"
+   ],
+   "level": "today",
+   "anySign": true
+  },
+  {
+   "path": "afterBirth",
+   "ticked": [
+    "postpartumWarning.card.signs.fever",
+    "postpartumWarning.card.signs.faint"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "afterBirth",
+   "ticked": [
+    "postpartumWarning.card.signs.fever",
+    "postpartumWarning.card.signs.mood"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "afterBirth",
+   "ticked": [
+    "postpartumWarning.card.signs.discharge",
+    "postpartumWarning.card.signs.pain"
+   ],
+   "level": "today",
+   "anySign": true
+  },
+  {
+   "path": "afterBirth",
+   "ticked": [
+    "postpartumWarning.card.signs.discharge",
+    "postpartumWarning.card.signs.headache"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "afterBirth",
+   "ticked": [
+    "postpartumWarning.card.signs.discharge",
+    "postpartumWarning.card.signs.breath"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "afterBirth",
+   "ticked": [
+    "postpartumWarning.card.signs.discharge",
+    "postpartumWarning.card.signs.leg"
+   ],
+   "level": "today",
+   "anySign": true
+  },
+  {
+   "path": "afterBirth",
+   "ticked": [
+    "postpartumWarning.card.signs.discharge",
+    "postpartumWarning.card.signs.faint"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "afterBirth",
+   "ticked": [
+    "postpartumWarning.card.signs.discharge",
+    "postpartumWarning.card.signs.mood"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "afterBirth",
+   "ticked": [
+    "postpartumWarning.card.signs.pain",
+    "postpartumWarning.card.signs.headache"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "afterBirth",
+   "ticked": [
+    "postpartumWarning.card.signs.pain",
+    "postpartumWarning.card.signs.breath"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "afterBirth",
+   "ticked": [
+    "postpartumWarning.card.signs.pain",
+    "postpartumWarning.card.signs.leg"
+   ],
+   "level": "today",
+   "anySign": true
+  },
+  {
+   "path": "afterBirth",
+   "ticked": [
+    "postpartumWarning.card.signs.pain",
+    "postpartumWarning.card.signs.faint"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "afterBirth",
+   "ticked": [
+    "postpartumWarning.card.signs.pain",
+    "postpartumWarning.card.signs.mood"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "afterBirth",
+   "ticked": [
+    "postpartumWarning.card.signs.headache",
+    "postpartumWarning.card.signs.breath"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "afterBirth",
+   "ticked": [
+    "postpartumWarning.card.signs.headache",
+    "postpartumWarning.card.signs.leg"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "afterBirth",
+   "ticked": [
+    "postpartumWarning.card.signs.headache",
+    "postpartumWarning.card.signs.faint"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "afterBirth",
+   "ticked": [
+    "postpartumWarning.card.signs.headache",
+    "postpartumWarning.card.signs.mood"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "afterBirth",
+   "ticked": [
+    "postpartumWarning.card.signs.breath",
+    "postpartumWarning.card.signs.leg"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "afterBirth",
+   "ticked": [
+    "postpartumWarning.card.signs.breath",
+    "postpartumWarning.card.signs.faint"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "afterBirth",
+   "ticked": [
+    "postpartumWarning.card.signs.breath",
+    "postpartumWarning.card.signs.mood"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "afterBirth",
+   "ticked": [
+    "postpartumWarning.card.signs.leg",
+    "postpartumWarning.card.signs.faint"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "afterBirth",
+   "ticked": [
+    "postpartumWarning.card.signs.leg",
+    "postpartumWarning.card.signs.mood"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "afterBirth",
+   "ticked": [
+    "postpartumWarning.card.signs.faint",
+    "postpartumWarning.card.signs.mood"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancyEnded",
+   "ticked": [],
+   "level": "watch",
+   "anySign": false
+  },
+  {
+   "path": "pregnancyEnded",
+   "ticked": [
+    "pregnancyEnd.card.redFlags.bleeding"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancyEnded",
+   "ticked": [
+    "pregnancyEnd.card.redFlags.fever"
+   ],
+   "level": "today",
+   "anySign": true
+  },
+  {
+   "path": "pregnancyEnded",
+   "ticked": [
+    "pregnancyEnd.card.redFlags.discharge"
+   ],
+   "level": "today",
+   "anySign": true
+  },
+  {
+   "path": "pregnancyEnded",
+   "ticked": [
+    "pregnancyEnd.card.redFlags.pain"
+   ],
+   "level": "today",
+   "anySign": true
+  },
+  {
+   "path": "pregnancyEnded",
+   "ticked": [
+    "pregnancyEnd.card.redFlags.faint"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancyEnded",
+   "ticked": [
+    "pregnancyEnd.card.redFlags.shoulder"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancyEnded",
+   "ticked": [
+    "pregnancyEnd.card.redFlags.bleeding",
+    "pregnancyEnd.card.redFlags.fever",
+    "pregnancyEnd.card.redFlags.discharge",
+    "pregnancyEnd.card.redFlags.pain",
+    "pregnancyEnd.card.redFlags.faint",
+    "pregnancyEnd.card.redFlags.shoulder"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancyEnded",
+   "ticked": [
+    "not-a-sign"
+   ],
+   "level": "watch",
+   "anySign": false
+  },
+  {
+   "path": "pregnancyEnded",
+   "ticked": [
+    "pregnancyEnd.card.redFlags.bleeding",
+    "pregnancyEnd.card.redFlags.fever"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancyEnded",
+   "ticked": [
+    "pregnancyEnd.card.redFlags.bleeding",
+    "pregnancyEnd.card.redFlags.discharge"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancyEnded",
+   "ticked": [
+    "pregnancyEnd.card.redFlags.bleeding",
+    "pregnancyEnd.card.redFlags.pain"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancyEnded",
+   "ticked": [
+    "pregnancyEnd.card.redFlags.bleeding",
+    "pregnancyEnd.card.redFlags.faint"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancyEnded",
+   "ticked": [
+    "pregnancyEnd.card.redFlags.bleeding",
+    "pregnancyEnd.card.redFlags.shoulder"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancyEnded",
+   "ticked": [
+    "pregnancyEnd.card.redFlags.fever",
+    "pregnancyEnd.card.redFlags.discharge"
+   ],
+   "level": "today",
+   "anySign": true
+  },
+  {
+   "path": "pregnancyEnded",
+   "ticked": [
+    "pregnancyEnd.card.redFlags.fever",
+    "pregnancyEnd.card.redFlags.pain"
+   ],
+   "level": "today",
+   "anySign": true
+  },
+  {
+   "path": "pregnancyEnded",
+   "ticked": [
+    "pregnancyEnd.card.redFlags.fever",
+    "pregnancyEnd.card.redFlags.faint"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancyEnded",
+   "ticked": [
+    "pregnancyEnd.card.redFlags.fever",
+    "pregnancyEnd.card.redFlags.shoulder"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancyEnded",
+   "ticked": [
+    "pregnancyEnd.card.redFlags.discharge",
+    "pregnancyEnd.card.redFlags.pain"
+   ],
+   "level": "today",
+   "anySign": true
+  },
+  {
+   "path": "pregnancyEnded",
+   "ticked": [
+    "pregnancyEnd.card.redFlags.discharge",
+    "pregnancyEnd.card.redFlags.faint"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancyEnded",
+   "ticked": [
+    "pregnancyEnd.card.redFlags.discharge",
+    "pregnancyEnd.card.redFlags.shoulder"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancyEnded",
+   "ticked": [
+    "pregnancyEnd.card.redFlags.pain",
+    "pregnancyEnd.card.redFlags.faint"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancyEnded",
+   "ticked": [
+    "pregnancyEnd.card.redFlags.pain",
+    "pregnancyEnd.card.redFlags.shoulder"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "pregnancyEnded",
+   "ticked": [
+    "pregnancyEnd.card.redFlags.faint",
+    "pregnancyEnd.card.redFlags.shoulder"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "heavyBleeding",
+   "ticked": [],
+   "level": "watch",
+   "anySign": false
+  },
+  {
+   "path": "heavyBleeding",
+   "ticked": [
+    "pbac.card.redFlagRate"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "heavyBleeding",
+   "ticked": [
+    "pbac.card.redFlagClots"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "heavyBleeding",
+   "ticked": [
+    "pbac.card.redFlagSymptoms"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "heavyBleeding",
+   "ticked": [
+    "dangerCheck.heavy.signs.pregnant"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "heavyBleeding",
+   "ticked": [
+    "dangerCheck.heavy.signs.long"
+   ],
+   "level": "watch",
+   "anySign": true
+  },
+  {
+   "path": "heavyBleeding",
+   "ticked": [
+    "pbac.card.redFlagRate",
+    "pbac.card.redFlagClots",
+    "pbac.card.redFlagSymptoms",
+    "dangerCheck.heavy.signs.pregnant",
+    "dangerCheck.heavy.signs.long"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "heavyBleeding",
+   "ticked": [
+    "not-a-sign"
+   ],
+   "level": "watch",
+   "anySign": false
+  },
+  {
+   "path": "heavyBleeding",
+   "ticked": [
+    "pbac.card.redFlagRate",
+    "pbac.card.redFlagClots"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "heavyBleeding",
+   "ticked": [
+    "pbac.card.redFlagRate",
+    "pbac.card.redFlagSymptoms"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "heavyBleeding",
+   "ticked": [
+    "pbac.card.redFlagRate",
+    "dangerCheck.heavy.signs.pregnant"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "heavyBleeding",
+   "ticked": [
+    "pbac.card.redFlagRate",
+    "dangerCheck.heavy.signs.long"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "heavyBleeding",
+   "ticked": [
+    "pbac.card.redFlagClots",
+    "pbac.card.redFlagSymptoms"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "heavyBleeding",
+   "ticked": [
+    "pbac.card.redFlagClots",
+    "dangerCheck.heavy.signs.pregnant"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "heavyBleeding",
+   "ticked": [
+    "pbac.card.redFlagClots",
+    "dangerCheck.heavy.signs.long"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "heavyBleeding",
+   "ticked": [
+    "pbac.card.redFlagSymptoms",
+    "dangerCheck.heavy.signs.pregnant"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "heavyBleeding",
+   "ticked": [
+    "pbac.card.redFlagSymptoms",
+    "dangerCheck.heavy.signs.long"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "heavyBleeding",
+   "ticked": [
+    "dangerCheck.heavy.signs.pregnant",
+    "dangerCheck.heavy.signs.long"
+   ],
+   "level": "emergency",
+   "anySign": true
+  },
+  {
+   "path": "not-a-path",
+   "ticked": [],
+   "level": "watch",
+   "anySign": false
+  }
+ ]
+}

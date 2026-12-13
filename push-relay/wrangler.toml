@@ -1,0 +1,56 @@
+name = "dashtan-push-relay"
+main = "src/worker.js"
+compatibility_date = "2026-08-01"
+
+# Fill in after running: npx wrangler kv namespace create SUBSCRIPTIONS
+# (prints an id — paste it below, replacing the placeholder)
+kv_namespaces = [
+  { binding = "SUBSCRIPTIONS", id = "a6e3e263ca464434ab84c09588008794" }
+]
+
+# Wake-up broadcast, three times a day. Times are UTC — Iran Standard Time is UTC+3:30, no DST
+# since 2022. Was a SINGLE daily cron (06:30 UTC, ~10:00 Iran) until 2026-08-16: a one-shot daily
+# wake-up can only ever satisfy notification types with no time-of-day gate (period/pms/ovulation/
+# doctorVisit/backupNudge, all fine at any hour ≥9). notifications.js's `dailyLog` needs local
+# hour ≥20 and `dailyQuote` needs a per-day-seeded hour anywhere in [9,20] — with only one ~10am
+# wake-up, both conditions were reliably false at check time and NEVER got a second look, since
+# nothing else re-runs the check later that day unless Periodic Background Sync also happens to
+# fire (Chrome/Edge-Android-only, opportunistic — see sw.js's own comment on why the relay exists
+# at all). Reported directly by real test users: "afternoon/evening notifications never arrive."
+# Three wake-ups (~09:15, ~15:00, ~20:30 Iran) bracket dailyQuote's whole [9,20] window and land
+# after dailyLog's 20:00 gate, so every notification type gets a real chance to fire near its own
+# condition becoming true, not just once a day at a fixed hour. Each broadcast is still the same
+# content-free ping as before (see broadcastAll's own comment) — the client decides everything;
+# more wake-ups only means more chances to ask "is anything due right now", not more notifications
+# than are actually due (fire()'s once-per-day dedupe still applies). Change to taste; this only
+# controls the CRON-triggered background nudge, not Periodic Background Sync (browser-opportunistic,
+# unaffected by this file).
+[triggers]
+crons = ["45 5 * * *", "30 11 * * *", "0 17 * * *"]
+
+# Workers Logs (2026-10-06): keeps broadcastAll's one log line per cron run, which counts push
+# outcomes by push-service host and HTTP status — the only way to see why subscriptions are pruned.
+[observability]
+enabled = true
+
+[vars]
+# Comma-separated list of origins allowed to call /subscribe and /unsubscribe. Add dashtaan.com
+# here once the domestic mirror is live. Requests from any other origin are rejected (no CORS
+# headers returned, so the browser blocks the response) — this endpoint accepts writes, so an
+# open allow-list would let any website silently register push subscriptions against this relay.
+ALLOWED_ORIGINS = "https://dashtan.surge.sh"
+
+# The VAPID "sub" claim — a contact the push services (Google/Mozilla/Apple) can use if they need
+# to reach the operator of this server about abuse or delivery issues. Never shown to end users.
+# VAPID_SUBJECT identifies the sender to the push service. RFC 8292 allows either a `mailto:` or an
+# `https:` URL — it does NOT have to be a person. Changed 2026-08-18 from a personal Gmail to the
+# site URL: this repo has a public remote, and a maintainer's personal address attached to a
+# period-tracking app is exactly the kind of detail AGENTS.md's version-control rule exists to keep
+# out. The old value was also purged from git history in the same pass.
+# NOTE: this is a [vars] entry, so the RUNNING worker keeps the old value until `npx wrangler deploy`.
+VAPID_SUBJECT = "https://dashtan.surge.sh"
+
+# Secrets — do NOT put these here (this file is committed to git). Set them with:
+#   npx wrangler secret put VAPID_PRIVATE_KEY
+#   npx wrangler secret put ADMIN_SECRET
+# See push-relay/README.md for the full deploy walkthrough.

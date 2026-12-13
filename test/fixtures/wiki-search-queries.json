@@ -1,0 +1,155 @@
+{
+  "_comment": "Real searches, shortened from questions women asked on Persian forums (2026-11-01 question mapping). [what she types, the article that must rank in the top three]. Edit HERE: test/wiki-search.test.js asserts the expectation, and node scripts/native-content.mjs turns this list into test/fixtures/native-parity/wiki-search-golden.json, which the Android and iOS search tests replay.",
+  "fa": [
+    [
+      "تنبلی تخمدان",
+      "pcos"
+    ],
+    [
+      "لکه بینی وسط سیکل",
+      "irregular-periods-spotting"
+    ],
+    [
+      "بوی ماهی واژن",
+      "vaginal-microbiome"
+    ],
+    [
+      "کیست شکلاتی",
+      "endometriosis"
+    ],
+    [
+      "پی ام اس عصبی",
+      "pms-pmdd-science"
+    ],
+    [
+      "گر گرفتگی",
+      "menopause"
+    ],
+    [
+      "پریود بعد زایمان",
+      "pregnancy-bleeding-postpartum-cycle"
+    ],
+    [
+      "بی بی چک",
+      "pregnancy-tests"
+    ],
+    [
+      "بیبی چک کمرنگ",
+      "pregnancy-tests"
+    ],
+    [
+      "حاله کمرنگ",
+      "pregnancy-tests"
+    ],
+    [
+      "احتمال بارداری با پیشاب",
+      "pregnancy-tests"
+    ],
+    [
+      "پیشگیری طبیعی",
+      "pregnancy-tests"
+    ],
+    [
+      "پریودم عقب افتاده",
+      "pregnancy-tests"
+    ],
+    [
+      "قرص ال دی فراموش",
+      "missed-pill"
+    ],
+    [
+      "ال دی یادم رفت",
+      "missed-pill"
+    ],
+    [
+      "مینی پیل",
+      "missed-pill"
+    ],
+    [
+      "لکه قهوه ای قبل پریود",
+      "irregular-periods-spotting"
+    ],
+    [
+      "بقایای سقط",
+      "pregnancy-ended"
+    ],
+    [
+      "کیت تخمک گذاری",
+      "conception"
+    ],
+    [
+      "تست ال اچ کی بزنم",
+      "conception"
+    ],
+    [
+      "یائسگی زودرس",
+      "menopause"
+    ],
+    [
+      "واژینیسموس درمان",
+      "pelvic-pain"
+    ],
+    [
+      "واژینیسموس زایمان",
+      "pelvic-pain"
+    ],
+    [
+      "زعفران پریود",
+      "myths"
+    ],
+    [
+      "دمنوش پونه برای پریود",
+      "myths"
+    ],
+    [
+      "معاینه بکارت",
+      "first-time"
+    ],
+    [
+      "تست بکارت پزشکی قانونی",
+      "first-time"
+    ]
+  ],
+  "en": [
+    [
+      "missed pill",
+      "missed-pill"
+    ],
+    [
+      "pregnancy test faint line",
+      "pregnancy-tests"
+    ],
+    [
+      "PCOS",
+      "pcos"
+    ],
+    [
+      "vaginismus",
+      "pelvic-pain"
+    ],
+    [
+      "brown spotting",
+      "irregular-periods-spotting"
+    ],
+    [
+      "retained tissue",
+      "pregnancy-ended"
+    ],
+    [
+      "ovulation kit",
+      "conception"
+    ],
+    [
+      "early menopause",
+      "menopause"
+    ],
+    [
+      "virginity test",
+      "first-time"
+    ],
+    [
+      "pennyroyal",
+      "myths"
+    ]
+  ]
+}

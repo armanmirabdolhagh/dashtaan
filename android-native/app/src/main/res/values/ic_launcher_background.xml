@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The tangerine of public/favicon.svg and manifest.json's background_color. -->
+    <color name="ic_launcher_background">#CC4429</color>
+    <!-- The disguised icon (LauncherIcon.kt): a plain grey, nothing of the brand. -->
+    <color name="ic_launcher_disguised_background">#E8EAED</color>
+</resources>

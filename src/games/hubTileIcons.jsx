@@ -1,0 +1,27 @@
+// The Rest hub's eight tile glyphs, traced from the design tile design (2026-11-29). Each glyph keeps
+// the design's own scale and stroke weights (4 or 5 units in the 145×130 tile) and sits centred in
+// a 72×72 box, so HUB_TILE_ICON_SIZE = 72 draws it at the design's 1:1 size. Strokes are per path on
+// purpose: a size or strokeWidth prop from the caller does not re-weight them.
+// The native apps draw these same glyphs: scripts/native-icons.mjs renders them into the
+// game_tile_* assets (Android VectorDrawable, iOS imageset). Re-run it after editing a path.
+import { I } from '../icon-base.jsx';
+
+// Breath: 52.5×48.25 in the design.
+const HubBreath=p=><I {...p} viewBox="0 0 72 72" d={<><path d="M9.75 41.75H53.06C58.13 41.75 62.25 45.87 62.25 50.94 62.25 56 58.13 60.12 53.06 60.12 48 60.12 43.88 56 43.88 50.94V49.62" strokeWidth="4"/><path d="M9.75 33.87H53.06C58.1 33.87 62.25 29.75 62.25 24.69 62.25 19.65 58.1 15.5 53.06 15.5 48.02 15.5 43.88 19.62 43.88 24.69V26" strokeWidth="4"/><path d="M9.75 26H28.94C32.85 26 36 22.82 36 18.94 36 15.03 32.82 11.88 28.94 11.88 25.03 11.88 21.88 15.05 21.88 18.94V19.94" strokeWidth="4"/></>}/>;
+// Stretch: 67×39 in the design.
+const HubStretch=p=><I {...p} viewBox="0 0 72 72" d={<><path d="M53 55.5C60.6 55.5 62.5 51.11 62.5 45.75V26.25C62.5 20.89 60.6 16.5 53 16.5 45.4 16.5 43.5 20.89 43.5 26.25V45.75C43.5 51.11 45.4 55.5 53 55.5Z" strokeWidth="5"/><path d="M20 55.5C12.4 55.5 10.5 51.11 10.5 45.75V26.25C10.5 20.89 12.4 16.5 20 16.5 27.6 16.5 29.5 20.89 29.5 26.25V45.75C29.5 51.11 27.6 55.5 20 55.5Z" strokeWidth="5"/><path d="M29.5 35.5H43.5" strokeWidth="5"/><path d="M69.5 44.5V27.5" strokeWidth="5"/><path d="M2.5 44.5V27.5" strokeWidth="5"/></>}/>;
+// Feel: 40.38×57 in the design.
+const HubFeel=p=><I {...p} viewBox="0 0 72 72" d={<><path d="M47.63 30.16H24.34C21.05 30.16 19.9 27.96 21.83 25.27L33.47 8.97C34.84 7.01 37.13 7.01 38.47 8.97L50.12 25.27C52.07 27.96 50.93 30.16 47.63 30.16Z" strokeWidth="5"/><path d="M51.6 52.33H20.4C15.99 52.33 14.48 49.4 17.08 45.83L28.22 30.16H43.78L54.92 45.83C57.52 49.4 56.01 52.33 51.6 52.33Z" strokeWidth="5"/><path d="M35.86 64.5V52.5" strokeWidth="5"/></>}/>;
+// Listen: 45.67×51.86 in the design.
+const HubListen=p=><I {...p} viewBox="0 0 72 72" d={<><path d="M29.28 53.87C29.28 58.32 25.68 61.93 21.22 61.93 16.77 61.93 13.16 58.32 13.16 53.87 13.16 49.42 16.77 45.81 21.22 45.81 25.68 45.81 29.28 49.42 29.28 53.87Z" strokeWidth="5"/><path d="M58.84 48.5V16.98C58.84 10.26 54.63 9.33 50.36 10.5L34.24 14.89C31.3 15.69 29.28 18.01 29.28 21.37V26.98 30.75 53.84" strokeWidth="5"/><path d="M58.84 48.5C58.84 52.95 55.23 56.56 50.78 56.56 46.32 56.56 42.72 52.95 42.72 48.5 42.72 44.05 46.32 40.44 50.78 40.44 55.23 40.44 58.84 44.05 58.84 48.5Z" strokeWidth="5"/><path d="M29.28 29.69L58.84 21.63" strokeWidth="5"/></>}/>;
+// Won: 48×53 in the design.
+const HubWon=p=><I {...p} viewBox="0 0 72 72" d={<><path d="M60 23C60 30.46 53.96 36.5 46.5 36.5 39.04 36.5 33 30.46 33 23 33 15.54 39.04 9.5 46.5 9.5 53.96 9.5 60 15.54 60 23Z" strokeWidth="5"/><path d="M56 55.5C56 59.37 52.87 62.5 49 62.5 45.13 62.5 42 59.37 42 55.5 42 51.63 45.13 48.5 49 48.5 52.87 48.5 56 51.63 56 55.5Z" strokeWidth="5"/><path d="M27 57.5L12 42.5" strokeWidth="5"/><path d="M27 42.5L12 57.5" strokeWidth="5"/></>}/>;
+// Remember: 45×45 in the design.
+const HubRemember=p=><I {...p} viewBox="0 0 72 72" d={<><path d="M20.25 31.5H24.75C29.25 31.5 31.5 29.25 31.5 24.75V20.25C31.5 15.75 29.25 13.5 24.75 13.5H20.25C15.75 13.5 13.5 15.75 13.5 20.25V24.75C13.5 29.25 15.75 31.5 20.25 31.5Z" strokeWidth="4"/><path d="M47.25 31.5H51.75C56.25 31.5 58.5 29.25 58.5 24.75V20.25C58.5 15.75 56.25 13.5 51.75 13.5H47.25C42.75 13.5 40.5 15.75 40.5 20.25V24.75C40.5 29.25 42.75 31.5 47.25 31.5Z" strokeWidth="4"/><path d="M47.25 58.5H51.75C56.25 58.5 58.5 56.25 58.5 51.75V47.25C58.5 42.75 56.25 40.5 51.75 40.5H47.25C42.75 40.5 40.5 42.75 40.5 47.25V51.75C40.5 56.25 42.75 58.5 47.25 58.5Z" strokeWidth="4"/><path d="M20.25 58.5H24.75C29.25 58.5 31.5 56.25 31.5 51.75V47.25C31.5 42.75 29.25 40.5 24.75 40.5H20.25C15.75 40.5 13.5 42.75 13.5 47.25V51.75C13.5 56.25 15.75 58.5 20.25 58.5Z" strokeWidth="4"/></>}/>;
+// Cards: 56.67×56.67 in the design.
+const HubCards=p=><I {...p} viewBox="0 0 72 72" d={<><path d="M24.67 47.33H17.39C10.9 47.33 7.67 44.1 7.67 37.62V17.38C7.67 10.9 10.9 7.67 17.39 7.67H30.33C36.82 7.67 40.05 10.9 40.05 17.38" strokeWidth="5"/><path d="M54.62 64.33H41.67C35.18 64.33 31.95 61.1 31.95 54.62V34.38C31.95 27.9 35.18 24.67 41.67 24.67H54.62C61.1 24.67 64.33 27.9 64.33 34.38V54.62C64.33 61.1 61.1 64.33 54.62 64.33Z" strokeWidth="5"/></>}/>;
+// Care: 46×46 in the design.
+const HubCare=p=><I {...p} viewBox="0 0 72 72" d={<><path d="M19.04 46.75C18.47 53.49 23.67 59 30.58 59H41.99C49.76 59 55.09 52.86 53.81 45.35 52.45 37.46 44.68 31 36.51 31 27.65 31 19.78 38.09 19.04 46.75Z" strokeWidth="5"/><path d="M41 18.5C41 21.54 38.54 24 35.5 24 32.46 24 30 21.54 30 18.5 30 15.46 32.46 13 35.5 13 38.54 13 41 15.46 41 18.5Z" strokeWidth="4"/><path d="M59 25C59 27.76 56.76 30 54 30 51.24 30 49 27.76 49 25 49 22.24 51.24 20 54 20 56.76 20 59 22.24 59 25Z" strokeWidth="4"/><path d="M23 25C23 27.76 20.76 30 18 30 15.24 30 13 27.76 13 25 13 22.24 15.24 20 18 20 20.76 20 23 22.24 23 25Z" strokeWidth="4"/></>}/>;
+
+export const HUB_TILE_ICON_SIZE = 72;
+export { HubBreath, HubStretch, HubFeel, HubListen, HubWon, HubRemember, HubCards, HubCare };

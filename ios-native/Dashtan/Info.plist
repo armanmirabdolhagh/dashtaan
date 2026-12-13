@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>com.dashtan.nativeapp.dailyrefresh</string>
+	</array>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>fetch</string>
+	</array>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>fa</string>
+	<key>CFBundleDisplayName</key>
+	<string>دشتان</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>دشتان</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0.0</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>MinimumOSVersion</key>
+	<string>17.0</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>دشتان برای ثبت خودکار دمای پایه بدن (BBT) به اطلاعات سلامت شما دسترسی پیدا می‌کند. تمام اطلاعات ۱۰۰٪ آفلاین بر روی دستگاه باقی می‌مانند.</string>
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+	</dict>
+	<!-- Vazirmatn, the PWA's face (Resources/Fonts; SIL OFL 1.1, Vazirmatn-OFL.txt beside it). -->
+	<key>UIAppFonts</key>
+	<array>
+		<string>Vazirmatn-Regular.ttf</string>
+		<string>Vazirmatn-Medium.ttf</string>
+		<string>Vazirmatn-Bold.ttf</string>
+		<string>Vazirmatn-Black.ttf</string>
+	</array>
+	<!-- The app's dark background (DashtanTheme dark .bg, index.html theme-color #141414), so a cold
+	     launch never flashes white first. One colour, no light variant: the launch screen cannot know
+	     her in-app theme, and the app is dark-first. -->
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>LaunchBackground</string>
+	</dict>
+	<key>UIRequiredDeviceCapabilities</key>
+	<array>
+		<string>arm64</string>
+	</array>
+	<key>UIRequiresFullScreen</key>
+	<true/>
+	<!-- The LAUNCH screen's bar only: light content on LaunchBackground's #141414 (it was dark content, so the
+	     clock was barely visible until the app drew). After launch the app's own .preferredColorScheme sets the
+	     bar per theme (UIViewControllerBasedStatusBarAppearance is left at its default, YES). -->
+	<key>UIStatusBarStyle</key>
+	<string>UIStatusBarStyleLightContent</string>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+	</array>
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+	</array>
+</dict>
+</plist>

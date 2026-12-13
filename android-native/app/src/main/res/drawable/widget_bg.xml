@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dashtan's own palette, from src/index.css: ink #141414, paper #FFFFFF, tangerine #CC4429.
+     Dark-first, matching the app's default theme. A widget cannot read the app's CSS variables, so
+     these are the one place a Dashtan colour is duplicated outside index.css — if the palette ever
+     changes, this file and widget_button_bg.xml need the same edit.
+
+     Note the CSS custom-property names are written WITHOUT their leading double dash. Two
+     consecutive dash characters are illegal inside an XML comment and aapt rejects the whole
+     file — exactly how this build failed the first time. Applies to every comment under res/,
+     and test/android-widget-source.test.js WS6 now parses these files to keep it that way. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#141414" />
+    <corners android:radius="@dimen/widget_corner_radius" />
+    <stroke android:width="1dp" android:color="#2A2A2A" />
+</shape>

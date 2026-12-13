@@ -1,0 +1,3896 @@
+{
+ "generatedBy": "scripts/native-parity-onboarding-golden.mjs",
+ "today": "2026-10-23",
+ "cases": [
+  {
+   "draft": {
+    "lifeStage": "menarche",
+    "menarcheApprox": null,
+    "intents": [],
+    "effort": null,
+    "contraceptionMethod": null,
+    "lastDate": "",
+    "lastPeriodSkipped": true,
+    "periodLen": 3,
+    "cycleLen": 28,
+    "cycleStage": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "preventConfirmed": false,
+    "trackingGoal": "track"
+   },
+   "questions": [
+    "lifeStage",
+    "menarcheMonth",
+    "contraception",
+    "lastPeriod",
+    "intent"
+   ],
+   "next": {
+    "lifeStage": "menarcheMonth",
+    "menarcheMonth": "contraception",
+    "contraception": "lastPeriod",
+    "lastPeriod": "intent",
+    "intent": null
+   },
+   "trackingGoal": "track",
+   "writes": {
+    "profile": {
+     "lifeStage": "menarche",
+     "menarcheApprox": null,
+     "intents": [],
+     "effort": "minimal",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": null,
+     "conceiveSince": null
+    },
+    "trackingGoal": "track",
+    "cycleStage": "new",
+    "perimenopauseFlag": false,
+    "pregnantSince": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "contraception": null,
+    "onboarded": true
+   },
+   "seedFlows": {}
+  },
+  {
+   "draft": {
+    "lifeStage": "menarche",
+    "menarcheApprox": "2025-04",
+    "intents": [
+     "avoid"
+    ],
+    "effort": "full",
+    "contraceptionMethod": null,
+    "lastDate": "2026-10-01",
+    "lastPeriodSkipped": false,
+    "periodLen": 4,
+    "cycleLen": 32,
+    "cycleStage": "regular",
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "preventConfirmed": false,
+    "trackingGoal": "track"
+   },
+   "questions": [
+    "lifeStage",
+    "menarcheMonth",
+    "contraception",
+    "lastPeriod",
+    "periodLength",
+    "intent"
+   ],
+   "next": {
+    "lifeStage": "menarcheMonth",
+    "menarcheMonth": "contraception",
+    "contraception": "lastPeriod",
+    "lastPeriod": "periodLength",
+    "periodLength": "intent",
+    "intent": null
+   },
+   "trackingGoal": "track",
+   "writes": {
+    "profile": {
+     "lifeStage": "menarche",
+     "menarcheApprox": "2025-04",
+     "intents": [],
+     "effort": "minimal",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": null,
+     "conceiveSince": null
+    },
+    "trackingGoal": "track",
+    "cycleStage": "new",
+    "perimenopauseFlag": false,
+    "pregnantSince": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "contraception": null,
+    "onboarded": true
+   },
+   "seedFlows": {
+    "2026-10-01": "medium",
+    "2026-10-02": "medium",
+    "2026-10-03": "medium",
+    "2026-10-04": "medium"
+   }
+  },
+  {
+   "draft": {
+    "lifeStage": "menarche",
+    "menarcheApprox": null,
+    "intents": [
+     "avoid"
+    ],
+    "effort": "moderate",
+    "contraceptionMethod": "copperIud",
+    "lastDate": "2026-10-20",
+    "lastPeriodSkipped": false,
+    "periodLen": 5,
+    "cycleLen": 28,
+    "cycleStage": "irregular",
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "preventConfirmed": true,
+    "trackingGoal": "prevent"
+   },
+   "questions": [
+    "lifeStage",
+    "menarcheMonth",
+    "contraception",
+    "lastPeriod",
+    "periodLength",
+    "intent"
+   ],
+   "next": {
+    "lifeStage": "menarcheMonth",
+    "menarcheMonth": "contraception",
+    "contraception": "lastPeriod",
+    "lastPeriod": "periodLength",
+    "periodLength": "intent",
+    "intent": null
+   },
+   "trackingGoal": "prevent",
+   "writes": {
+    "profile": {
+     "lifeStage": "menarche",
+     "menarcheApprox": null,
+     "intents": [],
+     "effort": "minimal",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": null,
+     "conceiveSince": null
+    },
+    "trackingGoal": "track",
+    "cycleStage": "new",
+    "perimenopauseFlag": false,
+    "pregnantSince": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "contraception": null,
+    "onboarded": true
+   },
+   "seedFlows": {
+    "2026-10-20": "medium",
+    "2026-10-21": "medium",
+    "2026-10-22": "medium",
+    "2026-10-23": "medium"
+   }
+  },
+  {
+   "draft": {
+    "lifeStage": "menarche",
+    "menarcheApprox": "2025-04",
+    "intents": [
+     "conceive"
+    ],
+    "effort": null,
+    "contraceptionMethod": "shortActing",
+    "lastDate": "",
+    "lastPeriodSkipped": false,
+    "periodLen": 6,
+    "cycleLen": 28,
+    "cycleStage": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "preventConfirmed": false,
+    "trackingGoal": "track"
+   },
+   "questions": [
+    "lifeStage",
+    "menarcheMonth",
+    "contraception",
+    "lastPeriod",
+    "periodLength",
+    "intent"
+   ],
+   "next": {
+    "lifeStage": "menarcheMonth",
+    "menarcheMonth": "contraception",
+    "contraception": "lastPeriod",
+    "lastPeriod": "periodLength",
+    "periodLength": "intent",
+    "intent": null
+   },
+   "trackingGoal": "conceive",
+   "writes": {
+    "profile": {
+     "lifeStage": "menarche",
+     "menarcheApprox": "2025-04",
+     "intents": [],
+     "effort": "minimal",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": null,
+     "conceiveSince": null
+    },
+    "trackingGoal": "track",
+    "cycleStage": "new",
+    "perimenopauseFlag": false,
+    "pregnantSince": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "contraception": {
+     "method": "shortActing",
+     "since": "2026-10-23",
+     "stoppedAt": null
+    },
+    "onboarded": true
+   },
+   "seedFlows": {}
+  },
+  {
+   "draft": {
+    "lifeStage": "menarche",
+    "menarcheApprox": null,
+    "intents": [
+     "symptoms"
+    ],
+    "effort": "full",
+    "contraceptionMethod": "larc",
+    "lastDate": "2026-10-01",
+    "lastPeriodSkipped": false,
+    "periodLen": 7,
+    "cycleLen": 32,
+    "cycleStage": "regular",
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "preventConfirmed": false,
+    "trackingGoal": "track"
+   },
+   "questions": [
+    "lifeStage",
+    "menarcheMonth",
+    "contraception",
+    "lastPeriod",
+    "periodLength",
+    "intent"
+   ],
+   "next": {
+    "lifeStage": "menarcheMonth",
+    "menarcheMonth": "contraception",
+    "contraception": "lastPeriod",
+    "lastPeriod": "periodLength",
+    "periodLength": "intent",
+    "intent": null
+   },
+   "trackingGoal": "track",
+   "writes": {
+    "profile": {
+     "lifeStage": "menarche",
+     "menarcheApprox": null,
+     "intents": [
+      "symptoms"
+     ],
+     "effort": "minimal",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": null,
+     "conceiveSince": null
+    },
+    "trackingGoal": "track",
+    "cycleStage": "new",
+    "perimenopauseFlag": false,
+    "pregnantSince": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "contraception": {
+     "method": "larc",
+     "since": "2026-10-23",
+     "stoppedAt": null
+    },
+    "onboarded": true
+   },
+   "seedFlows": {
+    "2026-10-01": "medium",
+    "2026-10-02": "medium",
+    "2026-10-03": "medium",
+    "2026-10-04": "medium",
+    "2026-10-05": "medium",
+    "2026-10-06": "medium",
+    "2026-10-07": "medium"
+   }
+  },
+  {
+   "draft": {
+    "lifeStage": "menarche",
+    "menarcheApprox": "2025-04",
+    "intents": [
+     "literacy"
+    ],
+    "effort": "moderate",
+    "contraceptionMethod": null,
+    "lastDate": "2026-10-20",
+    "lastPeriodSkipped": false,
+    "periodLen": 8,
+    "cycleLen": 28,
+    "cycleStage": "irregular",
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "preventConfirmed": false,
+    "trackingGoal": "track"
+   },
+   "questions": [
+    "lifeStage",
+    "menarcheMonth",
+    "contraception",
+    "lastPeriod",
+    "periodLength",
+    "intent"
+   ],
+   "next": {
+    "lifeStage": "menarcheMonth",
+    "menarcheMonth": "contraception",
+    "contraception": "lastPeriod",
+    "lastPeriod": "periodLength",
+    "periodLength": "intent",
+    "intent": null
+   },
+   "trackingGoal": "track",
+   "writes": {
+    "profile": {
+     "lifeStage": "menarche",
+     "menarcheApprox": "2025-04",
+     "intents": [
+      "literacy"
+     ],
+     "effort": "minimal",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": null,
+     "conceiveSince": null
+    },
+    "trackingGoal": "track",
+    "cycleStage": "new",
+    "perimenopauseFlag": false,
+    "pregnantSince": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "contraception": null,
+    "onboarded": true
+   },
+   "seedFlows": {
+    "2026-10-20": "medium",
+    "2026-10-21": "medium",
+    "2026-10-22": "medium",
+    "2026-10-23": "medium"
+   }
+  },
+  {
+   "draft": {
+    "lifeStage": "menarche",
+    "menarcheApprox": null,
+    "intents": [
+     "patterns",
+     "bleeding"
+    ],
+    "effort": null,
+    "contraceptionMethod": null,
+    "lastDate": "",
+    "lastPeriodSkipped": true,
+    "periodLen": 3,
+    "cycleLen": 28,
+    "cycleStage": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "preventConfirmed": false,
+    "trackingGoal": "track"
+   },
+   "questions": [
+    "lifeStage",
+    "menarcheMonth",
+    "contraception",
+    "lastPeriod",
+    "intent"
+   ],
+   "next": {
+    "lifeStage": "menarcheMonth",
+    "menarcheMonth": "contraception",
+    "contraception": "lastPeriod",
+    "lastPeriod": "intent",
+    "intent": null
+   },
+   "trackingGoal": "track",
+   "writes": {
+    "profile": {
+     "lifeStage": "menarche",
+     "menarcheApprox": null,
+     "intents": [
+      "patterns",
+      "bleeding"
+     ],
+     "effort": "minimal",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": null,
+     "conceiveSince": null
+    },
+    "trackingGoal": "track",
+    "cycleStage": "new",
+    "perimenopauseFlag": false,
+    "pregnantSince": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "contraception": null,
+    "onboarded": true
+   },
+   "seedFlows": {}
+  },
+  {
+   "draft": {
+    "lifeStage": "menarche",
+    "menarcheApprox": "2025-04",
+    "intents": [
+     "avoid",
+     "conceive"
+    ],
+    "effort": "full",
+    "contraceptionMethod": "copperIud",
+    "lastDate": "2026-10-01",
+    "lastPeriodSkipped": false,
+    "periodLen": 4,
+    "cycleLen": 32,
+    "cycleStage": "regular",
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "preventConfirmed": false,
+    "trackingGoal": "track"
+   },
+   "questions": [
+    "lifeStage",
+    "menarcheMonth",
+    "contraception",
+    "lastPeriod",
+    "periodLength",
+    "intent"
+   ],
+   "next": {
+    "lifeStage": "menarcheMonth",
+    "menarcheMonth": "contraception",
+    "contraception": "lastPeriod",
+    "lastPeriod": "periodLength",
+    "periodLength": "intent",
+    "intent": null
+   },
+   "trackingGoal": "conceive",
+   "writes": {
+    "profile": {
+     "lifeStage": "menarche",
+     "menarcheApprox": "2025-04",
+     "intents": [],
+     "effort": "minimal",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": null,
+     "conceiveSince": null
+    },
+    "trackingGoal": "track",
+    "cycleStage": "new",
+    "perimenopauseFlag": false,
+    "pregnantSince": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "contraception": null,
+    "onboarded": true
+   },
+   "seedFlows": {
+    "2026-10-01": "medium",
+    "2026-10-02": "medium",
+    "2026-10-03": "medium",
+    "2026-10-04": "medium"
+   }
+  },
+  {
+   "draft": {
+    "lifeStage": "menarche",
+    "menarcheApprox": null,
+    "intents": [
+     "avoid",
+     "conceive"
+    ],
+    "effort": "moderate",
+    "contraceptionMethod": "shortActing",
+    "lastDate": "2026-10-20",
+    "lastPeriodSkipped": false,
+    "periodLen": 5,
+    "cycleLen": 28,
+    "cycleStage": "irregular",
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "preventConfirmed": true,
+    "trackingGoal": "prevent"
+   },
+   "questions": [
+    "lifeStage",
+    "menarcheMonth",
+    "contraception",
+    "lastPeriod",
+    "periodLength",
+    "intent"
+   ],
+   "next": {
+    "lifeStage": "menarcheMonth",
+    "menarcheMonth": "contraception",
+    "contraception": "lastPeriod",
+    "lastPeriod": "periodLength",
+    "periodLength": "intent",
+    "intent": null
+   },
+   "trackingGoal": "prevent",
+   "writes": {
+    "profile": {
+     "lifeStage": "menarche",
+     "menarcheApprox": null,
+     "intents": [],
+     "effort": "minimal",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": null,
+     "conceiveSince": null
+    },
+    "trackingGoal": "track",
+    "cycleStage": "new",
+    "perimenopauseFlag": false,
+    "pregnantSince": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "contraception": {
+     "method": "shortActing",
+     "since": "2026-10-23",
+     "stoppedAt": null
+    },
+    "onboarded": true
+   },
+   "seedFlows": {
+    "2026-10-20": "medium",
+    "2026-10-21": "medium",
+    "2026-10-22": "medium",
+    "2026-10-23": "medium"
+   }
+  },
+  {
+   "draft": {
+    "lifeStage": "menarche",
+    "menarcheApprox": "2025-04",
+    "intents": [
+     "undecided"
+    ],
+    "effort": null,
+    "contraceptionMethod": "larc",
+    "lastDate": "",
+    "lastPeriodSkipped": false,
+    "periodLen": 6,
+    "cycleLen": 28,
+    "cycleStage": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "preventConfirmed": false,
+    "trackingGoal": "track"
+   },
+   "questions": [
+    "lifeStage",
+    "menarcheMonth",
+    "contraception",
+    "lastPeriod",
+    "periodLength",
+    "intent"
+   ],
+   "next": {
+    "lifeStage": "menarcheMonth",
+    "menarcheMonth": "contraception",
+    "contraception": "lastPeriod",
+    "lastPeriod": "periodLength",
+    "periodLength": "intent",
+    "intent": null
+   },
+   "trackingGoal": "track",
+   "writes": {
+    "profile": {
+     "lifeStage": "menarche",
+     "menarcheApprox": "2025-04",
+     "intents": [
+      "undecided"
+     ],
+     "effort": "minimal",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": null,
+     "conceiveSince": null
+    },
+    "trackingGoal": "track",
+    "cycleStage": "new",
+    "perimenopauseFlag": false,
+    "pregnantSince": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "contraception": {
+     "method": "larc",
+     "since": "2026-10-23",
+     "stoppedAt": null
+    },
+    "onboarded": true
+   },
+   "seedFlows": {}
+  },
+  {
+   "draft": {
+    "lifeStage": "pregnant",
+    "menarcheApprox": null,
+    "intents": [],
+    "effort": "full",
+    "contraceptionMethod": null,
+    "lastDate": "2026-10-01",
+    "lastPeriodSkipped": false,
+    "periodLen": 7,
+    "cycleLen": 32,
+    "cycleStage": "regular",
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "preventConfirmed": false,
+    "trackingGoal": "track"
+   },
+   "questions": [
+    "lifeStage"
+   ],
+   "next": {
+    "lifeStage": null
+   },
+   "trackingGoal": "track",
+   "writes": {
+    "profile": {
+     "lifeStage": "pregnant",
+     "menarcheApprox": null,
+     "intents": [],
+     "effort": "minimal",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": null,
+     "conceiveSince": null
+    },
+    "trackingGoal": "track",
+    "cycleStage": null,
+    "perimenopauseFlag": false,
+    "pregnantSince": "2026-10-23",
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "contraception": null,
+    "onboarded": true
+   },
+   "seedFlows": {}
+  },
+  {
+   "draft": {
+    "lifeStage": "pregnant",
+    "menarcheApprox": null,
+    "intents": [
+     "avoid"
+    ],
+    "effort": "moderate",
+    "contraceptionMethod": null,
+    "lastDate": "2026-10-20",
+    "lastPeriodSkipped": false,
+    "periodLen": 8,
+    "cycleLen": 28,
+    "cycleStage": "irregular",
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "preventConfirmed": false,
+    "trackingGoal": "track"
+   },
+   "questions": [
+    "lifeStage"
+   ],
+   "next": {
+    "lifeStage": null
+   },
+   "trackingGoal": "track",
+   "writes": {
+    "profile": {
+     "lifeStage": "pregnant",
+     "menarcheApprox": null,
+     "intents": [],
+     "effort": "minimal",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": null,
+     "conceiveSince": null
+    },
+    "trackingGoal": "track",
+    "cycleStage": null,
+    "perimenopauseFlag": false,
+    "pregnantSince": "2026-10-23",
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "contraception": null,
+    "onboarded": true
+   },
+   "seedFlows": {}
+  },
+  {
+   "draft": {
+    "lifeStage": "pregnant",
+    "menarcheApprox": null,
+    "intents": [
+     "avoid"
+    ],
+    "effort": null,
+    "contraceptionMethod": "copperIud",
+    "lastDate": "",
+    "lastPeriodSkipped": true,
+    "periodLen": 3,
+    "cycleLen": 28,
+    "cycleStage": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "preventConfirmed": true,
+    "trackingGoal": "prevent"
+   },
+   "questions": [
+    "lifeStage"
+   ],
+   "next": {
+    "lifeStage": null
+   },
+   "trackingGoal": "prevent",
+   "writes": {
+    "profile": {
+     "lifeStage": "pregnant",
+     "menarcheApprox": null,
+     "intents": [],
+     "effort": "minimal",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": null,
+     "conceiveSince": null
+    },
+    "trackingGoal": "track",
+    "cycleStage": null,
+    "perimenopauseFlag": false,
+    "pregnantSince": "2026-10-23",
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "contraception": null,
+    "onboarded": true
+   },
+   "seedFlows": {}
+  },
+  {
+   "draft": {
+    "lifeStage": "pregnant",
+    "menarcheApprox": null,
+    "intents": [
+     "conceive"
+    ],
+    "effort": "full",
+    "contraceptionMethod": "shortActing",
+    "lastDate": "2026-10-01",
+    "lastPeriodSkipped": false,
+    "periodLen": 4,
+    "cycleLen": 32,
+    "cycleStage": "regular",
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "preventConfirmed": false,
+    "trackingGoal": "track"
+   },
+   "questions": [
+    "lifeStage"
+   ],
+   "next": {
+    "lifeStage": null
+   },
+   "trackingGoal": "conceive",
+   "writes": {
+    "profile": {
+     "lifeStage": "pregnant",
+     "menarcheApprox": null,
+     "intents": [],
+     "effort": "minimal",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": null,
+     "conceiveSince": null
+    },
+    "trackingGoal": "track",
+    "cycleStage": null,
+    "perimenopauseFlag": false,
+    "pregnantSince": "2026-10-23",
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "contraception": null,
+    "onboarded": true
+   },
+   "seedFlows": {}
+  },
+  {
+   "draft": {
+    "lifeStage": "pregnant",
+    "menarcheApprox": null,
+    "intents": [
+     "symptoms"
+    ],
+    "effort": "moderate",
+    "contraceptionMethod": "larc",
+    "lastDate": "2026-10-20",
+    "lastPeriodSkipped": false,
+    "periodLen": 5,
+    "cycleLen": 28,
+    "cycleStage": "irregular",
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "preventConfirmed": false,
+    "trackingGoal": "track"
+   },
+   "questions": [
+    "lifeStage"
+   ],
+   "next": {
+    "lifeStage": null
+   },
+   "trackingGoal": "track",
+   "writes": {
+    "profile": {
+     "lifeStage": "pregnant",
+     "menarcheApprox": null,
+     "intents": [],
+     "effort": "minimal",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": null,
+     "conceiveSince": null
+    },
+    "trackingGoal": "track",
+    "cycleStage": null,
+    "perimenopauseFlag": false,
+    "pregnantSince": "2026-10-23",
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "contraception": null,
+    "onboarded": true
+   },
+   "seedFlows": {}
+  },
+  {
+   "draft": {
+    "lifeStage": "pregnant",
+    "menarcheApprox": null,
+    "intents": [
+     "literacy"
+    ],
+    "effort": null,
+    "contraceptionMethod": null,
+    "lastDate": "",
+    "lastPeriodSkipped": false,
+    "periodLen": 6,
+    "cycleLen": 28,
+    "cycleStage": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "preventConfirmed": false,
+    "trackingGoal": "track"
+   },
+   "questions": [
+    "lifeStage"
+   ],
+   "next": {
+    "lifeStage": null
+   },
+   "trackingGoal": "track",
+   "writes": {
+    "profile": {
+     "lifeStage": "pregnant",
+     "menarcheApprox": null,
+     "intents": [],
+     "effort": "minimal",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": null,
+     "conceiveSince": null
+    },
+    "trackingGoal": "track",
+    "cycleStage": null,
+    "perimenopauseFlag": false,
+    "pregnantSince": "2026-10-23",
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "contraception": null,
+    "onboarded": true
+   },
+   "seedFlows": {}
+  },
+  {
+   "draft": {
+    "lifeStage": "pregnant",
+    "menarcheApprox": null,
+    "intents": [
+     "patterns",
+     "bleeding"
+    ],
+    "effort": "full",
+    "contraceptionMethod": null,
+    "lastDate": "2026-10-01",
+    "lastPeriodSkipped": false,
+    "periodLen": 7,
+    "cycleLen": 32,
+    "cycleStage": "regular",
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "preventConfirmed": false,
+    "trackingGoal": "track"
+   },
+   "questions": [
+    "lifeStage"
+   ],
+   "next": {
+    "lifeStage": null
+   },
+   "trackingGoal": "track",
+   "writes": {
+    "profile": {
+     "lifeStage": "pregnant",
+     "menarcheApprox": null,
+     "intents": [],
+     "effort": "minimal",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": null,
+     "conceiveSince": null
+    },
+    "trackingGoal": "track",
+    "cycleStage": null,
+    "perimenopauseFlag": false,
+    "pregnantSince": "2026-10-23",
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "contraception": null,
+    "onboarded": true
+   },
+   "seedFlows": {}
+  },
+  {
+   "draft": {
+    "lifeStage": "pregnant",
+    "menarcheApprox": null,
+    "intents": [
+     "avoid",
+     "conceive"
+    ],
+    "effort": "moderate",
+    "contraceptionMethod": "copperIud",
+    "lastDate": "2026-10-20",
+    "lastPeriodSkipped": false,
+    "periodLen": 8,
+    "cycleLen": 28,
+    "cycleStage": "irregular",
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "preventConfirmed": false,
+    "trackingGoal": "track"
+   },
+   "questions": [
+    "lifeStage"
+   ],
+   "next": {
+    "lifeStage": null
+   },
+   "trackingGoal": "conceive",
+   "writes": {
+    "profile": {
+     "lifeStage": "pregnant",
+     "menarcheApprox": null,
+     "intents": [],
+     "effort": "minimal",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": null,
+     "conceiveSince": null
+    },
+    "trackingGoal": "track",
+    "cycleStage": null,
+    "perimenopauseFlag": false,
+    "pregnantSince": "2026-10-23",
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "contraception": null,
+    "onboarded": true
+   },
+   "seedFlows": {}
+  },
+  {
+   "draft": {
+    "lifeStage": "pregnant",
+    "menarcheApprox": null,
+    "intents": [
+     "avoid",
+     "conceive"
+    ],
+    "effort": null,
+    "contraceptionMethod": "shortActing",
+    "lastDate": "",
+    "lastPeriodSkipped": true,
+    "periodLen": 3,
+    "cycleLen": 28,
+    "cycleStage": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "preventConfirmed": true,
+    "trackingGoal": "prevent"
+   },
+   "questions": [
+    "lifeStage"
+   ],
+   "next": {
+    "lifeStage": null
+   },
+   "trackingGoal": "prevent",
+   "writes": {
+    "profile": {
+     "lifeStage": "pregnant",
+     "menarcheApprox": null,
+     "intents": [],
+     "effort": "minimal",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": null,
+     "conceiveSince": null
+    },
+    "trackingGoal": "track",
+    "cycleStage": null,
+    "perimenopauseFlag": false,
+    "pregnantSince": "2026-10-23",
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "contraception": null,
+    "onboarded": true
+   },
+   "seedFlows": {}
+  },
+  {
+   "draft": {
+    "lifeStage": "pregnant",
+    "menarcheApprox": null,
+    "intents": [
+     "undecided"
+    ],
+    "effort": "full",
+    "contraceptionMethod": "larc",
+    "lastDate": "2026-10-01",
+    "lastPeriodSkipped": false,
+    "periodLen": 4,
+    "cycleLen": 32,
+    "cycleStage": "regular",
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "preventConfirmed": false,
+    "trackingGoal": "track"
+   },
+   "questions": [
+    "lifeStage"
+   ],
+   "next": {
+    "lifeStage": null
+   },
+   "trackingGoal": "track",
+   "writes": {
+    "profile": {
+     "lifeStage": "pregnant",
+     "menarcheApprox": null,
+     "intents": [],
+     "effort": "minimal",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": null,
+     "conceiveSince": null
+    },
+    "trackingGoal": "track",
+    "cycleStage": null,
+    "perimenopauseFlag": false,
+    "pregnantSince": "2026-10-23",
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "contraception": null,
+    "onboarded": true
+   },
+   "seedFlows": {}
+  },
+  {
+   "draft": {
+    "lifeStage": "postpartum",
+    "menarcheApprox": null,
+    "intents": [],
+    "effort": "moderate",
+    "contraceptionMethod": null,
+    "lastDate": "2026-10-20",
+    "lastPeriodSkipped": false,
+    "periodLen": 5,
+    "cycleLen": 28,
+    "cycleStage": "irregular",
+    "postpartumSince": "2026-08-01",
+    "postpartumBreastfeeding": true,
+    "preventConfirmed": false,
+    "trackingGoal": "track"
+   },
+   "questions": [
+    "lifeStage",
+    "postpartumDetails",
+    "contraception",
+    "intent"
+   ],
+   "next": {
+    "lifeStage": "postpartumDetails",
+    "postpartumDetails": "contraception",
+    "contraception": "intent",
+    "intent": null
+   },
+   "trackingGoal": "track",
+   "writes": {
+    "profile": {
+     "lifeStage": "postpartum",
+     "menarcheApprox": null,
+     "intents": [],
+     "effort": "minimal",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": null,
+     "conceiveSince": null
+    },
+    "trackingGoal": "track",
+    "cycleStage": null,
+    "perimenopauseFlag": false,
+    "pregnantSince": null,
+    "postpartumSince": "2026-08-01",
+    "postpartumBreastfeeding": true,
+    "contraception": null,
+    "onboarded": true
+   },
+   "seedFlows": {}
+  },
+  {
+   "draft": {
+    "lifeStage": "postpartum",
+    "menarcheApprox": null,
+    "intents": [
+     "avoid"
+    ],
+    "effort": null,
+    "contraceptionMethod": null,
+    "lastDate": "",
+    "lastPeriodSkipped": false,
+    "periodLen": 6,
+    "cycleLen": 28,
+    "cycleStage": null,
+    "postpartumSince": "2026-08-01",
+    "postpartumBreastfeeding": false,
+    "preventConfirmed": false,
+    "trackingGoal": "track"
+   },
+   "questions": [
+    "lifeStage",
+    "postpartumDetails",
+    "contraception",
+    "intent",
+    "preventGate"
+   ],
+   "next": {
+    "lifeStage": "postpartumDetails",
+    "postpartumDetails": "contraception",
+    "contraception": "intent",
+    "intent": "preventGate",
+    "preventGate": null
+   },
+   "trackingGoal": "track",
+   "writes": {
+    "profile": {
+     "lifeStage": "postpartum",
+     "menarcheApprox": null,
+     "intents": [
+      "avoid"
+     ],
+     "effort": "minimal",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": null,
+     "conceiveSince": null
+    },
+    "trackingGoal": "track",
+    "cycleStage": null,
+    "perimenopauseFlag": false,
+    "pregnantSince": null,
+    "postpartumSince": "2026-08-01",
+    "postpartumBreastfeeding": false,
+    "contraception": null,
+    "onboarded": true
+   },
+   "seedFlows": {}
+  },
+  {
+   "draft": {
+    "lifeStage": "postpartum",
+    "menarcheApprox": null,
+    "intents": [
+     "avoid"
+    ],
+    "effort": "full",
+    "contraceptionMethod": "copperIud",
+    "lastDate": "2026-10-01",
+    "lastPeriodSkipped": false,
+    "periodLen": 7,
+    "cycleLen": 32,
+    "cycleStage": "regular",
+    "postpartumSince": "2026-08-01",
+    "postpartumBreastfeeding": true,
+    "preventConfirmed": true,
+    "trackingGoal": "prevent"
+   },
+   "questions": [
+    "lifeStage",
+    "postpartumDetails",
+    "contraception",
+    "intent",
+    "preventGate",
+    "effort"
+   ],
+   "next": {
+    "lifeStage": "postpartumDetails",
+    "postpartumDetails": "contraception",
+    "contraception": "intent",
+    "intent": "preventGate",
+    "preventGate": "effort",
+    "effort": null
+   },
+   "trackingGoal": "prevent",
+   "writes": {
+    "profile": {
+     "lifeStage": "postpartum",
+     "menarcheApprox": null,
+     "intents": [
+      "avoid"
+     ],
+     "effort": "full",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": null,
+     "conceiveSince": null
+    },
+    "trackingGoal": "prevent",
+    "cycleStage": null,
+    "perimenopauseFlag": false,
+    "pregnantSince": null,
+    "postpartumSince": "2026-08-01",
+    "postpartumBreastfeeding": true,
+    "contraception": {
+     "method": "copperIud",
+     "since": "2026-10-23",
+     "stoppedAt": null
+    },
+    "onboarded": true
+   },
+   "seedFlows": {}
+  },
+  {
+   "draft": {
+    "lifeStage": "postpartum",
+    "menarcheApprox": null,
+    "intents": [
+     "conceive"
+    ],
+    "effort": "moderate",
+    "contraceptionMethod": "shortActing",
+    "lastDate": "2026-10-20",
+    "lastPeriodSkipped": false,
+    "periodLen": 8,
+    "cycleLen": 28,
+    "cycleStage": "irregular",
+    "postpartumSince": "2026-08-01",
+    "postpartumBreastfeeding": false,
+    "preventConfirmed": false,
+    "trackingGoal": "track"
+   },
+   "questions": [
+    "lifeStage",
+    "postpartumDetails",
+    "contraception",
+    "intent",
+    "effort"
+   ],
+   "next": {
+    "lifeStage": "postpartumDetails",
+    "postpartumDetails": "contraception",
+    "contraception": "intent",
+    "intent": "effort",
+    "effort": null
+   },
+   "trackingGoal": "conceive",
+   "writes": {
+    "profile": {
+     "lifeStage": "postpartum",
+     "menarcheApprox": null,
+     "intents": [
+      "conceive"
+     ],
+     "effort": "moderate",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": null,
+     "conceiveSince": "2026-10-23"
+    },
+    "trackingGoal": "conceive",
+    "cycleStage": null,
+    "perimenopauseFlag": false,
+    "pregnantSince": null,
+    "postpartumSince": "2026-08-01",
+    "postpartumBreastfeeding": false,
+    "contraception": {
+     "method": "shortActing",
+     "since": "2026-10-23",
+     "stoppedAt": null
+    },
+    "onboarded": true
+   },
+   "seedFlows": {}
+  },
+  {
+   "draft": {
+    "lifeStage": "postpartum",
+    "menarcheApprox": null,
+    "intents": [
+     "symptoms"
+    ],
+    "effort": null,
+    "contraceptionMethod": "larc",
+    "lastDate": "",
+    "lastPeriodSkipped": true,
+    "periodLen": 3,
+    "cycleLen": 28,
+    "cycleStage": null,
+    "postpartumSince": "2026-08-01",
+    "postpartumBreastfeeding": true,
+    "preventConfirmed": false,
+    "trackingGoal": "track"
+   },
+   "questions": [
+    "lifeStage",
+    "postpartumDetails",
+    "contraception",
+    "intent"
+   ],
+   "next": {
+    "lifeStage": "postpartumDetails",
+    "postpartumDetails": "contraception",
+    "contraception": "intent",
+    "intent": null
+   },
+   "trackingGoal": "track",
+   "writes": {
+    "profile": {
+     "lifeStage": "postpartum",
+     "menarcheApprox": null,
+     "intents": [
+      "symptoms"
+     ],
+     "effort": "minimal",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": "2026-10-23",
+     "conceiveSince": null
+    },
+    "trackingGoal": "track",
+    "drspEnabled": true,
+    "cycleStage": null,
+    "perimenopauseFlag": false,
+    "pregnantSince": null,
+    "postpartumSince": "2026-08-01",
+    "postpartumBreastfeeding": true,
+    "contraception": {
+     "method": "larc",
+     "since": "2026-10-23",
+     "stoppedAt": null
+    },
+    "onboarded": true
+   },
+   "seedFlows": {}
+  },
+  {
+   "draft": {
+    "lifeStage": "postpartum",
+    "menarcheApprox": null,
+    "intents": [
+     "literacy"
+    ],
+    "effort": "full",
+    "contraceptionMethod": null,
+    "lastDate": "2026-10-01",
+    "lastPeriodSkipped": false,
+    "periodLen": 4,
+    "cycleLen": 32,
+    "cycleStage": "regular",
+    "postpartumSince": "2026-08-01",
+    "postpartumBreastfeeding": false,
+    "preventConfirmed": false,
+    "trackingGoal": "track"
+   },
+   "questions": [
+    "lifeStage",
+    "postpartumDetails",
+    "contraception",
+    "intent"
+   ],
+   "next": {
+    "lifeStage": "postpartumDetails",
+    "postpartumDetails": "contraception",
+    "contraception": "intent",
+    "intent": null
+   },
+   "trackingGoal": "track",
+   "writes": {
+    "profile": {
+     "lifeStage": "postpartum",
+     "menarcheApprox": null,
+     "intents": [
+      "literacy"
+     ],
+     "effort": "minimal",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": null,
+     "conceiveSince": null
+    },
+    "trackingGoal": "track",
+    "cycleStage": null,
+    "perimenopauseFlag": false,
+    "pregnantSince": null,
+    "postpartumSince": "2026-08-01",
+    "postpartumBreastfeeding": false,
+    "contraception": null,
+    "onboarded": true
+   },
+   "seedFlows": {}
+  },
+  {
+   "draft": {
+    "lifeStage": "postpartum",
+    "menarcheApprox": null,
+    "intents": [
+     "patterns",
+     "bleeding"
+    ],
+    "effort": "moderate",
+    "contraceptionMethod": null,
+    "lastDate": "2026-10-20",
+    "lastPeriodSkipped": false,
+    "periodLen": 5,
+    "cycleLen": 28,
+    "cycleStage": "irregular",
+    "postpartumSince": "2026-08-01",
+    "postpartumBreastfeeding": true,
+    "preventConfirmed": false,
+    "trackingGoal": "track"
+   },
+   "questions": [
+    "lifeStage",
+    "postpartumDetails",
+    "contraception",
+    "intent"
+   ],
+   "next": {
+    "lifeStage": "postpartumDetails",
+    "postpartumDetails": "contraception",
+    "contraception": "intent",
+    "intent": null
+   },
+   "trackingGoal": "track",
+   "writes": {
+    "profile": {
+     "lifeStage": "postpartum",
+     "menarcheApprox": null,
+     "intents": [
+      "patterns",
+      "bleeding"
+     ],
+     "effort": "minimal",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": "2026-10-23",
+     "conceiveSince": null
+    },
+    "trackingGoal": "track",
+    "drspEnabled": true,
+    "cycleStage": null,
+    "perimenopauseFlag": false,
+    "pregnantSince": null,
+    "postpartumSince": "2026-08-01",
+    "postpartumBreastfeeding": true,
+    "contraception": null,
+    "onboarded": true
+   },
+   "seedFlows": {}
+  },
+  {
+   "draft": {
+    "lifeStage": "postpartum",
+    "menarcheApprox": null,
+    "intents": [
+     "avoid",
+     "conceive"
+    ],
+    "effort": null,
+    "contraceptionMethod": "copperIud",
+    "lastDate": "",
+    "lastPeriodSkipped": false,
+    "periodLen": 6,
+    "cycleLen": 28,
+    "cycleStage": null,
+    "postpartumSince": "2026-08-01",
+    "postpartumBreastfeeding": false,
+    "preventConfirmed": false,
+    "trackingGoal": "track"
+   },
+   "questions": [
+    "lifeStage",
+    "postpartumDetails",
+    "contraception",
+    "intent",
+    "preventGate",
+    "effort"
+   ],
+   "next": {
+    "lifeStage": "postpartumDetails",
+    "postpartumDetails": "contraception",
+    "contraception": "intent",
+    "intent": "preventGate",
+    "preventGate": "effort",
+    "effort": null
+   },
+   "trackingGoal": "conceive",
+   "writes": {
+    "profile": {
+     "lifeStage": "postpartum",
+     "menarcheApprox": null,
+     "intents": [
+      "avoid",
+      "conceive"
+     ],
+     "effort": "minimal",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": null,
+     "conceiveSince": "2026-10-23"
+    },
+    "trackingGoal": "conceive",
+    "cycleStage": null,
+    "perimenopauseFlag": false,
+    "pregnantSince": null,
+    "postpartumSince": "2026-08-01",
+    "postpartumBreastfeeding": false,
+    "contraception": {
+     "method": "copperIud",
+     "since": "2026-10-23",
+     "stoppedAt": null
+    },
+    "onboarded": true
+   },
+   "seedFlows": {}
+  },
+  {
+   "draft": {
+    "lifeStage": "postpartum",
+    "menarcheApprox": null,
+    "intents": [
+     "avoid",
+     "conceive"
+    ],
+    "effort": "full",
+    "contraceptionMethod": "shortActing",
+    "lastDate": "2026-10-01",
+    "lastPeriodSkipped": false,
+    "periodLen": 7,
+    "cycleLen": 32,
+    "cycleStage": "regular",
+    "postpartumSince": "2026-08-01",
+    "postpartumBreastfeeding": true,
+    "preventConfirmed": true,
+    "trackingGoal": "prevent"
+   },
+   "questions": [
+    "lifeStage",
+    "postpartumDetails",
+    "contraception",
+    "intent",
+    "preventGate",
+    "effort"
+   ],
+   "next": {
+    "lifeStage": "postpartumDetails",
+    "postpartumDetails": "contraception",
+    "contraception": "intent",
+    "intent": "preventGate",
+    "preventGate": "effort",
+    "effort": null
+   },
+   "trackingGoal": "prevent",
+   "writes": {
+    "profile": {
+     "lifeStage": "postpartum",
+     "menarcheApprox": null,
+     "intents": [
+      "avoid",
+      "conceive"
+     ],
+     "effort": "full",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": null,
+     "conceiveSince": null
+    },
+    "trackingGoal": "prevent",
+    "cycleStage": null,
+    "perimenopauseFlag": false,
+    "pregnantSince": null,
+    "postpartumSince": "2026-08-01",
+    "postpartumBreastfeeding": true,
+    "contraception": {
+     "method": "shortActing",
+     "since": "2026-10-23",
+     "stoppedAt": null
+    },
+    "onboarded": true
+   },
+   "seedFlows": {}
+  },
+  {
+   "draft": {
+    "lifeStage": "postpartum",
+    "menarcheApprox": null,
+    "intents": [
+     "undecided"
+    ],
+    "effort": "moderate",
+    "contraceptionMethod": "larc",
+    "lastDate": "2026-10-20",
+    "lastPeriodSkipped": false,
+    "periodLen": 8,
+    "cycleLen": 28,
+    "cycleStage": "irregular",
+    "postpartumSince": "2026-08-01",
+    "postpartumBreastfeeding": false,
+    "preventConfirmed": false,
+    "trackingGoal": "track"
+   },
+   "questions": [
+    "lifeStage",
+    "postpartumDetails",
+    "contraception",
+    "intent"
+   ],
+   "next": {
+    "lifeStage": "postpartumDetails",
+    "postpartumDetails": "contraception",
+    "contraception": "intent",
+    "intent": null
+   },
+   "trackingGoal": "track",
+   "writes": {
+    "profile": {
+     "lifeStage": "postpartum",
+     "menarcheApprox": null,
+     "intents": [
+      "undecided"
+     ],
+     "effort": "minimal",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": null,
+     "conceiveSince": null
+    },
+    "trackingGoal": "track",
+    "cycleStage": null,
+    "perimenopauseFlag": false,
+    "pregnantSince": null,
+    "postpartumSince": "2026-08-01",
+    "postpartumBreastfeeding": false,
+    "contraception": {
+     "method": "larc",
+     "since": "2026-10-23",
+     "stoppedAt": null
+    },
+    "onboarded": true
+   },
+   "seedFlows": {}
+  },
+  {
+   "draft": {
+    "lifeStage": "perimenopause",
+    "menarcheApprox": null,
+    "intents": [],
+    "effort": null,
+    "contraceptionMethod": null,
+    "lastDate": "",
+    "lastPeriodSkipped": true,
+    "periodLen": 3,
+    "cycleLen": 28,
+    "cycleStage": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "preventConfirmed": false,
+    "trackingGoal": "track"
+   },
+   "questions": [
+    "lifeStage",
+    "contraception",
+    "lastPeriod",
+    "cycleLength",
+    "intent",
+    "mrsOffer"
+   ],
+   "next": {
+    "lifeStage": "contraception",
+    "contraception": "lastPeriod",
+    "lastPeriod": "cycleLength",
+    "cycleLength": "intent",
+    "intent": "mrsOffer",
+    "mrsOffer": null
+   },
+   "trackingGoal": "track",
+   "writes": {
+    "profile": {
+     "lifeStage": "perimenopause",
+     "menarcheApprox": null,
+     "intents": [],
+     "effort": "minimal",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": null,
+     "conceiveSince": null
+    },
+    "trackingGoal": "track",
+    "cycleStage": null,
+    "perimenopauseFlag": true,
+    "pregnantSince": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "contraception": null,
+    "onboarded": true
+   },
+   "seedFlows": {}
+  },
+  {
+   "draft": {
+    "lifeStage": "perimenopause",
+    "menarcheApprox": null,
+    "intents": [
+     "avoid"
+    ],
+    "effort": "full",
+    "contraceptionMethod": null,
+    "lastDate": "2026-10-01",
+    "lastPeriodSkipped": false,
+    "periodLen": 4,
+    "cycleLen": 32,
+    "cycleStage": "regular",
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "preventConfirmed": false,
+    "trackingGoal": "track"
+   },
+   "questions": [
+    "lifeStage",
+    "contraception",
+    "lastPeriod",
+    "periodLength",
+    "cycleLength",
+    "intent",
+    "preventGate",
+    "mrsOffer"
+   ],
+   "next": {
+    "lifeStage": "contraception",
+    "contraception": "lastPeriod",
+    "lastPeriod": "periodLength",
+    "periodLength": "cycleLength",
+    "cycleLength": "intent",
+    "intent": "preventGate",
+    "preventGate": "mrsOffer",
+    "mrsOffer": null
+   },
+   "trackingGoal": "track",
+   "writes": {
+    "profile": {
+     "lifeStage": "perimenopause",
+     "menarcheApprox": null,
+     "intents": [
+      "avoid"
+     ],
+     "effort": "minimal",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": null,
+     "conceiveSince": null
+    },
+    "trackingGoal": "track",
+    "cycleStage": "regular",
+    "perimenopauseFlag": true,
+    "pregnantSince": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "contraception": null,
+    "onboarded": true
+   },
+   "seedFlows": {
+    "2026-08-30": "medium",
+    "2026-08-31": "medium",
+    "2026-09-01": "medium",
+    "2026-09-02": "medium",
+    "2026-10-01": "medium",
+    "2026-10-02": "medium",
+    "2026-10-03": "medium",
+    "2026-10-04": "medium"
+   }
+  },
+  {
+   "draft": {
+    "lifeStage": "perimenopause",
+    "menarcheApprox": null,
+    "intents": [
+     "avoid"
+    ],
+    "effort": "moderate",
+    "contraceptionMethod": "copperIud",
+    "lastDate": "2026-10-20",
+    "lastPeriodSkipped": false,
+    "periodLen": 5,
+    "cycleLen": 28,
+    "cycleStage": "irregular",
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "preventConfirmed": true,
+    "trackingGoal": "prevent"
+   },
+   "questions": [
+    "lifeStage",
+    "contraception",
+    "lastPeriod",
+    "periodLength",
+    "cycleLength",
+    "intent",
+    "preventGate",
+    "effort",
+    "mrsOffer"
+   ],
+   "next": {
+    "lifeStage": "contraception",
+    "contraception": "lastPeriod",
+    "lastPeriod": "periodLength",
+    "periodLength": "cycleLength",
+    "cycleLength": "intent",
+    "intent": "preventGate",
+    "preventGate": "effort",
+    "effort": "mrsOffer",
+    "mrsOffer": null
+   },
+   "trackingGoal": "prevent",
+   "writes": {
+    "profile": {
+     "lifeStage": "perimenopause",
+     "menarcheApprox": null,
+     "intents": [
+      "avoid"
+     ],
+     "effort": "moderate",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": null,
+     "conceiveSince": null
+    },
+    "trackingGoal": "prevent",
+    "cycleStage": "irregular",
+    "perimenopauseFlag": true,
+    "pregnantSince": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "contraception": {
+     "method": "copperIud",
+     "since": "2026-10-23",
+     "stoppedAt": null
+    },
+    "onboarded": true
+   },
+   "seedFlows": {
+    "2026-10-20": "medium",
+    "2026-10-21": "medium",
+    "2026-10-22": "medium",
+    "2026-10-23": "medium"
+   }
+  },
+  {
+   "draft": {
+    "lifeStage": "perimenopause",
+    "menarcheApprox": null,
+    "intents": [
+     "conceive"
+    ],
+    "effort": null,
+    "contraceptionMethod": "shortActing",
+    "lastDate": "",
+    "lastPeriodSkipped": false,
+    "periodLen": 6,
+    "cycleLen": 28,
+    "cycleStage": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "preventConfirmed": false,
+    "trackingGoal": "track"
+   },
+   "questions": [
+    "lifeStage",
+    "contraception",
+    "lastPeriod",
+    "periodLength",
+    "cycleLength",
+    "intent",
+    "effort",
+    "mrsOffer"
+   ],
+   "next": {
+    "lifeStage": "contraception",
+    "contraception": "lastPeriod",
+    "lastPeriod": "periodLength",
+    "periodLength": "cycleLength",
+    "cycleLength": "intent",
+    "intent": "effort",
+    "effort": "mrsOffer",
+    "mrsOffer": null
+   },
+   "trackingGoal": "conceive",
+   "writes": {
+    "profile": {
+     "lifeStage": "perimenopause",
+     "menarcheApprox": null,
+     "intents": [
+      "conceive"
+     ],
+     "effort": "minimal",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": null,
+     "conceiveSince": "2026-10-23"
+    },
+    "trackingGoal": "conceive",
+    "cycleStage": null,
+    "perimenopauseFlag": true,
+    "pregnantSince": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "contraception": {
+     "method": "shortActing",
+     "since": "2026-10-23",
+     "stoppedAt": null
+    },
+    "onboarded": true
+   },
+   "seedFlows": {}
+  },
+  {
+   "draft": {
+    "lifeStage": "perimenopause",
+    "menarcheApprox": null,
+    "intents": [
+     "symptoms"
+    ],
+    "effort": "full",
+    "contraceptionMethod": "larc",
+    "lastDate": "2026-10-01",
+    "lastPeriodSkipped": false,
+    "periodLen": 7,
+    "cycleLen": 32,
+    "cycleStage": "regular",
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "preventConfirmed": false,
+    "trackingGoal": "track"
+   },
+   "questions": [
+    "lifeStage",
+    "contraception",
+    "lastPeriod",
+    "periodLength",
+    "cycleLength",
+    "intent",
+    "mrsOffer"
+   ],
+   "next": {
+    "lifeStage": "contraception",
+    "contraception": "lastPeriod",
+    "lastPeriod": "periodLength",
+    "periodLength": "cycleLength",
+    "cycleLength": "intent",
+    "intent": "mrsOffer",
+    "mrsOffer": null
+   },
+   "trackingGoal": "track",
+   "writes": {
+    "profile": {
+     "lifeStage": "perimenopause",
+     "menarcheApprox": null,
+     "intents": [
+      "symptoms"
+     ],
+     "effort": "minimal",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": "2026-10-23",
+     "conceiveSince": null
+    },
+    "trackingGoal": "track",
+    "drspEnabled": true,
+    "cycleStage": "regular",
+    "perimenopauseFlag": true,
+    "pregnantSince": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "contraception": {
+     "method": "larc",
+     "since": "2026-10-23",
+     "stoppedAt": null
+    },
+    "onboarded": true
+   },
+   "seedFlows": {
+    "2026-08-30": "medium",
+    "2026-08-31": "medium",
+    "2026-09-01": "medium",
+    "2026-09-02": "medium",
+    "2026-09-03": "medium",
+    "2026-09-04": "medium",
+    "2026-09-05": "medium",
+    "2026-10-01": "medium",
+    "2026-10-02": "medium",
+    "2026-10-03": "medium",
+    "2026-10-04": "medium",
+    "2026-10-05": "medium",
+    "2026-10-06": "medium",
+    "2026-10-07": "medium"
+   }
+  },
+  {
+   "draft": {
+    "lifeStage": "perimenopause",
+    "menarcheApprox": null,
+    "intents": [
+     "literacy"
+    ],
+    "effort": "moderate",
+    "contraceptionMethod": null,
+    "lastDate": "2026-10-20",
+    "lastPeriodSkipped": false,
+    "periodLen": 8,
+    "cycleLen": 28,
+    "cycleStage": "irregular",
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "preventConfirmed": false,
+    "trackingGoal": "track"
+   },
+   "questions": [
+    "lifeStage",
+    "contraception",
+    "lastPeriod",
+    "periodLength",
+    "cycleLength",
+    "intent",
+    "mrsOffer"
+   ],
+   "next": {
+    "lifeStage": "contraception",
+    "contraception": "lastPeriod",
+    "lastPeriod": "periodLength",
+    "periodLength": "cycleLength",
+    "cycleLength": "intent",
+    "intent": "mrsOffer",
+    "mrsOffer": null
+   },
+   "trackingGoal": "track",
+   "writes": {
+    "profile": {
+     "lifeStage": "perimenopause",
+     "menarcheApprox": null,
+     "intents": [
+      "literacy"
+     ],
+     "effort": "minimal",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": null,
+     "conceiveSince": null
+    },
+    "trackingGoal": "track",
+    "cycleStage": "irregular",
+    "perimenopauseFlag": true,
+    "pregnantSince": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "contraception": null,
+    "onboarded": true
+   },
+   "seedFlows": {
+    "2026-10-20": "medium",
+    "2026-10-21": "medium",
+    "2026-10-22": "medium",
+    "2026-10-23": "medium"
+   }
+  },
+  {
+   "draft": {
+    "lifeStage": "perimenopause",
+    "menarcheApprox": null,
+    "intents": [
+     "patterns",
+     "bleeding"
+    ],
+    "effort": null,
+    "contraceptionMethod": null,
+    "lastDate": "",
+    "lastPeriodSkipped": true,
+    "periodLen": 3,
+    "cycleLen": 28,
+    "cycleStage": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "preventConfirmed": false,
+    "trackingGoal": "track"
+   },
+   "questions": [
+    "lifeStage",
+    "contraception",
+    "lastPeriod",
+    "cycleLength",
+    "intent",
+    "mrsOffer"
+   ],
+   "next": {
+    "lifeStage": "contraception",
+    "contraception": "lastPeriod",
+    "lastPeriod": "cycleLength",
+    "cycleLength": "intent",
+    "intent": "mrsOffer",
+    "mrsOffer": null
+   },
+   "trackingGoal": "track",
+   "writes": {
+    "profile": {
+     "lifeStage": "perimenopause",
+     "menarcheApprox": null,
+     "intents": [
+      "patterns",
+      "bleeding"
+     ],
+     "effort": "minimal",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": "2026-10-23",
+     "conceiveSince": null
+    },
+    "trackingGoal": "track",
+    "drspEnabled": true,
+    "cycleStage": null,
+    "perimenopauseFlag": true,
+    "pregnantSince": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "contraception": null,
+    "onboarded": true
+   },
+   "seedFlows": {}
+  },
+  {
+   "draft": {
+    "lifeStage": "perimenopause",
+    "menarcheApprox": null,
+    "intents": [
+     "avoid",
+     "conceive"
+    ],
+    "effort": "full",
+    "contraceptionMethod": "copperIud",
+    "lastDate": "2026-10-01",
+    "lastPeriodSkipped": false,
+    "periodLen": 4,
+    "cycleLen": 32,
+    "cycleStage": "regular",
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "preventConfirmed": false,
+    "trackingGoal": "track"
+   },
+   "questions": [
+    "lifeStage",
+    "contraception",
+    "lastPeriod",
+    "periodLength",
+    "cycleLength",
+    "intent",
+    "preventGate",
+    "effort",
+    "mrsOffer"
+   ],
+   "next": {
+    "lifeStage": "contraception",
+    "contraception": "lastPeriod",
+    "lastPeriod": "periodLength",
+    "periodLength": "cycleLength",
+    "cycleLength": "intent",
+    "intent": "preventGate",
+    "preventGate": "effort",
+    "effort": "mrsOffer",
+    "mrsOffer": null
+   },
+   "trackingGoal": "conceive",
+   "writes": {
+    "profile": {
+     "lifeStage": "perimenopause",
+     "menarcheApprox": null,
+     "intents": [
+      "avoid",
+      "conceive"
+     ],
+     "effort": "full",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": null,
+     "conceiveSince": "2026-10-23"
+    },
+    "trackingGoal": "conceive",
+    "cycleStage": "regular",
+    "perimenopauseFlag": true,
+    "pregnantSince": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "contraception": {
+     "method": "copperIud",
+     "since": "2026-10-23",
+     "stoppedAt": null
+    },
+    "onboarded": true
+   },
+   "seedFlows": {
+    "2026-08-30": "medium",
+    "2026-08-31": "medium",
+    "2026-09-01": "medium",
+    "2026-09-02": "medium",
+    "2026-10-01": "medium",
+    "2026-10-02": "medium",
+    "2026-10-03": "medium",
+    "2026-10-04": "medium"
+   }
+  },
+  {
+   "draft": {
+    "lifeStage": "perimenopause",
+    "menarcheApprox": null,
+    "intents": [
+     "avoid",
+     "conceive"
+    ],
+    "effort": "moderate",
+    "contraceptionMethod": "shortActing",
+    "lastDate": "2026-10-20",
+    "lastPeriodSkipped": false,
+    "periodLen": 5,
+    "cycleLen": 28,
+    "cycleStage": "irregular",
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "preventConfirmed": true,
+    "trackingGoal": "prevent"
+   },
+   "questions": [
+    "lifeStage",
+    "contraception",
+    "lastPeriod",
+    "periodLength",
+    "cycleLength",
+    "intent",
+    "preventGate",
+    "effort",
+    "mrsOffer"
+   ],
+   "next": {
+    "lifeStage": "contraception",
+    "contraception": "lastPeriod",
+    "lastPeriod": "periodLength",
+    "periodLength": "cycleLength",
+    "cycleLength": "intent",
+    "intent": "preventGate",
+    "preventGate": "effort",
+    "effort": "mrsOffer",
+    "mrsOffer": null
+   },
+   "trackingGoal": "prevent",
+   "writes": {
+    "profile": {
+     "lifeStage": "perimenopause",
+     "menarcheApprox": null,
+     "intents": [
+      "avoid",
+      "conceive"
+     ],
+     "effort": "moderate",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": null,
+     "conceiveSince": null
+    },
+    "trackingGoal": "prevent",
+    "cycleStage": "irregular",
+    "perimenopauseFlag": true,
+    "pregnantSince": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "contraception": {
+     "method": "shortActing",
+     "since": "2026-10-23",
+     "stoppedAt": null
+    },
+    "onboarded": true
+   },
+   "seedFlows": {
+    "2026-10-20": "medium",
+    "2026-10-21": "medium",
+    "2026-10-22": "medium",
+    "2026-10-23": "medium"
+   }
+  },
+  {
+   "draft": {
+    "lifeStage": "perimenopause",
+    "menarcheApprox": null,
+    "intents": [
+     "undecided"
+    ],
+    "effort": null,
+    "contraceptionMethod": "larc",
+    "lastDate": "",
+    "lastPeriodSkipped": false,
+    "periodLen": 6,
+    "cycleLen": 28,
+    "cycleStage": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "preventConfirmed": false,
+    "trackingGoal": "track"
+   },
+   "questions": [
+    "lifeStage",
+    "contraception",
+    "lastPeriod",
+    "periodLength",
+    "cycleLength",
+    "intent",
+    "mrsOffer"
+   ],
+   "next": {
+    "lifeStage": "contraception",
+    "contraception": "lastPeriod",
+    "lastPeriod": "periodLength",
+    "periodLength": "cycleLength",
+    "cycleLength": "intent",
+    "intent": "mrsOffer",
+    "mrsOffer": null
+   },
+   "trackingGoal": "track",
+   "writes": {
+    "profile": {
+     "lifeStage": "perimenopause",
+     "menarcheApprox": null,
+     "intents": [
+      "undecided"
+     ],
+     "effort": "minimal",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": null,
+     "conceiveSince": null
+    },
+    "trackingGoal": "track",
+    "cycleStage": null,
+    "perimenopauseFlag": true,
+    "pregnantSince": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "contraception": {
+     "method": "larc",
+     "since": "2026-10-23",
+     "stoppedAt": null
+    },
+    "onboarded": true
+   },
+   "seedFlows": {}
+  },
+  {
+   "draft": {
+    "lifeStage": "reproductive",
+    "menarcheApprox": null,
+    "intents": [],
+    "effort": "full",
+    "contraceptionMethod": null,
+    "lastDate": "2026-10-01",
+    "lastPeriodSkipped": false,
+    "periodLen": 7,
+    "cycleLen": 32,
+    "cycleStage": "regular",
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "preventConfirmed": false,
+    "trackingGoal": "track"
+   },
+   "questions": [
+    "lifeStage",
+    "contraception",
+    "lastPeriod",
+    "periodLength",
+    "cycleLength",
+    "intent"
+   ],
+   "next": {
+    "lifeStage": "contraception",
+    "contraception": "lastPeriod",
+    "lastPeriod": "periodLength",
+    "periodLength": "cycleLength",
+    "cycleLength": "intent",
+    "intent": null
+   },
+   "trackingGoal": "track",
+   "writes": {
+    "profile": {
+     "lifeStage": "reproductive",
+     "menarcheApprox": null,
+     "intents": [],
+     "effort": "minimal",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": null,
+     "conceiveSince": null
+    },
+    "trackingGoal": "track",
+    "cycleStage": "regular",
+    "perimenopauseFlag": false,
+    "pregnantSince": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "contraception": null,
+    "onboarded": true
+   },
+   "seedFlows": {
+    "2026-08-30": "medium",
+    "2026-08-31": "medium",
+    "2026-09-01": "medium",
+    "2026-09-02": "medium",
+    "2026-09-03": "medium",
+    "2026-09-04": "medium",
+    "2026-09-05": "medium",
+    "2026-10-01": "medium",
+    "2026-10-02": "medium",
+    "2026-10-03": "medium",
+    "2026-10-04": "medium",
+    "2026-10-05": "medium",
+    "2026-10-06": "medium",
+    "2026-10-07": "medium"
+   }
+  },
+  {
+   "draft": {
+    "lifeStage": "reproductive",
+    "menarcheApprox": null,
+    "intents": [
+     "avoid"
+    ],
+    "effort": "moderate",
+    "contraceptionMethod": null,
+    "lastDate": "2026-10-20",
+    "lastPeriodSkipped": false,
+    "periodLen": 8,
+    "cycleLen": 28,
+    "cycleStage": "irregular",
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "preventConfirmed": false,
+    "trackingGoal": "track"
+   },
+   "questions": [
+    "lifeStage",
+    "contraception",
+    "lastPeriod",
+    "periodLength",
+    "cycleLength",
+    "intent",
+    "preventGate"
+   ],
+   "next": {
+    "lifeStage": "contraception",
+    "contraception": "lastPeriod",
+    "lastPeriod": "periodLength",
+    "periodLength": "cycleLength",
+    "cycleLength": "intent",
+    "intent": "preventGate",
+    "preventGate": null
+   },
+   "trackingGoal": "track",
+   "writes": {
+    "profile": {
+     "lifeStage": "reproductive",
+     "menarcheApprox": null,
+     "intents": [
+      "avoid"
+     ],
+     "effort": "minimal",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": null,
+     "conceiveSince": null
+    },
+    "trackingGoal": "track",
+    "cycleStage": "irregular",
+    "perimenopauseFlag": false,
+    "pregnantSince": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "contraception": null,
+    "onboarded": true
+   },
+   "seedFlows": {
+    "2026-10-20": "medium",
+    "2026-10-21": "medium",
+    "2026-10-22": "medium",
+    "2026-10-23": "medium"
+   }
+  },
+  {
+   "draft": {
+    "lifeStage": "reproductive",
+    "menarcheApprox": null,
+    "intents": [
+     "avoid"
+    ],
+    "effort": null,
+    "contraceptionMethod": "copperIud",
+    "lastDate": "",
+    "lastPeriodSkipped": true,
+    "periodLen": 3,
+    "cycleLen": 28,
+    "cycleStage": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "preventConfirmed": true,
+    "trackingGoal": "prevent"
+   },
+   "questions": [
+    "lifeStage",
+    "contraception",
+    "lastPeriod",
+    "cycleLength",
+    "intent",
+    "preventGate",
+    "effort"
+   ],
+   "next": {
+    "lifeStage": "contraception",
+    "contraception": "lastPeriod",
+    "lastPeriod": "cycleLength",
+    "cycleLength": "intent",
+    "intent": "preventGate",
+    "preventGate": "effort",
+    "effort": null
+   },
+   "trackingGoal": "prevent",
+   "writes": {
+    "profile": {
+     "lifeStage": "reproductive",
+     "menarcheApprox": null,
+     "intents": [
+      "avoid"
+     ],
+     "effort": "minimal",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": null,
+     "conceiveSince": null
+    },
+    "trackingGoal": "prevent",
+    "cycleStage": null,
+    "perimenopauseFlag": false,
+    "pregnantSince": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "contraception": {
+     "method": "copperIud",
+     "since": "2026-10-23",
+     "stoppedAt": null
+    },
+    "onboarded": true
+   },
+   "seedFlows": {}
+  },
+  {
+   "draft": {
+    "lifeStage": "reproductive",
+    "menarcheApprox": null,
+    "intents": [
+     "conceive"
+    ],
+    "effort": "full",
+    "contraceptionMethod": "shortActing",
+    "lastDate": "2026-10-01",
+    "lastPeriodSkipped": false,
+    "periodLen": 4,
+    "cycleLen": 32,
+    "cycleStage": "regular",
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "preventConfirmed": false,
+    "trackingGoal": "track"
+   },
+   "questions": [
+    "lifeStage",
+    "contraception",
+    "lastPeriod",
+    "periodLength",
+    "cycleLength",
+    "intent",
+    "effort"
+   ],
+   "next": {
+    "lifeStage": "contraception",
+    "contraception": "lastPeriod",
+    "lastPeriod": "periodLength",
+    "periodLength": "cycleLength",
+    "cycleLength": "intent",
+    "intent": "effort",
+    "effort": null
+   },
+   "trackingGoal": "conceive",
+   "writes": {
+    "profile": {
+     "lifeStage": "reproductive",
+     "menarcheApprox": null,
+     "intents": [
+      "conceive"
+     ],
+     "effort": "full",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": null,
+     "conceiveSince": "2026-10-23"
+    },
+    "trackingGoal": "conceive",
+    "cycleStage": "regular",
+    "perimenopauseFlag": false,
+    "pregnantSince": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "contraception": {
+     "method": "shortActing",
+     "since": "2026-10-23",
+     "stoppedAt": null
+    },
+    "onboarded": true
+   },
+   "seedFlows": {
+    "2026-08-30": "medium",
+    "2026-08-31": "medium",
+    "2026-09-01": "medium",
+    "2026-09-02": "medium",
+    "2026-10-01": "medium",
+    "2026-10-02": "medium",
+    "2026-10-03": "medium",
+    "2026-10-04": "medium"
+   }
+  },
+  {
+   "draft": {
+    "lifeStage": "reproductive",
+    "menarcheApprox": null,
+    "intents": [
+     "symptoms"
+    ],
+    "effort": "moderate",
+    "contraceptionMethod": "larc",
+    "lastDate": "2026-10-20",
+    "lastPeriodSkipped": false,
+    "periodLen": 5,
+    "cycleLen": 28,
+    "cycleStage": "irregular",
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "preventConfirmed": false,
+    "trackingGoal": "track"
+   },
+   "questions": [
+    "lifeStage",
+    "contraception",
+    "lastPeriod",
+    "periodLength",
+    "cycleLength",
+    "intent"
+   ],
+   "next": {
+    "lifeStage": "contraception",
+    "contraception": "lastPeriod",
+    "lastPeriod": "periodLength",
+    "periodLength": "cycleLength",
+    "cycleLength": "intent",
+    "intent": null
+   },
+   "trackingGoal": "track",
+   "writes": {
+    "profile": {
+     "lifeStage": "reproductive",
+     "menarcheApprox": null,
+     "intents": [
+      "symptoms"
+     ],
+     "effort": "minimal",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": "2026-10-23",
+     "conceiveSince": null
+    },
+    "trackingGoal": "track",
+    "drspEnabled": true,
+    "cycleStage": "irregular",
+    "perimenopauseFlag": false,
+    "pregnantSince": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "contraception": {
+     "method": "larc",
+     "since": "2026-10-23",
+     "stoppedAt": null
+    },
+    "onboarded": true
+   },
+   "seedFlows": {
+    "2026-10-20": "medium",
+    "2026-10-21": "medium",
+    "2026-10-22": "medium",
+    "2026-10-23": "medium"
+   }
+  },
+  {
+   "draft": {
+    "lifeStage": "reproductive",
+    "menarcheApprox": null,
+    "intents": [
+     "literacy"
+    ],
+    "effort": null,
+    "contraceptionMethod": null,
+    "lastDate": "",
+    "lastPeriodSkipped": false,
+    "periodLen": 6,
+    "cycleLen": 28,
+    "cycleStage": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "preventConfirmed": false,
+    "trackingGoal": "track"
+   },
+   "questions": [
+    "lifeStage",
+    "contraception",
+    "lastPeriod",
+    "periodLength",
+    "cycleLength",
+    "intent"
+   ],
+   "next": {
+    "lifeStage": "contraception",
+    "contraception": "lastPeriod",
+    "lastPeriod": "periodLength",
+    "periodLength": "cycleLength",
+    "cycleLength": "intent",
+    "intent": null
+   },
+   "trackingGoal": "track",
+   "writes": {
+    "profile": {
+     "lifeStage": "reproductive",
+     "menarcheApprox": null,
+     "intents": [
+      "literacy"
+     ],
+     "effort": "minimal",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": null,
+     "conceiveSince": null
+    },
+    "trackingGoal": "track",
+    "cycleStage": null,
+    "perimenopauseFlag": false,
+    "pregnantSince": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "contraception": null,
+    "onboarded": true
+   },
+   "seedFlows": {}
+  },
+  {
+   "draft": {
+    "lifeStage": "reproductive",
+    "menarcheApprox": null,
+    "intents": [
+     "patterns",
+     "bleeding"
+    ],
+    "effort": "full",
+    "contraceptionMethod": null,
+    "lastDate": "2026-10-01",
+    "lastPeriodSkipped": false,
+    "periodLen": 7,
+    "cycleLen": 32,
+    "cycleStage": "regular",
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "preventConfirmed": false,
+    "trackingGoal": "track"
+   },
+   "questions": [
+    "lifeStage",
+    "contraception",
+    "lastPeriod",
+    "periodLength",
+    "cycleLength",
+    "intent"
+   ],
+   "next": {
+    "lifeStage": "contraception",
+    "contraception": "lastPeriod",
+    "lastPeriod": "periodLength",
+    "periodLength": "cycleLength",
+    "cycleLength": "intent",
+    "intent": null
+   },
+   "trackingGoal": "track",
+   "writes": {
+    "profile": {
+     "lifeStage": "reproductive",
+     "menarcheApprox": null,
+     "intents": [
+      "patterns",
+      "bleeding"
+     ],
+     "effort": "minimal",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": "2026-10-23",
+     "conceiveSince": null
+    },
+    "trackingGoal": "track",
+    "drspEnabled": true,
+    "cycleStage": "regular",
+    "perimenopauseFlag": false,
+    "pregnantSince": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "contraception": null,
+    "onboarded": true
+   },
+   "seedFlows": {
+    "2026-08-30": "medium",
+    "2026-08-31": "medium",
+    "2026-09-01": "medium",
+    "2026-09-02": "medium",
+    "2026-09-03": "medium",
+    "2026-09-04": "medium",
+    "2026-09-05": "medium",
+    "2026-10-01": "medium",
+    "2026-10-02": "medium",
+    "2026-10-03": "medium",
+    "2026-10-04": "medium",
+    "2026-10-05": "medium",
+    "2026-10-06": "medium",
+    "2026-10-07": "medium"
+   }
+  },
+  {
+   "draft": {
+    "lifeStage": "reproductive",
+    "menarcheApprox": null,
+    "intents": [
+     "avoid",
+     "conceive"
+    ],
+    "effort": "moderate",
+    "contraceptionMethod": "copperIud",
+    "lastDate": "2026-10-20",
+    "lastPeriodSkipped": false,
+    "periodLen": 8,
+    "cycleLen": 28,
+    "cycleStage": "irregular",
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "preventConfirmed": false,
+    "trackingGoal": "track"
+   },
+   "questions": [
+    "lifeStage",
+    "contraception",
+    "lastPeriod",
+    "periodLength",
+    "cycleLength",
+    "intent",
+    "preventGate",
+    "effort"
+   ],
+   "next": {
+    "lifeStage": "contraception",
+    "contraception": "lastPeriod",
+    "lastPeriod": "periodLength",
+    "periodLength": "cycleLength",
+    "cycleLength": "intent",
+    "intent": "preventGate",
+    "preventGate": "effort",
+    "effort": null
+   },
+   "trackingGoal": "conceive",
+   "writes": {
+    "profile": {
+     "lifeStage": "reproductive",
+     "menarcheApprox": null,
+     "intents": [
+      "avoid",
+      "conceive"
+     ],
+     "effort": "moderate",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": null,
+     "conceiveSince": "2026-10-23"
+    },
+    "trackingGoal": "conceive",
+    "cycleStage": "irregular",
+    "perimenopauseFlag": false,
+    "pregnantSince": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "contraception": {
+     "method": "copperIud",
+     "since": "2026-10-23",
+     "stoppedAt": null
+    },
+    "onboarded": true
+   },
+   "seedFlows": {
+    "2026-10-20": "medium",
+    "2026-10-21": "medium",
+    "2026-10-22": "medium",
+    "2026-10-23": "medium"
+   }
+  },
+  {
+   "draft": {
+    "lifeStage": "reproductive",
+    "menarcheApprox": null,
+    "intents": [
+     "avoid",
+     "conceive"
+    ],
+    "effort": null,
+    "contraceptionMethod": "shortActing",
+    "lastDate": "",
+    "lastPeriodSkipped": true,
+    "periodLen": 3,
+    "cycleLen": 28,
+    "cycleStage": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "preventConfirmed": true,
+    "trackingGoal": "prevent"
+   },
+   "questions": [
+    "lifeStage",
+    "contraception",
+    "lastPeriod",
+    "cycleLength",
+    "intent",
+    "preventGate",
+    "effort"
+   ],
+   "next": {
+    "lifeStage": "contraception",
+    "contraception": "lastPeriod",
+    "lastPeriod": "cycleLength",
+    "cycleLength": "intent",
+    "intent": "preventGate",
+    "preventGate": "effort",
+    "effort": null
+   },
+   "trackingGoal": "prevent",
+   "writes": {
+    "profile": {
+     "lifeStage": "reproductive",
+     "menarcheApprox": null,
+     "intents": [
+      "avoid",
+      "conceive"
+     ],
+     "effort": "minimal",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": null,
+     "conceiveSince": null
+    },
+    "trackingGoal": "prevent",
+    "cycleStage": null,
+    "perimenopauseFlag": false,
+    "pregnantSince": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "contraception": {
+     "method": "shortActing",
+     "since": "2026-10-23",
+     "stoppedAt": null
+    },
+    "onboarded": true
+   },
+   "seedFlows": {}
+  },
+  {
+   "draft": {
+    "lifeStage": "reproductive",
+    "menarcheApprox": null,
+    "intents": [
+     "undecided"
+    ],
+    "effort": "full",
+    "contraceptionMethod": "larc",
+    "lastDate": "2026-10-01",
+    "lastPeriodSkipped": false,
+    "periodLen": 4,
+    "cycleLen": 32,
+    "cycleStage": "regular",
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "preventConfirmed": false,
+    "trackingGoal": "track"
+   },
+   "questions": [
+    "lifeStage",
+    "contraception",
+    "lastPeriod",
+    "periodLength",
+    "cycleLength",
+    "intent"
+   ],
+   "next": {
+    "lifeStage": "contraception",
+    "contraception": "lastPeriod",
+    "lastPeriod": "periodLength",
+    "periodLength": "cycleLength",
+    "cycleLength": "intent",
+    "intent": null
+   },
+   "trackingGoal": "track",
+   "writes": {
+    "profile": {
+     "lifeStage": "reproductive",
+     "menarcheApprox": null,
+     "intents": [
+      "undecided"
+     ],
+     "effort": "minimal",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": null,
+     "conceiveSince": null
+    },
+    "trackingGoal": "track",
+    "cycleStage": "regular",
+    "perimenopauseFlag": false,
+    "pregnantSince": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "contraception": {
+     "method": "larc",
+     "since": "2026-10-23",
+     "stoppedAt": null
+    },
+    "onboarded": true
+   },
+   "seedFlows": {
+    "2026-08-30": "medium",
+    "2026-08-31": "medium",
+    "2026-09-01": "medium",
+    "2026-09-02": "medium",
+    "2026-10-01": "medium",
+    "2026-10-02": "medium",
+    "2026-10-03": "medium",
+    "2026-10-04": "medium"
+   }
+  },
+  {
+   "draft": {
+    "lifeStage": "undisclosed",
+    "menarcheApprox": null,
+    "intents": [],
+    "effort": "moderate",
+    "contraceptionMethod": null,
+    "lastDate": "2026-10-20",
+    "lastPeriodSkipped": false,
+    "periodLen": 5,
+    "cycleLen": 28,
+    "cycleStage": "irregular",
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "preventConfirmed": false,
+    "trackingGoal": "track"
+   },
+   "questions": [
+    "lifeStage",
+    "contraception",
+    "lastPeriod",
+    "periodLength",
+    "cycleLength",
+    "intent"
+   ],
+   "next": {
+    "lifeStage": "contraception",
+    "contraception": "lastPeriod",
+    "lastPeriod": "periodLength",
+    "periodLength": "cycleLength",
+    "cycleLength": "intent",
+    "intent": null
+   },
+   "trackingGoal": "track",
+   "writes": {
+    "profile": {
+     "lifeStage": "undisclosed",
+     "menarcheApprox": null,
+     "intents": [],
+     "effort": "minimal",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": null,
+     "conceiveSince": null
+    },
+    "trackingGoal": "track",
+    "cycleStage": "irregular",
+    "perimenopauseFlag": false,
+    "pregnantSince": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "contraception": null,
+    "onboarded": true
+   },
+   "seedFlows": {
+    "2026-10-20": "medium",
+    "2026-10-21": "medium",
+    "2026-10-22": "medium",
+    "2026-10-23": "medium"
+   }
+  },
+  {
+   "draft": {
+    "lifeStage": "undisclosed",
+    "menarcheApprox": null,
+    "intents": [
+     "avoid"
+    ],
+    "effort": null,
+    "contraceptionMethod": null,
+    "lastDate": "",
+    "lastPeriodSkipped": false,
+    "periodLen": 6,
+    "cycleLen": 28,
+    "cycleStage": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "preventConfirmed": false,
+    "trackingGoal": "track"
+   },
+   "questions": [
+    "lifeStage",
+    "contraception",
+    "lastPeriod",
+    "periodLength",
+    "cycleLength",
+    "intent",
+    "preventGate"
+   ],
+   "next": {
+    "lifeStage": "contraception",
+    "contraception": "lastPeriod",
+    "lastPeriod": "periodLength",
+    "periodLength": "cycleLength",
+    "cycleLength": "intent",
+    "intent": "preventGate",
+    "preventGate": null
+   },
+   "trackingGoal": "track",
+   "writes": {
+    "profile": {
+     "lifeStage": "undisclosed",
+     "menarcheApprox": null,
+     "intents": [
+      "avoid"
+     ],
+     "effort": "minimal",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": null,
+     "conceiveSince": null
+    },
+    "trackingGoal": "track",
+    "cycleStage": null,
+    "perimenopauseFlag": false,
+    "pregnantSince": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "contraception": null,
+    "onboarded": true
+   },
+   "seedFlows": {}
+  },
+  {
+   "draft": {
+    "lifeStage": "undisclosed",
+    "menarcheApprox": null,
+    "intents": [
+     "avoid"
+    ],
+    "effort": "full",
+    "contraceptionMethod": "copperIud",
+    "lastDate": "2026-10-01",
+    "lastPeriodSkipped": false,
+    "periodLen": 7,
+    "cycleLen": 32,
+    "cycleStage": "regular",
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "preventConfirmed": true,
+    "trackingGoal": "prevent"
+   },
+   "questions": [
+    "lifeStage",
+    "contraception",
+    "lastPeriod",
+    "periodLength",
+    "cycleLength",
+    "intent",
+    "preventGate",
+    "effort"
+   ],
+   "next": {
+    "lifeStage": "contraception",
+    "contraception": "lastPeriod",
+    "lastPeriod": "periodLength",
+    "periodLength": "cycleLength",
+    "cycleLength": "intent",
+    "intent": "preventGate",
+    "preventGate": "effort",
+    "effort": null
+   },
+   "trackingGoal": "prevent",
+   "writes": {
+    "profile": {
+     "lifeStage": "undisclosed",
+     "menarcheApprox": null,
+     "intents": [
+      "avoid"
+     ],
+     "effort": "full",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": null,
+     "conceiveSince": null
+    },
+    "trackingGoal": "prevent",
+    "cycleStage": "regular",
+    "perimenopauseFlag": false,
+    "pregnantSince": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "contraception": {
+     "method": "copperIud",
+     "since": "2026-10-23",
+     "stoppedAt": null
+    },
+    "onboarded": true
+   },
+   "seedFlows": {
+    "2026-08-30": "medium",
+    "2026-08-31": "medium",
+    "2026-09-01": "medium",
+    "2026-09-02": "medium",
+    "2026-09-03": "medium",
+    "2026-09-04": "medium",
+    "2026-09-05": "medium",
+    "2026-10-01": "medium",
+    "2026-10-02": "medium",
+    "2026-10-03": "medium",
+    "2026-10-04": "medium",
+    "2026-10-05": "medium",
+    "2026-10-06": "medium",
+    "2026-10-07": "medium"
+   }
+  },
+  {
+   "draft": {
+    "lifeStage": "undisclosed",
+    "menarcheApprox": null,
+    "intents": [
+     "conceive"
+    ],
+    "effort": "moderate",
+    "contraceptionMethod": "shortActing",
+    "lastDate": "2026-10-20",
+    "lastPeriodSkipped": false,
+    "periodLen": 8,
+    "cycleLen": 28,
+    "cycleStage": "irregular",
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "preventConfirmed": false,
+    "trackingGoal": "track"
+   },
+   "questions": [
+    "lifeStage",
+    "contraception",
+    "lastPeriod",
+    "periodLength",
+    "cycleLength",
+    "intent",
+    "effort"
+   ],
+   "next": {
+    "lifeStage": "contraception",
+    "contraception": "lastPeriod",
+    "lastPeriod": "periodLength",
+    "periodLength": "cycleLength",
+    "cycleLength": "intent",
+    "intent": "effort",
+    "effort": null
+   },
+   "trackingGoal": "conceive",
+   "writes": {
+    "profile": {
+     "lifeStage": "undisclosed",
+     "menarcheApprox": null,
+     "intents": [
+      "conceive"
+     ],
+     "effort": "moderate",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": null,
+     "conceiveSince": "2026-10-23"
+    },
+    "trackingGoal": "conceive",
+    "cycleStage": "irregular",
+    "perimenopauseFlag": false,
+    "pregnantSince": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "contraception": {
+     "method": "shortActing",
+     "since": "2026-10-23",
+     "stoppedAt": null
+    },
+    "onboarded": true
+   },
+   "seedFlows": {
+    "2026-10-20": "medium",
+    "2026-10-21": "medium",
+    "2026-10-22": "medium",
+    "2026-10-23": "medium"
+   }
+  },
+  {
+   "draft": {
+    "lifeStage": "undisclosed",
+    "menarcheApprox": null,
+    "intents": [
+     "symptoms"
+    ],
+    "effort": null,
+    "contraceptionMethod": "larc",
+    "lastDate": "",
+    "lastPeriodSkipped": true,
+    "periodLen": 3,
+    "cycleLen": 28,
+    "cycleStage": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "preventConfirmed": false,
+    "trackingGoal": "track"
+   },
+   "questions": [
+    "lifeStage",
+    "contraception",
+    "lastPeriod",
+    "cycleLength",
+    "intent"
+   ],
+   "next": {
+    "lifeStage": "contraception",
+    "contraception": "lastPeriod",
+    "lastPeriod": "cycleLength",
+    "cycleLength": "intent",
+    "intent": null
+   },
+   "trackingGoal": "track",
+   "writes": {
+    "profile": {
+     "lifeStage": "undisclosed",
+     "menarcheApprox": null,
+     "intents": [
+      "symptoms"
+     ],
+     "effort": "minimal",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": null,
+     "conceiveSince": null
+    },
+    "trackingGoal": "track",
+    "cycleStage": null,
+    "perimenopauseFlag": false,
+    "pregnantSince": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "contraception": {
+     "method": "larc",
+     "since": "2026-10-23",
+     "stoppedAt": null
+    },
+    "onboarded": true
+   },
+   "seedFlows": {}
+  },
+  {
+   "draft": {
+    "lifeStage": "undisclosed",
+    "menarcheApprox": null,
+    "intents": [
+     "literacy"
+    ],
+    "effort": "full",
+    "contraceptionMethod": null,
+    "lastDate": "2026-10-01",
+    "lastPeriodSkipped": false,
+    "periodLen": 4,
+    "cycleLen": 32,
+    "cycleStage": "regular",
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "preventConfirmed": false,
+    "trackingGoal": "track"
+   },
+   "questions": [
+    "lifeStage",
+    "contraception",
+    "lastPeriod",
+    "periodLength",
+    "cycleLength",
+    "intent"
+   ],
+   "next": {
+    "lifeStage": "contraception",
+    "contraception": "lastPeriod",
+    "lastPeriod": "periodLength",
+    "periodLength": "cycleLength",
+    "cycleLength": "intent",
+    "intent": null
+   },
+   "trackingGoal": "track",
+   "writes": {
+    "profile": {
+     "lifeStage": "undisclosed",
+     "menarcheApprox": null,
+     "intents": [
+      "literacy"
+     ],
+     "effort": "minimal",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": null,
+     "conceiveSince": null
+    },
+    "trackingGoal": "track",
+    "cycleStage": "regular",
+    "perimenopauseFlag": false,
+    "pregnantSince": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "contraception": null,
+    "onboarded": true
+   },
+   "seedFlows": {
+    "2026-08-30": "medium",
+    "2026-08-31": "medium",
+    "2026-09-01": "medium",
+    "2026-09-02": "medium",
+    "2026-10-01": "medium",
+    "2026-10-02": "medium",
+    "2026-10-03": "medium",
+    "2026-10-04": "medium"
+   }
+  },
+  {
+   "draft": {
+    "lifeStage": "undisclosed",
+    "menarcheApprox": null,
+    "intents": [
+     "patterns",
+     "bleeding"
+    ],
+    "effort": "moderate",
+    "contraceptionMethod": null,
+    "lastDate": "2026-10-20",
+    "lastPeriodSkipped": false,
+    "periodLen": 5,
+    "cycleLen": 28,
+    "cycleStage": "irregular",
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "preventConfirmed": false,
+    "trackingGoal": "track"
+   },
+   "questions": [
+    "lifeStage",
+    "contraception",
+    "lastPeriod",
+    "periodLength",
+    "cycleLength",
+    "intent"
+   ],
+   "next": {
+    "lifeStage": "contraception",
+    "contraception": "lastPeriod",
+    "lastPeriod": "periodLength",
+    "periodLength": "cycleLength",
+    "cycleLength": "intent",
+    "intent": null
+   },
+   "trackingGoal": "track",
+   "writes": {
+    "profile": {
+     "lifeStage": "undisclosed",
+     "menarcheApprox": null,
+     "intents": [
+      "patterns",
+      "bleeding"
+     ],
+     "effort": "minimal",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": null,
+     "conceiveSince": null
+    },
+    "trackingGoal": "track",
+    "cycleStage": "irregular",
+    "perimenopauseFlag": false,
+    "pregnantSince": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "contraception": null,
+    "onboarded": true
+   },
+   "seedFlows": {
+    "2026-10-20": "medium",
+    "2026-10-21": "medium",
+    "2026-10-22": "medium",
+    "2026-10-23": "medium"
+   }
+  },
+  {
+   "draft": {
+    "lifeStage": "undisclosed",
+    "menarcheApprox": null,
+    "intents": [
+     "avoid",
+     "conceive"
+    ],
+    "effort": null,
+    "contraceptionMethod": "copperIud",
+    "lastDate": "",
+    "lastPeriodSkipped": false,
+    "periodLen": 6,
+    "cycleLen": 28,
+    "cycleStage": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "preventConfirmed": false,
+    "trackingGoal": "track"
+   },
+   "questions": [
+    "lifeStage",
+    "contraception",
+    "lastPeriod",
+    "periodLength",
+    "cycleLength",
+    "intent",
+    "preventGate",
+    "effort"
+   ],
+   "next": {
+    "lifeStage": "contraception",
+    "contraception": "lastPeriod",
+    "lastPeriod": "periodLength",
+    "periodLength": "cycleLength",
+    "cycleLength": "intent",
+    "intent": "preventGate",
+    "preventGate": "effort",
+    "effort": null
+   },
+   "trackingGoal": "conceive",
+   "writes": {
+    "profile": {
+     "lifeStage": "undisclosed",
+     "menarcheApprox": null,
+     "intents": [
+      "avoid",
+      "conceive"
+     ],
+     "effort": "minimal",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": null,
+     "conceiveSince": "2026-10-23"
+    },
+    "trackingGoal": "conceive",
+    "cycleStage": null,
+    "perimenopauseFlag": false,
+    "pregnantSince": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "contraception": {
+     "method": "copperIud",
+     "since": "2026-10-23",
+     "stoppedAt": null
+    },
+    "onboarded": true
+   },
+   "seedFlows": {}
+  },
+  {
+   "draft": {
+    "lifeStage": "undisclosed",
+    "menarcheApprox": null,
+    "intents": [
+     "avoid",
+     "conceive"
+    ],
+    "effort": "full",
+    "contraceptionMethod": "shortActing",
+    "lastDate": "2026-10-01",
+    "lastPeriodSkipped": false,
+    "periodLen": 7,
+    "cycleLen": 32,
+    "cycleStage": "regular",
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "preventConfirmed": true,
+    "trackingGoal": "prevent"
+   },
+   "questions": [
+    "lifeStage",
+    "contraception",
+    "lastPeriod",
+    "periodLength",
+    "cycleLength",
+    "intent",
+    "preventGate",
+    "effort"
+   ],
+   "next": {
+    "lifeStage": "contraception",
+    "contraception": "lastPeriod",
+    "lastPeriod": "periodLength",
+    "periodLength": "cycleLength",
+    "cycleLength": "intent",
+    "intent": "preventGate",
+    "preventGate": "effort",
+    "effort": null
+   },
+   "trackingGoal": "prevent",
+   "writes": {
+    "profile": {
+     "lifeStage": "undisclosed",
+     "menarcheApprox": null,
+     "intents": [
+      "avoid",
+      "conceive"
+     ],
+     "effort": "full",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": null,
+     "conceiveSince": null
+    },
+    "trackingGoal": "prevent",
+    "cycleStage": "regular",
+    "perimenopauseFlag": false,
+    "pregnantSince": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "contraception": {
+     "method": "shortActing",
+     "since": "2026-10-23",
+     "stoppedAt": null
+    },
+    "onboarded": true
+   },
+   "seedFlows": {
+    "2026-08-30": "medium",
+    "2026-08-31": "medium",
+    "2026-09-01": "medium",
+    "2026-09-02": "medium",
+    "2026-09-03": "medium",
+    "2026-09-04": "medium",
+    "2026-09-05": "medium",
+    "2026-10-01": "medium",
+    "2026-10-02": "medium",
+    "2026-10-03": "medium",
+    "2026-10-04": "medium",
+    "2026-10-05": "medium",
+    "2026-10-06": "medium",
+    "2026-10-07": "medium"
+   }
+  },
+  {
+   "draft": {
+    "lifeStage": "undisclosed",
+    "menarcheApprox": null,
+    "intents": [
+     "undecided"
+    ],
+    "effort": "moderate",
+    "contraceptionMethod": "larc",
+    "lastDate": "2026-10-20",
+    "lastPeriodSkipped": false,
+    "periodLen": 8,
+    "cycleLen": 28,
+    "cycleStage": "irregular",
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "preventConfirmed": false,
+    "trackingGoal": "track"
+   },
+   "questions": [
+    "lifeStage",
+    "contraception",
+    "lastPeriod",
+    "periodLength",
+    "cycleLength",
+    "intent"
+   ],
+   "next": {
+    "lifeStage": "contraception",
+    "contraception": "lastPeriod",
+    "lastPeriod": "periodLength",
+    "periodLength": "cycleLength",
+    "cycleLength": "intent",
+    "intent": null
+   },
+   "trackingGoal": "track",
+   "writes": {
+    "profile": {
+     "lifeStage": "undisclosed",
+     "menarcheApprox": null,
+     "intents": [
+      "undecided"
+     ],
+     "effort": "minimal",
+     "version": 1,
+     "completedAt": "2026-10-23",
+     "lastReviewedAt": "2026-10-23",
+     "drspPromptSince": null,
+     "conceiveSince": null
+    },
+    "trackingGoal": "track",
+    "cycleStage": "irregular",
+    "perimenopauseFlag": false,
+    "pregnantSince": null,
+    "postpartumSince": null,
+    "postpartumBreastfeeding": false,
+    "contraception": {
+     "method": "larc",
+     "since": "2026-10-23",
+     "stoppedAt": null
+    },
+    "onboarded": true
+   },
+   "seedFlows": {
+    "2026-10-20": "medium",
+    "2026-10-21": "medium",
+    "2026-10-22": "medium",
+    "2026-10-23": "medium"
+   }
+  }
+ ]
+}

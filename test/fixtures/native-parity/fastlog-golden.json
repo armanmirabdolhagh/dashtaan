@@ -1,0 +1,3450 @@
+{
+ "generatedBy": "scripts/native-parity-fastlog-golden.mjs",
+ "today": "2026-10-03",
+ "defaultEnabledSymptoms": [
+  "cramps",
+  "bloating",
+  "fatigue",
+  "headache",
+  "backache",
+  "mood_swings",
+  "irritability",
+  "anxiety",
+  "breast_tender",
+  "ovulation_pain"
+ ],
+ "cases": [
+  {
+   "seed": 1,
+   "profile": {
+    "lifeStage": "pregnant",
+    "intents": [
+     "literacy"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [
+    "missedDose"
+   ],
+   "symptoms": [
+    "bloating",
+    "fatigue",
+    "headache"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 2,
+   "profile": {
+    "lifeStage": "postpartum",
+    "intents": [
+     "symptoms"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": null,
+   "controls": [
+    "missedDose",
+    "symptoms"
+   ],
+   "symptoms": [
+    "cramps",
+    "bloating",
+    "fatigue"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 3,
+   "profile": {
+    "lifeStage": "perimenopause",
+    "intents": [
+     "symptoms"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": true,
+   "isDecoy": true,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [],
+   "symptoms": [
+    "bloating",
+    "fatigue",
+    "headache"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 4,
+   "profile": {
+    "lifeStage": "reproductive",
+    "intents": [
+     "literacy",
+     "avoid"
+    ],
+    "drspPromptSince": "2026-08-24"
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": null,
+   "controls": [],
+   "symptoms": [
+    "acne",
+    "food_craving",
+    "insomnia"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 5,
+   "profile": null,
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [
+    "missedDose",
+    "sex"
+   ],
+   "symptoms": [
+    "food_craving",
+    "irritability",
+    "bloating"
+   ],
+   "setupNeeded": true,
+   "goalKey": null
+  },
+  {
+   "seed": 6,
+   "profile": {
+    "lifeStage": "menarche",
+    "intents": [
+     "avoid"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": true,
+   "isDecoy": false,
+   "enabledSymptoms": null,
+   "controls": [],
+   "symptoms": [
+    "cramps",
+    "bloating",
+    "fatigue"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 7,
+   "profile": {
+    "lifeStage": "pregnant",
+    "intents": [
+     "literacy",
+     "avoid"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [
+    "missedDose",
+    "sex"
+   ],
+   "symptoms": [
+    "food_craving"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 8,
+   "profile": {
+    "lifeStage": "postpartum",
+    "intents": [
+     "symptoms",
+     "conceive"
+    ],
+    "drspPromptSince": "2026-08-24"
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": null,
+   "controls": [
+    "symptoms",
+    "flow"
+   ],
+   "symptoms": [
+    "breast_tender",
+    "anxiety",
+    "insomnia"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 9,
+   "profile": {
+    "lifeStage": "perimenopause",
+    "intents": [
+     "symptoms",
+     "conceive"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": true,
+   "isDecoy": false,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [],
+   "symptoms": [
+    "bloating",
+    "fatigue",
+    "headache"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 10,
+   "profile": {
+    "lifeStage": "reproductive",
+    "intents": [
+     "literacy",
+     "conceive"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": false,
+   "isDecoy": true,
+   "enabledSymptoms": null,
+   "controls": [],
+   "symptoms": [
+    "bloating",
+    "breast_tender",
+    "food_craving"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 11,
+   "profile": {
+    "lifeStage": "undisclosed",
+    "intents": [
+     "conceive"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [],
+   "symptoms": [
+    "bloating",
+    "fatigue",
+    "headache"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 12,
+   "profile": {
+    "lifeStage": "menarche",
+    "intents": [
+     "conceive"
+    ],
+    "drspPromptSince": "2026-08-24"
+   },
+   "drspEnabled": true,
+   "isDecoy": false,
+   "enabledSymptoms": null,
+   "controls": [
+    "pain",
+    "energy",
+    "flow"
+   ],
+   "symptoms": [
+    "cramps",
+    "bloating",
+    "fatigue"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 13,
+   "profile": {
+    "lifeStage": "pregnant",
+    "intents": [
+     "literacy",
+     "conceive"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [
+    "flow"
+   ],
+   "symptoms": [
+    "insomnia"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 14,
+   "profile": {
+    "lifeStage": "postpartum",
+    "intents": [
+     "symptoms",
+     "conceive"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": null,
+   "controls": [
+    "bbt",
+    "mucus",
+    "symptoms"
+   ],
+   "symptoms": [
+    "hot_flash"
+   ],
+   "setupNeeded": false,
+   "goalKey": "trackingGoal.label.prevent"
+  },
+  {
+   "seed": 15,
+   "profile": {
+    "lifeStage": "perimenopause",
+    "intents": [
+     "symptoms",
+     "conceive"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": true,
+   "isDecoy": false,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [
+    "symptoms",
+    "drsp",
+    "flow"
+   ],
+   "symptoms": [
+    "bloating",
+    "fatigue",
+    "headache"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 16,
+   "profile": null,
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": null,
+   "controls": [
+    "flow"
+   ],
+   "symptoms": [
+    "cramps",
+    "bloating",
+    "fatigue"
+   ],
+   "setupNeeded": true,
+   "goalKey": null
+  },
+  {
+   "seed": 17,
+   "profile": {
+    "lifeStage": "undisclosed",
+    "intents": [
+     "avoid",
+     "bleeding"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": false,
+   "isDecoy": true,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [
+    "flow"
+   ],
+   "symptoms": [
+    "bloating",
+    "fatigue",
+    "headache"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 18,
+   "profile": {
+    "lifeStage": "menarche",
+    "intents": [
+     "avoid",
+     "bleeding"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": true,
+   "isDecoy": false,
+   "enabledSymptoms": null,
+   "controls": [],
+   "symptoms": [
+    "cramps",
+    "bloating",
+    "fatigue"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 19,
+   "profile": {
+    "lifeStage": "pregnant",
+    "intents": [
+     "literacy",
+     "avoid",
+     "bleeding"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [
+    "flow"
+   ],
+   "symptoms": [
+    "dyspareunia"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 20,
+   "profile": {
+    "lifeStage": "postpartum",
+    "intents": [
+     "symptoms",
+     "bleeding"
+    ],
+    "drspPromptSince": "2026-08-24"
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": null,
+   "controls": [
+    "missedDose",
+    "sex"
+   ],
+   "symptoms": [
+    "cramps",
+    "bloating",
+    "fatigue"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 21,
+   "profile": {
+    "lifeStage": "perimenopause",
+    "intents": [
+     "symptoms",
+     "bleeding"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": true,
+   "isDecoy": false,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [
+    "sex",
+    "drsp"
+   ],
+   "symptoms": [
+    "bloating",
+    "fatigue",
+    "headache"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 22,
+   "profile": {
+    "lifeStage": "reproductive",
+    "intents": [
+     "literacy",
+     "bleeding"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": null,
+   "controls": [
+    "bbt",
+    "mucus",
+    "lh"
+   ],
+   "symptoms": [
+    "cramps",
+    "bloating",
+    "fatigue"
+   ],
+   "setupNeeded": false,
+   "goalKey": "trackingGoal.label.prevent"
+  },
+  {
+   "seed": 23,
+   "profile": {
+    "lifeStage": "undisclosed",
+    "intents": [
+     "bleeding"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [],
+   "symptoms": [
+    "bloating",
+    "fatigue",
+    "headache"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 24,
+   "profile": {
+    "lifeStage": "menarche",
+    "intents": [
+     "bleeding"
+    ],
+    "drspPromptSince": "2026-08-24"
+   },
+   "drspEnabled": true,
+   "isDecoy": true,
+   "enabledSymptoms": null,
+   "controls": [],
+   "symptoms": [
+    "insomnia",
+    "mood_swings",
+    "breast_tender"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 25,
+   "profile": {
+    "lifeStage": "pregnant",
+    "intents": [
+     "literacy",
+     "bleeding"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [
+    "bbt",
+    "mucus",
+    "lh"
+   ],
+   "symptoms": [
+    "breast_tender",
+    "irritability",
+    "nausea"
+   ],
+   "setupNeeded": false,
+   "goalKey": "trackingGoal.label.prevent"
+  },
+  {
+   "seed": 26,
+   "profile": {
+    "lifeStage": "postpartum",
+    "intents": [
+     "symptoms",
+     "bleeding"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": null,
+   "controls": [
+    "symptoms",
+    "flow"
+   ],
+   "symptoms": [
+    "mood_swings",
+    "anxiety"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 27,
+   "profile": null,
+   "drspEnabled": true,
+   "isDecoy": false,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [
+    "bbt",
+    "mucus"
+   ],
+   "symptoms": [
+    "bloating",
+    "fatigue",
+    "headache"
+   ],
+   "setupNeeded": true,
+   "goalKey": "trackingGoal.label.conceive"
+  },
+  {
+   "seed": 28,
+   "profile": {
+    "lifeStage": "reproductive",
+    "intents": [
+     "literacy",
+     "avoid",
+     "bleeding"
+    ],
+    "drspPromptSince": "2026-08-24"
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": null,
+   "controls": [
+    "missedDose",
+    "flow"
+   ],
+   "symptoms": [
+    "acne",
+    "backache",
+    "irritability"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 29,
+   "profile": {
+    "lifeStage": "undisclosed",
+    "intents": [
+     "avoid",
+     "bleeding"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [
+    "missedDose",
+    "flow"
+   ],
+   "symptoms": [
+    "fatigue",
+    "nausea",
+    "cramps"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 30,
+   "profile": {
+    "lifeStage": "menarche",
+    "intents": [
+     "avoid",
+     "bleeding"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": true,
+   "isDecoy": false,
+   "enabledSymptoms": null,
+   "controls": [
+    "pain",
+    "energy",
+    "flow"
+   ],
+   "symptoms": [
+    "anxiety",
+    "breast_tender",
+    "nausea"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 31,
+   "profile": {
+    "lifeStage": "pregnant",
+    "intents": [
+     "literacy",
+     "avoid",
+     "bleeding"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": false,
+   "isDecoy": true,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [
+    "flow"
+   ],
+   "symptoms": [
+    "irritability",
+    "anxiety"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 32,
+   "profile": {
+    "lifeStage": "postpartum",
+    "intents": [
+     "symptoms",
+     "conceive",
+     "patterns"
+    ],
+    "drspPromptSince": "2026-08-24"
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": null,
+   "controls": [
+    "bbt",
+    "mucus",
+    "symptoms"
+   ],
+   "symptoms": [
+    "dyschezia",
+    "nausea"
+   ],
+   "setupNeeded": false,
+   "goalKey": "trackingGoal.label.prevent"
+  },
+  {
+   "seed": 33,
+   "profile": {
+    "lifeStage": "perimenopause",
+    "intents": [
+     "symptoms",
+     "conceive",
+     "patterns"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": true,
+   "isDecoy": false,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [
+    "symptoms",
+    "drsp",
+    "flow"
+   ],
+   "symptoms": [
+    "headache",
+    "fatigue",
+    "cramps"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 34,
+   "profile": {
+    "lifeStage": "reproductive",
+    "intents": [
+     "literacy",
+     "conceive",
+     "patterns"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": null,
+   "controls": [
+    "bbt",
+    "mucus",
+    "lh"
+   ],
+   "symptoms": [
+    "backache",
+    "pelvic_heavy",
+    "dyschezia"
+   ],
+   "setupNeeded": false,
+   "goalKey": "trackingGoal.label.prevent"
+  },
+  {
+   "seed": 35,
+   "profile": {
+    "lifeStage": "undisclosed",
+    "intents": [
+     "conceive",
+     "patterns"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [
+    "bbt",
+    "mucus",
+    "flow"
+   ],
+   "symptoms": [
+    "pelvic_heavy",
+    "backache",
+    "fatigue"
+   ],
+   "setupNeeded": false,
+   "goalKey": "trackingGoal.label.prevent"
+  },
+  {
+   "seed": 36,
+   "profile": {
+    "lifeStage": "menarche",
+    "intents": [
+     "conceive",
+     "patterns"
+    ],
+    "drspPromptSince": "2026-08-24"
+   },
+   "drspEnabled": true,
+   "isDecoy": false,
+   "enabledSymptoms": null,
+   "controls": [
+    "pain",
+    "energy",
+    "flow"
+   ],
+   "symptoms": [
+    "dysuria"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 37,
+   "profile": {
+    "lifeStage": "pregnant",
+    "intents": [
+     "literacy",
+     "conceive",
+     "patterns"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [
+    "missedDose",
+    "flow"
+   ],
+   "symptoms": [
+    "backache",
+    "headache",
+    "pelvic_heavy"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 38,
+   "profile": null,
+   "drspEnabled": false,
+   "isDecoy": true,
+   "enabledSymptoms": null,
+   "controls": [],
+   "symptoms": [
+    "pelvic_heavy",
+    "nausea",
+    "headache"
+   ],
+   "setupNeeded": true,
+   "goalKey": null
+  },
+  {
+   "seed": 39,
+   "profile": {
+    "lifeStage": "perimenopause",
+    "intents": [
+     "symptoms",
+     "conceive",
+     "patterns"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": true,
+   "isDecoy": false,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [
+    "missedDose",
+    "drsp"
+   ],
+   "symptoms": [
+    "backache",
+    "pelvic_heavy",
+    "dyschezia"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 40,
+   "profile": {
+    "lifeStage": "reproductive",
+    "intents": [
+     "literacy",
+     "avoid",
+     "patterns"
+    ],
+    "drspPromptSince": "2026-08-24"
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": null,
+   "controls": [
+    "flow"
+   ],
+   "symptoms": [
+    "cramps",
+    "bloating",
+    "fatigue"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 41,
+   "profile": {
+    "lifeStage": "undisclosed",
+    "intents": [
+     "avoid",
+     "patterns"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [
+    "flow"
+   ],
+   "symptoms": [
+    "backache",
+    "dyschezia"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 42,
+   "profile": {
+    "lifeStage": "menarche",
+    "intents": [
+     "avoid",
+     "patterns"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": true,
+   "isDecoy": false,
+   "enabledSymptoms": null,
+   "controls": [
+    "pain",
+    "energy",
+    "flow"
+   ],
+   "symptoms": [
+    "bloating",
+    "dysuria",
+    "breast_tender"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 43,
+   "profile": {
+    "lifeStage": "pregnant",
+    "intents": [
+     "literacy",
+     "avoid",
+     "patterns"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [],
+   "symptoms": [
+    "breast_tender",
+    "mood_swings",
+    "insomnia"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 44,
+   "profile": {
+    "lifeStage": "postpartum",
+    "intents": [
+     "symptoms",
+     "patterns"
+    ],
+    "drspPromptSince": "2026-08-24"
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": null,
+   "controls": [
+    "missedDose",
+    "symptoms",
+    "flow"
+   ],
+   "symptoms": [
+    "acne",
+    "headache",
+    "pelvic_heavy"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 45,
+   "profile": {
+    "lifeStage": "perimenopause",
+    "intents": [
+     "symptoms",
+     "patterns"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": true,
+   "isDecoy": true,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [
+    "flow"
+   ],
+   "symptoms": [
+    "bloating",
+    "fatigue",
+    "headache"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 46,
+   "profile": {
+    "lifeStage": "reproductive",
+    "intents": [
+     "literacy",
+     "patterns"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": null,
+   "controls": [
+    "bbt",
+    "mucus",
+    "flow"
+   ],
+   "symptoms": [
+    "bloating"
+   ],
+   "setupNeeded": false,
+   "goalKey": "trackingGoal.label.prevent"
+  },
+  {
+   "seed": 47,
+   "profile": {
+    "lifeStage": "undisclosed",
+    "intents": [
+     "patterns"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [
+    "flow"
+   ],
+   "symptoms": [
+    "irritability",
+    "pelvic_heavy",
+    "dysuria"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 48,
+   "profile": {
+    "lifeStage": "menarche",
+    "intents": [
+     "patterns"
+    ],
+    "drspPromptSince": "2026-08-24"
+   },
+   "drspEnabled": true,
+   "isDecoy": false,
+   "enabledSymptoms": null,
+   "controls": [
+    "pain",
+    "energy",
+    "flow"
+   ],
+   "symptoms": [
+    "anxiety",
+    "insomnia",
+    "pelvic_heavy"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 49,
+   "profile": null,
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [
+    "missedDose",
+    "flow"
+   ],
+   "symptoms": [
+    "acne",
+    "anxiety",
+    "cramps"
+   ],
+   "setupNeeded": true,
+   "goalKey": null
+  },
+  {
+   "seed": 50,
+   "profile": {
+    "lifeStage": "postpartum",
+    "intents": [
+     "symptoms",
+     "patterns"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": null,
+   "controls": [
+    "missedDose",
+    "symptoms",
+    "flow"
+   ],
+   "symptoms": [
+    "cramps",
+    "bloating",
+    "fatigue"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 51,
+   "profile": {
+    "lifeStage": "perimenopause",
+    "intents": [
+     "symptoms",
+     "patterns"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": true,
+   "isDecoy": false,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [
+    "missedDose",
+    "drsp"
+   ],
+   "symptoms": [
+    "hot_flash"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 52,
+   "profile": {
+    "lifeStage": "reproductive",
+    "intents": [
+     "literacy",
+     "avoid",
+     "patterns"
+    ],
+    "drspPromptSince": "2026-08-24"
+   },
+   "drspEnabled": false,
+   "isDecoy": true,
+   "enabledSymptoms": null,
+   "controls": [
+    "flow"
+   ],
+   "symptoms": [
+    "fatigue",
+    "backache"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 53,
+   "profile": {
+    "lifeStage": "undisclosed",
+    "intents": [
+     "avoid",
+     "patterns"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [],
+   "symptoms": [
+    "nausea",
+    "dyschezia",
+    "backache"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 54,
+   "profile": {
+    "lifeStage": "menarche",
+    "intents": [
+     "avoid",
+     "patterns"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": true,
+   "isDecoy": false,
+   "enabledSymptoms": null,
+   "controls": [],
+   "symptoms": [
+    "backache",
+    "dysuria",
+    "nausea"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 55,
+   "profile": {
+    "lifeStage": "pregnant",
+    "intents": [
+     "literacy",
+     "avoid",
+     "patterns"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [
+    "flow"
+   ],
+   "symptoms": [
+    "bloating",
+    "fatigue",
+    "headache"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 56,
+   "profile": {
+    "lifeStage": "postpartum",
+    "intents": [
+     "symptoms",
+     "conceive",
+     "patterns"
+    ],
+    "drspPromptSince": "2026-08-24"
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": null,
+   "controls": [
+    "missedDose",
+    "symptoms",
+    "flow"
+   ],
+   "symptoms": [
+    "headache",
+    "backache"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 57,
+   "profile": {
+    "lifeStage": "perimenopause",
+    "intents": [
+     "symptoms",
+     "conceive",
+     "patterns"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": true,
+   "isDecoy": false,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [
+    "symptoms",
+    "drsp",
+    "flow"
+   ],
+   "symptoms": [
+    "bloating",
+    "fatigue",
+    "headache"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 58,
+   "profile": {
+    "lifeStage": "reproductive",
+    "intents": [
+     "literacy",
+     "conceive",
+     "patterns"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": null,
+   "controls": [
+    "bbt",
+    "mucus",
+    "flow"
+   ],
+   "symptoms": [
+    "cramps",
+    "bloating",
+    "fatigue"
+   ],
+   "setupNeeded": false,
+   "goalKey": "trackingGoal.label.prevent"
+  },
+  {
+   "seed": 59,
+   "profile": {
+    "lifeStage": "undisclosed",
+    "intents": [
+     "conceive",
+     "patterns"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": false,
+   "isDecoy": true,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [
+    "flow"
+   ],
+   "symptoms": [
+    "hot_flash"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 60,
+   "profile": null,
+   "drspEnabled": true,
+   "isDecoy": false,
+   "enabledSymptoms": null,
+   "controls": [
+    "missedDose",
+    "drsp"
+   ],
+   "symptoms": [
+    "cramps",
+    "bloating",
+    "fatigue"
+   ],
+   "setupNeeded": true,
+   "goalKey": null
+  },
+  {
+   "seed": 61,
+   "profile": {
+    "lifeStage": "pregnant",
+    "intents": [
+     "literacy",
+     "conceive",
+     "patterns"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [
+    "flow",
+    "bbt",
+    "mucus"
+   ],
+   "symptoms": [
+    "bloating",
+    "food_craving",
+    "anxiety"
+   ],
+   "setupNeeded": false,
+   "goalKey": "trackingGoal.label.conceive"
+  },
+  {
+   "seed": 62,
+   "profile": {
+    "lifeStage": "postpartum",
+    "intents": [
+     "symptoms",
+     "conceive",
+     "patterns"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": null,
+   "controls": [
+    "flow",
+    "pain",
+    "bbt"
+   ],
+   "symptoms": [
+    "acne",
+    "irritability",
+    "food_craving"
+   ],
+   "setupNeeded": false,
+   "goalKey": "trackingGoal.label.prevent"
+  },
+  {
+   "seed": 63,
+   "profile": {
+    "lifeStage": "perimenopause",
+    "intents": [
+     "symptoms",
+     "conceive",
+     "patterns"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": true,
+   "isDecoy": false,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [
+    "flow",
+    "pain",
+    "drsp"
+   ],
+   "symptoms": [
+    "insomnia",
+    "acne",
+    "breast_tender"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 64,
+   "profile": {
+    "lifeStage": "reproductive",
+    "intents": [
+     "literacy",
+     "avoid",
+     "bleeding",
+     "clinical"
+    ],
+    "drspPromptSince": "2026-08-24"
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": null,
+   "controls": [
+    "missedDose",
+    "flow",
+    "pbac"
+   ],
+   "symptoms": [
+    "acne",
+    "food_craving",
+    "anxiety"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 65,
+   "profile": {
+    "lifeStage": "undisclosed",
+    "intents": [
+     "avoid",
+     "bleeding",
+     "clinical"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [
+    "flow",
+    "pbac",
+    "bbt"
+   ],
+   "symptoms": [
+    "breast_tender"
+   ],
+   "setupNeeded": false,
+   "goalKey": "trackingGoal.label.prevent"
+  },
+  {
+   "seed": 66,
+   "profile": {
+    "lifeStage": "menarche",
+    "intents": [
+     "avoid",
+     "bleeding",
+     "clinical"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": true,
+   "isDecoy": true,
+   "enabledSymptoms": null,
+   "controls": [
+    "flow"
+   ],
+   "symptoms": [
+    "acne",
+    "insomnia"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 67,
+   "profile": {
+    "lifeStage": "pregnant",
+    "intents": [
+     "literacy",
+     "avoid",
+     "bleeding",
+     "clinical"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [],
+   "symptoms": [
+    "irritability"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 68,
+   "profile": {
+    "lifeStage": "postpartum",
+    "intents": [
+     "symptoms",
+     "bleeding",
+     "clinical"
+    ],
+    "drspPromptSince": "2026-08-24"
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": null,
+   "controls": [
+    "flow",
+    "pbac",
+    "pain"
+   ],
+   "symptoms": [
+    "breast_tender",
+    "bloating",
+    "anxiety"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 69,
+   "profile": {
+    "lifeStage": "perimenopause",
+    "intents": [
+     "symptoms",
+     "bleeding",
+     "clinical"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": true,
+   "isDecoy": false,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [
+    "flow",
+    "pbac",
+    "pain"
+   ],
+   "symptoms": [
+    "food_craving",
+    "breast_tender"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 70,
+   "profile": {
+    "lifeStage": "reproductive",
+    "intents": [
+     "literacy",
+     "bleeding",
+     "clinical"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": null,
+   "controls": [
+    "flow",
+    "pbac"
+   ],
+   "symptoms": [
+    "cramps",
+    "bloating",
+    "fatigue"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 71,
+   "profile": null,
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [
+    "bbt",
+    "mucus"
+   ],
+   "symptoms": [
+    "bloating",
+    "fatigue",
+    "headache"
+   ],
+   "setupNeeded": true,
+   "goalKey": "trackingGoal.label.conceive"
+  },
+  {
+   "seed": 72,
+   "profile": {
+    "lifeStage": "menarche",
+    "intents": [
+     "bleeding",
+     "clinical"
+    ],
+    "drspPromptSince": "2026-08-24"
+   },
+   "drspEnabled": true,
+   "isDecoy": false,
+   "enabledSymptoms": null,
+   "controls": [
+    "flow",
+    "pain",
+    "energy"
+   ],
+   "symptoms": [
+    "cramps",
+    "bloating",
+    "fatigue"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 73,
+   "profile": {
+    "lifeStage": "pregnant",
+    "intents": [
+     "literacy",
+     "bleeding",
+     "clinical"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": false,
+   "isDecoy": true,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [
+    "flow"
+   ],
+   "symptoms": [
+    "bloating",
+    "fatigue",
+    "headache"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 74,
+   "profile": {
+    "lifeStage": "postpartum",
+    "intents": [
+     "symptoms",
+     "bleeding",
+     "clinical"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": null,
+   "controls": [
+    "flow",
+    "pbac",
+    "pain"
+   ],
+   "symptoms": [
+    "cramps",
+    "bloating",
+    "fatigue"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 75,
+   "profile": {
+    "lifeStage": "perimenopause",
+    "intents": [
+     "symptoms",
+     "bleeding",
+     "clinical"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": true,
+   "isDecoy": false,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [
+    "flow",
+    "pbac",
+    "pain"
+   ],
+   "symptoms": [
+    "bloating",
+    "fatigue",
+    "headache"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 76,
+   "profile": {
+    "lifeStage": "reproductive",
+    "intents": [
+     "literacy",
+     "avoid",
+     "bleeding",
+     "clinical"
+    ],
+    "drspPromptSince": "2026-08-24"
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": null,
+   "controls": [
+    "flow",
+    "pbac"
+   ],
+   "symptoms": [
+    "cramps",
+    "bloating",
+    "fatigue"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 77,
+   "profile": {
+    "lifeStage": "undisclosed",
+    "intents": [
+     "avoid",
+     "bleeding",
+     "clinical"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [
+    "flow",
+    "pbac",
+    "bbt"
+   ],
+   "symptoms": [
+    "bloating",
+    "fatigue",
+    "headache"
+   ],
+   "setupNeeded": false,
+   "goalKey": "trackingGoal.label.prevent"
+  },
+  {
+   "seed": 78,
+   "profile": {
+    "lifeStage": "menarche",
+    "intents": [
+     "avoid",
+     "bleeding",
+     "clinical"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": true,
+   "isDecoy": false,
+   "enabledSymptoms": null,
+   "controls": [],
+   "symptoms": [
+    "cramps",
+    "bloating",
+    "fatigue"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 79,
+   "profile": {
+    "lifeStage": "pregnant",
+    "intents": [
+     "literacy",
+     "avoid",
+     "bleeding",
+     "clinical"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [
+    "missedDose",
+    "sex"
+   ],
+   "symptoms": [
+    "breast_tender",
+    "bloating",
+    "anxiety"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 80,
+   "profile": {
+    "lifeStage": "postpartum",
+    "intents": [
+     "symptoms",
+     "conceive",
+     "clinical"
+    ],
+    "drspPromptSince": "2026-08-24"
+   },
+   "drspEnabled": false,
+   "isDecoy": true,
+   "enabledSymptoms": null,
+   "controls": [],
+   "symptoms": [
+    "anxiety",
+    "breast_tender"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 81,
+   "profile": {
+    "lifeStage": "perimenopause",
+    "intents": [
+     "symptoms",
+     "conceive",
+     "clinical"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": true,
+   "isDecoy": false,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [
+    "bbt",
+    "mucus",
+    "lh"
+   ],
+   "symptoms": [
+    "bloating",
+    "insomnia",
+    "breast_tender"
+   ],
+   "setupNeeded": false,
+   "goalKey": "trackingGoal.label.prevent"
+  },
+  {
+   "seed": 82,
+   "profile": null,
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": null,
+   "controls": [],
+   "symptoms": [
+    "anxiety",
+    "acne",
+    "breast_tender"
+   ],
+   "setupNeeded": true,
+   "goalKey": null
+  },
+  {
+   "seed": 83,
+   "profile": {
+    "lifeStage": "undisclosed",
+    "intents": [
+     "conceive",
+     "clinical"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [
+    "missedDose",
+    "flow"
+   ],
+   "symptoms": [
+    "food_craving",
+    "mood_swings",
+    "anxiety"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 84,
+   "profile": {
+    "lifeStage": "menarche",
+    "intents": [
+     "conceive",
+     "clinical"
+    ],
+    "drspPromptSince": "2026-08-24"
+   },
+   "drspEnabled": true,
+   "isDecoy": false,
+   "enabledSymptoms": null,
+   "controls": [],
+   "symptoms": [
+    "cramps",
+    "bloating",
+    "fatigue"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 85,
+   "profile": {
+    "lifeStage": "pregnant",
+    "intents": [
+     "literacy",
+     "conceive",
+     "clinical"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [],
+   "symptoms": [
+    "bloating",
+    "fatigue",
+    "headache"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 86,
+   "profile": {
+    "lifeStage": "postpartum",
+    "intents": [
+     "symptoms",
+     "conceive",
+     "clinical"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": null,
+   "controls": [],
+   "symptoms": [
+    "food_craving",
+    "breast_tender",
+    "anxiety"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 87,
+   "profile": {
+    "lifeStage": "perimenopause",
+    "intents": [
+     "symptoms",
+     "conceive",
+     "clinical"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": true,
+   "isDecoy": true,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [],
+   "symptoms": [
+    "mood_swings",
+    "irritability",
+    "acne"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 88,
+   "profile": {
+    "lifeStage": "reproductive",
+    "intents": [
+     "literacy",
+     "avoid",
+     "clinical"
+    ],
+    "drspPromptSince": "2026-08-24"
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": null,
+   "controls": [
+    "bbt",
+    "mucus",
+    "lh"
+   ],
+   "symptoms": [
+    "anxiety",
+    "food_craving",
+    "insomnia"
+   ],
+   "setupNeeded": false,
+   "goalKey": "trackingGoal.label.conceive"
+  },
+  {
+   "seed": 89,
+   "profile": {
+    "lifeStage": "undisclosed",
+    "intents": [
+     "avoid",
+     "clinical"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [
+    "bbt",
+    "mucus",
+    "lh"
+   ],
+   "symptoms": [
+    "bloating",
+    "fatigue",
+    "headache"
+   ],
+   "setupNeeded": false,
+   "goalKey": "trackingGoal.label.conceive"
+  },
+  {
+   "seed": 90,
+   "profile": {
+    "lifeStage": "menarche",
+    "intents": [
+     "avoid",
+     "clinical"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": true,
+   "isDecoy": false,
+   "enabledSymptoms": null,
+   "controls": [],
+   "symptoms": [
+    "fatigue"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 91,
+   "profile": {
+    "lifeStage": "pregnant",
+    "intents": [
+     "literacy",
+     "avoid",
+     "clinical"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [],
+   "symptoms": [
+    "backache",
+    "fatigue",
+    "pelvic_heavy"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 92,
+   "profile": {
+    "lifeStage": "postpartum",
+    "intents": [
+     "symptoms",
+     "clinical"
+    ],
+    "drspPromptSince": "2026-08-24"
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": null,
+   "controls": [
+    "bbt",
+    "mucus",
+    "lh"
+   ],
+   "symptoms": [
+    "cramps",
+    "dyspareunia",
+    "dyschezia"
+   ],
+   "setupNeeded": false,
+   "goalKey": "trackingGoal.label.conceive"
+  },
+  {
+   "seed": 93,
+   "profile": null,
+   "drspEnabled": true,
+   "isDecoy": false,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [
+    "bbt",
+    "mucus"
+   ],
+   "symptoms": [
+    "pelvic_heavy",
+    "fatigue",
+    "cramps"
+   ],
+   "setupNeeded": true,
+   "goalKey": "trackingGoal.label.conceive"
+  },
+  {
+   "seed": 94,
+   "profile": {
+    "lifeStage": "reproductive",
+    "intents": [
+     "literacy",
+     "clinical"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": false,
+   "isDecoy": true,
+   "enabledSymptoms": null,
+   "controls": [],
+   "symptoms": [
+    "cramps",
+    "bloating",
+    "fatigue"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 95,
+   "profile": {
+    "lifeStage": "undisclosed",
+    "intents": [
+     "clinical"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [],
+   "symptoms": [
+    "cramps"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 96,
+   "profile": {
+    "lifeStage": "menarche",
+    "intents": [
+     "clinical"
+    ],
+    "drspPromptSince": "2026-08-24"
+   },
+   "drspEnabled": true,
+   "isDecoy": false,
+   "enabledSymptoms": null,
+   "controls": [],
+   "symptoms": [
+    "dyschezia",
+    "headache",
+    "pelvic_heavy"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 97,
+   "profile": {
+    "lifeStage": "pregnant",
+    "intents": [
+     "literacy",
+     "clinical"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [],
+   "symptoms": [
+    "headache",
+    "cramps",
+    "pelvic_heavy"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 98,
+   "profile": {
+    "lifeStage": "postpartum",
+    "intents": [
+     "symptoms",
+     "clinical"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": null,
+   "controls": [],
+   "symptoms": [
+    "food_craving",
+    "insomnia",
+    "irritability"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 99,
+   "profile": {
+    "lifeStage": "perimenopause",
+    "intents": [
+     "symptoms",
+     "clinical"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": true,
+   "isDecoy": false,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [
+    "bbt",
+    "mucus",
+    "lh"
+   ],
+   "symptoms": [
+    "bloating",
+    "fatigue",
+    "headache"
+   ],
+   "setupNeeded": false,
+   "goalKey": "trackingGoal.label.conceive"
+  },
+  {
+   "seed": 100,
+   "profile": {
+    "lifeStage": "reproductive",
+    "intents": [
+     "literacy",
+     "avoid",
+     "clinical"
+    ],
+    "drspPromptSince": "2026-08-24"
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": null,
+   "controls": [
+    "bbt",
+    "mucus",
+    "lh"
+   ],
+   "symptoms": [
+    "cramps",
+    "bloating",
+    "fatigue"
+   ],
+   "setupNeeded": false,
+   "goalKey": "trackingGoal.label.prevent"
+  },
+  {
+   "seed": 101,
+   "profile": {
+    "lifeStage": "undisclosed",
+    "intents": [
+     "avoid",
+     "clinical"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": false,
+   "isDecoy": true,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [],
+   "symptoms": [
+    "cramps",
+    "fatigue",
+    "breast_tender"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 102,
+   "profile": {
+    "lifeStage": "menarche",
+    "intents": [
+     "avoid",
+     "clinical"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": true,
+   "isDecoy": false,
+   "enabledSymptoms": null,
+   "controls": [],
+   "symptoms": [
+    "headache",
+    "backache",
+    "dysuria"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 103,
+   "profile": {
+    "lifeStage": "pregnant",
+    "intents": [
+     "literacy",
+     "avoid",
+     "clinical"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [],
+   "symptoms": [
+    "breast_tender",
+    "mood_swings",
+    "cramps"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 104,
+   "profile": null,
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": null,
+   "controls": [],
+   "symptoms": [
+    "cramps",
+    "bloating",
+    "fatigue"
+   ],
+   "setupNeeded": true,
+   "goalKey": null
+  },
+  {
+   "seed": 105,
+   "profile": {
+    "lifeStage": "perimenopause",
+    "intents": [
+     "symptoms",
+     "conceive",
+     "clinical"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": true,
+   "isDecoy": false,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [
+    "drsp"
+   ],
+   "symptoms": [
+    "pelvic_heavy",
+    "anxiety",
+    "dysuria"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 106,
+   "profile": {
+    "lifeStage": "reproductive",
+    "intents": [
+     "literacy",
+     "conceive",
+     "clinical"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": null,
+   "controls": [],
+   "symptoms": [
+    "cramps",
+    "bloating",
+    "fatigue"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 107,
+   "profile": {
+    "lifeStage": "undisclosed",
+    "intents": [
+     "conceive",
+     "clinical"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [],
+   "symptoms": [
+    "fatigue",
+    "pelvic_heavy",
+    "backache"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 108,
+   "profile": {
+    "lifeStage": "menarche",
+    "intents": [
+     "conceive",
+     "clinical"
+    ],
+    "drspPromptSince": "2026-08-24"
+   },
+   "drspEnabled": true,
+   "isDecoy": true,
+   "enabledSymptoms": null,
+   "controls": [],
+   "symptoms": [
+    "pelvic_heavy"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 109,
+   "profile": {
+    "lifeStage": "pregnant",
+    "intents": [
+     "literacy",
+     "conceive",
+     "clinical"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [
+    "missedDose"
+   ],
+   "symptoms": [
+    "nausea"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 110,
+   "profile": {
+    "lifeStage": "postpartum",
+    "intents": [
+     "symptoms",
+     "conceive",
+     "clinical"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": null,
+   "controls": [
+    "symptoms",
+    "flow"
+   ],
+   "symptoms": [
+    "backache",
+    "dysuria",
+    "dyschezia"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 111,
+   "profile": {
+    "lifeStage": "perimenopause",
+    "intents": [
+     "symptoms",
+     "conceive",
+     "clinical"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": true,
+   "isDecoy": false,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [
+    "drsp"
+   ],
+   "symptoms": [
+    "fatigue",
+    "nausea",
+    "backache"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 112,
+   "profile": {
+    "lifeStage": "reproductive",
+    "intents": [
+     "literacy",
+     "avoid",
+     "bleeding",
+     "clinical"
+    ],
+    "drspPromptSince": "2026-08-24"
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": null,
+   "controls": [],
+   "symptoms": [
+    "cramps",
+    "nausea",
+    "headache"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 113,
+   "profile": {
+    "lifeStage": "undisclosed",
+    "intents": [
+     "avoid",
+     "bleeding",
+     "clinical"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [],
+   "symptoms": [
+    "backache",
+    "pelvic_heavy",
+    "cramps"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 114,
+   "profile": {
+    "lifeStage": "menarche",
+    "intents": [
+     "avoid",
+     "bleeding",
+     "clinical"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": true,
+   "isDecoy": false,
+   "enabledSymptoms": null,
+   "controls": [
+    "pain",
+    "energy",
+    "flow"
+   ],
+   "symptoms": [
+    "cramps",
+    "bloating",
+    "fatigue"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 115,
+   "profile": null,
+   "drspEnabled": false,
+   "isDecoy": true,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [],
+   "symptoms": [
+    "bloating",
+    "fatigue",
+    "headache"
+   ],
+   "setupNeeded": true,
+   "goalKey": null
+  },
+  {
+   "seed": 116,
+   "profile": {
+    "lifeStage": "postpartum",
+    "intents": [
+     "symptoms",
+     "bleeding",
+     "clinical"
+    ],
+    "drspPromptSince": "2026-08-24"
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": null,
+   "controls": [],
+   "symptoms": [
+    "headache",
+    "pelvic_heavy",
+    "cramps"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 117,
+   "profile": {
+    "lifeStage": "perimenopause",
+    "intents": [
+     "symptoms",
+     "bleeding",
+     "clinical"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": true,
+   "isDecoy": false,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [
+    "missedDose",
+    "sex",
+    "drsp"
+   ],
+   "symptoms": [
+    "headache",
+    "dyschezia",
+    "food_craving"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 118,
+   "profile": {
+    "lifeStage": "reproductive",
+    "intents": [
+     "literacy",
+     "bleeding",
+     "clinical"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": null,
+   "controls": [
+    "bbt",
+    "mucus",
+    "flow"
+   ],
+   "symptoms": [
+    "bloating",
+    "food_craving",
+    "nausea"
+   ],
+   "setupNeeded": false,
+   "goalKey": "trackingGoal.label.conceive"
+  },
+  {
+   "seed": 119,
+   "profile": {
+    "lifeStage": "undisclosed",
+    "intents": [
+     "bleeding",
+     "clinical"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [
+    "bbt",
+    "mucus",
+    "flow"
+   ],
+   "symptoms": [
+    "breast_tender",
+    "cramps"
+   ],
+   "setupNeeded": false,
+   "goalKey": "trackingGoal.label.prevent"
+  },
+  {
+   "seed": 120,
+   "profile": {
+    "lifeStage": "menarche",
+    "intents": [
+     "bleeding",
+     "clinical"
+    ],
+    "drspPromptSince": "2026-08-24"
+   },
+   "drspEnabled": true,
+   "isDecoy": false,
+   "enabledSymptoms": null,
+   "controls": [],
+   "symptoms": [
+    "cramps",
+    "food_craving",
+    "irritability"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  }
+ ]
+}

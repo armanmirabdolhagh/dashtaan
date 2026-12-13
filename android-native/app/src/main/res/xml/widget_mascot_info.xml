@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- updatePeriodMillis 0 ON PURPOSE, as for the other two widgets: the mascot changes only at the clock's
+     boundaries (NarengiWidget.BOUNDARY_HOURS), and MascotWidgetProvider schedules ONE inexact alarm for
+     the next one instead of a 30-minute poll. Three cells high (180dp, 70n-30): 28dp padding, 8dp gap
+     and the 48dp button leave about 96dp for the mascot, the app's own narrow-screen height. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="110dp"
+    android:minHeight="180dp"
+    android:targetCellWidth="2"
+    android:targetCellHeight="3"
+    android:resizeMode="horizontal|vertical"
+    android:updatePeriodMillis="0"
+    android:previewImage="@drawable/narengi_dark_stand_open"
+    android:description="@string/widget_mascot_description"
+    android:initialLayout="@layout/widget_mascot"
+    android:widgetCategory="home_screen" />

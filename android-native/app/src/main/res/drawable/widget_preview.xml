@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shown in the launcher's widget picker. Deliberately the NEUTRAL state, not a mocked-up cycle
+     day: the picker is browsed with the phone unlocked and often handed around, and a preview
+     advertising «روزِ ۱۴» would leak in exactly the situation the discreet widget exists for. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/widget_bg" />
+</layer-list>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What the launcher reads in this phone language. Rules and review state: values/strings.xml. -->
+    <string name="widget_neutral_title">دشتان</string>
+    <string name="launcher_disguised_label">نوٹس</string>
+    <string name="widget_log_neutral">آج کا اندراج</string>
+    <string name="widget_quicklog_description">صرف اندراج کا ایک بٹن — ہوم اسکرین پر سائیکل کی کوئی معلومات نظر نہیں آتی۔</string>
+    <string name="widget_mascot_description">دشتان کا کردار اور اندراج کا بٹن۔ یہ صرف دن کے وقت کے ساتھ بدلتا ہے اور سائیکل کی کوئی معلومات نہیں دکھاتا۔</string>
+    <string name="widget_cycle_description">سائیکل کا دن اور اندراج کا بٹن۔ سائیکل کی تفصیلات پہلے ایپ کے اندر سے آن کرنا ہوں گی۔</string>
+</resources>

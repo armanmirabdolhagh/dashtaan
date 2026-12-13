@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <title>دشتان — ردیاب سیکل قاعدگی</title>
+    <meta name="theme-color" content="#141414" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="apple-touch-icon" sizes="192x192" href="/icon-192x192.png" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <!-- Without this iOS labels the home-screen icon with the full <title>,
+         which truncates. Keep in sync with manifest.json's short_name. -->
+    <meta name="apple-mobile-web-app-title" content="دشتان" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link href="/vendor/fonts.css" rel="stylesheet" />
+    <!-- Critical splash styles inlined so the tangerine splash paints instantly, before the
+         Vite-bundled CSS arrives. Must stay in sync with the .boot block in src/index.css. -->
+    <style>
+      .boot{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;position:relative;background:#CC4429}
+      .boot-mark{display:flex;flex-direction:column;align-items:center;font-size:34px;font-weight:800;color:#FFF;letter-spacing:.05em;text-transform:uppercase;direction:ltr;transform:translateY(-6vh);font-family:system-ui,sans-serif}
+      .boot-logo{width:96px;height:auto;margin-bottom:20px}
+      .boot-sub{position:absolute;bottom:23%;left:0;right:0;text-align:center;font-size:14px;font-weight:400;color:#FFF;direction:ltr;letter-spacing:.01em;font-family:system-ui,sans-serif}
+    </style>
+  </head>
+  <body>
+    <!-- همون صفحه لودینگ سریع خودت -->
+    <div id="root">
+      <div class="boot">
+        <div class="boot-mark"><svg class="boot-logo" viewBox="240 255 544 490" aria-hidden="true" focusable="false"><path d="M568.2 331 L668.8 478.8 C746.4 592.9 706.2 669 568.2 669 L498.2 669" fill="none" stroke="#FFF" stroke-width="128" stroke-linecap="round" stroke-linejoin="round"/><circle cx="316.2" cy="669" r="64" fill="#141414"/></svg>DASHTAAN</div>
+        <div class="boot-sub">by dashtaan team</div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

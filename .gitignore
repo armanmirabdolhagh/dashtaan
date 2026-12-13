@@ -1,0 +1,39 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+
+# REAL USER DATA — never commit. This repo has a public remote (see AGENTS.md
+# "Version control"), and a Dashtaan backup is a complete cycle/symptom history
+# for a real person. Keep backups outside the repo entirely; pass an absolute
+# path to scripts/backtest-report.cjs instead of copying one in.
+dashtan-backup*.json
+dashtan-encrypted*.txt
+*backup*.json
+
+# local scratch/debug files
+zz*.mjs
+ins-repro.mjs
+*.scratch-delete-me
+scratch-archive/
+scratch/
+
+# Sandbox artifacts: the mounted folder blocks unlink, so overwriting an open file
+# leaves these behind. Safe to delete from a real shell.
+.fuse_hidden*
+dist_scratch*/
+
+# Marketing site — separate concern from the app, kept on-disk but not tracked
+# here (2026-08-04, product decision: gitignore + keep, not split to another repo).
+website/
+website.zip
+
+# Local holding folder for files to be deleted. Safe to `rm -rf _to_delete/`.
+_to_delete/
+*.bak
+
+# scripts/visual-parity.mjs output (PWA vs Android screenshots). Regenerated on every run.
+visual-parity-out/
+
+# Mascot announcement GIFs: exported marketing renders, not source.
+design/dashtaan-mascot-announcement*.gif

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What the launcher reads in this phone language. Rules and review state: values/strings.xml. -->
+    <string name="widget_neutral_title">دشتان</string>
+    <string name="launcher_disguised_label">یادښتونه</string>
+    <string name="widget_log_neutral">د نن ثبت</string>
+    <string name="widget_quicklog_description">یوازې د ثبت یوه تڼۍ — د کور پر پرده د سایکل هېڅ معلومات نه ښکاري.</string>
+    <string name="widget_mascot_description">د دشتان کرکټر او د ثبت تڼۍ. یوازې د ورځې له وخت سره بدلېږي او د سایکل هېڅ معلومات نه ښيي.</string>
+    <string name="widget_cycle_description">د سایکل ورځ او د ثبت تڼۍ. د سایکل جزئیات باید لومړی د اپ دننه فعال شي.</string>
+</resources>

@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- THE DETAILED WIDGET. widget_neutral and the line1/bar/line2 group are mutually exclusive: exactly
+     one side is VISIBLE at any moment (CycleWidget.buildViews). The neutral side is a complete
+     rendering, not a placeholder — a blank widget on a home screen is itself a tell. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center_vertical"
+    android:layoutDirection="locale"
+    android:paddingHorizontal="12dp"
+    android:paddingVertical="12dp"
+    android:background="@drawable/widget_bg">
+
+    <TextView
+        android:id="@+id/widget_neutral"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/widget_neutral_title"
+        android:textColor="#F5F5F5"
+        android:includeFontPadding="false"
+        android:fontFamily="@font/vazirmatn_regular"
+        android:textSize="15sp"
+        android:textAlignment="viewStart"
+        android:maxLines="1"
+        android:visibility="visible" />
+
+    <TextView
+        android:id="@+id/widget_line1"
+        android:layout_width="match_parent"
+        android:layout_height="26dp"
+        android:gravity="center_vertical|start"
+        android:textColor="#F5F5F5"
+        android:includeFontPadding="false"
+        android:fontFamily="@font/vazirmatn_black"
+        android:textAlignment="viewStart"
+        android:maxLines="1"
+        android:autoSizeTextType="uniform"
+        android:autoSizeMinTextSize="12sp"
+        android:autoSizeMaxTextSize="18sp"
+        android:autoSizeStepGranularity="1sp"
+        android:visibility="gone" />
+
+    <!-- The Insights bar (WidgetTrackBitmap), only with a fresh detailed snapshot that carries one.
+         fitCenter keeps the today disc round at any widget width; the weight gives the bar whatever
+         height is left, so at the minimum size it scales down instead of pushing the button off. -->
+    <ImageView
+        android:id="@+id/widget_track"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:maxHeight="60dp"
+        android:adjustViewBounds="true"
+        android:layout_marginTop="4dp"
+        android:scaleType="fitCenter"
+        android:importantForAccessibility="no"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/widget_line2"
+        android:layout_width="match_parent"
+        android:layout_height="30dp"
+        android:layout_marginTop="2dp"
+        android:gravity="center_vertical|start"
+        android:textColor="#B9B9B9"
+        android:includeFontPadding="false"
+        android:fontFamily="@font/vazirmatn_regular"
+        android:textAlignment="viewStart"
+        android:maxLines="2"
+        android:autoSizeTextType="uniform"
+        android:autoSizeMinTextSize="9sp"
+        android:autoSizeMaxTextSize="12sp"
+        android:autoSizeStepGranularity="1sp"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/widget_button"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="6dp"
+        android:gravity="center"
+        android:paddingHorizontal="8dp"
+        android:paddingVertical="4dp"
+        android:background="@drawable/widget_button_bg"
+        android:textColor="#FFFFFF"
+        android:includeFontPadding="false"
+        android:fontFamily="@font/vazirmatn_bold"
+        android:maxLines="3"
+        android:autoSizeTextType="uniform"
+        android:autoSizeMinTextSize="8sp"
+        android:autoSizeMaxTextSize="15sp"
+        android:autoSizeStepGranularity="1sp"
+        android:text="@string/widget_log_neutral" />
+</LinearLayout>

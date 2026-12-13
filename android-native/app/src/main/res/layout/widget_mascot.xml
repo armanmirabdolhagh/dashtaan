@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- THE MASCOT WIDGET (2026-12-02). The mascot, drawn from the clock and the date only
+     (core/NarengiWidget.kt), and the same neutral log button as the discreet widget. No cycle text:
+     there is no TextView here for it to be written into. The mascot's tap goes to the NON-exported
+     WidgetLogReceiver, like the log button. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:layoutDirection="locale"
+    android:padding="14dp"
+    android:background="@drawable/widget_bg">
+
+    <ImageView
+        android:id="@+id/widget_mascot"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:minHeight="72dp"
+        android:scaleType="fitCenter"
+        android:importantForAccessibility="no"
+        android:src="@drawable/narengi_dark_stand_open" />
+
+    <TextView
+        android:id="@+id/widget_button"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="8dp"
+        android:gravity="center"
+        android:paddingHorizontal="8dp"
+        android:paddingVertical="4dp"
+        android:background="@drawable/widget_button_bg"
+        android:textColor="#FFFFFF"
+        android:includeFontPadding="false"
+        android:fontFamily="@font/vazirmatn_bold"
+        android:maxLines="3"
+        android:autoSizeTextType="uniform"
+        android:autoSizeMinTextSize="8sp"
+        android:autoSizeMaxTextSize="15sp"
+        android:autoSizeStepGranularity="1sp"
+        android:text="@string/widget_log_neutral" />
+</LinearLayout>

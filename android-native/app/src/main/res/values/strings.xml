@@ -1,0 +1,40 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <!-- ================= Home-screen widgets =================
+         DRAFT / UNREVIEWED Persian copy — same bar as everything on AGENTS.md's clinical-copy
+         list: needs a native-speaker pass before shipping to real users.
+
+         Since 2026-12-02 the BUTTON's words are the app's bundle keys widget.log.button /
+         widget.log.period / widget.log.queued (src/messages.fa.js and src/messages/*.json), in the
+         language she chose in the app: the bundles ship in assets/, so they too render before the app
+         has ever run (Persian until the app has written her language). What stays here is what the
+         LAUNCHER reads without running the app (names, picker descriptions) and widget_log_neutral as
+         each layout's first text, before the provider's first draw. Those follow the PHONE's language,
+         so values-ar/ur/ps/en/es/fr carry them too (2026-12-02): a Persian «یادداشت» alone under the
+         disguised icon on an English phone is itself a tell. Same rules, same unreviewed state.
+
+         The constraints a reviewer must preserve, now on those keys:
+
+         1. widget_neutral_title and widget.log.button are the DISCREET widget's entire vocabulary and
+            must stay free of any cycle/period word. «ثبت امروز» — "log today" — says nothing about
+            what is being logged.
+
+         2. widget.log.queued must keep saying QUEUED, not saved: the tap only queues the day in the
+            widget's own store; it reaches her vault when the app next opens.
+
+         3. There is no "logged today" label any more (2026-12-02): it appeared only on days a flow
+            was logged, so it marked her bleeding days on the home screen. «در صف» shows for a few
+            seconds after her tap, then the button is «ثبت امروز» again. -->
+    <string name="widget_neutral_title">دشتان</string>
+    <!-- The disguised launcher name (LauncherIcon.kt, 2026-11-12). A resource, not an i18n key,
+         because the launcher reads it without running the app. A plain generic word: it must not
+         name or imitate any real app. DRAFT / UNREVIEWED. -->
+    <string name="launcher_disguised_label">یادداشت</string>
+    <string name="widget_log_neutral">ثبت امروز</string>
+
+    <!-- Shown in the launcher's widget picker. The discreet one says outright that it shows
+         nothing, because that is the reason to choose it. -->
+    <string name="widget_quicklog_description">فقط یک دکمهٔ ثبت — هیچ اطلاعاتی از سیکل روی صفحهٔ گوشی نشان داده نمی‌شود.</string>
+    <string name="widget_mascot_description">شخصیت دشتان و دکمهٔ ثبت. فقط با ساعت روز عوض می‌شود و هیچ اطلاعاتی از سیکل نشان نمی‌دهد.</string>
+    <string name="widget_cycle_description">روز سیکل و دکمهٔ ثبت. نمایش اطلاعات سیکل باید از داخل برنامه روشن شود.</string>
+</resources>

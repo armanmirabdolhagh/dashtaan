@@ -1,0 +1,50 @@
+name: Bug report
+description: Something in the app doesn't work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never attach a backup file or real cycle data.** Describe the situation instead (for example "two cycles of 35 days, BBT logged"). Security or privacy problems go through the Security tab, not here.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what you saw instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open …
+        2. Tap …
+        3. See …
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Web app (PWA)
+        - Android app
+        - iOS app
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device, OS and browser
+      placeholder: e.g. Samsung A10, Android 11, Chrome 131
+  - type: dropdown
+    id: language
+    attributes:
+      label: App language
+      options: [Persian, Arabic, Urdu, Pashto, English, Spanish, French]
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or anything else
+      description: Crop out any personal data before attaching a screenshot.

@@ -1,0 +1,1078 @@
+{
+ "generatedBy": "scripts/native-parity-fertiletext-golden.mjs",
+ "cases": [
+  {
+   "name": "irregular, prevent, nothing logged, cycle day 5",
+   "today": "2026-09-03",
+   "days": {
+    "2026-03-03": {
+     "flow": "medium"
+    },
+    "2026-03-04": {
+     "flow": "medium"
+    },
+    "2026-03-05": {
+     "flow": "medium"
+    },
+    "2026-03-06": {
+     "flow": "medium"
+    },
+    "2026-03-29": {
+     "flow": "medium"
+    },
+    "2026-03-30": {
+     "flow": "medium"
+    },
+    "2026-03-31": {
+     "flow": "medium"
+    },
+    "2026-04-01": {
+     "flow": "medium"
+    },
+    "2026-05-02": {
+     "flow": "medium"
+    },
+    "2026-05-03": {
+     "flow": "medium"
+    },
+    "2026-05-04": {
+     "flow": "medium"
+    },
+    "2026-05-05": {
+     "flow": "medium"
+    },
+    "2026-05-31": {
+     "flow": "medium"
+    },
+    "2026-06-01": {
+     "flow": "medium"
+    },
+    "2026-06-02": {
+     "flow": "medium"
+    },
+    "2026-06-03": {
+     "flow": "medium"
+    },
+    "2026-06-24": {
+     "flow": "medium"
+    },
+    "2026-06-25": {
+     "flow": "medium"
+    },
+    "2026-06-26": {
+     "flow": "medium"
+    },
+    "2026-06-27": {
+     "flow": "medium"
+    },
+    "2026-07-30": {
+     "flow": "medium"
+    },
+    "2026-07-31": {
+     "flow": "medium"
+    },
+    "2026-08-01": {
+     "flow": "medium"
+    },
+    "2026-08-02": {
+     "flow": "medium"
+    },
+    "2026-08-30": {
+     "flow": "medium"
+    },
+    "2026-08-31": {
+     "flow": "medium"
+    },
+    "2026-09-01": {
+     "flow": "medium"
+    },
+    "2026-09-02": {
+     "flow": "medium"
+    }
+   },
+   "input": {
+    "trackingGoal": "prevent"
+   },
+   "key": "feed.alert.fertileAlert.textIrregular"
+  },
+  {
+   "name": "irregular, prevent, nothing logged, cycle day 10",
+   "today": "2026-09-08",
+   "days": {
+    "2026-03-03": {
+     "flow": "medium"
+    },
+    "2026-03-04": {
+     "flow": "medium"
+    },
+    "2026-03-05": {
+     "flow": "medium"
+    },
+    "2026-03-06": {
+     "flow": "medium"
+    },
+    "2026-03-29": {
+     "flow": "medium"
+    },
+    "2026-03-30": {
+     "flow": "medium"
+    },
+    "2026-03-31": {
+     "flow": "medium"
+    },
+    "2026-04-01": {
+     "flow": "medium"
+    },
+    "2026-05-02": {
+     "flow": "medium"
+    },
+    "2026-05-03": {
+     "flow": "medium"
+    },
+    "2026-05-04": {
+     "flow": "medium"
+    },
+    "2026-05-05": {
+     "flow": "medium"
+    },
+    "2026-05-31": {
+     "flow": "medium"
+    },
+    "2026-06-01": {
+     "flow": "medium"
+    },
+    "2026-06-02": {
+     "flow": "medium"
+    },
+    "2026-06-03": {
+     "flow": "medium"
+    },
+    "2026-06-24": {
+     "flow": "medium"
+    },
+    "2026-06-25": {
+     "flow": "medium"
+    },
+    "2026-06-26": {
+     "flow": "medium"
+    },
+    "2026-06-27": {
+     "flow": "medium"
+    },
+    "2026-07-30": {
+     "flow": "medium"
+    },
+    "2026-07-31": {
+     "flow": "medium"
+    },
+    "2026-08-01": {
+     "flow": "medium"
+    },
+    "2026-08-02": {
+     "flow": "medium"
+    },
+    "2026-08-30": {
+     "flow": "medium"
+    },
+    "2026-08-31": {
+     "flow": "medium"
+    },
+    "2026-09-01": {
+     "flow": "medium"
+    },
+    "2026-09-02": {
+     "flow": "medium"
+    }
+   },
+   "input": {
+    "trackingGoal": "prevent"
+   },
+   "key": "feed.alert.fertileAlert.textIrregular"
+  },
+  {
+   "name": "irregular, prevent, temperature logged, cycle day 5",
+   "today": "2026-09-03",
+   "days": {
+    "2026-03-03": {
+     "flow": "medium"
+    },
+    "2026-03-04": {
+     "flow": "medium"
+    },
+    "2026-03-05": {
+     "flow": "medium"
+    },
+    "2026-03-06": {
+     "flow": "medium"
+    },
+    "2026-03-29": {
+     "flow": "medium"
+    },
+    "2026-03-30": {
+     "flow": "medium"
+    },
+    "2026-03-31": {
+     "flow": "medium"
+    },
+    "2026-04-01": {
+     "flow": "medium"
+    },
+    "2026-05-02": {
+     "flow": "medium"
+    },
+    "2026-05-03": {
+     "flow": "medium"
+    },
+    "2026-05-04": {
+     "flow": "medium"
+    },
+    "2026-05-05": {
+     "flow": "medium"
+    },
+    "2026-05-31": {
+     "flow": "medium"
+    },
+    "2026-06-01": {
+     "flow": "medium"
+    },
+    "2026-06-02": {
+     "flow": "medium"
+    },
+    "2026-06-03": {
+     "flow": "medium"
+    },
+    "2026-06-24": {
+     "flow": "medium"
+    },
+    "2026-06-25": {
+     "flow": "medium"
+    },
+    "2026-06-26": {
+     "flow": "medium"
+    },
+    "2026-06-27": {
+     "flow": "medium"
+    },
+    "2026-07-30": {
+     "flow": "medium"
+    },
+    "2026-07-31": {
+     "flow": "medium"
+    },
+    "2026-08-01": {
+     "flow": "medium"
+    },
+    "2026-08-02": {
+     "flow": "medium"
+    },
+    "2026-08-30": {
+     "flow": "medium"
+    },
+    "2026-08-31": {
+     "flow": "medium"
+    },
+    "2026-09-01": {
+     "flow": "medium"
+    },
+    "2026-09-02": {
+     "flow": "medium"
+    },
+    "2026-09-03": {
+     "bbt": 36.4
+    },
+    "2026-09-04": {
+     "bbt": 36.4
+    },
+    "2026-09-05": {
+     "bbt": 36.4
+    },
+    "2026-09-06": {
+     "bbt": 36.4
+    },
+    "2026-09-07": {
+     "bbt": 36.4
+    }
+   },
+   "input": {
+    "trackingGoal": "prevent"
+   },
+   "key": "feed.alert.fertileAlert.textIrregularLogging"
+  },
+  {
+   "name": "irregular, prevent, temperature logged, cycle day 10",
+   "today": "2026-09-08",
+   "days": {
+    "2026-03-03": {
+     "flow": "medium"
+    },
+    "2026-03-04": {
+     "flow": "medium"
+    },
+    "2026-03-05": {
+     "flow": "medium"
+    },
+    "2026-03-06": {
+     "flow": "medium"
+    },
+    "2026-03-29": {
+     "flow": "medium"
+    },
+    "2026-03-30": {
+     "flow": "medium"
+    },
+    "2026-03-31": {
+     "flow": "medium"
+    },
+    "2026-04-01": {
+     "flow": "medium"
+    },
+    "2026-05-02": {
+     "flow": "medium"
+    },
+    "2026-05-03": {
+     "flow": "medium"
+    },
+    "2026-05-04": {
+     "flow": "medium"
+    },
+    "2026-05-05": {
+     "flow": "medium"
+    },
+    "2026-05-31": {
+     "flow": "medium"
+    },
+    "2026-06-01": {
+     "flow": "medium"
+    },
+    "2026-06-02": {
+     "flow": "medium"
+    },
+    "2026-06-03": {
+     "flow": "medium"
+    },
+    "2026-06-24": {
+     "flow": "medium"
+    },
+    "2026-06-25": {
+     "flow": "medium"
+    },
+    "2026-06-26": {
+     "flow": "medium"
+    },
+    "2026-06-27": {
+     "flow": "medium"
+    },
+    "2026-07-30": {
+     "flow": "medium"
+    },
+    "2026-07-31": {
+     "flow": "medium"
+    },
+    "2026-08-01": {
+     "flow": "medium"
+    },
+    "2026-08-02": {
+     "flow": "medium"
+    },
+    "2026-08-30": {
+     "flow": "medium"
+    },
+    "2026-08-31": {
+     "flow": "medium"
+    },
+    "2026-09-01": {
+     "flow": "medium"
+    },
+    "2026-09-02": {
+     "flow": "medium"
+    },
+    "2026-09-03": {
+     "bbt": 36.4
+    },
+    "2026-09-04": {
+     "bbt": 36.4
+    },
+    "2026-09-05": {
+     "bbt": 36.4
+    },
+    "2026-09-06": {
+     "bbt": 36.4
+    },
+    "2026-09-07": {
+     "bbt": 36.4
+    }
+   },
+   "input": {
+    "trackingGoal": "prevent"
+   },
+   "key": "feed.alert.fertileAlert.textIrregularLogging"
+  },
+  {
+   "name": "irregular, prevent, mucus logged, cycle day 9",
+   "today": "2026-09-07",
+   "days": {
+    "2026-03-03": {
+     "flow": "medium"
+    },
+    "2026-03-04": {
+     "flow": "medium"
+    },
+    "2026-03-05": {
+     "flow": "medium"
+    },
+    "2026-03-06": {
+     "flow": "medium"
+    },
+    "2026-03-29": {
+     "flow": "medium"
+    },
+    "2026-03-30": {
+     "flow": "medium"
+    },
+    "2026-03-31": {
+     "flow": "medium"
+    },
+    "2026-04-01": {
+     "flow": "medium"
+    },
+    "2026-05-02": {
+     "flow": "medium"
+    },
+    "2026-05-03": {
+     "flow": "medium"
+    },
+    "2026-05-04": {
+     "flow": "medium"
+    },
+    "2026-05-05": {
+     "flow": "medium"
+    },
+    "2026-05-31": {
+     "flow": "medium"
+    },
+    "2026-06-01": {
+     "flow": "medium"
+    },
+    "2026-06-02": {
+     "flow": "medium"
+    },
+    "2026-06-03": {
+     "flow": "medium"
+    },
+    "2026-06-24": {
+     "flow": "medium"
+    },
+    "2026-06-25": {
+     "flow": "medium"
+    },
+    "2026-06-26": {
+     "flow": "medium"
+    },
+    "2026-06-27": {
+     "flow": "medium"
+    },
+    "2026-07-30": {
+     "flow": "medium"
+    },
+    "2026-07-31": {
+     "flow": "medium"
+    },
+    "2026-08-01": {
+     "flow": "medium"
+    },
+    "2026-08-02": {
+     "flow": "medium"
+    },
+    "2026-08-30": {
+     "flow": "medium"
+    },
+    "2026-08-31": {
+     "flow": "medium"
+    },
+    "2026-09-01": {
+     "flow": "medium"
+    },
+    "2026-09-02": {
+     "flow": "medium"
+    },
+    "2026-09-06": {
+     "mucus": "eggwhite"
+    }
+   },
+   "input": {
+    "trackingGoal": "prevent"
+   },
+   "key": "feed.alert.fertileAlert.text"
+  },
+  {
+   "name": "irregular, track, cycle day 12",
+   "today": "2026-09-10",
+   "days": {
+    "2026-03-03": {
+     "flow": "medium"
+    },
+    "2026-03-04": {
+     "flow": "medium"
+    },
+    "2026-03-05": {
+     "flow": "medium"
+    },
+    "2026-03-06": {
+     "flow": "medium"
+    },
+    "2026-03-29": {
+     "flow": "medium"
+    },
+    "2026-03-30": {
+     "flow": "medium"
+    },
+    "2026-03-31": {
+     "flow": "medium"
+    },
+    "2026-04-01": {
+     "flow": "medium"
+    },
+    "2026-05-02": {
+     "flow": "medium"
+    },
+    "2026-05-03": {
+     "flow": "medium"
+    },
+    "2026-05-04": {
+     "flow": "medium"
+    },
+    "2026-05-05": {
+     "flow": "medium"
+    },
+    "2026-05-31": {
+     "flow": "medium"
+    },
+    "2026-06-01": {
+     "flow": "medium"
+    },
+    "2026-06-02": {
+     "flow": "medium"
+    },
+    "2026-06-03": {
+     "flow": "medium"
+    },
+    "2026-06-24": {
+     "flow": "medium"
+    },
+    "2026-06-25": {
+     "flow": "medium"
+    },
+    "2026-06-26": {
+     "flow": "medium"
+    },
+    "2026-06-27": {
+     "flow": "medium"
+    },
+    "2026-07-30": {
+     "flow": "medium"
+    },
+    "2026-07-31": {
+     "flow": "medium"
+    },
+    "2026-08-01": {
+     "flow": "medium"
+    },
+    "2026-08-02": {
+     "flow": "medium"
+    },
+    "2026-08-30": {
+     "flow": "medium"
+    },
+    "2026-08-31": {
+     "flow": "medium"
+    },
+    "2026-09-01": {
+     "flow": "medium"
+    },
+    "2026-09-02": {
+     "flow": "medium"
+    }
+   },
+   "input": {
+    "trackingGoal": "track"
+   },
+   "key": "feed.alert.fertileAlert.text"
+  },
+  {
+   "name": "regular, prevent, cycle day 9",
+   "today": "2026-09-07",
+   "days": {
+    "2026-03-15": {
+     "flow": "medium"
+    },
+    "2026-03-16": {
+     "flow": "medium"
+    },
+    "2026-03-17": {
+     "flow": "medium"
+    },
+    "2026-03-18": {
+     "flow": "medium"
+    },
+    "2026-04-12": {
+     "flow": "medium"
+    },
+    "2026-04-13": {
+     "flow": "medium"
+    },
+    "2026-04-14": {
+     "flow": "medium"
+    },
+    "2026-04-15": {
+     "flow": "medium"
+    },
+    "2026-05-10": {
+     "flow": "medium"
+    },
+    "2026-05-11": {
+     "flow": "medium"
+    },
+    "2026-05-12": {
+     "flow": "medium"
+    },
+    "2026-05-13": {
+     "flow": "medium"
+    },
+    "2026-06-08": {
+     "flow": "medium"
+    },
+    "2026-06-09": {
+     "flow": "medium"
+    },
+    "2026-06-10": {
+     "flow": "medium"
+    },
+    "2026-06-11": {
+     "flow": "medium"
+    },
+    "2026-07-06": {
+     "flow": "medium"
+    },
+    "2026-07-07": {
+     "flow": "medium"
+    },
+    "2026-07-08": {
+     "flow": "medium"
+    },
+    "2026-07-09": {
+     "flow": "medium"
+    },
+    "2026-08-02": {
+     "flow": "medium"
+    },
+    "2026-08-03": {
+     "flow": "medium"
+    },
+    "2026-08-04": {
+     "flow": "medium"
+    },
+    "2026-08-05": {
+     "flow": "medium"
+    },
+    "2026-08-30": {
+     "flow": "medium"
+    },
+    "2026-08-31": {
+     "flow": "medium"
+    },
+    "2026-09-01": {
+     "flow": "medium"
+    },
+    "2026-09-02": {
+     "flow": "medium"
+    }
+   },
+   "input": {
+    "trackingGoal": "prevent"
+   },
+   "key": "feed.alert.fertileAlert.text"
+  },
+  {
+   "name": "short irregular, prevent, cycle day 1",
+   "today": "2026-08-30",
+   "days": {
+    "2026-04-12": {
+     "flow": "medium"
+    },
+    "2026-04-13": {
+     "flow": "medium"
+    },
+    "2026-04-14": {
+     "flow": "medium"
+    },
+    "2026-04-15": {
+     "flow": "medium"
+    },
+    "2026-04-30": {
+     "flow": "medium"
+    },
+    "2026-05-01": {
+     "flow": "medium"
+    },
+    "2026-05-02": {
+     "flow": "medium"
+    },
+    "2026-05-03": {
+     "flow": "medium"
+    },
+    "2026-05-26": {
+     "flow": "medium"
+    },
+    "2026-05-27": {
+     "flow": "medium"
+    },
+    "2026-05-28": {
+     "flow": "medium"
+    },
+    "2026-05-29": {
+     "flow": "medium"
+    },
+    "2026-06-15": {
+     "flow": "medium"
+    },
+    "2026-06-16": {
+     "flow": "medium"
+    },
+    "2026-06-17": {
+     "flow": "medium"
+    },
+    "2026-06-18": {
+     "flow": "medium"
+    },
+    "2026-07-15": {
+     "flow": "medium"
+    },
+    "2026-07-16": {
+     "flow": "medium"
+    },
+    "2026-07-17": {
+     "flow": "medium"
+    },
+    "2026-07-18": {
+     "flow": "medium"
+    },
+    "2026-08-03": {
+     "flow": "medium"
+    },
+    "2026-08-04": {
+     "flow": "medium"
+    },
+    "2026-08-05": {
+     "flow": "medium"
+    },
+    "2026-08-06": {
+     "flow": "medium"
+    },
+    "2026-08-30": {
+     "flow": "medium"
+    },
+    "2026-08-31": {
+     "flow": "medium"
+    },
+    "2026-09-01": {
+     "flow": "medium"
+    },
+    "2026-09-02": {
+     "flow": "medium"
+    }
+   },
+   "input": {
+    "trackingGoal": "prevent"
+   },
+   "key": "feed.alert.fertileAlert.textOnPeriod"
+  },
+  {
+   "name": "short irregular, prevent, cycle day 6",
+   "today": "2026-09-04",
+   "days": {
+    "2026-04-12": {
+     "flow": "medium"
+    },
+    "2026-04-13": {
+     "flow": "medium"
+    },
+    "2026-04-14": {
+     "flow": "medium"
+    },
+    "2026-04-15": {
+     "flow": "medium"
+    },
+    "2026-04-30": {
+     "flow": "medium"
+    },
+    "2026-05-01": {
+     "flow": "medium"
+    },
+    "2026-05-02": {
+     "flow": "medium"
+    },
+    "2026-05-03": {
+     "flow": "medium"
+    },
+    "2026-05-26": {
+     "flow": "medium"
+    },
+    "2026-05-27": {
+     "flow": "medium"
+    },
+    "2026-05-28": {
+     "flow": "medium"
+    },
+    "2026-05-29": {
+     "flow": "medium"
+    },
+    "2026-06-15": {
+     "flow": "medium"
+    },
+    "2026-06-16": {
+     "flow": "medium"
+    },
+    "2026-06-17": {
+     "flow": "medium"
+    },
+    "2026-06-18": {
+     "flow": "medium"
+    },
+    "2026-07-15": {
+     "flow": "medium"
+    },
+    "2026-07-16": {
+     "flow": "medium"
+    },
+    "2026-07-17": {
+     "flow": "medium"
+    },
+    "2026-07-18": {
+     "flow": "medium"
+    },
+    "2026-08-03": {
+     "flow": "medium"
+    },
+    "2026-08-04": {
+     "flow": "medium"
+    },
+    "2026-08-05": {
+     "flow": "medium"
+    },
+    "2026-08-06": {
+     "flow": "medium"
+    },
+    "2026-08-30": {
+     "flow": "medium"
+    },
+    "2026-08-31": {
+     "flow": "medium"
+    },
+    "2026-09-01": {
+     "flow": "medium"
+    },
+    "2026-09-02": {
+     "flow": "medium"
+    }
+   },
+   "input": {
+    "trackingGoal": "prevent"
+   },
+   "key": "feed.alert.fertileAlert.textIrregular"
+  },
+  {
+   "name": "short irregular, prevent, temperature logged, cycle day 1",
+   "today": "2026-08-30",
+   "days": {
+    "2026-04-12": {
+     "flow": "medium"
+    },
+    "2026-04-13": {
+     "flow": "medium"
+    },
+    "2026-04-14": {
+     "flow": "medium"
+    },
+    "2026-04-15": {
+     "flow": "medium"
+    },
+    "2026-04-30": {
+     "flow": "medium"
+    },
+    "2026-05-01": {
+     "flow": "medium"
+    },
+    "2026-05-02": {
+     "flow": "medium"
+    },
+    "2026-05-03": {
+     "flow": "medium"
+    },
+    "2026-05-26": {
+     "flow": "medium"
+    },
+    "2026-05-27": {
+     "flow": "medium"
+    },
+    "2026-05-28": {
+     "flow": "medium"
+    },
+    "2026-05-29": {
+     "flow": "medium"
+    },
+    "2026-06-15": {
+     "flow": "medium"
+    },
+    "2026-06-16": {
+     "flow": "medium"
+    },
+    "2026-06-17": {
+     "flow": "medium"
+    },
+    "2026-06-18": {
+     "flow": "medium"
+    },
+    "2026-07-15": {
+     "flow": "medium"
+    },
+    "2026-07-16": {
+     "flow": "medium"
+    },
+    "2026-07-17": {
+     "flow": "medium"
+    },
+    "2026-07-18": {
+     "flow": "medium"
+    },
+    "2026-08-03": {
+     "flow": "medium"
+    },
+    "2026-08-04": {
+     "flow": "medium"
+    },
+    "2026-08-05": {
+     "flow": "medium"
+    },
+    "2026-08-06": {
+     "flow": "medium"
+    },
+    "2026-08-30": {
+     "flow": "medium",
+     "bbt": 36.4
+    },
+    "2026-08-31": {
+     "flow": "medium",
+     "bbt": 36.4
+    },
+    "2026-09-01": {
+     "flow": "medium",
+     "bbt": 36.4
+    },
+    "2026-09-02": {
+     "flow": "medium"
+    }
+   },
+   "input": {
+    "trackingGoal": "prevent"
+   },
+   "key": "feed.alert.fertileAlert.textOnPeriod"
+  },
+  {
+   "name": "short irregular, prevent, temperature logged, cycle day 6",
+   "today": "2026-09-04",
+   "days": {
+    "2026-04-12": {
+     "flow": "medium"
+    },
+    "2026-04-13": {
+     "flow": "medium"
+    },
+    "2026-04-14": {
+     "flow": "medium"
+    },
+    "2026-04-15": {
+     "flow": "medium"
+    },
+    "2026-04-30": {
+     "flow": "medium"
+    },
+    "2026-05-01": {
+     "flow": "medium"
+    },
+    "2026-05-02": {
+     "flow": "medium"
+    },
+    "2026-05-03": {
+     "flow": "medium"
+    },
+    "2026-05-26": {
+     "flow": "medium"
+    },
+    "2026-05-27": {
+     "flow": "medium"
+    },
+    "2026-05-28": {
+     "flow": "medium"
+    },
+    "2026-05-29": {
+     "flow": "medium"
+    },
+    "2026-06-15": {
+     "flow": "medium"
+    },
+    "2026-06-16": {
+     "flow": "medium"
+    },
+    "2026-06-17": {
+     "flow": "medium"
+    },
+    "2026-06-18": {
+     "flow": "medium"
+    },
+    "2026-07-15": {
+     "flow": "medium"
+    },
+    "2026-07-16": {
+     "flow": "medium"
+    },
+    "2026-07-17": {
+     "flow": "medium"
+    },
+    "2026-07-18": {
+     "flow": "medium"
+    },
+    "2026-08-03": {
+     "flow": "medium"
+    },
+    "2026-08-04": {
+     "flow": "medium"
+    },
+    "2026-08-05": {
+     "flow": "medium"
+    },
+    "2026-08-06": {
+     "flow": "medium"
+    },
+    "2026-08-30": {
+     "flow": "medium",
+     "bbt": 36.4
+    },
+    "2026-08-31": {
+     "flow": "medium",
+     "bbt": 36.4
+    },
+    "2026-09-01": {
+     "flow": "medium",
+     "bbt": 36.4
+    },
+    "2026-09-02": {
+     "flow": "medium"
+    }
+   },
+   "input": {
+    "trackingGoal": "prevent"
+   },
+   "key": "feed.alert.fertileAlert.textIrregularLogging"
+  }
+ ]
+}
