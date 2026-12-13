@@ -549,6 +549,16 @@ These fail silently, and mostly unsafely, if broken. `../AGENTS.md` repeats the 
   logged pain or energy herself), never shown every day.
 - **A clean first run draws onboarding from `Root.jsx` before `App.jsx` loads**, and nothing on first
   paint imports App, components, engine or icons (`guardFirstPaint`).
+- **A clean first run opens in the phone's language** (2026-12-13): `localeDetect.js` matches
+  `navigator.languages` by base language (`ar-SY` → `ar`) against `availableLocales()`, Persian
+  otherwise, and the first question carries a language switch (a native `<select>` of endonyms from
+  `languageNames.js`). Detection runs only in `Root.jsx`'s clean-first-run branch, so any stored
+  locale — returning user, restored backup, wiped vault — wins. `Root.jsx` sets the locale for
+  DISPLAY only (module `setLocale` + `<html lang/dir>`) and parks it in `writes.locale`; App.jsx
+  persists it through `setAppLocale`. App.jsx's locale state starts from `getLocale()`, not `'fa'`:
+  the parked write alone loses a race with the next `saveAll` (see `test/first-run-locale.test.js`'s
+  header). Only the picked bundle loads (`ensureOwnBundle`), and a bundle that cannot load leaves the
+  screen as it was rather than drawing Persian left-to-right.
 - **The Calendar tour opens by itself once**, right after onboarding; never under decoy, while
   locked or mid-boot, or for an already-onboarded user. Every other tour is the header `?`.
 - Test the flow by replaying `nextQuestionId()`, not with hand-built drafts, and assert that each

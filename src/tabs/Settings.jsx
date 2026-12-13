@@ -27,6 +27,7 @@ import { NotificationSettings } from '../NotificationSettings.jsx';
 import { LockSettings } from '../LockSettings.jsx';
 import { InstallSettingsRow } from '../deferredPanels.jsx';
 import { availableLocales, t } from '../i18n.js';
+import { LANGUAGE_LABELS } from '../languageNames.js';
 import { OPTIONAL_TAB_IDS, MAX_OPTIONAL_TABS } from '../engine.js';
 import { hijri, toLocaleDigits } from '../format.js';
 import { regularityLabel } from '../content.jsx';
@@ -45,12 +46,10 @@ const LANGUAGES = availableLocales();
 // calendar and would render dates wrong — or worse, silently render GREGORIAN dates labelled as
 // Hijri — so the option must not appear there rather than appear and misbehave. See src/hijri.js.
 const HIJRI_AVAILABLE = hijri.isAvailable();
-// Each language named in ITSELF, never translated. A person looking for Arabic scans for
-// «العربية», not for whatever the current interface language calls Arabic — which is also why
-// these are not message keys: they must read the same in every locale.
-// Each language by its OWN name (an endonym); exported for scripts/native-catalogs.mjs, so the native
-// language lists show the same names.
-export const LANGUAGE_LABELS = { fa: 'فارسی', ar: 'العربية', ur: 'اردو', ps: 'پښتو', en: 'English', es: 'Español', fr: 'Français' };
+// Each language by its OWN name (an endonym). Lives in languageNames.js since 2026-12-13, so the
+// first-run onboarding switch can use the same list without pulling this file onto first paint;
+// re-exported here for scripts/native-catalogs.mjs, so the native language lists show the same names.
+export { LANGUAGE_LABELS };
 
 // (Historical note, kept because it explains a shape you might otherwise 'fix': `npm run check`
 // used to flag the 'jalali' string literal below as a missing import, matching it by substring

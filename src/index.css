@@ -609,6 +609,11 @@ html[dir="rtl"] input.field:placeholder-shown{direction:rtl;text-align:right}
 .toast svg{color:var(--smoke);flex-shrink:0}
 .toast.toast-error svg{color:var(--signal)}
 .onboarding-back{display:block;margin-block-end:8px}
+/* First-run language switch (2026-12-13): at the inline END of the first question's card, where
+   Back sits on later screens. Logical properties only, so it lands on the correct side in both RTL
+   and LTR. The select's 44px is the touch target; the label is plain text beside it. */
+.onboarding-lang{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-block-end:8px;font-size:13px;color:var(--text-dim)}
+.onboarding-lang-select{min-block-size:44px;min-inline-size:44px;padding-block:0;padding-inline:12px;border-radius:10px;border:1px solid var(--line-strong);background:var(--surface);color:var(--text);font:inherit;font-size:14px}
 /* ExplainCardHead (components.jsx): the whole top of an open explanation card closes it. The
    cards all pad 14px; the negative margin pulls the tap area out over that padding. */
 .explain-card-head{display:flex;justify-content:space-between;align-items:center;gap:8px;

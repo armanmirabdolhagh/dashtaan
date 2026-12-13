@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { diff, getDirection, jalali, setLocale, toLocaleDigits, todayISO } from './format.js';
+import { diff, getDirection, getLocale, jalali, setLocale, toLocaleDigits, todayISO } from './format.js';
 import { getDefaultDoctors } from './defaultDoctors.js';
 import { DEFAULT_GAMES, DEFAULT_ENABLED_TABS, PINNED_TAB_IDS, OPTIONAL_TAB_IDS, sanitizeEnabledTabs, SCHEMA_VERSION, analyze, doctorVisitDue, migrateBackup, sanitizeContraceptionHistory, sanitizeDays, sanitizeDeleted, sanitizeDoctors, sanitizeEnabledSymptoms, sanitizeGames, sanitizeMrsAssessments, sanitizeNotifRead, sanitizePostpartumHistory, sanitizePregnancyHistory, sanitizeProfile, sanitizeProfileName, sanitizeReportInclude, sanitizeTests, sanitizeVisitRecords, sanitizeVisits, symAliases } from './engine.js';
 import { IcoBell, IcoCal, IcoCheck, IcoChecklist, IcoData, IcoGame, IcoHelp, IcoInfo, IcoInsight, IcoLock, IcoSettings, IcoWarning } from './icons.jsx';
@@ -279,7 +279,12 @@ function App(){
   const[calSystem,setCalSystem]=useState('jalali');
   // Interface language. TWO writes have to happen together for every change — see setAppLocale
   // below — which is why nothing calls setLocaleState directly.
-  const[locale,setLocaleState]=useState('fa');
+  // Starts from the MODULE locale rather than a literal 'fa' (2026-12-13), so the pair agrees from
+  // the first render: on a clean first run Root.jsx has already put the language she picked there
+  // for display, and a literal would flip <html dir> back to RTL under an English user for the
+  // frames before the parked result's setAppLocale lands. Everywhere else the module is still at
+  // its own default ('fa') and the load effect sets both halves as before.
+  const[locale,setLocaleState]=useState(getLocale);
   const[days,setDays]=useState({});
   const[toast,setToast]=useState(null);
   const[sel,setSel]=useState(null);
@@ -1536,7 +1541,7 @@ function App(){
       <InstallBanner mode={installBannerMode} onInstall={installApp} onDismiss={dismissInstall} variant="toast"/>
       {/* A flow she finished before this file loaded is being saved by the effect above: the
           splash, not question one again, for the frame before it lands. */}
-      {hasParkedOnboarding() ? <BootSplash/> : <Onboarding onComplete={completeOnboarding}/>}
+      {hasParkedOnboarding() ? <BootSplash/> : <Onboarding onComplete={completeOnboarding} locale={locale} onLocaleChange={setAppLocale}/>}
     </div>
   );
 

@@ -170,6 +170,19 @@ export function ensureBundle(locale) {
   return Promise.all([own, loadBundle(FALLBACK_LOCALE)]).then(([ok]) => ok);
 }
 
+// The first-run screen's narrower question (2026-12-13): "can I draw THIS screen in this locale
+// yet?" — not ensureBundle's "is everything complete". It loads the locale's OWN bundle only, and a
+// boot subset counts as present, so a Persian first run never waits on the full Persian file and an
+// English one does not wait on it either. Safe because the boot subset holds every key Root's graph
+// uses (scripts/build-sw-messages.cjs), so a gap in the picked bundle still falls back to a real
+// Persian sentence there, never a raw key. App.jsx's setAppLocale still calls ensureBundle, which
+// completes Persian, before anything past onboarding draws. TOTAL, like ensureBundle.
+export function ensureOwnBundle(locale) {
+  const base = baseLanguage(locale);
+  if (Object.hasOwn(BUNDLES, base)) return Promise.resolve(true);
+  return loadBundle(base);
+}
+
 function loadBundle(base) {
   if (BUNDLES[base] && !PARTIAL.has(base)) return Promise.resolve(true);
   const load = BUNDLE_LOADERS[base];

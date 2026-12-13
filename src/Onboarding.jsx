@@ -20,7 +20,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { monthNames, jalali, pad, toLocaleDigits, todayISO } from './format.js';
 import { JalaliPicker, SelectableCard } from './pickers.jsx';
 import { LIFE_STAGE_OPTIONS, buildProfileWrites, contraceptionCopyFor, contraceptionOptionsFor, derivedTrackingGoal, intentOptionsFor, intentSubKeyFor, nextQuestionId, questionsFor, seedDaysFromOnboarding, toggleIntent, usesHormonalMethod, welcomePingKey } from './onboardingFlow.js';
-import { t } from './i18n.js';
+import { availableLocales, t } from './i18n.js';
+import { LANGUAGE_LABELS } from './languageNames.js';
 import { T } from './T.jsx';
 
 // Year+month picker for Q1a. Written here rather than as a JalaliPicker variant on purpose:
@@ -118,7 +119,7 @@ const skipLink = {
 
 const ONBOARDING_HISTORY_KEY = 'onboardingStep';
 
-function Onboarding({ onComplete }) {
+function Onboarding({ onComplete, locale = null, onLocaleChange = null }) {
   const today = todayISO();
   const [draft, setDraft] = useState({
     lifeStage: null, menarcheApprox: null, intents: [], effort: null,
@@ -407,6 +408,8 @@ function Onboarding({ onComplete }) {
           {t('onboarding.footer.backButton')}
         </button>
       )}
+      {/* The language switch sits where Back sits on later screens: the first question only. */}
+      {pos === 0 && onLocaleChange && <LanguageSwitch locale={locale} onChange={onLocaleChange}/>}
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, marginBottom: 24 }}>
         <div style={{ display: 'flex', justifyContent: 'center', gap: 6 }}>
           {visible.map((q, i) => (
@@ -437,6 +440,27 @@ function Onboarding({ onComplete }) {
 
       </div>
     </section>
+  );
+}
+
+// The interface language, on the first question only (2026-12-13). A native <select>, not a row of
+// chips: Settings learned that seven mixed-script chips wrap raggedly and that one stray tap flips
+// the whole interface, often RTL→LTR, in front of someone who may not read the result. A select
+// needs a deliberate second tap, and its options name each language in ITSELF (languageNames.js).
+// The label reuses Settings' own «زبان» key, so this adds no copy to review. Controlled by the
+// caller's locale, which moves only once the picked bundle has loaded — no frame of fallback text.
+function LanguageSwitch({ locale, onChange }) {
+  const codes = availableLocales();
+  if (codes.length < 2) return null;
+  const current = codes.includes(locale) ? locale : codes[0];
+  return (
+    <label className="onboarding-lang">
+      <span className="onboarding-lang-label">{t('settings.language.label')}</span>
+      <select className="onboarding-lang-select" value={current}
+        onChange={e => { if (e.target.value !== current) onChange(e.target.value); }}>
+        {codes.map(code => <option key={code} value={code} lang={code}>{LANGUAGE_LABELS[code] || code}</option>)}
+      </select>
+    </label>
   );
 }
 
