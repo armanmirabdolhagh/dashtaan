@@ -10,7 +10,7 @@
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
 ![Platforms](https://img.shields.io/badge/platforms-PWA%20·%20Android%20·%20iOS-555)
 
-[Try the web app](https://dashtan.surge.sh) · [Privacy policy](PRIVACY.md) ([فارسی](PRIVACY.fa.md)) · [Documentation](docs/README.md) · [Report a security issue](SECURITY.md)
+[Website](https://dashtaan.com/en) · [Try the web app](https://dashtan.surge.sh) · [Privacy policy](PRIVACY.md) ([فارسی](PRIVACY.fa.md)) · [Documentation](docs/README.md) · [Report a security issue](SECURITY.md)
 
 </div>
 
