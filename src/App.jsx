@@ -279,11 +279,7 @@ function App(){
   const[calSystem,setCalSystem]=useState('jalali');
   // Interface language. TWO writes have to happen together for every change — see setAppLocale
   // below — which is why nothing calls setLocaleState directly.
-  // Starts from the MODULE locale rather than a literal 'fa' (2026-12-13), so the pair agrees from
-  // the first render: on a clean first run Root.jsx has already put the language she picked there
-  // for display, and a literal would flip <html dir> back to RTL under an English user for the
-  // frames before the parked result's setAppLocale lands. Everywhere else the module is still at
-  // its own default ('fa') and the load effect sets both halves as before.
+  // getLocale prevents a wrong-direction frame at the onboarding→App handover; persistence comes from the parked onboarding result via setAppLocale; pinned by "the choice survives into App after onboarding: stored, and on screen (en)" (test/first-run-locale.test.js).
   const[locale,setLocaleState]=useState(getLocale);
   // The language she most recently CHOSE, which leads `locale` (the language on SCREEN) by however
   // long that choice's bundle takes to load (2026-12-13). Written synchronously by setAppLocale and

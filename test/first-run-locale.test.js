@@ -9,10 +9,11 @@
 //   - FirstRunOnboarding's lang/dir effect removed                 -> "picking a language" fails (dir)
 //   - Root's onDone dropping `locale` from the parked writes       -> "survives into App" fails (the
 //                                                                     parked-contract assertion)
-//   - App.jsx's useState(getLocale) back to useState('fa')         -> "survives into App" fails on
-//     the recorded <html dir> sequence (an RTL frame on mount). Before setAppLocale's own race was
-//     fixed (localeTargetRef; test/locale-save-race.test.js) this mutation also made the stored
-//     locale come back 'fa'; it no longer does, which is why the dir sequence is asserted.
+//   - App.jsx's useState(getLocale) back to useState('fa')         -> "survives into App (en)" fails on
+//     the recorded <html dir> sequence (an RTL frame on mount). The (ar) case still passes under that
+//     mutation, as it must: 'fa' and 'ar' are both RTL, so a dir check cannot see it. Before
+//     setAppLocale's own race was fixed (localeTargetRef; test/locale-save-race.test.js) this
+//     mutation also made the stored locale come back 'fa'; it no longer does.
 //   - Root detecting regardless of isCleanFirstRun                  -> "a stored locale wins" fails
 //   - showLocale switching even when the bundle failed to load      -> "a bundle that cannot load" fails
 const test = require('node:test');
@@ -216,35 +217,43 @@ test('a bundle that cannot load leaves the screen as it was, and detection falls
   } finally { await shell.unmount(); }
 });
 
-test('the choice survives into App after onboarding: stored, and on screen', async () => {
-  await fresh();
-  setPhoneLanguages(['fa-IR']);
-  const shell = await mountRoot();
-  try {
-    await choose(langSelect(), 'en');
-    await finishOnboarding();
-    // The contract with App.jsx, checked directly: the parked result carries the language.
-    const parked = globalThis.__fl.takeParkedOnboarding();
-    assert.equal(parked && parked.writes && parked.writes.locale, 'en', 'Root must park the chosen locale in writes');
-    globalThis.__fl.parkCompletedOnboarding(parked);
-    // Every direction <html> takes during the hand-over, not just the last one: App.jsx's lang/dir
-    // effect runs on mount, and if its React locale started anywhere but the module locale it would
-    // paint the splash and the first frame of the app right-to-left under an English user.
-    const dirs = [];
-    const observer = new window.MutationObserver(() => dirs.push(document.documentElement.getAttribute('dir')));
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['dir'] });
-    await shell.release();
-    await tick(150);
-    observer.disconnect();
-    assert.ok(!dirs.includes('rtl'), `<html dir> flipped to RTL during the hand-over: ${dirs.join(' → ')}`);
-    const saved = await globalThis.__fl.store.get();
-    assert.equal(saved && saved.locale, 'en', 'App.jsx did not persist the language picked on the first screen');
-    const nav = document.querySelector('nav.nav');
-    assert.ok(nav, 'the main app did not render');
-    assert.equal(nav.getAttribute('aria-label'), EN['app.nav.mainAria'], 'the main app is not in English');
-    assert.deepEqual(html(), { lang: 'en', dir: 'ltr' });
-  } finally { await shell.unmount(); }
-});
+// One LTR and one RTL locale, so a wrong direction on either side of the script divide is visible.
+// Every direction <html> takes during the hand-over is recorded, not just the last one: App.jsx's
+// lang/dir effect runs on mount, and if its React locale started anywhere but the module locale it
+// would paint the splash and the first frame of the app in that locale's direction instead.
+// Recorded from each mutation's OLD value plus the final one, so values set within one batch are
+// not lost to a callback that only sees the latest.
+for (const [code, dir, messages] of [['en', 'ltr', EN], ['ar', 'rtl', AR]]) {
+  test(`the choice survives into App after onboarding: stored, and on screen (${code})`, async () => {
+    await fresh();
+    setPhoneLanguages(['fa-IR']);
+    const shell = await mountRoot();
+    try {
+      await choose(langSelect(), code);
+      await finishOnboarding();
+      // The contract with App.jsx, checked directly: the parked result carries the language.
+      const parked = globalThis.__fl.takeParkedOnboarding();
+      assert.equal(parked && parked.writes && parked.writes.locale, code, 'Root must park the chosen locale in writes');
+      globalThis.__fl.parkCompletedOnboarding(parked);
+      const records = [];
+      const observer = new window.MutationObserver(list => records.push(...list));
+      observer.observe(document.documentElement, { attributes: true, attributeFilter: ['dir'], attributeOldValue: true });
+      await shell.release();
+      await tick(150);
+      records.push(...observer.takeRecords());
+      observer.disconnect();
+      const dirs = [...records.map(r => r.oldValue), document.documentElement.getAttribute('dir')];
+      assert.ok(dirs.every(d => d === dir),
+        `<html dir> left ${dir} during the hand-over to App: ${dirs.join(' → ')}`);
+      const saved = await globalThis.__fl.store.get();
+      assert.equal(saved && saved.locale, code, 'App.jsx did not persist the language picked on the first screen');
+      const nav = document.querySelector('nav.nav');
+      assert.ok(nav, 'the main app did not render');
+      assert.equal(nav.getAttribute('aria-label'), messages['app.nav.mainAria'], `the main app is not in ${code}`);
+      assert.deepEqual(html(), { lang: code, dir });
+    } finally { await shell.unmount(); }
+  });
+}
 
 test('a stored locale wins over the phone\'s: no detection for a returning or wiped user', async () => {
   // A wiped vault keeps its locale (wipeAll) and goes to App.jsx's onboarding, not Root's.
