@@ -9,11 +9,11 @@
 //   - FirstRunOnboarding's lang/dir effect removed                 -> "picking a language" fails (dir)
 //   - Root's onDone dropping `locale` from the parked writes       -> "survives into App" fails (the
 //                                                                     parked-contract assertion)
-//   - App.jsx's useState(getLocale) back to useState('fa')         -> "survives into App (en)" fails on
-//     the recorded <html dir> sequence (an RTL frame on mount). The (ar) case still passes under that
-//     mutation, as it must: 'fa' and 'ar' are both RTL, so a dir check cannot see it. Before
-//     setAppLocale's own race was fixed (localeTargetRef; test/locale-save-race.test.js) this
-//     mutation also made the stored locale come back 'fa'; it no longer does.
+//   - App.jsx's useState(getLocale) back to useState('fa')         -> "survives into App" fails in
+//     BOTH cases: (en) on the recorded <html dir> sequence (an RTL frame on mount), (ar) on the
+//     recorded <html lang> sequence ('fa' on mount; its dir is RTL either way, so only lang shows
+//     it). Before setAppLocale's own race was fixed (localeTargetRef; test/locale-save-race.test.js)
+//     this mutation also made the stored locale come back 'fa'; it no longer does.
 //   - Root detecting regardless of isCleanFirstRun                  -> "a stored locale wins" fails
 //   - showLocale switching even when the bundle failed to load      -> "a bundle that cannot load" fails
 const test = require('node:test');
@@ -218,9 +218,10 @@ test('a bundle that cannot load leaves the screen as it was, and detection falls
 });
 
 // One LTR and one RTL locale, so a wrong direction on either side of the script divide is visible.
-// Every direction <html> takes during the hand-over is recorded, not just the last one: App.jsx's
+// Every lang and dir <html> takes during the hand-over is recorded, not just the last one: App.jsx's
 // lang/dir effect runs on mount, and if its React locale started anywhere but the module locale it
-// would paint the splash and the first frame of the app in that locale's direction instead.
+// would paint the splash and the first frame of the app in that locale instead. `lang` is what the
+// ar case needs: a stray 'fa' has the same direction as 'ar', so a dir check alone cannot see it.
 // Recorded from each mutation's OLD value plus the final one, so values set within one batch are
 // not lost to a callback that only sees the latest.
 for (const [code, dir, messages] of [['en', 'ltr', EN], ['ar', 'rtl', AR]]) {
@@ -237,14 +238,19 @@ for (const [code, dir, messages] of [['en', 'ltr', EN], ['ar', 'rtl', AR]]) {
       globalThis.__fl.parkCompletedOnboarding(parked);
       const records = [];
       const observer = new window.MutationObserver(list => records.push(...list));
-      observer.observe(document.documentElement, { attributes: true, attributeFilter: ['dir'], attributeOldValue: true });
+      observer.observe(document.documentElement, { attributes: true, attributeFilter: ['dir', 'lang'], attributeOldValue: true });
       await shell.release();
       await tick(150);
       records.push(...observer.takeRecords());
       observer.disconnect();
-      const dirs = [...records.map(r => r.oldValue), document.documentElement.getAttribute('dir')];
+      const seen = attr => [...records.filter(r => r.attributeName === attr).map(r => r.oldValue),
+        document.documentElement.getAttribute(attr)];
+      const dirs = seen('dir');
+      const langs = seen('lang');
       assert.ok(dirs.every(d => d === dir),
         `<html dir> left ${dir} during the hand-over to App: ${dirs.join(' → ')}`);
+      assert.ok(langs.every(l => l === code),
+        `<html lang> left ${code} during the hand-over to App: ${langs.join(' → ')}`);
       const saved = await globalThis.__fl.store.get();
       assert.equal(saved && saved.locale, code, 'App.jsx did not persist the language picked on the first screen');
       const nav = document.querySelector('nav.nav');
