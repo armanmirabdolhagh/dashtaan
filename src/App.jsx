@@ -25,6 +25,7 @@ import { BootSplash } from './BootSplash.jsx';
 import { hasParkedOnboarding, takeParkedOnboarding } from './onboardingSession.js';
 import { notifItemsForToday, breastCheckFeedItem, isNotifRead } from './feed.js';
 import { breastCheckSchedule, breastCheckReminderOffered, breastCheckAdolescent, withBreastCheckReminder, sanitizeBreastChecks, addBreastCheck, markBreastCheckFollowedUp, withRestoredBreastCheckReminder } from './breastCheck/breastCheck.js';
+import { sanitizeScreeningResults, makeScreeningResult, mergeScreeningResults } from './screening/screeningResults.js';
 import { profileProposals, endPregnancyPatch, withConceiveSince } from './profileControls.js';
 import { contraceptionSincePatch } from './contraceptionDates.js';
 import { MrsSettings } from './MrsSettings.jsx';
@@ -461,6 +462,9 @@ function App(){
   // Breast self-check archive (added 2026-09-26) — same archive shape as mrsAssessments: a plain
   // array of dated records, no analyze() consumer. breastCheck.js owns its sanitizer and schedule.
   const[breastChecks,setBreastChecks]=useState([]);
+  // Saved screening results (added 2026-12-16) — written ONLY when she taps «ذخیره» on a result.
+  // {id, toolId, date, totalScore, band}, never her answers: screening/screeningResults.js.
+  const[screeningResults,setScreeningResults]=useState([]);
   // Bayesian Expert System assessment archive (added 2026-08-26) — persistent, validated triage history.
   const[reportInclude,setReportInclude]=useState({sex:false}); // privacy-sensitive fields excluded from medical report by default
   // Ticks on the «آماده‌سازی برای ویزیت» questions. Deliberately NOT persisted: a saved record of
@@ -527,7 +531,7 @@ function App(){
   // render (not a merge), that meant `cur.contraceptionHistory` reset to undefined after any render
   // that followed a saveAll() call touching some OTHER field, clobbering saveAll's own internal
   // ref write moments later. Fixed alongside this edit since it's the same line.
-  savedStateRef.current={days,theme,onboarded,calSystem,locale,notifSettings,trackingGoal,cycleStage,perimenopauseFlag,profile,postpartumSince,postpartumBreastfeeding,postpartumHistory,pregnantSince,pregnancyHistory,contraception,contraceptionHistory,emergencyContraception,missedContraceptionDose,lock,deleted,lastExport,lastOpenedAt,doctorVisits,reportInclude,enabledSymptoms,drspEnabled,games,notifRead,profileName,tests,doctors,defaultDoctorsSeeded,visitRecords,mrsAssessments,breastChecks,seenTours,enabledTabs,fertileNoteDismissedFor,noteDismissedFor};
+  savedStateRef.current={days,theme,onboarded,calSystem,locale,notifSettings,trackingGoal,cycleStage,perimenopauseFlag,profile,postpartumSince,postpartumBreastfeeding,postpartumHistory,pregnantSince,pregnancyHistory,contraception,contraceptionHistory,emergencyContraception,missedContraceptionDose,lock,deleted,lastExport,lastOpenedAt,doctorVisits,reportInclude,enabledSymptoms,drspEnabled,games,notifRead,profileName,tests,doctors,defaultDoctorsSeeded,visitRecords,mrsAssessments,breastChecks,screeningResults,seenTours,enabledTabs,fertileNoteDismissedFor,noteDismissedFor};
   // `locale` above is the one on SCREEN; what saveAll must store is what she CHOSE, which leads it
   // while a bundle loads (localeTargetRef). Equal at every other moment.
   savedStateRef.current.locale=localeTargetRef.current;
@@ -626,6 +630,7 @@ function App(){
       if(d.visitRecords) setVisitRecords(sanitizeVisitRecords(d.visitRecords));
       if(d.mrsAssessments) setMrsAssessments(sanitizeMrsAssessments(d.mrsAssessments));
       if(d.breastChecks) setBreastChecks(sanitizeBreastChecks(d.breastChecks));
+      if(d.screeningResults) setScreeningResults(sanitizeScreeningResults(d.screeningResults));
     } else {
       setOnboarded(false);
       // Fresh install: no stored locale to read, so this seeds on the default ('fa'). A user who
@@ -783,7 +788,7 @@ function App(){
   // ping(msg) confirms (✓); ping(msg, TOAST_ERROR) reports a failure or refusal (⚠, role=alert).
   const ping=useCallback((msg,tone)=>{setToast({msg,tone});clearTimeout(ping._t);ping._t=setTimeout(()=>setToast(null),3200);},[]);
 
-  const saveAll=useCallback(async({days:nd,theme:nt,onboarded:no,calSystem:nc,locale:nloc,notifSettings:nn,trackingGoal:ntg,cycleStage:ncs,perimenopauseFlag:npmf,profile:nprof,postpartumSince:npps,postpartumBreastfeeding:nppb,postpartumHistory:npph,pregnantSince:nprs,pregnancyHistory:nprh,contraception:ncontra,contraceptionHistory:nch,emergencyContraception:nec,missedContraceptionDose:nmcd,lock:nl,deleted:nde,lastExport:nle,lastOpenedAt:nloa,doctorVisits:ndv,reportInclude:nri,enabledSymptoms:nes,drspEnabled:ndsp,games:ng,notifRead:nnr,profileName:npn,tests:nts,doctors:ndoc,defaultDoctorsSeeded:ndds,visitRecords:nvr,mrsAssessments:nmrs,breastChecks:nbc,seenTours:nst,enabledTabs:net,fertileNoteDismissedFor:nfnd,noteDismissedFor:nndf})=>{
+  const saveAll=useCallback(async({days:nd,theme:nt,onboarded:no,calSystem:nc,locale:nloc,notifSettings:nn,trackingGoal:ntg,cycleStage:ncs,perimenopauseFlag:npmf,profile:nprof,postpartumSince:npps,postpartumBreastfeeding:nppb,postpartumHistory:npph,pregnantSince:nprs,pregnancyHistory:nprh,contraception:ncontra,contraceptionHistory:nch,emergencyContraception:nec,missedContraceptionDose:nmcd,lock:nl,deleted:nde,lastExport:nle,lastOpenedAt:nloa,doctorVisits:ndv,reportInclude:nri,enabledSymptoms:nes,drspEnabled:ndsp,games:ng,notifRead:nnr,profileName:npn,tests:nts,doctors:ndoc,defaultDoctorsSeeded:ndds,visitRecords:nvr,mrsAssessments:nmrs,breastChecks:nbc,screeningResults:nsr,seenTours:nst,enabledTabs:net,fertileNoteDismissedFor:nfnd,noteDismissedFor:nndf})=>{
     // Read missing fields from the ref (always current — updated each render AND after each saveAll).
     const cur=savedStateRef.current;
     let DOC=ndoc!==undefined?ndoc:cur.doctors,DDS=ndds!==undefined?ndds:cur.defaultDoctorsSeeded;
@@ -805,12 +810,12 @@ function App(){
     // every one who installed before seeding existed). saveAll rejected before setAppLocale or
     // store.set, so the language picker silently did nothing, and the seeding this block exists
     // for could never run. `no-use-before-define` in .oxlintrc.json now fails lint on the pattern.
-    const D=nd??cur.days,T=nt??cur.theme,O=no!=null?no:cur.onboarded,C=nc??cur.calSystem,LOC=nloc??cur.locale,N=nn??cur.notifSettings,G=ntg??cur.trackingGoal,CS=ncs!==undefined?ncs:cur.cycleStage,PMF=npmf!==undefined?npmf:cur.perimenopauseFlag,PROF=nprof!==undefined?nprof:cur.profile,PPS=npps!==undefined?npps:cur.postpartumSince,PPB=nppb!==undefined?nppb:cur.postpartumBreastfeeding,PPH=npph!==undefined?npph:cur.postpartumHistory,PRS=nprs!==undefined?nprs:cur.pregnantSince,PRH=nprh!==undefined?nprh:cur.pregnancyHistory,CONTRA=ncontra!==undefined?ncontra:cur.contraception,CH=nch!==undefined?nch:cur.contraceptionHistory,EC=nec!==undefined?nec:cur.emergencyContraception,MCD=nmcd!==undefined?nmcd:cur.missedContraceptionDose,L=nl!==undefined?nl:cur.lock,DEL=nde!==undefined?nde:cur.deleted,LE=nle!==undefined?nle:cur.lastExport,LOA=nloa!==undefined?nloa:cur.lastOpenedAt,DV=ndv!==undefined?ndv:cur.doctorVisits,RI=nri!==undefined?nri:cur.reportInclude,ES=nes!==undefined?nes:cur.enabledSymptoms,DSP=ndsp!==undefined?ndsp:cur.drspEnabled,GM=ng!==undefined?ng:cur.games,NR=nnr!==undefined?nnr:cur.notifRead,PN=npn!==undefined?npn:cur.profileName,TS=nts!==undefined?nts:cur.tests,VR=nvr!==undefined?nvr:cur.visitRecords,MRS=nmrs!==undefined?nmrs:cur.mrsAssessments,BC=nbc!==undefined?nbc:cur.breastChecks,ST=nst!==undefined?nst:cur.seenTours,ET=net!==undefined?sanitizeEnabledTabs(net):cur.enabledTabs,FND=nfnd!==undefined?nfnd:cur.fertileNoteDismissedFor,NDF=nndf!==undefined?nndf:cur.noteDismissedFor;
+    const D=nd??cur.days,T=nt??cur.theme,O=no!=null?no:cur.onboarded,C=nc??cur.calSystem,LOC=nloc??cur.locale,N=nn??cur.notifSettings,G=ntg??cur.trackingGoal,CS=ncs!==undefined?ncs:cur.cycleStage,PMF=npmf!==undefined?npmf:cur.perimenopauseFlag,PROF=nprof!==undefined?nprof:cur.profile,PPS=npps!==undefined?npps:cur.postpartumSince,PPB=nppb!==undefined?nppb:cur.postpartumBreastfeeding,PPH=npph!==undefined?npph:cur.postpartumHistory,PRS=nprs!==undefined?nprs:cur.pregnantSince,PRH=nprh!==undefined?nprh:cur.pregnancyHistory,CONTRA=ncontra!==undefined?ncontra:cur.contraception,CH=nch!==undefined?nch:cur.contraceptionHistory,EC=nec!==undefined?nec:cur.emergencyContraception,MCD=nmcd!==undefined?nmcd:cur.missedContraceptionDose,L=nl!==undefined?nl:cur.lock,DEL=nde!==undefined?nde:cur.deleted,LE=nle!==undefined?nle:cur.lastExport,LOA=nloa!==undefined?nloa:cur.lastOpenedAt,DV=ndv!==undefined?ndv:cur.doctorVisits,RI=nri!==undefined?nri:cur.reportInclude,ES=nes!==undefined?nes:cur.enabledSymptoms,DSP=ndsp!==undefined?ndsp:cur.drspEnabled,GM=ng!==undefined?ng:cur.games,NR=nnr!==undefined?nnr:cur.notifRead,PN=npn!==undefined?npn:cur.profileName,TS=nts!==undefined?nts:cur.tests,VR=nvr!==undefined?nvr:cur.visitRecords,MRS=nmrs!==undefined?nmrs:cur.mrsAssessments,BC=nbc!==undefined?nbc:cur.breastChecks,SR=nsr!==undefined?sanitizeScreeningResults(nsr):cur.screeningResults,ST=nst!==undefined?nst:cur.seenTours,ET=net!==undefined?sanitizeEnabledTabs(net):cur.enabledTabs,FND=nfnd!==undefined?nfnd:cur.fertileNoteDismissedFor,NDF=nndf!==undefined?nndf:cur.noteDismissedFor;
     const seedSuggestedDoctors = nloc!==undefined && DOC.length===0 && !DDS && getDefaultDoctors(LOC).length>0;
     if(seedSuggestedDoctors){ DOC=getDefaultDoctors(LOC); DDS=true; }
     // Update the ref immediately so a second saveAll call before the next React render sees
     // the already-resolved values, not stale closure state from the previous snapshot.
-    savedStateRef.current={days:D,theme:T,onboarded:O,calSystem:C,locale:LOC,notifSettings:N,trackingGoal:G,cycleStage:CS,perimenopauseFlag:PMF,profile:PROF,postpartumSince:PPS,postpartumBreastfeeding:PPB,postpartumHistory:PPH,pregnantSince:PRS,pregnancyHistory:PRH,contraception:CONTRA,contraceptionHistory:CH,emergencyContraception:EC,missedContraceptionDose:MCD,lock:L,deleted:DEL,lastExport:LE,lastOpenedAt:LOA,doctorVisits:DV,reportInclude:RI,enabledSymptoms:ES,drspEnabled:DSP,games:GM,notifRead:NR,profileName:PN,tests:TS,doctors:DOC,defaultDoctorsSeeded:DDS,visitRecords:VR,mrsAssessments:MRS,breastChecks:BC,seenTours:ST,enabledTabs:ET,fertileNoteDismissedFor:FND,noteDismissedFor:NDF};
+    savedStateRef.current={days:D,theme:T,onboarded:O,calSystem:C,locale:LOC,notifSettings:N,trackingGoal:G,cycleStage:CS,perimenopauseFlag:PMF,profile:PROF,postpartumSince:PPS,postpartumBreastfeeding:PPB,postpartumHistory:PPH,pregnantSince:PRS,pregnancyHistory:PRH,contraception:CONTRA,contraceptionHistory:CH,emergencyContraception:EC,missedContraceptionDose:MCD,lock:L,deleted:DEL,lastExport:LE,lastOpenedAt:LOA,doctorVisits:DV,reportInclude:RI,enabledSymptoms:ES,drspEnabled:DSP,games:GM,notifRead:NR,profileName:PN,tests:TS,doctors:DOC,defaultDoctorsSeeded:DDS,visitRecords:VR,mrsAssessments:MRS,breastChecks:BC,screeningResults:SR,seenTours:ST,enabledTabs:ET,fertileNoteDismissedFor:FND,noteDismissedFor:NDF};
     if(nd!==undefined)setDays(D);
     if(nt!==undefined)setTheme(T);
     if(no!=null)setOnboarded(O);
@@ -848,6 +853,7 @@ function App(){
     if(nvr!==undefined)setVisitRecords(VR);
     if(nmrs!==undefined)setMrsAssessments(MRS);
     if(nbc!==undefined)setBreastChecks(BC);
+    if(nsr!==undefined)setScreeningResults(SR);
     if(nst!==undefined)setSeenTours(ST);
     if(net!==undefined)setEnabledTabs(ET);
     if(nfnd!==undefined)setFertileNoteDismissedFor(FND);
@@ -855,7 +861,7 @@ function App(){
     // Stamp the current schema version on every save so the load-time migration check above is a
     // cheap no-op for users already on this version, and only does real migration work the first
     // load after a future schema bump.
-    await store.set({days:D,theme:T,onboarded:O,calSystem:C,locale:LOC,notifSettings:N,trackingGoal:G,cycleStage:CS,perimenopauseFlag:PMF,profile:PROF,postpartumSince:PPS,postpartumBreastfeeding:PPB,postpartumHistory:PPH,pregnantSince:PRS,pregnancyHistory:PRH,contraception:CONTRA,contraceptionHistory:CH,emergencyContraception:EC,missedContraceptionDose:MCD,lock:L,deleted:DEL,lastExport:LE,lastOpenedAt:LOA,doctorVisits:DV,reportInclude:RI,enabledSymptoms:ES,drspEnabled:DSP,games:GM,notifRead:NR,profileName:PN,tests:TS,doctors:DOC,defaultDoctorsSeeded:DDS,visitRecords:VR,mrsAssessments:MRS,breastChecks:BC,seenTours:ST,enabledTabs:ET,fertileNoteDismissedFor:FND,noteDismissedFor:NDF,schemaVersion:SCHEMA_VERSION});
+    await store.set({days:D,theme:T,onboarded:O,calSystem:C,locale:LOC,notifSettings:N,trackingGoal:G,cycleStage:CS,perimenopauseFlag:PMF,profile:PROF,postpartumSince:PPS,postpartumBreastfeeding:PPB,postpartumHistory:PPH,pregnantSince:PRS,pregnancyHistory:PRH,contraception:CONTRA,contraceptionHistory:CH,emergencyContraception:EC,missedContraceptionDose:MCD,lock:L,deleted:DEL,lastExport:LE,lastOpenedAt:LOA,doctorVisits:DV,reportInclude:RI,enabledSymptoms:ES,drspEnabled:DSP,games:GM,notifRead:NR,profileName:PN,tests:TS,doctors:DOC,defaultDoctorsSeeded:DDS,visitRecords:VR,mrsAssessments:MRS,breastChecks:BC,screeningResults:SR,seenTours:ST,enabledTabs:ET,fertileNoteDismissedFor:FND,noteDismissedFor:NDF,schemaVersion:SCHEMA_VERSION});
     if(store.usingFallback) setStorageDegraded(true); // React bails out (no re-render) if already true
     if(store.mirrorDegraded) setStorageAtRisk(true);   // same: cheap to re-set, no-op once true
   },[]);
@@ -894,7 +900,7 @@ function App(){
     const fresh={days:{},deleted:{},doctorVisits:[],lastExport:0,lastOpenedAt:Date.now(),notifRead:{},cycleStage:null,perimenopauseFlag:false,profile:null,postpartumSince:null,postpartumBreastfeeding:false,postpartumHistory:[],pregnantSince:null,pregnancyHistory:[],contraception:null,contraceptionHistory:[],emergencyContraception:null,missedContraceptionDose:null,lock:null,
       trackingGoal:'track',reportInclude:{sex:false},enabledSymptoms:null,drspEnabled:false,games:DEFAULT_GAMES,
       notifSettings:{period:true,pms:false,ovulation:false,dailyLog:false,doctorVisit:true,dailyQuote:false,backupNudge:true,hideContent:true,pushRelay:true,staleAppWarning:true,coOccurrence:true,habitNudge:false,breastCheck:false,breastCheckSince:null},
-      profileName:'',tests:[],doctors:getDefaultDoctors(keep.locale),defaultDoctorsSeeded:getDefaultDoctors(keep.locale).length>0,visitRecords:[],mrsAssessments:[],breastChecks:[],enabledTabs:[...DEFAULT_ENABLED_TABS],
+      profileName:'',tests:[],doctors:getDefaultDoctors(keep.locale),defaultDoctorsSeeded:getDefaultDoctors(keep.locale).length>0,visitRecords:[],mrsAssessments:[],breastChecks:[],screeningResults:[],enabledTabs:[...DEFAULT_ENABLED_TABS],
       onboarded:false,seenTours:{},fertileNoteDismissedFor:null,noteDismissedFor:{}, ...keep};
     // Update the ref BEFORE the awaits below, so a save racing this wipe writes the emptied
     // profile rather than the old one.
@@ -908,7 +914,7 @@ function App(){
     // wipes that part. The BINARY content of an OPFS-backed attachment does NOT live there — OPFS
     // is a third storage substrate outside IndexedDB's reach, and store.clear() alone would leave a
     // readable lab-result photo behind. wipeAttachmentFiles() (below) closes that.
-    setProfileNameState('');setTests([]);setDoctors(fresh.doctors);setDefaultDoctorsSeeded(fresh.defaultDoctorsSeeded);setVisitRecords([]);setMrsAssessments([]);setBreastChecks([]);
+    setProfileNameState('');setTests([]);setDoctors(fresh.doctors);setDefaultDoctorsSeeded(fresh.defaultDoctorsSeeded);setVisitRecords([]);setMrsAssessments([]);setBreastChecks([]);setScreeningResults([]);
     setSeenTours({});setVisitTicks({});setFertileNoteDismissedFor(null);setNoteDismissedFor({});setEnabledTabs([...DEFAULT_ENABLED_TABS]);setIsDecoy(false);setUnlocked(false);
     // Back to onboarding: with `lock` gone there is nothing to unlock, and a fresh-install state is
     // both the honest result of "delete everything" and the safest thing for a coerced user to be
@@ -1209,6 +1215,9 @@ function App(){
   const displayTests = useMemo(() => applyArchiveDecoy(isDecoy, tests), [isDecoy, tests]);
   const displayMrsAssessments = useMemo(() => applyArchiveDecoy(isDecoy, mrsAssessments), [isDecoy, mrsAssessments]);
   const displayBreastChecks = useMemo(() => applyArchiveDecoy(isDecoy, breastChecks), [isDecoy, breastChecks]);
+  // Saved screening results: under decoy NOTHING of them is visible — no card line, no history, no
+  // count — and the export payload carries [] (2026-12-16).
+  const displayScreeningResults = useMemo(() => applyArchiveDecoy(isDecoy, screeningResults), [isDecoy, screeningResults]);
   const displayContraceptionHistory = useMemo(() => applyArchiveDecoy(isDecoy, contraceptionHistory), [isDecoy, contraceptionHistory]);
   const displayPostpartumHistory = useMemo(() => applyArchiveDecoy(isDecoy, postpartumHistory), [isDecoy, postpartumHistory]);
   // pregnancyHistory is fed to analyze() through its DISPLAY copy, unlike postpartumHistory above:
@@ -1298,7 +1307,12 @@ function App(){
   // switching language leaves the notification centre showing strings resolved in the old
   // language until an unrelated dep changes (or a reload) — the paired-write setAppLocale updates
   // the locale and re-renders, but a memo whose listed deps are unchanged hands back stale copy.
-  const profileProposalItems=useMemo(()=>profileProposals(displayProfile, a, today, diff),[displayProfile, a, today, locale]);
+  // Under decoy there are NO profile proposals at all (2026-12-16; the native apps already
+  // did this). Every proposal's button opens «پروفایل من», the page decoy exists to keep a holder
+  // away from, and they are judged against the fake DECOY_PROFILE (no intents), so e.g. the symptoms
+  // one fired for every decoy user with premenstrual symptoms. One gate here fails closed for any
+  // proposal added later; gating each builder would need someone to remember it every time.
+  const profileProposalItems=useMemo(()=>isDecoy?[]:profileProposals(displayProfile, a, today, diff),[isDecoy, displayProfile, a, today, locale]);
   // Breast self-check (2026-09-26). The schedule reads the DISPLAY archive, so under decoy the page
   // shows no trace of a past check; the in-app item is an unprompted surface and is never built
   // under decoy at all (breastCheckFeedItem's own gate).
@@ -1339,6 +1353,44 @@ function App(){
     saveAll({breastChecks:cur.filter(r=>r.id!==id)});
     ping(t('breastCheck.history.deleted'));
   },[saveAll, ping]);
+  // Screening results (2026-12-16). Saved ONLY from the result screen's «ذخیره» tap. Both actions read
+  // decoyRef at call time and REFUSE under decoy: a save there would write into her real archive
+  // from a view that cannot show it, and a delete would destroy a result she cannot see. The
+  // buttons are absent under decoy as well; this is the second lock on the same door.
+  const saveScreeningResult=useCallback((toolId, summary)=>{
+    if(decoyRef.current) return null;
+    // A result with neither a score nor a band says nothing she could compare: never saved (the
+    // button is absent for those tools too; this is the second layer).
+    if(summary?.totalScore==null && summary?.band==null) return null;
+    const rec=makeScreeningResult({toolId, date:todayISO(), totalScore:summary?.totalScore??null, band:summary?.band??null});
+    if(!rec) return null;
+    saveAll({screeningResults:[...(savedStateRef.current.screeningResults||[]), rec]});
+    return rec.id;
+  },[saveAll]);
+  // Delete keeps the record it removed (and where it sat) so the page's undo can put back exactly that
+  // record in exactly that place — the list's same-day order is the array order.
+  const lastDeletedScreeningRef=useRef(null);
+  const deleteScreeningResult=useCallback((id)=>{
+    if(decoyRef.current) return false;
+    const cur=savedStateRef.current.screeningResults||[];
+    const index=cur.findIndex(r=>r.id===id);
+    if(index<0) return false;
+    lastDeletedScreeningRef.current={rec:cur[index], index};
+    saveAll({screeningResults:cur.filter(r=>r.id!==id)});
+    return true;
+  },[saveAll]);
+  // Undo of a delete: only the record this session just removed, and only once.
+  const restoreScreeningResult=useCallback((id)=>{
+    if(decoyRef.current) return false;
+    const last=lastDeletedScreeningRef.current;
+    if(!last || last.rec.id!==id) return false;
+    lastDeletedScreeningRef.current=null;
+    const cur=savedStateRef.current.screeningResults||[];
+    if(cur.some(r=>r.id===id)) return false;
+    const next=[...cur]; next.splice(Math.min(last.index, next.length), 0, last.rec);
+    saveAll({screeningResults:next});
+    return true;
+  },[saveAll]);
   // The one place the reminder is switched on from inside the app, so the permission request
   // lives here. Turning it off needs no permission and is also offered in Notification settings.
   const setBreastCheckReminder=useCallback(async checked=>{
@@ -1742,11 +1794,15 @@ function App(){
         lock={lock}
         setLock={l=>saveAll({lock:l})}
         deleted={deleted}
-        onImport={(mDays,mDel,mVisits,profile)=>{
+        onImport={(mDays,mDel,mVisits,profile,mergeArchives)=>{
           // breastCheckReminder is not a saveAll field: fold it into this device's notifSettings.
           const {breastCheckReminder, ...fields}=profile||{};
           const notif=breastCheckReminder ? {notifSettings:withRestoredBreastCheckReminder(savedStateRef.current.notifSettings, breastCheckReminder, todayISO())} : {};
-          saveAll({days:mDays,deleted:mDel,doctorVisits:mVisits,...fields,...notif});
+          // Merge-import UNIONS saved screening results against the raw on-device list (local wins).
+          // savedStateRef, not the decoy-blanked display copy, so a merge under decoy keeps hers.
+          const sr=mergeArchives&&mergeArchives.screeningResults
+            ? {screeningResults:mergeScreeningResults(savedStateRef.current.screeningResults, mergeArchives.screeningResults)} : {};
+          saveAll({days:mDays,deleted:mDel,doctorVisits:mVisits,...fields,...sr,...notif});
         }}
         lastExport={lastExport}
         setExport={()=>saveAll({lastExport:Date.now()})}
@@ -1783,6 +1839,7 @@ function App(){
         onOpenTestsPage={()=>goTab('tests')}
         onOpenDoctorPage={()=>goTab('doctor')}
         breastChecks={displayBreastChecks}
+        screeningResults={displayScreeningResults}
         // null under decoy, like the archive beside it: an export taken there must not say she uses this.
         breastCheckReminder={isDecoy ? null : {enabled:!!notifSettings.breastCheck, since:notifSettings.breastCheckSince||null}}
         onOpenBreastCheckPage={()=>goTab('breastcheck')}
@@ -1815,7 +1872,10 @@ function App(){
           never passed.) */}
       {/* Stateless by construction: it persists nothing, so it needs no decoy strip, no backup
           field and no wipe path. Only the locale, to pick the right instrument bundle. */}
-      {tab==='screening' && <Screening locale={locale} onOpenBreastCheck={()=>goTab('breastcheck')}/>}
+      {tab==='screening' && <Screening locale={locale} onOpenBreastCheck={()=>goTab('breastcheck')}
+        calSystem={calSystem} results={displayScreeningResults}
+        onSaveResult={isDecoy?null:saveScreeningResult} onDeleteResult={isDecoy?null:deleteScreeningResult}
+        onRestoreResult={isDecoy?null:restoreScreeningResult}/>}
       {tab==='games' && <Games games={games} onUpdate={patch=>saveAll({games:sanitizeGames({...games, ...patch})})} homeSignal={gamesHomeSignal} profileName={profileName}/>}
       {tab==='settings' && <Settings
         calSystem={calSystem} locale={locale} saveAll={saveAll} profile={displayProfile} a={a}

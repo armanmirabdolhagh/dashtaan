@@ -21,6 +21,8 @@ struct PwaButton: View {
     let action: () -> Void
     @Environment(\.dashtanColors) private var c
     @Environment(\.dataOnInk) private var onInk
+    /// The (clamped) text size, for the arrow run in `withArrowFont`, which `Font.system(size:)` does not scale itself.
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     /// Chromium's default button colours (ButtonFace / ButtonText in its light scheme), which a bare `.btn` keeps.
     private static let uaFace = Color.hex(0xEFEFEF)
@@ -45,7 +47,8 @@ struct PwaButton: View {
             HStack(spacing: 8) {
                 if let icon { DIcon(name: icon, size: 16).foregroundStyle(tint) }
                 // `text-align:center`: a label that wraps keeps every line centred.
-                Text(label).font(.dashtan(small ? DashtanDimens.fsSm : DashtanDimens.fsBase, .medium)).foregroundStyle(tint)
+                Text(withArrowFont(label, size: small ? DashtanDimens.fsSm : DashtanDimens.fsBase, weight: .medium, typeSize: typeSize))
+                    .font(.dashtan(small ? DashtanDimens.fsSm : DashtanDimens.fsBase, .medium)).foregroundStyle(tint)
                     .multilineTextAlignment(.center).fixedSize(horizontal: !fill || small, vertical: true)
             }
             .padding(.horizontal, small ? 14 : 15).padding(.vertical, small ? 9 : 15)

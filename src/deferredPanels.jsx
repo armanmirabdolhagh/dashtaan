@@ -160,23 +160,23 @@ function generateMedicalBrief(a, days, today, calSystem, { includeSex = false } 
   const lastStart=starts[starts.length-1];
   if(lastStart){
     facts.push({label:t('medicalBrief.fact.lastPeriod'), value:fmtDate(lastStart, calSystem, {withYear:true})});
-    facts.push({label:t('medicalBrief.fact.currentCycleDayLabel'), value:t('medicalBrief.fact.currentCycleDayValue', {days: diff(lastStart, today)+1})});
+    facts.push({label:t('medicalBrief.fact.currentCycleDayLabel'), value:t('medicalBrief.fact.currentCycleDayValue', {days: diff(lastStart, today)+1, count: diff(lastStart, today)+1})});
   }
   const intervals=(a.cycleHistory||[]).map(c=>c.cycleLen).filter(Boolean);
   {
-    let val=t('medicalBrief.fact.cycleLengthValue', {avg: a.cycleLength});
+    let val=t('medicalBrief.fact.cycleLengthValue', {avg: a.cycleLength, count: a.cycleLength});
     if(intervals.length>=2){
       const mn=Math.min(...intervals), mx=Math.max(...intervals);
       val+=t('medicalBrief.fact.cycleLengthRangeSuffix', {min: mn, max: mx});
     }
     facts.push({label:t('medicalBrief.fact.cycleLength'), value:val});
   }
-  facts.push({label:t('medicalBrief.fact.periodLength'), value:t('medicalBrief.fact.periodLengthValue', {avg: a.periodLength})});
+  facts.push({label:t('medicalBrief.fact.periodLength'), value:t('medicalBrief.fact.periodLengthValue', {avg: a.periodLength, count: a.periodLength})});
   facts.push({label:t('medicalBrief.fact.loggedCycles'), value:toLocaleDigits((a.cycleHistory||[]).filter(c=>c.cycleLen).length)});
 
   const questions=buildDoctorQuestions({
     days, cycleHistory:a.cycles||[], intervals, bleedEpisodes:a.bleedEpisodes,
-    isHighlyIrregular:a.isHighlyIrregular, cycleLengthBand:a.cycleLengthBand, developmentallyNormal:a.developmentallyNormal,
+    isHighlyIrregular:a.isHighlyIrregular, irregularityReasons:a.irregularityReasons, cycleLengthBand:a.cycleLengthBand, developmentallyNormal:a.developmentallyNormal,
     minCycle:a.minCycle, maxCycle:a.maxCycle,
     ovulationPatternNote:a.ovulationPatternNote, hotFlashNote:a.hotFlashNote,
     spottingPatternNote:a.spottingPatternNote, vaginalSymptomNote:a.vaginalSymptomNote,
@@ -229,8 +229,8 @@ function generateYearMedicalBrief(a, days, year, yearOf, calSystem, today){
 
   const facts=[
     {label:t('medicalBrief.year.factLoggedCycles', {year}), value:toLocaleDigits(periods.length)},
-    {label:t('medicalBrief.year.factAvgPeriodLength'), value:lens.length?t('medicalBrief.year.valueDaysOrDash', {avg: Math.round(lens.reduce((s,v)=>s+v,0)/lens.length)}):'—'},
-    {label:t('medicalBrief.year.factAvgCycleLength'), value:intervals.length?t('medicalBrief.year.valueDaysOrDash', {avg: Math.round(intervals.reduce((s,v)=>s+v,0)/intervals.length)}):'—'},
+    {label:t('medicalBrief.year.factAvgPeriodLength'), value:lens.length?t('medicalBrief.year.valueDaysOrDash', {avg: Math.round(lens.reduce((s,v)=>s+v,0)/lens.length), count: Math.round(lens.reduce((s,v)=>s+v,0)/lens.length)}):'—'},
+    {label:t('medicalBrief.year.factAvgCycleLength'), value:intervals.length?t('medicalBrief.year.valueDaysOrDash', {avg: Math.round(intervals.reduce((s,v)=>s+v,0)/intervals.length), count: Math.round(intervals.reduce((s,v)=>s+v,0)/intervals.length)}):'—'},
     {label:t('medicalBrief.year.factFirstPeriod'), value:fmtDate(firstStart,calSystem,{withYear:true})},
     {label:t('medicalBrief.year.factLastPeriod'), value:fmtDate(lastStart,calSystem,{withYear:true})},
   ];

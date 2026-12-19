@@ -79,6 +79,34 @@ function makePatient(seed) {
   return { seed, situation, days: E.sanitizeDays(days), input };
 }
 
+// Hand-built patients the seeded generator never produces (2026-12-16). Appended after the seeds
+// so every downstream golden (report, brief, feed, insights) carries them and the native ports are
+// compared on them too.
+//  1001: «نامنظم» at onboarding and one 29-day interval: flagged by 'onboarding-prior' alone, so no
+//        surface may claim a MEASURED irregularity (STAGES above never draws 'irregular').
+//  1002: three confirmed shifts with 5-day high phases: ovulatoryCycles 3, lutealSamples 0.
+const BASE_INPUT = { trackingGoal: 'track', cycleStage: null, perimenopauseFlag: false, postpartum: null, pregnantSince: null,
+  contraceptionState: null, contraceptionEvents: {}, menarcheApprox: null, pregnancyHistory: [], intents: null };
+function handBuiltPatients() {
+  const prior = {};
+  for (const s of ['2026-08-15', '2026-09-13']) for (let i = 0; i < 5; i++) prior[E.addISO(s, i)] = { flow: 'medium' };
+  const shortHigh = {};
+  let start = E.addISO(TODAY, -5 - 72);
+  for (let c = 0; c < 4; c++) {
+    for (let i = 0; i < 24; i++) {
+      const d = E.addISO(start, i);
+      if (d > TODAY) break;
+      shortHigh[d] = { ...(i < 5 ? { flow: i < 2 ? 'medium' : 'light' } : {}), bbt: +((i < 19 ? 36.30 : 36.75) + (i % 2) * 0.05).toFixed(2) };
+    }
+    start = E.addISO(start, 24);
+  }
+  for (let i = 0; i < 5; i++) shortHigh[E.addISO(start, i)] = { ...(shortHigh[E.addISO(start, i)] || {}), flow: i < 2 ? 'medium' : 'light' };
+  return [
+    { seed: 1001, situation: 'onboardingPrior', days: E.sanitizeDays(prior), input: { ...BASE_INPUT, cycleStage: 'irregular' } },
+    { seed: 1002, situation: 'veryShortHighPhase', days: E.sanitizeDays(shortHigh), input: { ...BASE_INPUT } },
+  ];
+}
+
 // The Cycle-analysis page's own helpers (src/tabs/CycleAnalysis.jsx) — bundled, since that file is JSX.
 async function loadAnalysisHelpers() {
   const root = new URL('..', import.meta.url).pathname;
@@ -96,8 +124,8 @@ export async function buildRichGolden() {
   E.setToday(TODAY);
   try {
     const cases = [];
-    for (let seed = 1; seed <= N; seed++) {
-      const p = makePatient(seed);
+    for (const p of [...Array.from({ length: N }, (_, k) => makePatient(k + 1)), ...handBuiltPatients()]) {
+      const seed = p.seed;
       const i = p.input;
       const a = E.analyze(p.days, i.trackingGoal, i.cycleStage, i.perimenopauseFlag, i.postpartum, i.pregnantSince,
         i.contraceptionState, i.contraceptionEvents, i.menarcheApprox, i.pregnancyHistory, i.intents);
@@ -118,6 +146,7 @@ export const RICH_GOLDEN_PATH = OUT;
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   mkdirSync(new URL('.', OUT), { recursive: true });
-  writeFileSync(OUT, await buildRichGolden());
-  console.log(`wrote ${N} rich cases to ${OUT.pathname}`);
+  const golden = await buildRichGolden();
+  writeFileSync(OUT, golden);
+  console.log(`wrote ${JSON.parse(golden).cases.length} rich cases (${N} seeded + hand-built) to ${OUT.pathname}`);
 }

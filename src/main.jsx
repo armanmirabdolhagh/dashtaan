@@ -5,6 +5,7 @@ import { ErrorBoundary } from './ErrorBoundary.jsx';
 import { store } from './storage.js';
 import { registerBundleLoader } from './i18n.js';
 import { createControllerChangeHandler } from './swReload.js';
+import { applyAppIcon } from './appIcon.js';
 import './index.css';
 
 // THE APP'S locale loaders. `i18n.js` deliberately contains no `import()` of its own — see its
@@ -64,6 +65,10 @@ const loadApp = () => {
   firstAppLoad = null;
   return attempt;
 };
+
+// The «د» choice (Settings › «آیکون برنامه», src/appIcon.js) swaps the head's icon links before anything
+// else runs; index.html ships the mascot's.
+applyAppIcon();
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

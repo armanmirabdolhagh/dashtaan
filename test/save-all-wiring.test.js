@@ -95,3 +95,24 @@ test('wipeAll: every destructured field is reset, or "delete all my data" leaves
   assert.deepEqual(missing.map(([f]) => f), [],
     'these survive a full data wipe — under this app\'s coercion threat model that is a security failure');
 });
+
+test('wipeAll: every reset field\'s React setter runs too, or the wiped value stays ON SCREEN', () => {
+  // Added 2026-12-16. The `fresh` vector above checks STORAGE: a field left out of the setter run
+  // is wiped from disk and from savedStateRef, yet React keeps rendering the old value until the
+  // next load — and the next saveAll for that field writes it straight back from the screen's
+  // state. The setter for each field is read from saveAll itself (`if(alias!==undefined)setX(`),
+  // so a renamed setter is followed, not guessed. Found when a hand check showed that deleting
+  // `setScreeningResults([])` from wipeAll passed every vector in this file.
+  const wipe = SRC.match(/const wipeAll=useCallback\(async\(\)=>\{([\s\S]*?)await store\.waitForPendingWrites\(\)/);
+  assert.ok(wipe, 'could not locate wipeAll\'s setter run (it ends at store.waitForPendingWrites)');
+  const keep = SRC.match(/const keep=\{([^}]*)\}/);
+  const kept = new Set([...keep[1].matchAll(/(\w+):savedStateRef/g)].map(m => m[1]));
+  const setterOf = alias => (body.match(new RegExp(`if\\(${alias}(?:!==undefined|!=null)\\)(set\\w+)\\(`)) || [])[1];
+  const pairs = FIELDS.filter(([f]) => !kept.has(f)).map(([f, alias]) => [f, setterOf(alias)]);
+  // Guard on the guard: every field resolved to a setter, and the run is non-trivial.
+  assert.deepEqual(pairs.filter(([, s]) => !s).map(([f]) => f), [], 'could not read a setter from saveAll for these');
+  assert.ok(pairs.length > 20, `expected >20 reset fields, found ${pairs.length}`);
+  const missing = pairs.filter(([, s]) => !new RegExp(`[;{\\s]${s}\\(`).test(wipe[1]));
+  assert.deepEqual(missing.map(([f, s]) => `${f} (${s})`), [],
+    'wiped from storage but never reset in React state: the old value stays on screen and the next save restores it');
+});

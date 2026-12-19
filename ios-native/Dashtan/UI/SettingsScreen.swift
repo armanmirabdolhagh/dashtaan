@@ -100,6 +100,14 @@ struct SettingsScreenView: View {
                         SettingsLockBody(navigationState: navigationState, s: s)
                     }
                 }
+                // «پشتیبان خودکار ماهانه» (2026-12-18): absent under decoy, as the lock row.
+                if AutoBackup.canOffer(isDecoy: isDecoy) {
+                    let status = AutoBackup.status(v.autoBackup, calSystem: v.displayPrefs.calSystem)
+                    SettingsDisclosure(icon: "refresh_down", label: tr("settings.autoBackup.title"), value: status.isEmpty ? nil : status,
+                                       open: binding("autobackup")) {
+                        AutoBackupSettingsBody(navigationState: navigationState)
+                    }
+                }
                 SettingsCard {
                     NavigationLink { PrivacyScreenView() } label: {
                         HStack {
@@ -956,8 +964,8 @@ struct PrivacyScreenView: View {
 
 // MARK: - Building blocks (.notif-row inside an outlined card, .seg-toggle)
 
-/// The disguised app icon (LauncherIconModel.swift; Android's LauncherIconRow). The options are the two
-/// icons themselves, not names: iOS changes the picture but keeps «دشتان» under it, and the description
+/// The app icon (LauncherIconModel.swift; Android's LauncherIconRow): the mascot, the «د», or the disguised
+/// icon. The options are the icons themselves, not names: iOS changes the picture but keeps «دشتان» under it, and the description
 /// says so (Android's options are names because its launcher shows a different one).
 private struct LauncherIconRow: View {
     @StateObject private var state = LauncherIconRowState()
@@ -994,7 +1002,7 @@ private final class LauncherIconRowState: ObservableObject {
         #if canImport(UIKit)
         choice = LauncherIconModel.choice(alternateIconName: UIApplication.shared.alternateIconName)
         #else
-        choice = LauncherIconModel.plain
+        choice = LauncherIconModel.mascot
         #endif
     }
 
@@ -1179,6 +1187,78 @@ private struct SettingsChoiceRow<Head: View, Control: View>: View {
             VStack(alignment: .leading, spacing: 8) { head(); control() }.frame(maxWidth: .infinity, alignment: .leading)
         } else {
             HStack { head(); Spacer(); control() }
+        }
+    }
+}
+
+/// «پشتیبان خودکار ماهانه» (monthly backup). Off: her choice of encrypted (the
+/// passphrase asked twice, the export rule) or plain (after a warning), then the system folder picker. On: the folder,
+/// «الان پشتیبان بگیر», a change of folder, and turning it off. The file is written by
+/// AppNavigationState.runAutoBackupIfDue. Twin of android-native's AutoBackupBody (SettingsScreen.kt).
+@MainActor private final class AutoBackupUIState: ObservableObject {
+    @Published var encryptedChoice = true
+    @Published var askPass = false
+    @Published var askPlain = false
+    @Published var picking = false
+    var pendingPass: String? = nil
+
+    /// The folder picker after a drawer: a moment later, so the drawer is down before UIKit presents the picker.
+    func pickAfterDrawer() { DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { [weak self] in self?.picking = true } }
+}
+
+private struct AutoBackupSettingsBody: View {
+    @ObservedObject var navigationState: AppNavigationState
+    @StateObject private var pass = BackupState()
+    @StateObject private var ui = AutoBackupUIState()
+
+    private var c: AutoBackupConfig { navigationState.vaultState.autoBackup }
+
+    private func save(_ next: AutoBackupConfig) {
+        var v = navigationState.vaultState; v.autoBackup = next; navigationState.updateVaultState(v)
+        navigationState.runAutoBackupIfDue()
+    }
+
+    private func picked(_ result: Result<URL, Error>) {
+        let p = ui.pendingPass; ui.pendingPass = nil
+        guard case .success(let url) = result else { return }
+        guard let folder = NativeAutoBackup.takeFolder(url) else { navigationState.ping("settings.autoBackup.folderRefused"); return }
+        var next = c
+        let encrypted = c.enabled ? c.encrypted : ui.encryptedChoice
+        next.enabled = true; next.encrypted = encrypted; next.folder = folder.bookmark; next.folderName = folder.name
+        next.passphrase = encrypted ? (p ?? c.passphrase) : nil
+        save(AutoBackup.runNow(next))
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            SettingsHint(text: tr("settings.autoBackup.desc"))
+            if !c.enabled {
+                FullWidthSegmented(ids: ["encrypted", "plain"], selected: ui.encryptedChoice ? "encrypted" : "plain",
+                                   label: { tr($0 == "encrypted" ? "settings.autoBackup.formatEncrypted" : "settings.autoBackup.formatPlain") }) {
+                    ui.encryptedChoice = $0 == "encrypted"
+                }
+                if ui.encryptedChoice { SettingsHint(text: tr("settings.autoBackup.passphraseNote")) }
+                PwaButton(label: tr("settings.autoBackup.chooseFolder"), icon: nil, kind: .signal) {
+                    if ui.encryptedChoice { pass.pass1 = ""; pass.pass2 = ""; pass.errKey = nil; ui.askPass = true } else { ui.askPlain = true }
+                }
+            } else {
+                if let name = c.folderName { SettingsHint(text: name) }
+                PwaButton(label: tr("settings.autoBackup.runNow"), icon: nil, kind: .signal) { save(AutoBackup.runNow(c)) }
+                PwaButton(label: tr("settings.autoBackup.changeFolder"), icon: nil, kind: .ghost) { ui.picking = true }
+                PwaButton(label: tr("settings.autoBackup.turnOff"), icon: nil, kind: .ghost) { save(AutoBackupConfig()) }
+            }
+        }
+        .fileImporter(isPresented: $ui.picking, allowedContentTypes: [.folder]) { picked($0) }
+        .pwaDrawer(isPresented: Binding(get: { ui.askPass || ui.askPlain }, set: { if !$0 { ui.askPass = false; ui.askPlain = false } })) {
+            if ui.askPass {
+                PassphraseDrawer(s: pass, export: true, onCancel: { ui.askPass = false }) { p in
+                    ui.askPass = false; ui.pendingPass = p; ui.pickAfterDrawer()
+                }
+            } else {
+                ConfirmDrawer(question: ConfirmQuestion(message: tr("settings.autoBackup.plainWarning"), confirmLabel: tr("confirmDialog.button.confirm"),
+                                                        cancelLabel: tr("confirmDialog.button.cancel"), destructive: false),
+                              onConfirm: { ui.askPlain = false; ui.pickAfterDrawer() }, onCancel: { ui.askPlain = false })
+            }
         }
     }
 }

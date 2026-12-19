@@ -66,10 +66,15 @@ struct DataScreenView: View {
                     DataRow(head: DataRowHead(icon: "two_squares", title: tr("dataTab.healthKit.title"), subtitle: tr("dataTab.healthKit.subtitle")),
                             open: row("healthkit")) { healthKitBody }
                 }
-                // V3: the lock, as the PWA (IcoLock) and Android; the «آخرین: …» chip stays.
-                DataRow(head: DataRowHead(icon: "lock", title: tr("dataTab.encrypted.title"),
+                // C1 (2026-12-18): DataTab.jsx's two rows, as Android. «پشتیبان آفلاین» always, with the
+                // «آخرین: …» chip; the encrypted row (the lock, IcoLock) once a PIN is set, as `lock?.enabled` gates it.
+                DataRow(head: DataRowHead(icon: "refresh_down", title: tr("dataTab.backup.title"),
                                           subtitle: DataTabModel.backupSubtitle(vault.lastExportMillis, calSystem: calSystem), badge: true),
                         open: row("backup")) { backupBody }
+                if DataTabModel.showEncryptedRow(hasPin: vault.pinHash != nil) {
+                    DataRow(head: DataRowHead(icon: "lock", title: tr("dataTab.encrypted.title"), subtitle: tr("dataTab.encrypted.subtitle")),
+                            open: row("encrypted")) { encryptedBody }
+                }
                 if DataTabModel.canWipe(isDecoy: isDecoy) {
                     DataRow(head: DataRowHead(icon: "trash_lines", title: tr("dataTab.wipe.title"), subtitle: tr("dataTab.wipe.subtitle"), danger: true),
                             open: row("wipe")) { wipeBody }
@@ -83,7 +88,10 @@ struct DataScreenView: View {
         .modifier(BackupFlowHost(s: backup, vault: vault, isDecoy: isDecoy, onReplaceVault: actions.onReplaceVault, onPing: actions.onPing))
         // The PWA asks with confirm(); like Android (9af49f2) iOS asks in the drawer, the yes as .btn-danger.
         .pwaDrawer(isPresented: $s.confirmWipe) {
-            ConfirmDrawer(question: ConfirmQuestion(message: tr("dataTab.wipe.confirm"), confirmLabel: tr("dataTab.wipe.button"),
+            // With the monthly backup on, the question says a copy may remain in her folder (a separate sentence).
+            ConfirmDrawer(question: ConfirmQuestion(message: AutoBackup.wipeNoteApplies(vault.autoBackup)
+                                                        ? tr("dataTab.wipe.confirm") + " " + tr("dataTab.wipe.confirmAutoBackupNote") : tr("dataTab.wipe.confirm"),
+                                                    confirmLabel: tr("dataTab.wipe.button"),
                                                     cancelLabel: tr("dataTab.passphrase.cancel"), destructive: true),
                           onConfirm: { s.confirmWipe = false; actions.onWipeAll() }, onCancel: { s.confirmWipe = false })
         }
@@ -214,7 +222,7 @@ struct DataScreenView: View {
     @ViewBuilder private var healthKitBody: some View {
         DataNote(text: tr("dataTab.healthKit.desc"), top: 0, bottom: 14)
         PwaButton(label: s.healthKitSyncing ? tr("dataTab.healthConnect.syncing")
-                                            : tr("dataTab.healthConnect.syncButton", ["days": HealthKitImport.LOOKBACK_DAYS]),
+                                            : tr("dataTab.healthConnect.syncButton", ["days": HealthKitImport.LOOKBACK_DAYS, "count": HealthKitImport.LOOKBACK_DAYS]),
                   icon: "up", kind: .quiet, enabled: !s.healthKitSyncing && !backup.busy) { syncHealthKit() }
     }
 
@@ -243,20 +251,33 @@ struct DataScreenView: View {
     }
 
     @ViewBuilder private var backupBody: some View {
-        DataNote(text: tr("dataTab.encrypted.desc"), top: 0, bottom: 14)
+        DataNote(text: tr("dataTab.backup.desc"), top: 0, bottom: 14)
         // DataTab.jsx's age line: 12pt / 1.8, the signal colour once stale.
         if let age = DataTabModel.backupAge(vault.lastExportMillis, nowMillis: Int64(Date().timeIntervalSince1970 * 1000)) {
             DataNote(text: age.text, top: 0, bottom: 12, color: age.stale ? c.signal : nil)
         }
-        PwaButton(label: tr("dataTab.encrypted.exportButton"), icon: "lock", kind: .ghost, enabled: !backup.busy) {
-            backup.pass1 = ""; backup.pass2 = ""; backup.errKey = nil; backup.askExport = true
-        }
+        PwaButton(label: tr("dataTab.backup.exportButton"), icon: "down", kind: .ghost, enabled: !backup.busy) { backup.askPlain = true }
         // Restore offers merge always; replace and every encrypted restore are refused under decoy inside the flow.
         PwaButton(label: tr("dataTab.backup.restoreButton"), icon: "refresh_down", kind: .quiet, enabled: !backup.busy) {
             backup.importKind = .backup
             backup.importing = true
         }
         .padding(.top, 8)
+    }
+
+    /// DataTab.jsx's «پشتیبان رمزنگاری‌شده» row: its restore button is absent under decoy (`isDecoy===false`).
+    @ViewBuilder private var encryptedBody: some View {
+        DataNote(text: tr("dataTab.encrypted.desc"), top: 0, bottom: 14)
+        PwaButton(label: tr("dataTab.encrypted.exportButton"), icon: "lock", kind: .ghost, enabled: !backup.busy) {
+            backup.pass1 = ""; backup.pass2 = ""; backup.errKey = nil; backup.askExport = true
+        }
+        if !isDecoy {
+            PwaButton(label: tr("dataTab.encrypted.restoreButton"), icon: "refresh_down", kind: .quiet, enabled: !backup.busy) {
+                backup.importKind = .backup
+                backup.importing = true
+            }
+            .padding(.top, 8)
+        }
     }
 
     /// .btn-danger: an outline in the signal colour, so the destructive action never reads as the main one.

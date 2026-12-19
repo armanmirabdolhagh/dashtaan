@@ -215,4 +215,7 @@ unknown screen rather than drawing something else.
 - Every side reads the same vault. Android maps the PWA's field names in `seededVault()` and iOS in
   `iosVaultDocument()`; a new top-level field a state sets needs mapping on both (`cycleStage`,
   `perimenopauseFlag` and postpartum were added 2026-12-04, when the life-stage states needed them).
+- `--ios-scroll` gets no second frame on a Calendar state: its drag starts at 0.78 of the screen, on the month, and on
+  iOS a vertical drag that starts on the month does not scroll the page (L7 of the iOS parity audit, 2026-12-16). Until
+  that is fixed, see the lower half by hand (drag from the headline) or treat it as not seen.
 - `npm test` does not run the tool (it needs Chromium, the SDK and a simulator). Pixels are compared by a person.

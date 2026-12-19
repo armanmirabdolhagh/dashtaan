@@ -4,6 +4,7 @@ import com.dashtan.nativeapp.core.DateCore
 import com.dashtan.nativeapp.core.LocaleDigits
 import com.dashtan.nativeapp.engine.CycleEngine
 import com.dashtan.nativeapp.engine.CycleEngine.DayEntry
+import com.dashtan.nativeapp.engine.ForecastAndProfile
 import com.dashtan.nativeapp.engine.DrspAndMrsEngine
 import com.dashtan.nativeapp.i18n.I18n
 import com.dashtan.nativeapp.ui.DateText
@@ -36,13 +37,13 @@ object VisitBriefModel {
         val facts = mutableListOf<Pair<String, String>>()
         a.starts.lastOrNull()?.let { last ->
             facts += t("medicalBrief.fact.lastPeriod") to DateText.format(last, req.calSystem, withYear = true)
-            facts += t("medicalBrief.fact.currentCycleDayLabel") to t("medicalBrief.fact.currentCycleDayValue", "days" to DateCore.diff(last, req.today) + 1)
+            facts += t("medicalBrief.fact.currentCycleDayLabel") to t("medicalBrief.fact.currentCycleDayValue", "days" to DateCore.diff(last, req.today) + 1, "count" to DateCore.diff(last, req.today) + 1)
         }
         val intervals = a.cycleHistory.mapNotNull { it.cycleLen }.filter { it != 0 }
-        var cycle = t("medicalBrief.fact.cycleLengthValue", "avg" to a.cycleLength)
+        var cycle = t("medicalBrief.fact.cycleLengthValue", "avg" to a.cycleLength, "count" to a.cycleLength)
         if (intervals.size >= 2) cycle += t("medicalBrief.fact.cycleLengthRangeSuffix", "min" to intervals.min(), "max" to intervals.max())
         facts += t("medicalBrief.fact.cycleLength") to cycle
-        facts += t("medicalBrief.fact.periodLength") to t("medicalBrief.fact.periodLengthValue", "avg" to a.periodLength)
+        facts += t("medicalBrief.fact.periodLength") to t("medicalBrief.fact.periodLengthValue", "avg" to a.periodLength, "count" to a.periodLength)
         facts += t("medicalBrief.fact.loggedCycles") to LocaleDigits.toLocaleDigits(a.cycleHistory.count { (it.cycleLen ?: 0) != 0 }.toString(), I18n.locale)
         return Brief(facts, questions(req, intervals))
     }
@@ -89,10 +90,10 @@ object VisitBriefModel {
         val out = mutableListOf<Pair<String, String?>>()
 
         severePainQuestion(days, days.keys.toList())?.let { out += it }
-        a.noPeriodNote?.let { out += t("doctorQuestions.noPeriod.question") to t("doctorQuestions.noPeriod.ev", "days" to it.daysSince) }
+        a.noPeriodNote?.let { out += t("doctorQuestions.noPeriod.question") to t("doctorQuestions.noPeriod.ev", "days" to it.daysSince, "count" to it.daysSince) }
         a.offPeriodPainNote?.let {
             out += t("doctorQuestions.offPeriodPain.question") to
-                (if (it.allMonths) t("doctorQuestions.offPeriodPain.evAll") else t("doctorQuestions.offPeriodPain.ev", "months" to it.months))
+                (if (it.allMonths) t("doctorQuestions.offPeriodPain.evAll") else t("doctorQuestions.offPeriodPain.ev", "months" to it.months, "count" to it.months))
         }
         prolongedQuestion(a.cycles)?.let { out += it }
         if (req.includeSex) a.postcoitalBleedNote?.let { out += t("doctorQuestions.postcoital.question") to t("doctorQuestions.postcoital.ev", "count" to it.episodes) }
@@ -100,16 +101,17 @@ object VisitBriefModel {
         val menorrhagia = menorrhagiaQuestion(a.bleedEpisodes, nearMenarche = a.pbacMenorrhagiaNearMenarche == true)
         menorrhagia?.let { out += it }
         if (menorrhagia == null) a.heavyFlowNote?.let {
-            out += t("doctorQuestions.heavyFlow.question") to t("doctorQuestions.heavyFlow.ev", "periods" to it.periods, "evaluated" to it.evaluated)
+            out += t("doctorQuestions.heavyFlow.question") to t("doctorQuestions.heavyFlow.ev", "periods" to it.periods, "evaluated" to it.evaluated, "count" to it.evaluated)
         }
 
         val perimenopause = a.perimenopauseEarlySignal || a.perimenopauseLateSignal
-        if (a.isHighlyIrregular && !a.developmentallyNormal && !perimenopause) {
+        // Not for her onboarding answer alone (2026-12-16): see ForecastAndProfile.measuredIrregularity.
+        if (ForecastAndProfile.measuredIrregularity(a) && !a.developmentallyNormal && !perimenopause) {
             out += irregularityQuestion(Irregularity(a.cycleLengthBand, intervals, a.minCycle, a.maxCycle))
         }
         when (a.ovulationPatternNote) {
             "possible-anovulatory-pattern" -> out += t("doctorQuestions.anovulatory.question") to t("doctorQuestions.anovulatory.ev")
-            "possible-short-luteal-pattern" -> out += t("doctorQuestions.shortLuteal.question") to t("doctorQuestions.shortLuteal.ev", "avgLuteal" to a.avgLuteal)
+            "possible-short-luteal-pattern" -> out += t("doctorQuestions.shortLuteal.question") to t("doctorQuestions.shortLuteal.ev", "avgLuteal" to a.avgLuteal, "count" to a.avgLuteal)
             "possible-very-short-highphase" -> out += t("doctorQuestions.veryShortHighPhase.question") to t("doctorQuestions.veryShortHighPhase.ev")
         }
 
@@ -128,7 +130,7 @@ object VisitBriefModel {
                 "no-cycle-anchor" -> "doctorQuestions.vaginal.noCycleAnchor"
                 else -> null
             }
-            if (base != null) out += t("$base.question") to t("$base.ev", "n" to v.count)
+            if (base != null) out += t("$base.question") to t("$base.ev", "n" to v.count, "count" to v.count)
         }
 
         val drsp = summarizeDrsp(a.drspItems, req.catalog)
@@ -138,9 +140,9 @@ object VisitBriefModel {
         val pattern = bestOf("pattern")
         val persistent = bestOf("persistent")
         if (pattern != null) out += t("doctorQuestions.drspPattern.question", "domain" to domainLabel(pattern)) to
-            t("doctorQuestions.drspPattern.ev", "passed" to pattern.passed, "evaluated" to pattern.evaluated)
+            t("doctorQuestions.drspPattern.ev", "passed" to pattern.passed, "evaluated" to pattern.evaluated, "count" to pattern.evaluated)
         else if (persistent != null) out += t("doctorQuestions.drspPersistent.question", "domain" to domainLabel(persistent)) to
-            t("doctorQuestions.drspPersistent.ev", "persistent" to persistent.persistent, "evaluated" to persistent.evaluated)
+            t("doctorQuestions.drspPersistent.ev", "persistent" to persistent.persistent, "evaluated" to persistent.evaluated, "count" to persistent.evaluated)
 
         if (a.perimenopauseEarlySignal) out += t("doctorQuestions.perimenopauseEarly.question") to t("doctorQuestions.perimenopauseEarly.ev")
         else if (a.perimenopauseLateSignal) out += t("doctorQuestions.perimenopauseLate.question") to t("doctorQuestions.perimenopauseLate.ev")
@@ -148,8 +150,8 @@ object VisitBriefModel {
         a.painPatternNote?.let { p ->
             val cyclic = p.timing == "cyclic-with-menses"
             val f = p.flags
-            var ev = if (f.intensity) t(if (cyclic) "doctorQuestions.painCyclic.ev" else "doctorQuestions.painNonCyclic.ev", "cycles" to p.cycles)
-                else t(if (cyclic) "doctorQuestions.painCyclic.evLowIntensity" else "doctorQuestions.painNonCyclic.evLowIntensity", "cycles" to p.cycles)
+            var ev = if (f.intensity) t(if (cyclic) "doctorQuestions.painCyclic.ev" else "doctorQuestions.painNonCyclic.ev", "cycles" to p.cycles, "count" to p.cycles)
+                else t(if (cyclic) "doctorQuestions.painCyclic.evLowIntensity" else "doctorQuestions.painNonCyclic.evLowIntensity", "cycles" to p.cycles, "count" to p.cycles)
             if (f.worsening) ev += t("doctorQuestions.painPattern.worseningSuffix")
             if (f.lingering) ev += t("doctorQuestions.painPattern.lingeringSuffix")
             if (f.reliefFailed) ev += t("doctorQuestions.painPattern.reliefFailedSuffix")
@@ -178,9 +180,9 @@ object VisitBriefModel {
         severe.forEach { d -> days[d]?.pain?.location?.takeIf { it.isNotEmpty() }?.let { counts[it] = (counts[it] ?: 0) + 1 } }
         val dom = counts.entries.maxByOrNull { it.value }?.let { best -> counts.entries.first { it.value == best.value } }
         val overlap = severe.count { days[it]?.flow != null }
-        var ev = t("doctorQuestions.severePain.evBase", "days" to severe.size)
+        var ev = t("doctorQuestions.severePain.evBase", "days" to severe.size, "count" to severe.size)
         if (dom != null) ev += t("doctorQuestions.severePain.evLocation", "location" to (locLabels[dom.key] ?: dom.key))
-        if (overlap > 0) ev += t("doctorQuestions.severePain.evOverlap", "days" to overlap)
+        if (overlap > 0) ev += t("doctorQuestions.severePain.evOverlap", "days" to overlap, "count" to overlap)
         return t("doctorQuestions.severePain.question") to ev
     }
 

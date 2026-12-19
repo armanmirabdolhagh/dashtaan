@@ -1,0 +1,11 @@
+/* The Apple Health permission sheet's reason (NSHealthShareUsageDescription), per language (2026-12-16).
+   VERBATIM the last two sentences of this language's dataTab.healthKit.desc (the Data tab's Apple Health text):
+   only basal body temperature is read, and Dashtan never writes anything to Health. No new wording, and nothing about
+   where Health keeps the data (Apple's Health can sync through iCloud). READ-only: the app asks to share nothing, so
+   there is no NSHealthUpdateUsageDescription. InfoPlistLocalizationTests pins the text to the Data tab's, and
+   HealthKitPermissionClaimTests pins the claim to the request. Native-speaker review is still outstanding. */
+"NSHealthShareUsageDescription" = "Seule la « température basale » (Basal Body Temperature) est lue, pas la température du corps pendant une fièvre ou une maladie. Dashtaan n'écrit jamais rien dans Santé.";
+
+/* The name under the icon, in Settings and in Health › Apps (CFBundleDisplayName), 2026-12-16: the same as
+   Android's widget_neutral_title for this language (InfoPlistLocalizationTests pins the two together). */
+"CFBundleDisplayName" = "Dashtaan";

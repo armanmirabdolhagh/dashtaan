@@ -100,6 +100,30 @@ follow-up mark are refused inside `deleteBreastCheck`/`followUpBreastCheck`. It 
 like every archive and never reaches a widget or the relay. `test/ui-smoke.test.js` drives both
 views.
 
+### `screeningResults` — screening results saved on her tap (2026-12-16)
+
+Until this date the Screening tab stored nothing. A user took the anxiety test, came back days later
+to compare and found nothing; she had never read the banner. The decision: a result MAY be
+saved, **only when she taps «ذخیره»**, never automatically. A record is `{id, toolId, date,
+totalScore, band}` (`src/screening/screeningResults.js`), built field by field so her answers (and
+PHQ-9 item 9 above all) cannot reach storage even if a caller passes them; the answers themselves
+remain component state, gone when the quiz closes. Same archive treatment as `breastChecks`: all five
+`saveAll` places, `wipeAll`'s `fresh` object and setter run, both backup payloads,
+`extractProfileFields` for replace; merge is a UNION against the raw on-device list
+(`mergeScreeningResults`: local wins, nothing on the device is lost, also under decoy), a TOTAL sanitizer (one bad
+record is dropped alone; an unknown band drops the band, not the record). In the localStorage mirror
+like every archive, wiped by the same `clear()`; never read by `sw.js`, the feed, notifications or
+the relay (a source test pins that).
+
+**Under decoy it is invisible and inert, stricter than `breastChecks`:** `applyArchiveDecoy` empties
+the display copy, so there is no card line, no history, no count, and the export carries `[]`; the
+tab receives `onSaveResult`/`onDeleteResult`/`onRestoreResult` as `null`, so there is no save button, no delete
+and no undo; and all three actions in `App.jsx` refuse first thing via `decoyRef.current`, so nothing from the decoy view
+can add to or destroy her real archive. (Breast checks may be ADDED from the decoy view; a screening
+save may not, per the decision for this feature.) The banner under decoy keeps the old
+"nothing is saved" sentence, which is the true one there. `test/ui-smoke.test.js` drives both views
+through the real decoy unlock; `test/screening-results.test.js` holds the source guards.
+
 ### 1.6 Platform backup and device transfer
 
 Neither cloud backup nor a device-to-device transfer may copy her data.

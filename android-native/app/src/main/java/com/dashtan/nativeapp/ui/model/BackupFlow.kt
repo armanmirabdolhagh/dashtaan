@@ -128,4 +128,7 @@ object BackupFlow {
     }
 
     fun exportFileName(todayIso: String) = "dashtan-encrypted-$todayIso.txt"
+
+    /** DataTab.exportBackup's file name for the plain (unencrypted) backup. */
+    fun plainExportFileName(todayIso: String) = "dashtan-backup-$todayIso.json"
 }

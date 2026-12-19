@@ -1409,6 +1409,26 @@
     "basis": "usual"
    },
    "lateCard": false
+  },
+  {
+   "seed": 1001,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": null,
+   "lateCard": false
+  },
+  {
+   "seed": 1002,
+   "lifeStage": "reproductive",
+   "lateness": null,
+   "late": null,
+   "opk": {
+    "startCycleDay": 7,
+    "startDate": "2026-10-28",
+    "basis": "usual"
+   },
+   "lateCard": false
   }
  ],
  "danger": [

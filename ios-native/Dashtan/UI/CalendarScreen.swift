@@ -127,7 +127,7 @@ private struct CycleHeadlineView: View {
                     cycleDayTitle
                     nextPeriodLine
                     if let remaining = Self.phaseRemaining(a, today: today) {
-                        Text(remaining.1.map { tr(remaining.0, ["days": $0]) } ?? tr(remaining.0))
+                        Text(remaining.1.map { tr(remaining.0, ["days": $0, "count": $0]) } ?? tr(remaining.0))
                             .font(.dashtan(DashtanDimens.fsSm)).foregroundColor(c.textDim).padding(.top, 4)
                     }
                 }
@@ -162,7 +162,8 @@ private struct CycleHeadlineView: View {
     @ViewBuilder private var nextPeriodLine: some View {
         let h = ForecastAndProfile.nextPeriodHeadline(a, today: today)
         if let key = h.key {
-            let label = tr(key, ["count": h.count, "from": h.from, "to": h.to])
+            // The range key's noun agrees with its LAST number (Arabic «٣–٥ أيام»), so `to` selects.
+            let label = tr(key, ["count": h.count ?? h.to, "from": h.from, "to": h.to])
             let line = h.soft ? label
                 : "\(label) \(tr(h.overdue ? "calendar.headline.overdueSuffix" : "calendar.headline.dueSuffix"))"
             Text(line).font(.dashtan(DashtanDimens.fsMd)).foregroundColor(c.text).padding(.top, 10)

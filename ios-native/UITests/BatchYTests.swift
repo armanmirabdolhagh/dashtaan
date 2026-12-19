@@ -343,4 +343,69 @@ final class BatchYTests: DashtanUITestCase {
         XCTAssertTrue(dataTab.isSelected, "the action did not open the Data tab")
         XCTAssertTrue(headerButton("settings").isHittable, "the header is still covered after the action")
     }
+
+    // MARK: C1 (2026-12-18)
+
+    /// Scrolls the Data tab until `e` can be tapped.
+    private func scrollTo(_ e: XCUIElement) {
+        for _ in 0..<8 where !(e.exists && e.isHittable) { app.swipeUp() }
+    }
+
+    /// C1 of the iOS parity audit (2026-12-18): DataTab.jsx's two backup rows. «پشتیبان آفلاین» always, and
+    /// its export asks the plaintext warning first; «پشتیبان رمزنگاری‌شده» only once a PIN is set; under decoy that row
+    /// has no restore (an encrypted restore is a replace).
+    func testC1_plainBackupRowAlwaysEncryptedRowOnlyWithPin() {
+        launch()
+        openTab("app.tabs.data")
+        let plainRow = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", L("dataTab.backup.title"))).firstMatch
+        let encryptedRow = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", L("dataTab.encrypted.title"))).firstMatch
+        scrollTo(plainRow)
+        XCTAssertTrue(plainRow.waitForExistence(timeout: 10), "no plain backup row without a PIN")
+        XCTAssertFalse(encryptedRow.exists, "the encrypted backup row shows with no PIN set")
+        plainRow.tap()
+        let export = button("dataTab.backup.exportButton")
+        scrollTo(export)
+        export.tap()
+        XCTAssertTrue(showing(L("dataTab.backup.confirmPlaintext")).waitForExistence(timeout: 5), "the plain export did not warn first")
+        button("confirmDialog.button.cancel").tap()
+        app.terminate()
+
+        launchWithBothPins()
+        openTab("app.tabs.data")
+        scrollTo(encryptedRow)
+        XCTAssertTrue(encryptedRow.waitForExistence(timeout: 10), "no encrypted backup row with a PIN set")
+        encryptedRow.tap()
+        let restore = button("dataTab.encrypted.restoreButton")
+        scrollTo(restore)
+        XCTAssertTrue(restore.exists, "control: her real encrypted row has no restore")
+
+        lockFromHeader()
+        unlock(Self.decoyPin)
+        openTab("app.tabs.data")
+        scrollTo(encryptedRow)
+        XCTAssertTrue(encryptedRow.waitForExistence(timeout: 10), "no encrypted row under decoy (the PIN is set)")
+        encryptedRow.tap()
+        sleep(1)
+        XCTAssertFalse(button("dataTab.encrypted.restoreButton").exists, "the encrypted row offers a restore under decoy")
+        XCTAssertTrue(plainRow.exists, "no plain backup row under decoy")
+    }
+
+    /// «پشتیبان خودکار ماهانه» (2026-12-18): the Settings row is there for her and ABSENT under decoy, and
+    /// with it on, the wipe question says a copy may remain in her folder.
+    func testAutoBackupRowAbsentUnderDecoy() {
+        launchWithBothPins()
+        var row = labelled(L("settings.autoBackup.title"))
+        lockFromHeader()
+        unlock(Self.decoyPin)
+        headerButton("settings").tap()
+        for _ in 0..<6 { app.swipeUp() }
+        XCTAssertFalse(row.exists, "the monthly-backup row is in the decoy Settings")
+        app.terminate()
+
+        launchWithBothPins()
+        row = labelled(L("settings.autoBackup.title"))
+        headerButton("settings").tap()
+        scrollTo(row)
+        XCTAssertTrue(row.waitForExistence(timeout: 10), "control: no monthly-backup row in her Settings")
+    }
 }

@@ -216,7 +216,7 @@ struct CycleAnalysisScreen: View {
     private func barDetail(_ bar: AnalysisModel.Bar) -> some View {
         let range = tr("cycleHistoryChart.detail.dateRange", ["from": DateText.format(bar.start, calSystem: calSystem, withYear: true),
                                                              "to": DateText.format(DateCore.addISO(bar.start, bar.length), calSystem: calSystem, withYear: true)])
-        let lens = tr("cycleHistoryChart.detail.cycleLength", ["n": bar.length]) + " · " + tr("cycleHistoryChart.detail.periodLength", ["n": bar.periodLen])
+        let lens = tr("cycleHistoryChart.detail.cycleLength", ["n": bar.length, "count": bar.length]) + " · " + tr("cycleHistoryChart.detail.periodLength", ["n": bar.periodLen, "count": bar.periodLen])
         return VStack(alignment: .leading, spacing: 0) {
             HStack {
                 Text(range)

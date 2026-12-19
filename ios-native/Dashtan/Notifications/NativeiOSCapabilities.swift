@@ -878,3 +878,65 @@ public enum NativeAudioAndHaptics: Sendable {
         return (left, right, rmsDb)
     }
 }
+
+/// «پشتیبان خودکار ماهانه» on iOS: writes the backup into the folder she picked (iCloud Drive, or Google Drive through
+/// its Files provider). The system and the provider do any upload; this app opens no connection. Rules and the write
+/// order: `AutoBackup`. Twin of android-native's `notifications/NativeAutoBackup.kt`.
+public enum NativeAutoBackup {
+    /// The file's text: the same document as the manual export (never the decoy view's: the runner refuses decoy).
+    static func content(_ state: VaultState, exportedIso: String) throws -> String {
+        var withFiles = state
+        withFiles.backupPassthroughJson = AttachmentModel.forExport(state.backupPassthroughJson, NativeVaultPersistence.attachmentFiles)
+        let doc = PwaBackupCodec.toDocument(withFiles, PwaBackupCodec.DocumentOptions(isDecoy: false, exportedIso: exportedIso))
+        let c = state.autoBackup
+        if c.encrypted {
+            guard let pass = c.passphrase, !pass.isEmpty else { throw AutoBackup.FolderRefused() }
+            return try PwaBackupCodec.encryptedExport(doc, passphrase: pass)
+        }
+        return JSONValue.object(doc).encoded()
+    }
+
+    /// Writes the file; true when it is in place. Off the main thread (600k PBKDF2 rounds when encrypted).
+    public static func run(_ state: VaultState) async -> Bool {
+        await Task.detached(priority: .utility) {
+            do {
+                let c = state.autoBackup
+                guard let b64 = c.folder, let bookmark = Data(base64Encoded: b64) else { return false }
+                var stale = false
+                let url = try URL(resolvingBookmarkData: bookmark, options: [], relativeTo: nil, bookmarkDataIsStale: &stale)
+                let scoped = url.startAccessingSecurityScopedResource()
+                defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+                let text = try content(state, exportedIso: ISO8601DateFormatter().string(from: Date()))
+                var failure: Error? = nil
+                var coordError: NSError? = nil
+                NSFileCoordinator().coordinate(writingItemAt: url, options: [], error: &coordError) { dir in
+                    do { try AutoBackup.writeKeepingOld(FileFolder(dir: dir), name: AutoBackup.fileName(encrypted: c.encrypted), text: text) }
+                    catch { failure = error }
+                }
+                return coordError == nil && failure == nil
+            } catch { return false }
+        }.value
+    }
+
+    /// After she picks a folder: a bookmark that outlives the app's restarts, and the folder's name; nil when refused.
+    public static func takeFolder(_ url: URL) -> (bookmark: String, name: String)? {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        guard let data = try? url.bookmarkData(options: [], includingResourceValuesForKeys: nil, relativeTo: nil) else { return nil }
+        return (data.base64EncodedString(), url.lastPathComponent)
+    }
+
+    private struct FileFolder: AutoBackup.Folder {
+        let dir: URL
+        private var fm: FileManager { .default }
+        private func url(_ name: String) -> URL { dir.appendingPathComponent(name) }
+        func find(_ name: String) -> String? { fm.fileExists(atPath: url(name).path) ? name : nil }
+        func create(_ name: String) throws -> String {
+            guard fm.createFile(atPath: url(name).path, contents: Data()) else { throw AutoBackup.FolderRefused() }
+            return name
+        }
+        func write(_ id: String, _ text: String) throws { try Data(text.utf8).write(to: url(id)) }
+        func delete(_ id: String) throws { try fm.removeItem(at: url(id)) }
+        func rename(_ id: String, to name: String) -> Bool { (try? fm.moveItem(at: url(id), to: url(name))) != nil }
+    }
+}

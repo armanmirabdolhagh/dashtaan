@@ -242,7 +242,7 @@ function VisitQuestions({a, days, today, calSystem, includeSex, ticks, onToggle}
   );
 }
 
-function DataTab({a, days, rawDays, isDecoy, lock, deleted, onImport, lastExport, setExport, ping, doctorVisits, setVisits, today, calSystem, reportInclude, visitTicks, onToggleVisitTick, onWipe, contraception, contraceptionHistory, emergencyContraception, missedContraceptionDose, postpartumSince, postpartumBreastfeeding, postpartumHistory, pregnantSince, pregnancyHistory, profile, profileName, setProfileName, tests, doctors, visitRecords, mrsAssessments, breastChecks, breastCheckReminder, enabledTabs, onOpenTestsPage, onOpenDoctorPage, onOpenBreastCheckPage, onOpenReportPreview, targetRow, onTargetRowOpened}) {
+function DataTab({a, days, rawDays, isDecoy, lock, deleted, onImport, lastExport, setExport, ping, doctorVisits, setVisits, today, calSystem, reportInclude, visitTicks, onToggleVisitTick, onWipe, contraception, contraceptionHistory, emergencyContraception, missedContraceptionDose, postpartumSince, postpartumBreastfeeding, postpartumHistory, pregnantSince, pregnancyHistory, profile, profileName, setProfileName, tests, doctors, visitRecords, mrsAssessments, breastChecks, screeningResults, breastCheckReminder, enabledTabs, onOpenTestsPage, onOpenDoctorPage, onOpenBreastCheckPage, onOpenReportPreview, targetRow, onTargetRowOpened}) {
   const fileRef=useRef();
   const [openRow,setOpenRow]=useState(targetRow || null);
 
@@ -285,7 +285,7 @@ function DataTab({a, days, rawDays, isDecoy, lock, deleted, onImport, lastExport
       contraception,contraceptionHistory,emergencyContraception,missedContraceptionDose,
       postpartum:postpartumSince?{since:postpartumSince,breastfeeding:postpartumBreastfeeding}:null,
       postpartumHistory,
-      pregnantSince,pregnancyHistory,profileName,tests,doctors,visitRecords,mrsAssessments,breastChecks,breastCheckReminder,profile,enabledTabs,attachments:attachmentsMap},null,2)],{type:'application/json'});
+      pregnantSince,pregnancyHistory,profileName,tests,doctors,visitRecords,mrsAssessments,breastChecks,screeningResults,breastCheckReminder,profile,enabledTabs,attachments:attachmentsMap},null,2)],{type:'application/json'});
     const url=URL.createObjectURL(blob);
     const al=document.createElement('a');al.href=url;al.download=`dashtan-backup-${todayISO()}.json`;al.click();
     URL.revokeObjectURL(url);
@@ -396,7 +396,13 @@ function DataTab({a, days, rawDays, isDecoy, lock, deleted, onImport, lastExport
     // device, and must not be handed one either. isDecoy===false rather than !isDecoy so an
     // undefined prop suppresses instead of allowing.
     if(mode==='replace' && j.twin && isDecoy===false) await setTwinState(sanitizeTwinState(j.twin));
-    onImport(nextDays, nextDel, nextVisits, profile);
+    // Saved screening results are the one archive merge UNIONS (2026-12-16): the file's
+    // list goes up raw and App.jsx joins it to the REAL on-device list (savedStateRef), never to
+    // the decoy-blanked prop this tab renders — local wins, nothing here is lost. Absent in the file
+    // (an older build's backup) means nothing to merge.
+    const mergeArchives = mode!=='replace' && Array.isArray(j.screeningResults)
+      ? {screeningResults:j.screeningResults} : undefined;
+    onImport(nextDays, nextDel, nextVisits, profile, mergeArchives);
     // The tracking goal is NOT changed here any more (2026-09-25). It used to switch a «شناخت بدن»
     // user to «بارداری» whenever the file held BBT/LH/mucus — silently, and towards conceiving for a
     // woman who may be avoiding it. Profile drift PROPOSES and never silently adapts (AGENTS.md);
@@ -602,7 +608,7 @@ function DataTab({a, days, rawDays, isDecoy, lock, deleted, onImport, lastExport
             <div style={{fontSize:12,lineHeight:1.8,marginBottom:12,color: stale?'var(--signal)':'rgba(255,255,255,.65)'}}>
               {ageDays===null
                 ? t('dataTab.backup.neverWarning')
-                : (ageDays===0 ? t('dataTab.backup.today') : t('dataTab.backup.daysAgo', {days: ageDays}))}
+                : (ageDays===0 ? t('dataTab.backup.today') : t('dataTab.backup.daysAgo', {days: ageDays, count: ageDays}))}
               {stale && ageDays!==null && t('dataTab.backup.staleSuffix')}
             </div>
           );
@@ -630,7 +636,7 @@ function DataTab({a, days, rawDays, isDecoy, lock, deleted, onImport, lastExport
                 contraception,contraceptionHistory,emergencyContraception,missedContraceptionDose,
                 postpartum:postpartumSince?{since:postpartumSince,breastfeeding:postpartumBreastfeeding}:null,
                 postpartumHistory,
-                pregnantSince,pregnancyHistory,profileName,tests,doctors,visitRecords,mrsAssessments,breastChecks,breastCheckReminder,profile,enabledTabs,attachments:attachmentsMap}};
+                pregnantSince,pregnancyHistory,profileName,tests,doctors,visitRecords,mrsAssessments,breastChecks,screeningResults,breastCheckReminder,profile,enabledTabs,attachments:attachmentsMap}};
               const encrypted=await encryptBackup(payload,passphrase);
               const blob=new Blob([encrypted],{type:'text/plain'});
               const url=URL.createObjectURL(blob);

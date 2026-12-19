@@ -21,7 +21,8 @@ public enum PrivacyModel {
     }
 
     /// The paragraphs after the list, in the PWA's order (the safety note follows them).
-    public static let paragraphs = ["privacyPolicy.dialog.backupParagraph", "privacyPolicy.dialog.pinParagraph"]
+    // screeningParagraph (2026-12-16): screening results are kept only when she taps save.
+    public static let paragraphs = ["privacyPolicy.dialog.backupParagraph", "privacyPolicy.dialog.autoBackupParagraph", "privacyPolicy.dialog.pinParagraph", "privacyPolicy.dialog.screeningParagraph"]
 
     /// The locale's SAFETY_NOTE (Resources/content/safety.<l>.json): title, text, appFeatures, closing.
     public static func safetyNote(_ locale: String) -> [String: String]? {

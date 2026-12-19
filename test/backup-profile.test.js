@@ -90,14 +90,14 @@ test('extractProfileFields: tests/doctors/visitRecords/profileName are sanitized
     tests: [{ date: '2026-01-01', label: 'HPV' }],
     doctors: [{ name: 'Dr. Sara' }, { name: '' }], // second entry has no name -> dropped
     visitRecords: [{ date: '2026-01-01', notes: 'ok' }],
-    profileName: '  Parastoo  ',
+    profileName: '  Sara  ',
   });
   assert.equal(result.tests.length, 1);
   assert.equal(result.tests[0].label, 'HPV');
   assert.equal(result.doctors.length, 1);
   assert.equal(result.doctors[0].name, 'Dr. Sara');
   assert.equal(result.visitRecords.length, 1);
-  assert.equal(result.profileName, 'Parastoo');
+  assert.equal(result.profileName, 'Sara');
 });
 
 test('extractProfileFields: postpartum is unpacked into postpartumSince/postpartumBreastfeeding', () => {

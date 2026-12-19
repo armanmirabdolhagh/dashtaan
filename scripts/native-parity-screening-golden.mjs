@@ -4,6 +4,8 @@
 // per-tool clinical builders (thyroid, uterine, perinatal, endo, hmb, isi, threeiq, psst, cervical) —
 // every answer combination for a small tool, the extremes and random sets for a larger one, each
 // question drawing from its own scale. The native ports list a tool only with its result builder ported.
+// Each case also carries `summary`: what saving that result stores (summarizeResult) and the band
+// title shown with it again (bandTitle), so the native save is held to the PWA's.
 // Regenerate after changing Screening.jsx or the screening data:  node scripts/native-parity-screening-golden.mjs
 import { writeFileSync, mkdirSync } from 'node:fs';
 import esbuild from 'esbuild';
@@ -23,10 +25,10 @@ async function loadPwa() {
   const entry = `
     import React from 'react';
     import { renderToStaticMarkup } from 'react-dom/server';
-    import { Result, readyToolsFor } from './src/tabs/Screening.jsx';
+    import { Result, readyToolsFor, summarizeResult, bandTitle } from './src/tabs/Screening.jsx';
     import { registerBundle } from './src/i18n.js';
     import { setLocale, getLocale } from './src/locale-core.js';
-    globalThis.__scr = { React, renderToStaticMarkup, Result, readyToolsFor, registerBundle, setLocale, getLocale };`;
+    globalThis.__scr = { React, renderToStaticMarkup, Result, readyToolsFor, summarizeResult, bandTitle, registerBundle, setLocale, getLocale };`;
   const out = await esbuild.build({ stdin: { contents: entry, resolveDir: ROOT, loader: 'jsx' }, bundle: true, write: false,
     format: 'esm', platform: 'node', jsx: 'automatic',
     banner: { js: `import { createRequire as __cr } from 'node:module'; const require = __cr(${JSON.stringify(ROOT)});` },
@@ -79,7 +81,11 @@ export async function buildScreeningGolden() {
         while (answerSets.length < (l === 'fa' ? PER_TOOL : PER_TOOL_OTHER_LOCALES)) answerSets.push(sizes.map(n => Math.floor(r() * n)));
         for (const values of answerSets) {
           const html = P.renderToStaticMarkup(h(P.Result, { cfg, values, onRestart: () => {}, onClose: () => {} }));
-          cases.push({ locale: l, id, values, expected: textBlocks(html) });
+          // What a SAVE of this result would store (2026-12-16): the two scalars summarizeResult returns,
+          // and the band title the saved line shows again. The native ports must save exactly this.
+          const summary = P.summarizeResult(cfg, values);
+          cases.push({ locale: l, id, values, expected: textBlocks(html),
+            summary: { totalScore: summary.totalScore, band: summary.band, bandTitle: summary.band ? P.bandTitle(cfg, summary.band) : null } });
         }
       }
     }

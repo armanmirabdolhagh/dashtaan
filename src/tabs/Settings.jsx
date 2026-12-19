@@ -15,13 +15,14 @@
 //     segmented control there (شناخت بدن/پیشگیری/بارداری) — dropping it would remove a real
 //     feature, so it's kept, restyled to match the new card look.
 //   - The mockup's black "Reset" pill is literally index.css's own `.btn-signal` ("draft START
-//     style" per that file's PARASTOO comment) — mapped to restarting onboarding (the action
+//     style" per that file's design-system comment) — mapped to restarting onboarding (the action
 //     already in the old drawer), not the destructive full data-wipe (that stays in the Data tab).
 //   - The perimenopause self-report toggle moved from directly under the Goal row (its old drawer
 //     position) to this page's Pregnancy/postpartum card, matching where the mockup's own toggle
 //     sits (directly under the "Pragnency" row) — purely a layout move, same field, same behavior.
 import React from 'react';
-import { IcoBrush, IcoChecklist, IcoGame, IcoLampOff, IcoLampOn, IcoLockCircle, IcoMenuBoard, IcoNotification, IcoPhone, IcoRefreshDashed, IcoShieldTick, IcoSmile } from '../icons.jsx';
+import { IcoBrush, IcoChecklist, IcoGame, IcoLampOff, IcoLampOn, IcoLockCircle, IcoMenuBoard, IcoNotification, IcoPhone, IcoRefreshDashed, IcoShieldTick, IcoSmile, IcoUserCircle } from '../icons.jsx';
+import { APP_ICONS, APP_ICON_LINKS, readAppIcon, setAppIcon } from '../appIcon.js';
 import { DisclosureRow, PageLinkRow, RowHead } from '../settingsRows.jsx';
 import { NotificationSettings } from '../NotificationSettings.jsx';
 import { LockSettings } from '../LockSettings.jsx';
@@ -110,6 +111,28 @@ function LanguagePicker({ locale, saveAll }) {
 
 // Short status line for the «پروفایل من» row, so the row says something true about HER rather than
 // a generic description. Falls back for a user who onboarded before the profile object existed.
+// «آیکون برنامه» (2026-12-18): the mascot's face (the default) or the «د». The native apps'
+// row also offers a disguised icon; a web app cannot disguise an icon already on the home screen, so
+// the PWA offers only the two brand icons, and the description says the choice applies the next time
+// Dashtan is added to the home screen (src/appIcon.js). Each option is the icon itself.
+function AppIconRow() {
+  const [choice, setChoice] = React.useState(readAppIcon);
+  return (
+    <div className="notif-row settings-row-app-icon" data-setting="appIcon">
+      <RowHead icon={<IcoUserCircle/>} label={t('settings.launcherIcon.label')} desc={t('settings.launcherIcon.descWeb')} />
+      <div className="seg-toggle settings-app-icon-toggle">
+        {APP_ICONS.map(id => (
+          <button key={id} className={choice === id ? 'on' : ''} aria-pressed={choice === id}
+            aria-label={t(id === 'letter' ? 'settings.launcherIcon.letterAria' : 'settings.launcherIcon.mascotAria')}
+            onClick={() => setChoice(setAppIcon(id))}>
+            <img src={APP_ICON_LINKS[id].appleTouch} alt="" width="36" height="36" />
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function profileRowDesc(profile) {
   if (!profile) return t('settings.profileRowDesc.noProfile');
   const stageKeys = {
@@ -177,6 +200,7 @@ function Settings({
             <button className={theme === 'dark' ? 'on' : ''} aria-pressed={theme === 'dark'} aria-label={t('settings.theme.darkAriaLabel')} onClick={() => saveTheme('dark')}><IcoLampOff size={26}/></button>
           </div>
         </div>
+        <AppIconRow />
       </div>
 
       {/* Card 1b — install-app row (added 2026-08-12, web.dev "Patterns for promoting PWA

@@ -116,7 +116,7 @@ enum InsightsModel {
 
     private static func t(_ key: String, _ v: [String: Any?] = [:]) -> String { I18n.t(key, v) }
     private static func digits(_ n: Int) -> String { LocaleDigits.toLocaleDigits(String(n), locale: I18n.locale) }
-    private static func daysUnit(_ n: Int) -> String { t("insights.hero.daysUnit", ["count": digits(n)]) }
+    private static func daysUnit(_ n: Int) -> String { t("insights.hero.daysUnit", ["count": n]) }
     /// JS Math.round: half up, toward +Infinity.
     private static func jsRound(_ x: Double) -> Int { Int((x + 0.5).rounded(.down)) }
 
@@ -220,7 +220,7 @@ enum InsightsModel {
         if confirmed && a.mucusCorroboratesShift == true { return "insights.confidence.mucusCorroborates" }
         if confirmed && a.mucusCorroboratesShift == false { return "insights.confidence.mucusDisagrees" }
         if confirmed { return "insights.confidence.bbtShift" }
-        if a.isHighlyIrregular { return "insights.confidence.irregular" }
+        if ForecastAndProfile.measuredIrregularity(a) { return "insights.confidence.irregular" } // the copy says cycles "fluctuated" (2026-12-16)
         return "insights.confidence.default"
     }
 
@@ -332,20 +332,20 @@ enum InsightsModel {
         if let help = fertilityHelpNote(req), !closed(req, "fertilityHelp") {
             let body: String
             switch help.variant {
-            case "irregularOverdue": body = t("insights.fertilityHelp.irregularOverdue", ["months": help.months])
+            case "irregularOverdue": body = t("insights.fertilityHelp.irregularOverdue", ["months": help.months, "count": help.months])
             case "irregular": body = t("insights.fertilityHelp.irregular")
-            default: body = t("insights.fertilityHelp.time", ["months": help.months])
+            default: body = t("insights.fertilityHelp.time", ["months": help.months, "count": help.months])
             }
             out.append(Note(id: "fertilityHelp", title: t("insights.fertilityHelp.title"), lines: [body, t("insights.fertilityHelp.partners")], buttons: [dismiss()]))
         }
         if let n = a.offPeriodPainNote, !closed(req, "offPeriodPain") {
             out.append(Note(id: "offPeriodPain", title: t("insights.offPeriodPain.title"),
-                            lines: [n.allMonths ? t("insights.offPeriodPain.bodyAll") : t("insights.offPeriodPain.body", ["months": n.months])],
+                            lines: [n.allMonths ? t("insights.offPeriodPain.bodyAll") : t("insights.offPeriodPain.body", ["months": n.months, "count": n.months])],
                             buttons: [dismiss()]))
         }
         if let n = a.heavyFlowNote, !a.pbacMenorrhagiaSignal, !closed(req, "heavyFlow") {
             out.append(Note(id: "heavyFlow", title: t("insights.heavyFlow.title"),
-                            lines: [t("insights.heavyFlow.body", ["periods": n.periods, "evaluated": n.evaluated])], buttons: [dismiss()]))
+                            lines: [t("insights.heavyFlow.body", ["periods": n.periods, "evaluated": n.evaluated, "count": n.evaluated])], buttons: [dismiss()]))
         }
         if let n = a.postcoitalBleedNote, !closed(req, "postcoitalBleed") {
             out.append(Note(id: "postcoitalBleed", title: t("insights.postcoital.title"),
@@ -394,7 +394,7 @@ enum InsightsModel {
         let ovText: String?
         switch a.ovulationPatternNote {
         case "possible-anovulatory-pattern": ovText = t("insights.ovulation.anovulatory")
-        case "possible-short-luteal-pattern": ovText = t("insights.ovulation.shortLuteal", ["avg": digits(a.avgLuteal)])
+        case "possible-short-luteal-pattern": ovText = t("insights.ovulation.shortLuteal", ["avg": a.avgLuteal, "count": a.avgLuteal])
         case "possible-very-short-highphase": ovText = t("insights.ovulation.veryShortHighphase")
         default: ovText = nil
         }
@@ -413,7 +413,7 @@ enum InsightsModel {
         if severeCyclic { baseKey = "insights.painPattern.cyclicSevere" }
         else if f.intensity { baseKey = cyclic ? "insights.painPattern.cyclic" : "insights.painPattern.nonCyclic" }
         else { baseKey = cyclic ? "insights.painPattern.cyclicLowIntensity" : "insights.painPattern.nonCyclicLowIntensity" }
-        var parts = [t(baseKey, ["cycles": n.cycles])]
+        var parts = [t(baseKey, ["cycles": n.cycles, "count": n.cycles])]
         switch n.laterality {
         case "unilateral":
             parts.append(t("insights.painPattern.unilateral", ["side": n.side == "left" ? t("insights.painPattern.side.left") : t("insights.painPattern.side.right")]))
@@ -467,9 +467,9 @@ enum InsightsModel {
         let rows = shown.map { r -> HistoryRow in
             let luteal: Int? = r.cycleLen.flatMap { c in r.periodLen.map { max(0, c - $0) } }
             var stats: [Stat] = []
-            if let c = r.cycleLen { stats.append(Stat(text: t("insights.history.days", ["count": digits(c)]), kind: "cycle")) }
+            if let c = r.cycleLen { stats.append(Stat(text: t("insights.history.days", ["count": c]), kind: "cycle")) }
             stats.append(Stat(text: t("insights.history.days", ["count": r.periodLen.map(digits) ?? "?"]), kind: "period"))
-            if let l = luteal { stats.append(Stat(text: t("insights.history.days", ["count": digits(l)]), kind: "luteal")) }
+            if let l = luteal { stats.append(Stat(text: t("insights.history.days", ["count": l]), kind: "luteal")) }
             return HistoryRow(start: r.start, title: DateText.format(r.start, calSystem: req.calSystem, withYear: true), stats: stats, periodLen: r.periodLen)
         }
         return (rows, all.count - shown.count)

@@ -98,6 +98,12 @@ final class QuickLockCoverageTests: DashtanUITestCase {
             XCTAssertTrue(t.labelled(t.L("lockSettings.decoy.activeLabel")).waitForExistence(timeout: 90), "the decoy PIN was not saved")
             t.tapLabelled("lockSettings.decoy.removeButton")
         },
+        "SettingsScreen.swift: ui.askPass": .open { t in
+            // «پشتیبان خودکار ماهانه», off: «انتخاب پوشه» asks the passphrase first (encrypted is the default choice).
+            t.headerButton("settings").tap()
+            t.tapLabelled("settings.autoBackup.title")
+            t.tapLabelled("settings.autoBackup.chooseFolder")
+        },
         "NativeScreens.swift: s.editing": .open { t in
             // A second tap on a logged symptom opens its level drawer; cramps is seeded on today.
             t.tapTab("app.tabs.calendar")
@@ -205,10 +211,16 @@ final class QuickLockCoverageTests: DashtanUITestCase {
     private func tapElement(_ e: XCUIElement, _ what: String) {
         // A control below the fold is not in the tree until the page scrolls to it: scroll until it is there AND
         // hittable, as she would.
+        // XCUITest also calls a control under the floating tab bar hittable, and its tap then lands on a tab: from
+        // 617e2bb7 (the encrypted-backup row, drawn with a PIN) «حذف همه داده‌هام» sat under the bar after one swipe,
+        // the tap opened the Rest tab and the wipe drawer never came up. So it must also be clear of the bar, while
+        // the bar is uncovered (a sheet over it is the case where the bar does not matter).
         _ = e.waitForExistence(timeout: 5)
+        let bar = app.buttons[L("app.tabs.calendar")].firstMatch
+        func underBar() -> Bool { bar.exists && bar.isHittable && e.frame.maxY > bar.frame.minY - 8 }
         var tries = 0
-        while !(e.exists && e.isHittable) && tries < 12 { app.swipeUp(velocity: .slow); tries += 1 }
-        XCTAssertTrue(e.exists && e.isHittable, "nothing labelled \(what)")
+        while !(e.exists && e.isHittable && !underBar()) && tries < 12 { app.swipeUp(velocity: .slow); tries += 1 }
+        XCTAssertTrue(e.exists && e.isHittable && !underBar(), "nothing labelled \(what) clear of the tab bar")
         e.tap()
     }
 }

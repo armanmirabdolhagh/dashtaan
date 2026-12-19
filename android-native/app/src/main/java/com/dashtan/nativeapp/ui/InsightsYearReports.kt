@@ -70,6 +70,7 @@ internal fun YearReports(request: InsightsModel.Request, actions: InsightsAction
     var selected by remember { mutableStateOf<Int?>(null) }
     var briefYear by remember { mutableStateOf<Int?>(null) }
     var confirmYear by remember { mutableStateOf<Int?>(null) }
+    var revealed by remember { mutableStateOf(false) }
     val active = selected?.takeIf { it in years } ?: years.first()
     val back = years.filter { it != active }.sorted()
     fun brief(y: Int) = YearReportModel.brief(YearReportModel.Request(request.a, request.days, y, request.calSystem))
@@ -81,10 +82,11 @@ internal fun YearReports(request: InsightsModel.Request, actions: InsightsAction
             // .insights-page .yr-title{line-height:21px}: the same 21 the back tabs' offset is measured in.
             Text(title, style = cssLine(DashtanDimens.fsMd, 21.sp), fontWeight = FontWeight.Bold, color = c.text, modifier = Modifier.semantics { heading() })
         }
-        Box(Modifier.fillMaxWidth().offset(y = if (back.isEmpty()) 0.dp else (-21).dp)) {
+        // yr-in (G7): the cards wait, hidden, until the stack is scrolled into view, then rise in.
+        Box(Modifier.fillMaxWidth().offset(y = if (back.isEmpty()) 0.dp else (-21).dp).onScrolledIntoView { revealed = true }) {
             back.forEachIndexed { i, y ->
                 val label = tr("insights.annualReports.viewYearAria", "year" to LocaleDigits.toLocaleDigits(y.toString()))
-                Box(Modifier.fillMaxWidth().offset(y = TAB_STEP * i).zIndex(i.toFloat()).yearCardRiseIn(i).aspectRatio(295f / 181f)
+                Box(Modifier.fillMaxWidth().offset(y = TAB_STEP * i).zIndex(i.toFloat()).yearCardRiseIn(i, revealed).aspectRatio(295f / 181f)
                     .clickable { selected = y }.semantics { contentDescription = label }) {
                     FileTab(fill = c.surface, stroke = c.line, stretch = false, modifier = Modifier.matchParentSize())
                     Text(LocaleDigits.toLocaleDigits(y.toString()), fontSize = DashtanDimens.fsXs, color = c.textDim,
@@ -92,7 +94,7 @@ internal fun YearReports(request: InsightsModel.Request, actions: InsightsAction
                 }
             }
             // yr-card-in (G7): the stacked cards rise in once, 70 ms apart, the front card last.
-            Box(Modifier.fillMaxWidth().padding(top = TAB_STEP * back.size).zIndex(back.size + 2f).yearCardRiseIn(back.size)) {
+            Box(Modifier.fillMaxWidth().padding(top = TAB_STEP * back.size).zIndex(back.size + 2f).yearCardRiseIn(back.size, revealed)) {
                 FrontCard(active, brief(active), actions.onDeleteYear != null, onView = { briefYear = active }, onDelete = { confirmYear = active })
             }
         }

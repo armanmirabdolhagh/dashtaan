@@ -17,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import com.dashtan.nativeapp.core.DateCore
 import com.dashtan.nativeapp.engine.ForecastAndProfile
+import com.dashtan.nativeapp.security.CoercionSafeStore
 import com.dashtan.nativeapp.ui.model.Catalog
 import com.dashtan.nativeapp.ui.model.DayLog
 import com.dashtan.nativeapp.ui.theme.DashtanTheme
@@ -57,10 +58,18 @@ data class FastLogPanelRequest(val sheet: DaySheetRequest, val pool: DayLog.Pool
  * FastLog.jsx FastLogPanel, at the top of TODAY's sheet: the controls profileControls.js ranks for her,
  * cut to her cap, each saving on tap like the rows below. With nothing ranked it renders NOTHING (the
  * empty state is absence, AGENTS.md); under decoy the ranking itself offers flow at most. The setup
- * footer shows only to a user with no profile at all, which is never the decoy view.
+ * footer shows only to a user with no profile at all, which is never the decoy view, and only until her
+ * first log through this panel (FastLog.jsx `markUsed`, seenTours.fastLogSetup).
  */
 @Composable
-fun FastLogPanel(r: FastLogPanelRequest) {
+fun FastLogPanel(request: FastLogPanelRequest) {
+    val setupNeeded = CoercionSafeStore.fastLogSetupFooterShows(request.sheet.profile, request.sheet.seenTours)
+    // Every save from the panel's own controls retires the footer. The log goes first: the screen's
+    // write starts from the vault this composition captured, and the seen-mark reads the live one.
+    val r = if (!setupNeeded) request else request.copy(sheet = request.sheet.copy(
+        onLog = { e -> request.sheet.onLog(e); request.sheet.onFastLogUsed() },
+        onMissedDoseToggle = { request.sheet.onMissedDoseToggle(); request.sheet.onFastLogUsed() },
+    ))
     val s = r.sheet
     val c = DashtanTheme.colors
     val today = DateCore.todayISO()
@@ -71,7 +80,7 @@ fun FastLogPanel(r: FastLogPanelRequest) {
         controls.forEachIndexed { i, id ->
             FastLogRow(tr(CONTROL_LABEL_KEYS.getValue(id)), last = i == controls.lastIndex) { FastLogControl(id, r) }
         }
-        if (s.profile == null) SetupFooter(controls, s)
+        if (setupNeeded) SetupFooter(controls, s)
     }
 }
 

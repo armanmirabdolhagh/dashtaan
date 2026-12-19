@@ -13,6 +13,7 @@ import {
   sanitizePostpartum,
   sanitizePostpartumHistory, sanitizePregnancyHistory, sanitizePregnantSince, sanitizeProfile, sanitizeProfileName, sanitizeTests, sanitizeVisitRecords, sanitizeEnabledTabs } from './engine.js';
 import { sanitizeBreastChecks, sanitizeBreastCheckReminder } from './breastCheck/breastCheck.js';
+import { sanitizeScreeningResults } from './screening/screeningResults.js';
 import { loadAttachments, saveAttachmentsMap, materializeImportedAttachments, deleteAttachmentFile } from './attachments.js';
 
 // Added 2026-08-06, closing EXPORT_SCHEMA.md's disclosed gap: contraception/postpartum/pregnancy
@@ -69,6 +70,11 @@ function extractProfileFields(src){
     // breastChecks (added 2026-09-26): the breast self-check archive. Replace-only like every archive
     // here; the sanitizer drops an unknown record rather than the whole list.
     breastChecks: 'breastChecks' in src ? sanitizeBreastChecks(src.breastChecks) : undefined,
+    // screeningResults (added 2026-12-16): results she chose to save, {id, toolId, date, totalScore,
+    // band}. This function only runs on REPLACE; merge UNIONS them instead (DataTab hands the file's
+    // list to App.jsx's mergeScreeningResults, local wins). A file without the key (any older backup)
+    // leaves them untouched; the sanitizer is total.
+    screeningResults: 'screeningResults' in src ? sanitizeScreeningResults(src.screeningResults) : undefined,
     // Its reminder switch too — see sanitizeBreastCheckReminder for why this one setting travels.
     // NOT a saveAll field: App.jsx's onImport folds it into notifSettings.
     breastCheckReminder: 'breastCheckReminder' in src ? sanitizeBreastCheckReminder(src.breastCheckReminder) : undefined,

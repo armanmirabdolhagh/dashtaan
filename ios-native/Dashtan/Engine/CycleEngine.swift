@@ -1975,11 +1975,17 @@ public enum CycleEngine: Sendable {
             return rr
         }
 
+        // shiftCycleCount: intervals with ANY detected shift, before the [7,20] filter. It is
+        // ovulatoryCycles (PWA engine.js, 2026-12-16): three confirmed but very short high phases
+        // used to read "confirmed 0 times".
+        var shiftCycleCount = 0
         func lutealObsFrom(_ startsList: [String]) -> [Int] {
+            shiftCycleCount = 0
             if startsList.count < 2 { return [] }
             var obs: [Int] = []
             for i in 1..<startsList.count {
                 if let sh = detectThermalShift(days: days, start: startsList[i - 1], end: startsList[i]) {
+                    shiftCycleCount += 1
                     let l = DateCore.diff(sh.firstHigh, startsList[i])
                     if (7...20).contains(l) { obs.append(l) }
                 }
@@ -3032,7 +3038,7 @@ public enum CycleEngine: Sendable {
             possiblePregnancy: possiblePregnancy,
             daysSinceShift: daysSinceShift,
             cycleTrend: cycleTrend,
-            ovulatoryCycles: lutealObs.count,
+            ovulatoryCycles: shiftCycleCount,
             priorCycles: max(0, starts.count - 1),
             predictionPending: predictionPending,
             predictionEarliest: predictionEarliest,

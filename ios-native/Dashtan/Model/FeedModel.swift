@@ -232,13 +232,13 @@ public enum FeedModel {
             out.append(Card(id: "missingData", tone: "signal", icon: "insight", title: t("feed.alert.missingData.title"), text: t("feed.alert.missingData.text")))
         }
         if showPeriodAlert, let d = a.daysToNext {
-            let title = d == 0 ? t("feed.alert.periodAlert.title.today") : d == 1 ? t("feed.alert.periodAlert.title.tomorrow") : t("feed.alert.periodAlert.title.inDays", ["days": d])
+            let title = d == 0 ? t("feed.alert.periodAlert.title.today") : d == 1 ? t("feed.alert.periodAlert.title.tomorrow") : t("feed.alert.periodAlert.title.inDays", ["days": d, "count": d])
             out.append(Card(id: "periodAlert", tone: "signal", icon: "bell", title: title,
                             text: t("feed.alert.periodAlert.text") + personalizedSuffix("feed.alert.periodAlert.text.personalizedSuffix", a)))
         }
         if showPmsAlert {
             out.append(Card(id: "pmsAlert", tone: "info", icon: "bell", title: t("feed.alert.pmsAlert.title"),
-                            text: t("feed.alert.pmsAlert.text", ["days": a.daysToNext]) + personalizedSuffix("feed.alert.pmsAlert.text.personalizedSuffix", a)))
+                            text: t("feed.alert.pmsAlert.text", ["days": a.daysToNext, "count": a.daysToNext]) + personalizedSuffix("feed.alert.pmsAlert.text.personalizedSuffix", a)))
         }
         if a.trackingGoal == "prevent" {
             out.append(Card(id: "preventWarning", tone: "signal", icon: "insight", title: t("feed.alert.preventWarning.title"),
@@ -248,12 +248,12 @@ public enum FeedModel {
         let pregnancyTone = a.pregnancySignalWithIud ? "warn" : "info"
         if a.possiblePregnancy {
             out.append(Card(id: "possiblePregnancy", tone: pregnancyTone, icon: "insight", title: t("feed.alert.possiblePregnancy.title"),
-                            text: t("feed.alert.possiblePregnancy.text", ["days": a.daysSinceShift]) + iudSuffix + " " + t("feed.alert.possiblePregnancy.warningSuffix"),
+                            text: t("feed.alert.possiblePregnancy.text", ["days": a.daysSinceShift, "count": a.daysSinceShift]) + iudSuffix + " " + t("feed.alert.possiblePregnancy.warningSuffix"),
                             action: "openPregnancySettings", actionLabel: t("feed.alert.possiblePregnancy.actionLabel")))
         }
         // In-app only: "your periods have stopped" on a lock screen is both alarming and a disclosure.
         if let note = a.noPeriodNote {
-            out.append(Card(id: "noPeriodLong", tone: "warn", icon: "insight", title: t("feed.alert.noPeriodLong.title"), text: t("feed.alert.noPeriodLong.text", ["days": note.daysSince])))
+            out.append(Card(id: "noPeriodLong", tone: "warn", icon: "insight", title: t("feed.alert.noPeriodLong.title"), text: t("feed.alert.noPeriodLong.text", ["days": note.daysSince, "count": note.daysSince])))
         }
         // feed.js: perimenopause, under three periods logged, period late — the calm pregnancy-test prompt.
         if a.perimenopausePregnancyNote != nil {
@@ -267,7 +267,7 @@ public enum FeedModel {
                             action: "openPregnancySettings", actionLabel: t("feed.alert.unusuallyLongCycle.actionLabel")))
         }
         if a.lowAdherence && a.trackingGoal != "track" {
-            out.append(Card(id: "lowAdherence", tone: "info", icon: "insight", title: t("feed.alert.lowAdherence.title"), text: t("feed.alert.lowAdherence.text", ["days": a.bbtLoggedThisCycle])))
+            out.append(Card(id: "lowAdherence", tone: "info", icon: "insight", title: t("feed.alert.lowAdherence.title"), text: t("feed.alert.lowAdherence.text", ["days": a.bbtLoggedThisCycle, "count": a.bbtLoggedThisCycle])))
         }
         if a.contraception { out.append(Card(id: "contraception", tone: "signal", icon: "insight", title: t("feed.alert.contraception.title"), text: t("feed.alert.contraception.text"))) }
         // Only for the goals that use a morning temperature, and never after ~3 months without a period.
@@ -275,7 +275,8 @@ public enum FeedModel {
             out.append(Card(id: "predictionPending", tone: "signal", icon: "insight", title: t("feed.alert.predictionPending.title"),
                             text: t("feed.alert.predictionPending.text", ["date": a.predictionEarliest.map { DateText.format($0, calSystem: req.calSystem) } ?? ""])))
         }
-        if a.isHighlyIrregular {
+        // Measured only (2026-12-16); the prevent warning above keeps the raw flag on purpose.
+        if ForecastAndProfile.measuredIrregularity(a) {
             if a.developmentallyNormal {
                 out.append(Card(id: "highlyIrregular", tone: "info", icon: "insight", title: t("feed.alert.highlyIrregular.developmental.title"), text: t("feed.alert.highlyIrregular.developmental.text")))
             } else {
@@ -313,7 +314,7 @@ public enum FeedModel {
         let staleDays = req.lastExportMillis.map { Int((Double(req.nowMillis - $0) / dayMs).rounded(.down)) }
         if hasAnyData && req.localHour >= req.hours.from && (staleDays.map { $0 >= backupStaleDays } ?? true) {
             out.append(Card(id: "backupNudgeAlert", tone: "info", icon: "bell", title: t("feed.alert.backupNudgeAlert.title"),
-                            text: staleDays.map { t("feed.alert.backupNudgeAlert.text.stale", ["days": $0]) } ?? t("feed.alert.backupNudgeAlert.text.never"),
+                            text: staleDays.map { t("feed.alert.backupNudgeAlert.text.stale", ["days": $0, "count": $0]) } ?? t("feed.alert.backupNudgeAlert.text.never"),
                             action: "openBackup", actionLabel: t("feed.alert.backupNudgeAlert.actionLabel")))
         }
         return out

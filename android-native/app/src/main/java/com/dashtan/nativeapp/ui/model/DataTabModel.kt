@@ -68,11 +68,17 @@ object DataTabModel {
         if (lastExportMillis == null) return null
         val ageDays = Math.floorDiv(nowMillis - lastExportMillis, DAY_MS).toInt()
         val stale = ageDays >= BACKUP_STALE_DAYS
-        val base = if (ageDays == 0) t("dataTab.backup.today") else t("dataTab.backup.daysAgo", "days" to ageDays)
+        val base = if (ageDays == 0) t("dataTab.backup.today") else t("dataTab.backup.daysAgo", "days" to ageDays, "count" to ageDays)
         return BackupAge(if (stale) base + t("dataTab.backup.staleSuffix") else base, stale)
     }
 
     private fun isoOfMillis(ms: Long): String = java.time.Instant.ofEpochMilli(ms).toString().substring(0, 10)
+
+    /**
+     * DataTab.jsx's two backup rows (C1, 2026-12-18): «پشتیبان آفلاین» (the plain file) always, and
+     * «پشتیبان رمزنگاری‌شده» only once a PIN is set (`lock?.enabled`). Before, Android had only the encrypted row.
+     */
+    fun showEncryptedRow(hasPin: Boolean): Boolean = hasPin
 
     // ── «وارد کردن از اپ دیگه» ──
 

@@ -172,7 +172,7 @@ private fun CycleHeadline(a: CycleEngine.AnalyzeResult, days: Map<String, DayEnt
                 // .cycle-headline-phase-remaining: --fs-sm, dim, 4px under the sub-line, balanced like it.
                 phaseRemaining(a, today)?.let { (key, n) ->
                     Text(
-                        if (n == null) tr(key) else tr(key, "days" to n),
+                        if (n == null) tr(key) else tr(key, "days" to n, "count" to n),
                         style = cssLine(DashtanDimens.fsSm).cssBalanced(), color = c.textDim, modifier = Modifier.padding(top = 4.dp),
                     )
                 }
@@ -208,11 +208,17 @@ private fun CycleDayTitle(day: Int) {
     }
     // .cycle-headline: --fs-2xl, 900, -.02em, line-height 1.15, on ONE line: when it
     // does not fit beside the mascot it shrinks a step at a time rather than wrapping.
+    // NOT softWrap=false (2026-12-13): that lays the paragraph out at its measured intrinsic width, which for
+    // this Black-weight, negatively-tracked Persian line comes out a hair narrower than what is drawn, so
+    // Android broke the line anyway and maxLines=1 hid «سیکل» — while didOverflowWidth stayed false, so it
+    // never shrank. Wrapping at the real width and reading a hidden second line as overflow catches both.
+    // At the smallest step it may take a second line rather than lose a word (large system font sizes).
     var scale by remember(text) { androidx.compose.runtime.mutableFloatStateOf(1f) }
     val headlineSize = DashtanDimens.fs2xl * scale
+    val atMin = scale <= MinHeadlineScale
     Text(text, Modifier.cssTightLines(headlineSize, 1.15.em), style = cssLine(headlineSize, 1.15.em, tracking = (-0.02).em), fontWeight = FontWeight.Black, color = c.text,
-        maxLines = 1, softWrap = false,
-        onTextLayout = { if (it.didOverflowWidth && scale > MinHeadlineScale) scale = maxOf(MinHeadlineScale, scale * 0.92f) })
+        maxLines = if (atMin) 2 else 1,
+        onTextLayout = { if (!atMin && (it.didOverflowWidth || it.didOverflowHeight)) scale = maxOf(MinHeadlineScale, scale * 0.92f) })
 }
 
 /** The sub-line (src/cycleHeadline.js): a soft phrase on its own, or a count plus "until next period". */
@@ -220,7 +226,8 @@ private fun CycleDayTitle(day: Int) {
 private fun NextPeriodLine(a: CycleEngine.AnalyzeResult, today: String) {
     val h = ForecastAndProfile.nextPeriodHeadline(a, today)
     val key = h.key ?: return
-    val label = tr(key, "count" to h.count, "from" to h.from, "to" to h.to)
+    // The range key's noun agrees with its LAST number (Arabic «٣–٥ أيام», «٢٨–٣٢ يومًا»), so `to` selects.
+    val label = tr(key, "count" to (h.count ?: h.to), "from" to h.from, "to" to h.to)
     val line = when {
         h.soft -> label
         h.overdue -> "$label ${tr("calendar.headline.overdueSuffix")}"

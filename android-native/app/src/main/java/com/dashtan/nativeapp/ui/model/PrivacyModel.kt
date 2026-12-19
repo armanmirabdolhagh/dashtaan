@@ -27,7 +27,9 @@ object PrivacyModel {
     )
 
     /** The paragraphs after the list, in the PWA's order (the safety note follows them). */
-    val PARAGRAPHS = listOf("privacyPolicy.dialog.backupParagraph", "privacyPolicy.dialog.pinParagraph")
+    // screeningParagraph (2026-12-16): screening results are kept only when she taps save.
+    // autoBackupParagraph (2026-12-18): what the monthly backup sends, and who sends it. Native only.
+    val PARAGRAPHS = listOf("privacyPolicy.dialog.backupParagraph", "privacyPolicy.dialog.autoBackupParagraph", "privacyPolicy.dialog.pinParagraph", "privacyPolicy.dialog.screeningParagraph")
 
     /** The intro without the PWA's clause about a push relay this app does not have («…نه حتی اگر … اعلان پس‌زمینه از طریق سرور…»). */
     const val INTRO = "privacyPolicy.dialog.introNative"

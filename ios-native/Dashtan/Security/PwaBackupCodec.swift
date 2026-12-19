@@ -337,6 +337,9 @@ public enum PwaBackupCodec {
         if backup.keys.contains("pregnantSince") { s.pregnantSince = iso(backup["pregnantSince"]) }
         if backup.keys.contains("pregnancyHistory") { s.pregnancyHistory = sanitizePregnancyHistory(backup["pregnancyHistory"]) }
         if backup.keys.contains("breastChecks") { s.breastChecks = sanitizeBreastChecks(backup["breastChecks"]) }
+        // screeningResults (2026-12-16): replace-only like every archive. A file without the key (any backup
+        // before that date) leaves hers alone; a merge never reaches this function.
+        if backup.keys.contains("screeningResults") { s.screeningResults = ScreeningResults.sanitize(backup["screeningResults"]) }
         if backup.keys.contains("profile") {
             // trackingGoal is not in the PWA's profile; keep this device's.
             var p = sanitizeProfile(backup["profile"])
@@ -453,6 +456,8 @@ public enum PwaBackupCodec {
             .object(["id": .string(r.id), "date": .string(r.date), "result": .string(r.result), "signs": .array(r.signs.map(JSONValue.string)),
                      "side": str(r.side), "note": .string(r.note), "followedUp": .bool(r.followedUp), "createdAt": .number(Double(r.createdAt))])
         })
+        // [] under decoy: view is displayVaultState(forExport), which empties it.
+        o["screeningResults"] = ScreeningResults.toJSON(view.screeningResults)
         passKey("breastCheckReminder", .null)
         o["profile"] = view.profile.map(profileToJSON) ?? .null
         if let v = real["enabledTabs"] ?? (options.includeNativeSection ? nil : .array([.string("games")])) { o["enabledTabs"] = v }
@@ -480,6 +485,7 @@ public enum PwaBackupCodec {
             "enabledSymptoms": s.enabledSymptoms.map { .array($0.sorted().map(JSONValue.string)) } ?? .null,
             "defaultDoctorsSeeded": .bool(s.defaultDoctorsSeeded),
             "reportInclude": .array(s.reportInclude.sorted().map(JSONValue.string)),
+            "autoBackup": jsonValue(s.autoBackup),
         ])
     }
 
@@ -519,6 +525,7 @@ public enum PwaBackupCodec {
         base.enabledSymptoms = n["enabledSymptoms"]?.array.map { Set($0.compactMap { $0.string }) }
         base.defaultDoctorsSeeded = n["defaultDoctorsSeeded"]?.isTrue == true
         base.reportInclude = Set((n["reportInclude"]?.array ?? []).compactMap { $0.string }.filter { ["sex", "drsp", "drspDetail"].contains($0) })
+        base.autoBackup = decoded(n["autoBackup"], AutoBackupConfig())
         var s = applyDocument(base: base, backup: doc)
         s.profile?.trackingGoal = n["profileTrackingGoal"]?.string ?? s.trackingGoal
         return s
@@ -631,6 +638,13 @@ public enum PwaBackupCodec {
         s.deleted = merged.deleted
         if request.backup["doctorVisits"]?.array != nil {
             s.doctorVisits = Array(Set(s.doctorVisits + sanitizeVisits(request.backup["doctorVisits"]))).sorted()
+        }
+        // Saved screening results UNION on merge (PWA mergeScreeningResults, 2026-12-16), against the RAW
+        // on-device list, so a merge under decoy keeps hers. Only when the file carries an array.
+        if request.backup["screeningResults"]?.array != nil {
+            s.screeningResults = ScreeningResults.merge(.init(local: request.state.screeningResults, incoming: request.backup["screeningResults"]) {
+                MrsArchive.newId(now: request.nowMillis)
+            })
         }
         return .applied(s)
     }

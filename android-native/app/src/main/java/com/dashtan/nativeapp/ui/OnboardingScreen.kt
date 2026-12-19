@@ -398,9 +398,10 @@ private fun daysIn(cal: String, y: Int, m: Int): Int =
 
 private fun toIso(cal: String, v: CalDate): String {
     val d = minOf(v.d, daysIn(cal, v.y, v.m))
-    if (cal == "gregorian") return "%04d-%02d-%02d".format(v.y, v.m, d)
+    // Locale.ROOT: the phone's locale would write Persian digits into the ISO date (see CalendarMonth.iso).
+    if (cal == "gregorian") return String.format(java.util.Locale.ROOT, "%04d-%02d-%02d", v.y, v.m, d)
     val g = JalaliCalendar.j2g(v.y, v.m, d)
-    return "%04d-%02d-%02d".format(g.year, g.month, g.day)
+    return String.format(java.util.Locale.ROOT, "%04d-%02d-%02d", g.year, g.month, g.day)
 }
 
 private fun monthLabel(cal: String, m: Int): String =

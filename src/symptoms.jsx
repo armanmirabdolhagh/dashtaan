@@ -190,22 +190,29 @@ const SYMPTOMS=[
 //   3. It avoids silent scale corruption (sympLevels accepts 1–3 only; drsp is 1–6).
 // Any PR touching this function must re-check those three properties. See spec §7.3.
 function poolSymptoms(e){
-  if(!e) return {selected:[], levels:{}};
+  if(!e) return {selected:[], levels:{}, fromDrsp:[], tapped:[]};
   const sel=new Set();
   [...(e.symptoms||[]),...(e.pmsSymptoms||[]),...(e.postSymptoms||[])].forEach(id=>sel.add(canonSym(id)));
+  const tapped=[...sel]; // what she logged from the chips herself, before any DRSP derivation
   const levels={}; const src=e.sympLevels||{};
   for(const k in src){ const c=canonSym(k); if(levels[c]==null) levels[c]=src[k]; }
 
   // Derived DRSP→chip highlight. Only adds to `sel`; never writes to the entry.
+  // `fromDrsp` names every chip the DRSP rating lights, whether or not it is ALSO tap-logged. The
+  // grid needs it because the chip's «حذف این علامت» only edits `symptoms[]`: on a chip lit by the
+  // rating that button did nothing visible, and a user reported anxiety she "could not turn off" on
+  // six straight days (2026-12-16). The sheet now says where the chip comes from and links to the
+  // rating instead — §7.3's one-way rule (a chip tap never edits `drsp`) still holds.
+  const fromDrsp=[];
   const drsp=e.drsp;
   if(drsp){
     for(const [sid, n] of Object.entries(DRSP_ID_TO_N)){
       const rating=drsp[String(n)];
-      if(typeof rating==='number' && rating>=2) sel.add(sid);
+      if(typeof rating==='number' && rating>=2){ sel.add(sid); fromDrsp.push(sid); }
     }
   }
 
-  return {selected:[...sel], levels};
+  return {selected:[...sel], levels, fromDrsp, tapped};
 }
 
 // Minimal default chip set — high-prevalence, clinically meaningful, low-noise.

@@ -519,7 +519,7 @@ test('sanitizeVisitRecords: non-array input returns [], and the result is capped
 });
 
 test('sanitizeProfileName: strings are trimmed and length-capped, non-strings fall back to empty', () => {
-  assert.equal(api.sanitizeProfileName('  Parastoo  '), 'Parastoo');
+  assert.equal(api.sanitizeProfileName('  Sara  '), 'Sara');
   assert.equal(api.sanitizeProfileName('n'.repeat(100)).length, 60);
   assert.equal(api.sanitizeProfileName(null), '');
   assert.equal(api.sanitizeProfileName(42), '');

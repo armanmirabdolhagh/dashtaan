@@ -116,7 +116,7 @@ object InsightsModel {
 
     private fun t(key: String, vararg v: Pair<String, Any?>) = I18n.t(key, v.toMap())
     private fun digits(n: Int) = LocaleDigits.toLocaleDigits(n.toString(), I18n.locale)
-    private fun daysUnit(n: Int) = t("insights.hero.daysUnit", "count" to digits(n))
+    private fun daysUnit(n: Int) = t("insights.hero.daysUnit", "count" to n)
 
     /** JS Math.round: half up, toward +Infinity. */
     private fun jsRound(x: Double): Int = floor(x + 0.5).toInt()
@@ -224,7 +224,7 @@ object InsightsModel {
         a.isOvulationConfirmed && a.mucusCorroboratesShift == true -> "insights.confidence.mucusCorroborates"
         a.isOvulationConfirmed && a.mucusCorroboratesShift == false -> "insights.confidence.mucusDisagrees"
         a.isOvulationConfirmed -> "insights.confidence.bbtShift"
-        a.isHighlyIrregular -> "insights.confidence.irregular"
+        ForecastAndProfile.measuredIrregularity(a) -> "insights.confidence.irregular" // the copy says cycles "fluctuated" (2026-12-16)
         else -> "insights.confidence.default"
     }
 
@@ -337,20 +337,20 @@ object InsightsModel {
         fertilityHelpNote(req)?.let { (months, variant) ->
             if (!closed(req, "fertilityHelp")) {
                 val body = when (variant) {
-                    "irregularOverdue" -> t("insights.fertilityHelp.irregularOverdue", "months" to months)
+                    "irregularOverdue" -> t("insights.fertilityHelp.irregularOverdue", "months" to months, "count" to months)
                     "irregular" -> t("insights.fertilityHelp.irregular")
-                    else -> t("insights.fertilityHelp.time", "months" to months)
+                    else -> t("insights.fertilityHelp.time", "months" to months, "count" to months)
                 }
                 out += Note("fertilityHelp", t("insights.fertilityHelp.title"), listOf(body, t("insights.fertilityHelp.partners")), buttons = listOf(dismiss()))
             }
         }
         a.offPeriodPainNote?.let { n ->
             if (!closed(req, "offPeriodPain")) out += Note("offPeriodPain", t("insights.offPeriodPain.title"),
-                listOf(if (n.allMonths) t("insights.offPeriodPain.bodyAll") else t("insights.offPeriodPain.body", "months" to n.months)), buttons = listOf(dismiss()))
+                listOf(if (n.allMonths) t("insights.offPeriodPain.bodyAll") else t("insights.offPeriodPain.body", "months" to n.months, "count" to n.months)), buttons = listOf(dismiss()))
         }
         a.heavyFlowNote?.let { n ->
             if (!a.pbacMenorrhagiaSignal && !closed(req, "heavyFlow")) out += Note("heavyFlow", t("insights.heavyFlow.title"),
-                listOf(t("insights.heavyFlow.body", "periods" to n.periods, "evaluated" to n.evaluated)), buttons = listOf(dismiss()))
+                listOf(t("insights.heavyFlow.body", "periods" to n.periods, "evaluated" to n.evaluated, "count" to n.evaluated)), buttons = listOf(dismiss()))
         }
         a.postcoitalBleedNote?.let { n ->
             if (!closed(req, "postcoitalBleed")) out += Note("postcoitalBleed", t("insights.postcoital.title"),
@@ -383,7 +383,7 @@ object InsightsModel {
                     f.intensity -> if (cyclic) "insights.painPattern.cyclic" else "insights.painPattern.nonCyclic"
                     else -> if (cyclic) "insights.painPattern.cyclicLowIntensity" else "insights.painPattern.nonCyclicLowIntensity"
                 }
-                val sb = StringBuilder(t(baseKey, "cycles" to n.cycles))
+                val sb = StringBuilder(t(baseKey, "cycles" to n.cycles, "count" to n.cycles))
                 when (n.laterality) {
                     "unilateral" -> sb.append(' ').append(t("insights.painPattern.unilateral", "side" to
                         if (n.side == "left") t("insights.painPattern.side.left") else t("insights.painPattern.side.right")))
@@ -436,7 +436,7 @@ object InsightsModel {
         }
         val ovKey = when (a.ovulationPatternNote) {
             "possible-anovulatory-pattern" -> t("insights.ovulation.anovulatory")
-            "possible-short-luteal-pattern" -> t("insights.ovulation.shortLuteal", "avg" to digits(a.avgLuteal))
+            "possible-short-luteal-pattern" -> t("insights.ovulation.shortLuteal", "avg" to a.avgLuteal, "count" to a.avgLuteal)
             "possible-very-short-highphase" -> t("insights.ovulation.veryShortHighphase")
             else -> null
         }
@@ -476,9 +476,9 @@ object InsightsModel {
                 start = start,
                 title = com.dashtan.nativeapp.ui.DateText.format(start, req.calSystem, withYear = true),
                 stats = buildList {
-                    if (cycleLen != null) add(Stat(t("insights.history.days", "count" to digits(cycleLen)), "cycle"))
-                    add(Stat(t("insights.history.days", "count" to (periodLen?.let(::digits) ?: "?")), "period"))
-                    if (luteal != null) add(Stat(t("insights.history.days", "count" to digits(luteal)), "luteal"))
+                    if (cycleLen != null) add(Stat(t("insights.history.days", "count" to cycleLen), "cycle"))
+                    add(Stat(t("insights.history.days", "count" to (periodLen ?: "?")), "period"))
+                    if (luteal != null) add(Stat(t("insights.history.days", "count" to luteal), "luteal"))
                 },
                 periodLen = periodLen,
             )

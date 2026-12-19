@@ -24,6 +24,15 @@ struct SecurityTests {
         #expect(CoercionSafeStore.needsProfileSetup(profile: CoercionSafeStore.DECOY_PROFILE) == false)
     }
 
+    @Test("the fast log setup footer retires after her first fast log entry (FastLog.jsx setupNeeded)")
+    func fastLogSetupFooterRetires() {
+        #expect(CoercionSafeStore.fastLogSetupFooterShows(profile: nil, seenTours: []))
+        #expect(CoercionSafeStore.fastLogSetupFooterShows(profile: nil, seenTours: ["calendar"]))
+        #expect(!CoercionSafeStore.fastLogSetupFooterShows(profile: nil, seenTours: [CoercionSafeStore.FAST_LOG_SETUP_SEEN]))
+        #expect(!CoercionSafeStore.fastLogSetupFooterShows(profile: CoercionSafeStore.DECOY_PROFILE, seenTours: []))
+        #expect(CoercionSafeStore.FAST_LOG_SETUP_SEEN == "fastLogSetup")
+    }
+
     @Test("displayProfile returns DECOY_PROFILE under decoy mode")
     func displayProfileDecoy() {
         let realProfile = CoercionSafeStore.UserProfile(

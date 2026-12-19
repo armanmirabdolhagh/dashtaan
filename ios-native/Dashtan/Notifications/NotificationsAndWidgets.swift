@@ -609,7 +609,7 @@ public enum NotificationsAndWidgets: Sendable {
         // 5. Annual doctor visit, 30/7/5/3 days ahead and on the day.
         if isMorningOrLater && s.doctorVisit,
            let left = DrspAndMrsEngine.doctorVisitReminderDaysLeft(doctorVisits: r.doctorVisits, today: today) {
-            let body = left == 0 ? t("notif.doctorVisit.body.today") : t("notif.doctorVisit.body.soon", ["days": left])
+            let body = left == 0 ? t("notif.doctorVisit.body.today") : t("notif.doctorVisit.body.soon", ["days": left, "count": left])
             emit("doctor_visit", t("notif.doctorVisit.title"), body)
         }
         // 6. Backup nudge: day 0, 3 and 7 of an episode, then weekly.
@@ -620,7 +620,7 @@ public enum NotificationsAndWidgets: Sendable {
                 let step = backupNudgeStep(cadence.backupNudge, lastExport, today)
                 if step.write { cadence.backupNudge = step.state }
                 if step.fire {
-                    let body = staleDays.map { t("feed.alert.backupNudgeAlert.text.stale", ["days": $0]) }
+                    let body = staleDays.map { t("feed.alert.backupNudgeAlert.text.stale", ["days": $0, "count": $0]) }
                         ?? t("feed.alert.backupNudgeAlert.text.never")
                     emit("backup_nudge", t("feed.alert.backupNudgeAlert.title"), body)
                 }

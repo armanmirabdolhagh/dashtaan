@@ -137,4 +137,12 @@ public struct WidgetWords: Codable, Equatable, Sendable {
         guard let file = SharedWidgetFile.fileURL(fileName, dir), let data = try? Data(contentsOf: file) else { return nil }
         return try? JSONDecoder().decode(WidgetWords.self, from: data)
     }
+
+    /// What the widget gallery (and a widget still loading) draws: her words if the app has written them, else the
+    /// neutral button, as Android's picker shows (`widget_log_neutral`). Before 2026-12-16 the gallery showed empty
+    /// tiles, since the words exist only once the app has run. `neutralLabel` is the gallery name
+    /// `widget.quickLog.name`, the same words as `widget.log.button` in all seven languages, so no new words.
+    public static func forGallery(stored: WidgetWords?, neutralLabel: String, rtl: Bool) -> WidgetWords {
+        stored ?? WidgetWords(logButton: neutralLabel, logQueued: neutralLabel, rtl: rtl)
+    }
 }

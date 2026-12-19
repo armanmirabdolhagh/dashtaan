@@ -6330,6 +6330,70 @@
      "actionLabel": "بله، نشونم بده"
     }
    ]
+  },
+  {
+   "seed": 1001,
+   "profile": null,
+   "cards": [
+    {
+     "id": "profileMissing",
+     "tone": "info",
+     "icon": "insight",
+     "title": "دشتان هنوز چیزی دربارهٔ تو نمی‌دونه",
+     "text": "تو قبل از اینکه سؤال‌های پروفایل اضافه بشه شروع کرده بودی، برای همین دشتان فعلاً از تنظیمات قدیمیت حدس می‌زنه چی نشونت بده. چند تا سؤال کوتاه جواب بدی، «ثبت سریع» و ترتیب تب‌ها دقیقاً مطابق چیزی می‌شه که خودت می‌خوای.",
+     "action": "openProfileSettings",
+     "actionLabel": "تکمیل پروفایل"
+    }
+   ]
+  },
+  {
+   "seed": 1001,
+   "profile": {
+    "lifeStage": "reproductive",
+    "intents": []
+   },
+   "cards": []
+  },
+  {
+   "seed": 1001,
+   "profile": {
+    "lifeStage": "reproductive",
+    "intents": [
+     "undecided"
+    ]
+   },
+   "cards": []
+  },
+  {
+   "seed": 1002,
+   "profile": {
+    "lifeStage": "reproductive",
+    "intents": [
+     "undecided",
+     "symptoms"
+    ]
+   },
+   "cards": []
+  },
+  {
+   "seed": 1002,
+   "profile": {
+    "lifeStage": "reproductive",
+    "intents": [
+     "symptoms"
+    ]
+   },
+   "cards": []
+  },
+  {
+   "seed": 1002,
+   "profile": {
+    "lifeStage": "reproductive",
+    "intents": [
+     "patterns"
+    ]
+   },
+   "cards": []
   }
  ],
  "signals": [
@@ -22529,6 +22593,66 @@
    "isDecoy": true,
    "adolescent": false,
    "state": "missed",
+   "mode": "cycle",
+   "card": null
+  },
+  {
+   "seed": 1001,
+   "since": null,
+   "enabled": true,
+   "isDecoy": false,
+   "adolescent": false,
+   "state": "missed",
+   "mode": "cycle",
+   "card": null
+  },
+  {
+   "seed": 1001,
+   "since": null,
+   "enabled": false,
+   "isDecoy": false,
+   "adolescent": false,
+   "state": "missed",
+   "mode": "cycle",
+   "card": null
+  },
+  {
+   "seed": 1001,
+   "since": null,
+   "enabled": true,
+   "isDecoy": true,
+   "adolescent": false,
+   "state": "missed",
+   "mode": "cycle",
+   "card": null
+  },
+  {
+   "seed": 1002,
+   "since": "2026-07-11",
+   "enabled": true,
+   "isDecoy": false,
+   "adolescent": false,
+   "state": "upcoming",
+   "mode": "cycle",
+   "card": null
+  },
+  {
+   "seed": 1002,
+   "since": "2026-07-11",
+   "enabled": false,
+   "isDecoy": false,
+   "adolescent": false,
+   "state": "upcoming",
+   "mode": "cycle",
+   "card": null
+  },
+  {
+   "seed": 1002,
+   "since": "2026-07-11",
+   "enabled": true,
+   "isDecoy": true,
+   "adolescent": false,
+   "state": "upcoming",
    "mode": "cycle",
    "card": null
   }

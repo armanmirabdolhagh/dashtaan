@@ -1,4 +1,8 @@
 import SwiftUI
+// Guarded like Haptics.swift: `swift test` builds this package for macOS, which has no UIKit (7e26bb7b broke it).
+#if os(iOS)
+import UIKit
+#endif
 
 /// Which way a finished horizontal drag steps: SwipeArea.jsx's rule and `locale-core.js`'s `swipeStep` (batch B1/B2
 /// of the iOS parity audit, 2026-12-04). A drag counts only past 48 pt and when it is more across than down, so a
@@ -61,8 +65,12 @@ struct SwipeSafeButton<Label: View>: View {
 /// SwipeArea.jsx on iOS: the whole surface the gesture belongs to (the calendar's title, legend and grid, not only
 /// the grid; the yoga pose and its dots). The buttons stay; this only adds the swipe.
 ///
-/// The drag is SIMULTANEOUS, so the page's vertical scroll is never taken from her, and buttons inside still take
-/// taps. `onPrev`/`onNext` return false for "nothing that way" (the first or last pose): the content eases back.
+/// The page's vertical scroll is never taken from her, and buttons inside still take taps. On iOS 17 a simultaneous
+/// SwiftUI `DragGesture` does that. From iOS 18 SwiftUI's gestures join UIKit's, and that same drag held the touch
+/// whatever its direction: a vertical drag begun on the month scrolled nothing (L7, seen on iOS 27, 2026-12-16).
+/// There a UIKit pan (`HorizontalPan`) declines to begin unless the drag is more across than down, so a vertical one
+/// goes to the scroll view. `onPrev`/`onNext` return false for "nothing that way" (the first or last pose): the
+/// content eases back.
 /// With Reduce Motion nothing follows the finger and nothing slides in; the step still happens.
 private struct SwipeAreaModifier: ViewModifier {
     let onPrev: () -> Bool
@@ -74,27 +82,43 @@ private struct SwipeAreaModifier: ViewModifier {
     /// `.offset` is mirrored under RTL, like the rest of the layout; the finger moves in screen space.
     private func layoutX(_ screenX: CGFloat) -> CGFloat { direction == .rightToLeft ? -screenX : screenX }
 
-    func body(content: Content) -> some View {
-        content
+    @ViewBuilder func body(content: Content) -> some View {
+        let surface = content
             .offset(x: layoutX(s.x))
             .background(GeometryReader { g in Color.clear.onAppear { s.width = g.size.width }.onChange(of: g.size.width) { _, w in s.width = w } })
             .environment(\.swipeSuppressesTap, { [s] in s.swiping })
             .contentShape(Rectangle())
-            .simultaneousGesture(
-                DragGesture(minimumDistance: 12, coordinateSpace: .global)
-                    .onChanged { v in
-                        if abs(v.translation.width) > abs(v.translation.height) { s.swiping = true }
-                        guard !reduceMotion else { return }
-                        s.x = CGFloat(SwipeStep.follow(dx: v.translation.width, dy: v.translation.height, width: s.width))
-                    }
-                    .onEnded { v in
-                        release(dx: v.translation.width, dy: v.translation.height)
-                        // A button's action may run just before or just after this: clear the flag a moment later.
-                        s.lifted += 1
-                        let mine = s.lifted
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { if s.lifted == mine { s.swiping = false } }
-                    }
-            )
+        #if os(iOS)
+        if #available(iOS 18.0, *) {
+            surface.gesture(HorizontalPan(onChanged: changed, onEnded: ended))
+        } else {
+            surface.simultaneousGesture(drag)
+        }
+        #else
+        surface.simultaneousGesture(drag)
+        #endif
+    }
+
+    /// iOS 17's swipe (and the macOS package build's, which only compiles it).
+    private var drag: some Gesture {
+        DragGesture(minimumDistance: 12, coordinateSpace: .global)
+            .onChanged { v in changed(dx: v.translation.width, dy: v.translation.height) }
+            .onEnded { v in ended(dx: v.translation.width, dy: v.translation.height, cancelled: false) }
+    }
+
+    private func changed(dx: CGFloat, dy: CGFloat) {
+        if abs(dx) > abs(dy) { s.swiping = true }
+        guard !reduceMotion else { return }
+        s.x = CGFloat(SwipeStep.follow(dx: dx, dy: dy, width: s.width))
+    }
+
+    /// `cancelled`: the system took the touch (a call, the app leaving); the content eases back and nothing steps.
+    private func ended(dx: CGFloat, dy: CGFloat, cancelled: Bool) {
+        release(dx: cancelled ? 0 : dx, dy: cancelled ? 0 : dy)
+        // A button's action may run just before or just after this: clear the flag a moment later.
+        s.lifted += 1
+        let mine = s.lifted
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { if s.lifted == mine { s.swiping = false } }
     }
 
     private func release(dx: CGFloat, dy: CGFloat) {
@@ -112,6 +136,49 @@ private struct SwipeAreaModifier: ViewModifier {
         DispatchQueue.main.async { withAnimation(ease) { s.x = 0 } }
     }
 }
+
+/// The swipe's pan from iOS 18 on (see `SwipeAreaModifier`). It begins only when the drag is more across than down
+/// (`SwipeStep.decide`'s own test), so a vertical drag fails it at once and the page's scroll view takes the touch;
+/// it runs beside the scroll view rather than waiting for it. Translations are in window points, right and down
+/// positive, whatever the layout direction, as `SwipeStep` expects.
+#if os(iOS)
+@available(iOS 18.0, *)
+private struct HorizontalPan: UIGestureRecognizerRepresentable {
+    let onChanged: @MainActor (CGFloat, CGFloat) -> Void
+    let onEnded: @MainActor (CGFloat, CGFloat, Bool) -> Void
+
+    func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator { Coordinator() }
+
+    func makeUIGestureRecognizer(context: Context) -> UIPanGestureRecognizer {
+        let pan = UIPanGestureRecognizer()
+        pan.delegate = context.coordinator
+        pan.maximumNumberOfTouches = 1
+        return pan
+    }
+
+    func handleUIGestureRecognizerAction(_ pan: UIPanGestureRecognizer, context: Context) {
+        let t = pan.translation(in: nil)
+        switch pan.state {
+        case .changed: onChanged(t.x, t.y)
+        case .ended: onEnded(t.x, t.y, false)
+        case .cancelled, .failed: onEnded(t.x, t.y, true)
+        default: break
+        }
+    }
+
+    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+        func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
+            guard let pan = g as? UIPanGestureRecognizer else { return true }
+            let v = pan.velocity(in: nil), t = pan.translation(in: nil)
+            let (x, y) = v == .zero ? (t.x, t.y) : (v.x, v.y)
+            return abs(x) > abs(y)
+        }
+
+        func gestureRecognizer(_ g: UIGestureRecognizer,
+                               shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
+    }
+}
+#endif
 
 extension View {
     /// A horizontal swipe between items, beside the buttons that already do it.

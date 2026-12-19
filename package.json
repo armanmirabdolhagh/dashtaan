@@ -13,7 +13,7 @@
     "test:ios": "bash scripts/ios-test.sh",
     "backtest": "node scripts/backtest-report.cjs",
     "sweep": "node scripts/param-sweep.cjs",
-    "native:regen": "node scripts/native-parity-golden.mjs && node scripts/native-parity-backup-golden.mjs && node scripts/native-parity-rich-golden.mjs && node scripts/native-parity-screening-golden.mjs && node scripts/native-parity-onboarding-golden.mjs && node scripts/native-parity-insights-golden.mjs && node scripts/native-parity-feed-golden.mjs && node scripts/native-parity-notif-golden.mjs && node scripts/native-parity-breastcheck-golden.mjs && node scripts/native-parity-report-golden.mjs && node scripts/native-parity-habits-golden.mjs && node scripts/native-parity-analysis-golden.mjs && node scripts/native-parity-yearbrief-golden.mjs && node scripts/native-parity-fastlog-golden.mjs && node scripts/native-parity-personal-golden.mjs && node scripts/native-parity-fertiletext-golden.mjs && node scripts/native-parity-feedextras-golden.mjs && node scripts/native-parity-narengi-golden.mjs && node scripts/native-i18n.mjs && node scripts/native-catalogs.mjs && node scripts/native-icons.mjs && node scripts/native-narengi.mjs && node scripts/native-content.mjs && node scripts/native-games.mjs && node scripts/native-calendar.mjs"
+    "native:regen": "node scripts/native-parity-golden.mjs && node scripts/native-parity-backup-golden.mjs && node scripts/native-parity-rich-golden.mjs && node scripts/native-parity-screening-golden.mjs && node scripts/native-parity-onboarding-golden.mjs && node scripts/native-parity-insights-golden.mjs && node scripts/native-parity-insights-extras-golden.mjs && node scripts/native-parity-merge-decoy-golden.mjs && node scripts/native-parity-feed-golden.mjs && node scripts/native-parity-notif-golden.mjs && node scripts/native-parity-breastcheck-golden.mjs && node scripts/native-parity-report-golden.mjs && node scripts/native-parity-habits-golden.mjs && node scripts/native-parity-analysis-golden.mjs && node scripts/native-parity-yearbrief-golden.mjs && node scripts/native-parity-fastlog-golden.mjs && node scripts/native-parity-personal-golden.mjs && node scripts/native-parity-fertiletext-golden.mjs && node scripts/native-parity-feedextras-golden.mjs && node scripts/native-parity-narengi-golden.mjs && node scripts/native-i18n.mjs && node scripts/native-catalogs.mjs && node scripts/native-icons.mjs && node scripts/native-narengi.mjs && node scripts/native-content.mjs && node scripts/native-games.mjs && node scripts/native-calendar.mjs"
   },
   "dependencies": {
     "react": "^19.3.0",
@@ -26,7 +26,7 @@
     "esbuild": "^0.28.2",
     "jsdom": "^30.0.1",
     "oxlint": "^1.82.0",
-    "vite": "^8.3.0",
+    "vite": "~8.3.7",
     "vite-plugin-pwa": "^1.0.0",
     "workbox-precaching": "^7.3.0",
     "workbox-routing": "^7.3.0"

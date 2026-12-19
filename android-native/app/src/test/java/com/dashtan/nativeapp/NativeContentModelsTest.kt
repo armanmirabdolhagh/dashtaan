@@ -21,6 +21,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -144,6 +145,16 @@ class NativeContentModelsTest {
             val got = m.resultBlocks(tool, o["values"]!!.jsonArray.map { it.jsonPrimitive.intOrNull })
             val want = o["expected"]!!.jsonArray.map { it.jsonPrimitive.content }
             if (got.map { it.replace(Regex("\\s+"), " ").trim() } != want) bad += "$l ${tool.id} ${o["values"]}:\n  js=$want\n  kotlin=$got"
+            // What saving this result would store (Screening.jsx summarizeResult) and the band title shown with it.
+            val values = o["values"]!!.jsonArray.map { it.jsonPrimitive.intOrNull }
+            val sum = o["summary"]!!.jsonObject
+            val mine = m.summarize(tool, values)
+            val wantScore = sum["totalScore"]!!.jsonPrimitive.intOrNull
+            val wantBand = sum["band"]!!.jsonPrimitive.contentOrNull
+            val wantTitle = sum["bandTitle"]!!.jsonPrimitive.contentOrNull
+            val gotTitle = mine.band?.let { m.bandTitle(tool, it) }
+            if (mine.totalScore != wantScore || mine.band != wantBand || gotTitle != wantTitle)
+                bad += "$l ${tool.id} $values summary: js=($wantScore, $wantBand, $wantTitle) kotlin=(${mine.totalScore}, ${mine.band}, $gotTitle)"
         }
         assertTrue(bad.take(6).joinToString("\n"), bad.isEmpty())
     }

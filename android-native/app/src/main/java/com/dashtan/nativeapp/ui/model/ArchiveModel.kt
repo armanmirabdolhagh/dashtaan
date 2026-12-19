@@ -168,7 +168,10 @@ object ArchiveModel {
     /** updateLab: one value; empty clears it; anything not a number is ignored (null). Every other twin field is kept. */
     fun withLab(passthroughJson: String?, key: String, raw: String): String? {
         require(key == "amh" || key == "fsh") { "unknown lab $key" }
-        val text = LocaleDigits.toLatinDigits(raw).trim()
+        // A Persian/Arabic keyboard types «۱٫۵» / «١٫٥»: the digits AND the Arabic decimal separator must be
+        // normalised, as BbtEntry does, or toDoubleOrNull() fails and the edit is dropped while the field
+        // still shows it (the PWA's type=number input is normalised by the browser; this one is not).
+        val text = LocaleDigits.toLatinDigits(raw).replace('٫', '.').replace(',', '.').trim()
         val value: JsonElement = if (text.isEmpty()) JsonNull else JsonPrimitive(text.toDoubleOrNull() ?: return null)
         val twin = Passthrough.get(passthroughJson, "twin") as? JsonObject ?: JsonObject(emptyMap())
         val labs = twin["clinicalLabs"] as? JsonObject ?: JsonObject(emptyMap())

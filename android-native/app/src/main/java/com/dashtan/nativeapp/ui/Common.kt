@@ -137,7 +137,12 @@ fun SectionTitle(text: String) {
 
 /** A glyph button: icon over its label, outlined; selected = signal colour (the PWA's .glyph-btn). */
 /** [state]: spoken after the label when set (a selected symptom's level), never drawn. */
-data class Glyph(val id: String, val label: String, val icon: String?, val state: String? = null)
+/**
+ * [dashed]: SheetPill draws its outline dashed (`.symp-chip.is-drsp`, a chip lit only by her DRSP rating).
+ * [aria]: SheetPill's spoken name in place of label + state (GranularSymptomGrid's `aria-label`).
+ */
+data class Glyph(val id: String, val label: String, val icon: String?, val state: String? = null,
+                 val dashed: Boolean = false, val aria: String? = null)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

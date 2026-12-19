@@ -181,6 +181,18 @@ object ForecastAndProfile {
         return a.phase
     }
 
+    /**
+     * Whether the app may say, to her or her doctor, that her cycles were MEASURED as irregular. False
+     * when the only reason behind isHighlyIrregular is "onboarding-prior" (her own answer, fewer than
+     * three intervals): it still widens her windows, but nothing was measured. PWA forecast.js
+     * measuredIrregularity (2026-12-16).
+     */
+    fun measuredIrregularity(a: AnalyzeResult?): Boolean {
+        if (a == null || !a.isHighlyIrregular) return false
+        val reasons = a.irregularityReasons
+        return !(reasons.isNotEmpty() && reasons.all { it == "onboarding-prior" })
+    }
+
     fun pmsClaimApplies(a: AnalyzeResult?): Boolean =
         !phaseClaimBlocked(a) && a?.contraception == false
 

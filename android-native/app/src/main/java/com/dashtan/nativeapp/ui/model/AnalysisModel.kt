@@ -115,7 +115,7 @@ object AnalysisModel {
             val items = mutableListOf<Item>()
             a.cycleTrend?.let { items += Item.Rich(trendRuns(it, a.regularity)) }
             if (a.cycleTrend != null && showOvulatory) items += Item.LineBreak
-            if (showOvulatory) items += Item.Text(t("insights.cycleTrends.priorOvulatorySummary", "prior" to digits(a.priorCycles), "ovulatory" to digits(a.ovulatoryCycles)), Style.PLAIN)
+            if (showOvulatory) items += Item.Text(t("insights.cycleTrends.priorOvulatorySummary", "prior" to a.priorCycles, "ovulatory" to a.ovulatoryCycles, "count" to a.priorCycles), Style.PLAIN)
             out += Block(Kind.NOTE, items)
         }
 
@@ -134,12 +134,12 @@ object AnalysisModel {
         if (barRows.size >= 2) {
             val lens = barRows.mapNotNull { it.cycleLen }
             val bars = barRows.mapIndexed { i, r ->
-                Bar(t("cycleHistoryChart.bar.ariaLabel", "index" to i + 1, "days" to (r.cycleLen ?: 0)), r.cycleLen ?: 0, r.start, r.periodLen,
+                Bar(t("cycleHistoryChart.bar.ariaLabel", "index" to i + 1, "days" to (r.cycleLen ?: 0), "count" to (r.cycleLen ?: 0)), r.cycleLen ?: 0, r.start, r.periodLen,
                     confirmed = days[r.start]?.noMissedPeriod == true)
             }
             out += Block(Kind.SECTION, listOf(
                 Item.Head(t("insights.cycleLength.title"), "drop"),
-                Item.Bars(t("cycleHistoryChart.svg.ariaLabel", "avg" to a.cycleLength), bars, a.cycleLength),
+                Item.Bars(t("cycleHistoryChart.svg.ariaLabel", "avg" to a.cycleLength, "count" to a.cycleLength), bars, a.cycleLength),
                 Item.Tiles(listOf(
                     Tile(digits(lens.min()), t("insights.analysis.shortestUnit"), true),
                     Tile(digits(a.cycleLength), t("insights.analysis.averageUnit"), true),
@@ -153,7 +153,7 @@ object AnalysisModel {
             out += Block(Kind.SECTION, listOf(
                 Item.Head(t("insights.skippedCycle.title"), null),
                 Item.SkippedQuestion(s.start,
-                    t("insights.skippedCycle.text", "from" to DateText.format(s.start, req.calSystem, withYear = true), "days" to s.length, "multiple" to s.multiple),
+                    t("insights.skippedCycle.text", "from" to DateText.format(s.start, req.calSystem, withYear = true), "days" to s.length, "multiple" to s.multiple, "count" to s.length),
                     t("insights.skippedCycle.yes"), t("insights.skippedCycle.yesHint"), t("insights.skippedCycle.no")),
             ))
         }
@@ -204,7 +204,7 @@ object AnalysisModel {
             "lengthening" -> "insights.trend.lengthening" to listOf(from, to)
             else -> (if (regularity == "irregular") "insights.trend.stableIrregular" else "insights.trend.stable") to listOf(to)
         }
-        val sentence = if (values.size == 2) t(key, "from" to "${marker}0$marker", "to" to "${marker}1$marker") else t(key, "avg" to "${marker}0$marker")
+        val sentence = if (values.size == 2) t(key, "from" to "${marker}0$marker", "to" to "${marker}1$marker", "count" to trend.newerAvg) else t(key, "avg" to "${marker}0$marker", "count" to trend.newerAvg)
         return sentence.split(marker).mapIndexedNotNull { i, part ->
             val k = part.toIntOrNull()
             when {
@@ -221,9 +221,9 @@ object AnalysisModel {
         val err = acc.meanAbsError ?: 0.0
         return when {
             !acc.enoughData -> t("insights.accuracy.learningTitle") to t("insights.accuracy.learningSub")
-            !a.predictionPending -> t("insights.accuracy.anchoredTitle") to t("insights.accuracy.anchoredSub", "days" to err)
-            !acc.canPredict -> t("insights.accuracy.unreliableTitle") to t("insights.accuracy.unreliableSub", "days" to err)
-            else -> t("insights.accuracy.title", "days" to err) to t("insights.accuracy.sub", "count" to acc.cycles, "tight" to acc.withinTight)
+            !a.predictionPending -> t("insights.accuracy.anchoredTitle") to t("insights.accuracy.anchoredSub", "days" to err, "count" to err)
+            !acc.canPredict -> t("insights.accuracy.unreliableTitle") to t("insights.accuracy.unreliableSub", "days" to err, "count" to err)
+            else -> t("insights.accuracy.title", "days" to err, "count" to err) to t("insights.accuracy.sub", "count" to acc.cycles, "tight" to acc.withinTight)
         }
     }
 
@@ -258,19 +258,19 @@ object AnalysisModel {
             for (p in prem) {
                 val meta = catalog.symptomMetabolicNoteKeys[p.id]?.let { I18n.t(it) }
                 val fill = maxOf(8, CycleEngine.jsRound((p.premMean ?: 0.0) * 100)) / 100.0
-                items += Item.MeterRow(Meter(symptomLabel(p.id, catalog), t("insights.symptomPattern.inCycles", "count" to digits(p.cycles)),
+                items += Item.MeterRow(Meter(symptomLabel(p.id, catalog), t("insights.symptomPattern.inCycles", "count" to p.cycles),
                     fill, warning = false, toggle = meta?.let { t("insights.symptomPattern.toggleClose") }, explainer = meta))
             }
         }
         if (mid.isNotEmpty()) {
             items += Item.Text(t("insights.symptomPattern.midTitle"), Style.SECTION_TITLE)
             items += Item.Text(t("insights.symptomPattern.midNote"), Style.NOTE)
-            for (p in mid) items += Item.Row(symptomLabel(p.id, catalog), t("insights.symptomPattern.inCycles", "count" to digits(p.cycles)))
+            for (p in mid) items += Item.Row(symptomLabel(p.id, catalog), t("insights.symptomPattern.inCycles", "count" to p.cycles))
         }
         if (recur.isNotEmpty()) {
             items += Item.Text(t("insights.symptomPattern.recurringTitle"), Style.SECTION_TITLE)
             items += Item.Text(t("insights.symptomPattern.recurringNote"), Style.NOTE)
-            for (p in recur) items += Item.Row(symptomLabel(p.id, catalog), t("insights.symptomPattern.inCycles", "count" to digits(p.cycles)))
+            for (p in recur) items += Item.Row(symptomLabel(p.id, catalog), t("insights.symptomPattern.inCycles", "count" to p.cycles))
         }
         // every symptom 'insufficient' (CycleAnalysis.jsx, 2026-11-24)
         if (prem.isEmpty() && mid.isEmpty() && recur.isEmpty()) items += Item.Text(t("insights.symptomPattern.notYetNote"), Style.NOTE)
@@ -284,8 +284,8 @@ object AnalysisModel {
         if (pattern.isEmpty() && persistent.isEmpty() && noPattern.isEmpty()) {
             val items = mutableListOf<Item>(Item.Text(t("insights.drsp.moreDetailsTitle"), Style.BOX_TITLE), Item.Text(t("insights.drsp.moreDetailsBody"), Style.BOX_TEXT))
             if (lastSpan != null && !lastSpan.adherent) {
-                items += Item.Text(t("insights.drsp.progressPrem", "rated" to lastSpan.premRatedDays, "required" to lastSpan.premRequired) + " " +
-                    t("insights.drsp.progressPost", "rated" to lastSpan.postRatedDays, "required" to lastSpan.postRequired), Style.BOX_TEXT)
+                items += Item.Text(t("insights.drsp.progressPrem", "rated" to lastSpan.premRatedDays, "required" to lastSpan.premRequired, "count" to lastSpan.premRequired) + " " +
+                    t("insights.drsp.progressPost", "rated" to lastSpan.postRatedDays, "required" to lastSpan.postRequired, "count" to lastSpan.postRequired), Style.BOX_TEXT)
             }
             return Block(Kind.BOX, items)
         }
@@ -293,9 +293,9 @@ object AnalysisModel {
         val clear = noPattern.mapNotNull { it.domain }.filter { it !in flagged }.distinct()
         val items = mutableListOf<Item>(Item.Head(t("insights.drsp.title"), null), Item.Text(t("insights.drsp.note"), Style.NOTE))
         if (pattern.isNotEmpty() || persistent.isNotEmpty()) items += Item.Text(t("insights.drsp.safetyNote"), Style.SAFETY)
-        for (s in pattern) items += Item.MeterRow(Meter(t(s.labelKey), t("insights.drsp.patternCount", "passed" to digits(s.passed), "evaluated" to digits(s.evaluated)),
+        for (s in pattern) items += Item.MeterRow(Meter(t(s.labelKey), t("insights.drsp.patternCount", "passed" to s.passed, "evaluated" to digits(s.evaluated), "count" to s.passed),
             fill(s.passed, s.evaluated), warning = false, toggle = null, explainer = null))
-        for (s in persistent) items += Item.MeterRow(Meter(t(s.labelKey), t("insights.drsp.persistentCount", "persistent" to digits(s.persistent), "evaluated" to digits(s.evaluated)),
+        for (s in persistent) items += Item.MeterRow(Meter(t(s.labelKey), t("insights.drsp.persistentCount", "persistent" to digits(s.persistent), "evaluated" to s.evaluated, "count" to s.evaluated),
             fill(s.persistent, s.evaluated), warning = true, toggle = null, explainer = null))
         if (persistent.isNotEmpty()) items += Item.Text(t("insights.drsp.persistentAdvice"), Style.NOTE)
         if (clear.isNotEmpty()) {
@@ -308,7 +308,7 @@ object AnalysisModel {
             items += Item.Text(t("insights.drsp.noPatternItem", "name" to t(s.labelKey),
                 "premLevel" to (s.typicalPremLevel?.let { scale[it] }?.let { t(it) } ?: ""),
                 "postLevel" to (s.typicalPostLevel?.let { scale[it] }?.let { t(it) } ?: "")), Style.NOTE)
-            items += Item.Text(t("insights.drsp.noPatternBasis", "premDays" to digits(s.typicalPremRatedDays ?: 0), "postDays" to digits(s.typicalPostRatedDays ?: 0)), Style.SUBNOTE)
+            items += Item.Text(t("insights.drsp.noPatternBasis", "premDays" to (s.typicalPremRatedDays ?: 0), "postDays" to (s.typicalPostRatedDays ?: 0), "count" to (s.typicalPremRatedDays ?: 0)), Style.SUBNOTE)
         }
         if (summaries.any { it.state == "insufficient" }) items += Item.Text(t("insights.drsp.insufficient"), Style.NOTE)
         return Block(Kind.SECTION, items)

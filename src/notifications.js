@@ -175,7 +175,7 @@ function phaseAlertCopy(titleKey, genericBodyKey, personalizedBodyKey, a) {
 function backupNudgeBody(staleDays) {
   return staleDays === null
     ? t('feed.alert.backupNudgeAlert.text.never')
-    : t('feed.alert.backupNudgeAlert.text.stale', { days: staleDays });
+    : t('feed.alert.backupNudgeAlert.text.stale', { days: staleDays, count: staleDays });
 }
 
 // Stale-app data-loss warning (added 2026-08-22, real-user report: a Samsung phone wiped every bit
@@ -221,7 +221,7 @@ function staleAppWarningDue(staleDays) {
 // softening it past the point where she understands the risk would defeat the notification.
 // Unreviewed Persian, same native-speaker bar as everything on AGENTS.md's clinical-copy list.
 function staleAppWarningTitle(staleDays) {
-  return t('notif.staleAppWarning.title', { days: staleDays });
+  return t('notif.staleAppWarning.title', { days: staleDays, count: staleDays });
 }
 function staleAppWarningBody() {
   return t('notif.staleAppWarning.body');
@@ -390,7 +390,7 @@ const notifEngine = {
     if (visitDaysLeft !== null) {
       const specificBody = visitDaysLeft === 0
         ? t('notif.doctorVisit.body.today')
-        : t('notif.doctorVisit.body.soon', { days: visitDaysLeft });
+        : t('notif.doctorVisit.body.soon', { days: visitDaysLeft, count: visitDaysLeft });
       const { title, body } = wrap(t('notif.doctorVisit.title'), specificBody);
       await notifEngine.fire('doctor_visit', title, body);
     }

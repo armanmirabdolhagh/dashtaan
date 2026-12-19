@@ -81,6 +81,9 @@ class ArchiveModelTest {
         assertEquals(30.0, ArchiveModel.labs(p).fsh!!, 0.0)
         assertTrue(p.contains("\"graceModeActive\":true") && p.contains("\"estradiol\":40"))
         assertNull(ArchiveModel.withLab(twin, "amh", "abc"))
+        // A decimal typed on a Persian or Arabic keyboard: digits AND «٫» (2026-12-13; was dropped silently).
+        assertEquals(1.5, ArchiveModel.labs(ArchiveModel.withLab(twin, "amh", "۱٫۵")!!).amh!!, 0.0)
+        assertEquals(2.25, ArchiveModel.labs(ArchiveModel.withLab(twin, "amh", "٢٫٢٥")!!).amh!!, 0.0)
         assertNull(ArchiveModel.labs(ArchiveModel.withLab(p, "fsh", "")).fsh)
         fun h(amh: Double?, fsh: Double?, reg: String, stage: String?) = ArchiveModel.horizon(ArchiveModel.Labs(amh, fsh), reg, stage).statusKey
         assertEquals("twin.horizon.status.optimal", h(null, null, "regular", null))

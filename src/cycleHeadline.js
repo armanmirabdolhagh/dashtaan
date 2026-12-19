@@ -93,7 +93,7 @@ export function nextPeriodHeadline(a, today) {
       // A window that opens today reads «تا N روز دیگه», never «بین ۰ تا N».
       const label = from === 0
         ? t('calendar.headline.withinDays', { count: to })
-        : t('calendar.headline.daysUntilRange', { from, to });
+        : t('calendar.headline.daysUntilRange', { from, to, count: to });
       return { label, overdue: false, soft: true };
     }
   }

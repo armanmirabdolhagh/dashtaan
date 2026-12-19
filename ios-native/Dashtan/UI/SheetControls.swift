@@ -170,12 +170,14 @@ struct SheetPill: View {
             .frame(maxWidth: .infinity, alignment: centred ? .center : .leading)
             .padding(.horizontal, 8 + line).padding(.vertical, 4 + line)
             .frame(minHeight: 33)
-            .overlay(shape.inset(by: line / 2).stroke(on ? c.signal : c.text, lineWidth: line))
+            .overlay(shape.inset(by: line / 2).stroke(on ? c.signal : c.text,
+                                                      style: StrokeStyle(lineWidth: line, dash: pill.dashed ? [4, 3] : [])))
             .contentShape(shape)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
-        .accessibilityValue(on ? (state ?? "") : "")
+        .accessibilityLabel(pill.aria ?? pill.label)
+        .accessibilityValue(on && pill.aria == nil ? (state ?? "") : "")
     }
 }
 

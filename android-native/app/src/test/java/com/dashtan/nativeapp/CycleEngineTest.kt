@@ -369,6 +369,45 @@ class CycleEngineTest {
         assertEquals(r.ovulatoryCycles, r.lutealSamples)
     }
 
+    // ovulatoryCycles vs lutealSamples (2026-12-16; PWA analyze.test.js, same name): three
+    // confirmed shifts with 5-day high phases. lutealSamples stays 0 (V42); ovulatoryCycles counts them.
+    @Test
+    fun ovulatoryCyclesCountsShiftsTooShortForTheLutealEstimate() {
+        DateCore.setToday("2026-01-01")
+        val days = mutableMapOf<String, DayEntry>()
+        var start = "2025-01-01"
+        for (c in 0 until 4) {
+            for (i in 0 until 5) days[addISO(start, i)] = DayEntry(flow = if (i < 2) "medium" else "light")
+            for (i in 0 until 24) {
+                val iso = addISO(start, i)
+                val temp = round2(if (i < 24 - 5) 36.30 + (i % 2) * 0.05 else 36.75 + (i % 2) * 0.05)
+                days[iso] = (days[iso] ?: DayEntry()).copy(bbt = temp)
+            }
+            start = addISO(start, 24)
+        }
+        DateCore.setToday(addISO(start, 5))
+        val r = CycleEngine.analyze(days, "track", null)
+        assertEquals("possible-very-short-highphase", r.ovulationPatternNote)
+        assertEquals(0, r.lutealSamples)
+        assertEquals(3, r.ovulatoryCycles)
+        assertEquals(r.ovulationEvaluation.confirmed, r.ovulatoryCycles)
+        DateCore.setToday(null)
+    }
+
+    // §1: her onboarding answer alone flags her (wider windows) but is not a measured irregularity.
+    @Test
+    fun onboardingPriorAloneIsNotMeasuredIrregularity() {
+        DateCore.setToday("2026-11-10")
+        val days = mutableMapOf<String, DayEntry>()
+        for (s in listOf("2026-10-01", "2026-10-30")) for (i in 0 until 5) days[addISO(s, i)] = DayEntry(flow = "medium")
+        val told = CycleEngine.analyze(days, "track", "irregular")
+        assertEquals(listOf("onboarding-prior"), told.irregularityReasons)
+        assertTrue(told.isHighlyIrregular)
+        assertFalse(com.dashtan.nativeapp.engine.ForecastAndProfile.measuredIrregularity(told))
+        assertTrue("control", com.dashtan.nativeapp.engine.ForecastAndProfile.measuredIrregularity(told.copy(irregularityReasons = listOf("variability"))))
+        DateCore.setToday(null)
+    }
+
     @Test
     fun `analyze V10 - highly irregular cycle history sets isHighlyIrregular via variability range`() {
         DateCore.setToday("2026-06-17")
@@ -615,6 +654,16 @@ class CycleEngineTest {
     // =========================================================================
     // 4. Coercion Threat Model & Decoy Security Tests
     // =========================================================================
+
+    @Test
+    fun `CoercionSafeStore - the fast log setup footer retires after her first fast log entry`() {
+        // FastLog.jsx setupNeeded = needsProfileSetup(profile) && !seenTours.fastLogSetup (2026-11-26).
+        assertTrue(CoercionSafeStore.fastLogSetupFooterShows(null, emptySet()))
+        assertTrue(CoercionSafeStore.fastLogSetupFooterShows(null, setOf("calendar")))
+        assertFalse(CoercionSafeStore.fastLogSetupFooterShows(null, setOf(CoercionSafeStore.FAST_LOG_SETUP_SEEN)))
+        assertFalse(CoercionSafeStore.fastLogSetupFooterShows(CoercionSafeStore.DECOY_PROFILE, emptySet()))
+        assertEquals("fastLogSetup", CoercionSafeStore.FAST_LOG_SETUP_SEEN)
+    }
 
     @Test
     fun `CoercionSafeStore - needsProfileSetup is false for DECOY_PROFILE and preserveDecoyHiddenNested keeps hidden fields`() {

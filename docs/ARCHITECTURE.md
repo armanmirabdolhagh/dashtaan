@@ -691,9 +691,9 @@ first. Format contract: `EXPORT_SCHEMA.md`.
 | Hooks before early returns | Rules of Hooks (LockSettings history). |
 | Date fixes go in `date-core.js` ONLY | Single source; `engine.js`/`format.js` re-export. Copy it beside any throwaway `engine.js` copy. |
 | Touch targets ≥44px; logical CSS props; `flex-start/end` over physical `left/right` | Low-end old-WebView audience. |
-| PARASTOO design system is the visual principle | See §4a. |
+| The design system is the visual principle | See §4a. |
 
-### 4a. Color palette (`src/index.css`, current — "PARASTOO")
+### 4a. Color palette (`src/index.css`, current)
 Source of truth: the design draft. Defined once in `:root`:
 `--tangerine #CC4429`, `--cobalt #1A69C9`, `--violet #9717EC` (sampled from the design's CSS export), neutrals `--paper #FFFFFF` / `--smoke #F5F5F5` / `--almond #EDDCC6` /
 `--ink #141414`.

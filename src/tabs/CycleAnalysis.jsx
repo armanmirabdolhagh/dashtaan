@@ -109,9 +109,9 @@ function topSymptoms(days) {
 function accuracyNote(a) {
   const accuracy = summarizeCycleAccuracy(a.cycleIntervals);
   if (!accuracy.enoughData) return { title: t('insights.accuracy.learningTitle'), sub: t('insights.accuracy.learningSub') };
-  if (!a.predictionPending) return { title: t('insights.accuracy.anchoredTitle'), sub: t('insights.accuracy.anchoredSub', { days: accuracy.meanAbsError }) };
-  if (!accuracy.canPredict) return { title: t('insights.accuracy.unreliableTitle'), sub: t('insights.accuracy.unreliableSub', { days: accuracy.meanAbsError }) };
-  return { title: t('insights.accuracy.title', { days: accuracy.meanAbsError }), sub: t('insights.accuracy.sub', { count: accuracy.cycles, tight: accuracy.withinTight }) };
+  if (!a.predictionPending) return { title: t('insights.accuracy.anchoredTitle'), sub: t('insights.accuracy.anchoredSub', { days: accuracy.meanAbsError, count: accuracy.meanAbsError }) };
+  if (!accuracy.canPredict) return { title: t('insights.accuracy.unreliableTitle'), sub: t('insights.accuracy.unreliableSub', { days: accuracy.meanAbsError, count: accuracy.meanAbsError }) };
+  return { title: t('insights.accuracy.title', { days: accuracy.meanAbsError, count: accuracy.meanAbsError }), sub: t('insights.accuracy.sub', { count: accuracy.cycles, tight: accuracy.withinTight }) };
 }
 
 // Same compact text toggle as the one in components.jsx (a plain text button, no icon), so
@@ -168,13 +168,13 @@ function CycleBars({ rows, avgLen, calSystem, days, onLogDay }) {
   const active = activeIdx != null ? rows[activeIdx] : null;
   return (
     <>
-      <div className="cycle-bars" role="group" aria-label={t('cycleHistoryChart.svg.ariaLabel', { avg: avgLen })}>
+      <div className="cycle-bars" role="group" aria-label={t('cycleHistoryChart.svg.ariaLabel', { avg: avgLen, count: avgLen })}>
         <div className="cycle-bars-plot">
           <span className="cycle-bars-avg" style={{ bottom: heightPct(avgLen) + '%' }} aria-hidden="true"/>
           {rows.map((r, i) => (
             <button type="button" key={r.start} className={'cycle-bar' + (activeIdx === i ? ' on' : '')}
               aria-pressed={activeIdx === i}
-              aria-label={t('cycleHistoryChart.bar.ariaLabel', { index: i + 1, days: r.cycleLen })}
+              aria-label={t('cycleHistoryChart.bar.ariaLabel', { index: i + 1, days: r.cycleLen, count: r.cycleLen })}
               onClick={() => setActiveIdx(idx => (idx === i ? null : i))}>
               <span className="cycle-bar-fill" style={{ height: heightPct(r.cycleLen) + '%' }}/>
             </button>
@@ -190,8 +190,8 @@ function CycleBars({ rows, avgLen, calSystem, days, onLogDay }) {
             <span className="num">{t('cycleHistoryChart.detail.dateRange', { from: fmtDate(active.start, calSystem, { withYear: true }), to: fmtDate(addISO(active.start, active.cycleLen), calSystem, { withYear: true }) })}</span>
             <button type="button" className="cycle-bars-detail-close" onClick={() => setActiveIdx(null)} aria-label={t('cycleHistoryChart.detail.closeAriaLabel')}>×</button>
           </div>
-          <T id="cycleHistoryChart.detail.cycleLength" values={{ n: <span className="num">{toLocaleDigits(active.cycleLen)}</span> }}/> ·{' '}
-          <T id="cycleHistoryChart.detail.periodLength" values={{ n: <span className="num">{toLocaleDigits(active.periodLen)}</span> }}/>
+          <T id="cycleHistoryChart.detail.cycleLength" values={{ n: <span className="num">{toLocaleDigits(active.cycleLen)}</span>, count: active.cycleLen }}/> ·{' '}
+          <T id="cycleHistoryChart.detail.periodLength" values={{ n: <span className="num">{toLocaleDigits(active.periodLen)}</span>, count: active.periodLen }}/>
           {onLogDay && days?.[active.start]?.noMissedPeriod === true && (
             <div className="cycle-bars-detail-confirmed">
               {t('cycleHistoryChart.detail.lengthConfirmed')}{' '}
@@ -258,9 +258,9 @@ function EnergyBars({ values }) {
 function TrendSentence({ a }) {
   const from = <b className="num">{toLocaleDigits(a.cycleTrend.olderAvg)}</b>;
   const to = <b className="num">{toLocaleDigits(a.cycleTrend.newerAvg)}</b>;
-  if (a.cycleTrend.dir === 'shortening') return <T id="insights.trend.shortening" values={{ from, to }}/>;
-  if (a.cycleTrend.dir === 'lengthening') return <T id="insights.trend.lengthening" values={{ from, to }}/>;
-  return <T id={a.regularity === 'irregular' ? 'insights.trend.stableIrregular' : 'insights.trend.stable'} values={{ avg: to }}/>;
+  if (a.cycleTrend.dir === 'shortening') return <T id="insights.trend.shortening" values={{ from, to, count: a.cycleTrend.newerAvg }}/>;
+  if (a.cycleTrend.dir === 'lengthening') return <T id="insights.trend.lengthening" values={{ from, to, count: a.cycleTrend.newerAvg }}/>;
+  return <T id={a.regularity === 'irregular' ? 'insights.trend.stableIrregular' : 'insights.trend.stable'} values={{ avg: to, count: a.cycleTrend.newerAvg }}/>;
 }
 
 function BbtSection({ days, calSystem, cyc }) {
@@ -310,7 +310,7 @@ function SymptomPatternSection({ patterns }) {
             <div key={id} style={{ marginBottom: 18 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginBottom: 6 }}>
                 <span style={{ fontWeight: 500 }}>{symptomLabel(id)}</span>
-                <span style={{ fontSize: 12, color: 'var(--text-dim)' }} className="num">{t('insights.symptomPattern.inCycles', { count: toLocaleDigits(cycles) })}</span>
+                <span style={{ fontSize: 12, color: 'var(--text-dim)' }} className="num">{t('insights.symptomPattern.inCycles', { count: cycles })}</span>
               </div>
               <div className="analysis-meter"><div style={{ width: pct + '%', background: 'var(--signal)' }}/></div>
               {meta && (
@@ -330,7 +330,7 @@ function SymptomPatternSection({ patterns }) {
         {mid.map(({ id, cycles }) => (
           <div key={id} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginBottom: 10 }}>
             <span style={{ fontWeight: 500 }}>{symptomLabel(id)}</span>
-            <span style={{ fontSize: 12, color: 'var(--text-dim)' }} className="num">{t('insights.symptomPattern.inCycles', { count: toLocaleDigits(cycles) })}</span>
+            <span style={{ fontSize: 12, color: 'var(--text-dim)' }} className="num">{t('insights.symptomPattern.inCycles', { count: cycles })}</span>
           </div>
         ))}
       </>}
@@ -341,7 +341,7 @@ function SymptomPatternSection({ patterns }) {
         {recur.map(({ id, cycles }) => (
           <div key={id} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginBottom: 10 }}>
             <span style={{ fontWeight: 500 }}>{symptomLabel(id)}</span>
-            <span style={{ fontSize: 12, color: 'var(--text-dim)' }} className="num">{t('insights.symptomPattern.inCycles', { count: toLocaleDigits(cycles) })}</span>
+            <span style={{ fontSize: 12, color: 'var(--text-dim)' }} className="num">{t('insights.symptomPattern.inCycles', { count: cycles })}</span>
           </div>
         ))}
       </>}
@@ -376,9 +376,9 @@ function DrspSection({ summaries, lastSpan }) {
             t() raw (auto-localized digits, never pre-wrapped). */}
         {lastSpan && !lastSpan.adherent && (
           <div className="num" style={{ fontSize: 12, color: 'var(--text-dim)', lineHeight: 1.7, marginTop: 8 }}>
-            {t('insights.drsp.progressPrem', { rated: lastSpan.premRatedDays, required: lastSpan.premRequired })}
+            {t('insights.drsp.progressPrem', { rated: lastSpan.premRatedDays, required: lastSpan.premRequired, count: lastSpan.premRequired })}
             {' '}
-            {t('insights.drsp.progressPost', { rated: lastSpan.postRatedDays, required: lastSpan.postRequired })}
+            {t('insights.drsp.progressPost', { rated: lastSpan.postRatedDays, required: lastSpan.postRequired, count: lastSpan.postRequired })}
           </div>
         )}
       </section>
@@ -403,7 +403,7 @@ function DrspSection({ summaries, lastSpan }) {
         <div key={'drsp-' + n} style={{ marginBottom: 18 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginBottom: 6 }}>
             <span style={{ fontWeight: 500 }}>{t(labelKey)}</span>
-            <span style={{ fontSize: 12, color: 'var(--text-dim)' }} className="num">{t('insights.drsp.patternCount', { passed: toLocaleDigits(passed), evaluated: toLocaleDigits(evaluated) })}</span>
+            <span style={{ fontSize: 12, color: 'var(--text-dim)' }} className="num">{t('insights.drsp.patternCount', { passed: passed, evaluated: toLocaleDigits(evaluated), count: passed })}</span>
           </div>
           <div className="analysis-meter"><div style={{ width: Math.max(8, Math.round(passed / evaluated * 100)) + '%', background: 'var(--signal)' }}/></div>
         </div>
@@ -413,7 +413,7 @@ function DrspSection({ summaries, lastSpan }) {
         <div key={'drsp-persist-' + n} style={{ marginBottom: 18 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginBottom: 6 }}>
             <span style={{ fontWeight: 500 }}>{t(labelKey)}</span>
-            <span style={{ fontSize: 12, color: 'var(--text-dim)' }} className="num">{t('insights.drsp.persistentCount', { persistent: toLocaleDigits(count), evaluated: toLocaleDigits(evaluated) })}</span>
+            <span style={{ fontSize: 12, color: 'var(--text-dim)' }} className="num">{t('insights.drsp.persistentCount', { persistent: toLocaleDigits(count), evaluated: evaluated, count: evaluated })}</span>
           </div>
           <div className="analysis-meter"><div style={{ width: Math.max(8, Math.round(count / evaluated * 100)) + '%', background: 'var(--warning)' }}/></div>
         </div>
@@ -437,7 +437,7 @@ function DrspSection({ summaries, lastSpan }) {
             {t('insights.drsp.noPatternItem', { name: t(labelKey), premLevel: t(typicalPremLevel.labelKey), postLevel: t(typicalPostLevel.labelKey) })}
           </p>
           <p className="note" style={{ fontSize: 11, margin: '2px 0 0' }}>
-            {t('insights.drsp.noPatternBasis', { premDays: toLocaleDigits(typicalPremRatedDays), postDays: toLocaleDigits(typicalPostRatedDays) })}
+            {t('insights.drsp.noPatternBasis', { premDays: typicalPremRatedDays, postDays: typicalPostRatedDays, count: typicalPremRatedDays })}
           </p>
         </div>
       ))}
@@ -473,7 +473,7 @@ function SkippedCycleQuestion({ cycle, calSystem, onLogDay }) {
     <section className="analysis-section skipped-cycle-question" data-cycle-start={cycle.start}>
       <SectionHead>{t('insights.skippedCycle.title')}</SectionHead>
       <p className="skipped-cycle-text">
-        {t('insights.skippedCycle.text', { from: fmtDate(cycle.start, calSystem, { withYear: true }), days: cycle.length, multiple: cycle.multiple })}
+        {t('insights.skippedCycle.text', { from: fmtDate(cycle.start, calSystem, { withYear: true }), days: cycle.length, multiple: cycle.multiple, count: cycle.length })}
       </p>
       {saidYes
         ? <p className="skipped-cycle-text">{t('insights.skippedCycle.yesHint')}</p>
@@ -532,7 +532,7 @@ function CycleAnalysis({ a, days, calSystem, drspEnabled, onBack, onLogDay }) {
         <AnalysisNote>
           {a.cycleTrend && <TrendSentence a={a}/>}
           {a.cycleTrend && showOvulatory && <br/>}
-          {showOvulatory && t('insights.cycleTrends.priorOvulatorySummary', { prior: toLocaleDigits(a.priorCycles), ovulatory: toLocaleDigits(a.ovulatoryCycles) })}
+          {showOvulatory && t('insights.cycleTrends.priorOvulatorySummary', { prior: a.priorCycles, ovulatory: a.ovulatoryCycles, count: a.priorCycles })}
         </AnalysisNote>
       )}
 

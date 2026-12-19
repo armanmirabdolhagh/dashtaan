@@ -224,7 +224,7 @@ private fun CycleBars(item: Item.Bars, calSystem: String, onNoMissedPeriod: ((St
                 Text("×", fontSize = DashtanDimens.fsMd, color = c.textDim, modifier = Modifier.clickable { active = null }
                     .semantics { contentDescription = close }.padding(horizontal = 8.dp))
             }
-            Text(tr("cycleHistoryChart.detail.cycleLength", "n" to bar.length) + " · " + tr("cycleHistoryChart.detail.periodLength", "n" to bar.periodLen),
+            Text(tr("cycleHistoryChart.detail.cycleLength", "n" to bar.length, "count" to bar.length) + " · " + tr("cycleHistoryChart.detail.periodLength", "n" to bar.periodLen, "count" to bar.periodLen),
                 fontSize = DashtanDimens.fsSm, color = c.text)
             if (bar.confirmed && onNoMissedPeriod != null) {
                 Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {

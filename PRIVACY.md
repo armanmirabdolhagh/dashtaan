@@ -1,6 +1,6 @@
 # Dashtaan — Privacy policy
 
-Last updated: September 2026. نسخهٔ فارسی: [PRIVACY.fa.md](PRIVACY.fa.md).
+Last updated: December 2026. نسخهٔ فارسی: [PRIVACY.fa.md](PRIVACY.fa.md).
 
 This is a translation of the Persian policy, which the app's own in-app privacy screen follows.
 
@@ -39,16 +39,33 @@ notification feature described below has access to it or needs it.
 If you change phones or delete the browser or app, this data is lost — unless you first used the
 in-app backup (next section).
 
+### Screening: saved only when you tap «Save» (since 2026-12-16)
+
+Answers to the screening tools (PHQ-9, GAD-7 and the others) are never stored. A screening result
+is stored only if you tap «Save» under it, and then only the tool, the date, the score and the
+result level: never your answers, and never the answer to the self-harm question. Saved results stay
+on this device, are included in your backup file, are erased by "delete all my data", can be deleted
+one by one, never trigger a notification, and are hidden in decoy mode. Before this date the
+screening tab stored nothing at all.
+
 ## Backup — the only way your cycle or health data can leave this device
 
 Dashtaan can export your data as an encrypted backup file. This file:
 
-- is created only by your own direct action (pressing the export button); Dashtaan never does it
-  automatically;
+- is created only by your own choice: either you press the export button, or you turned on the
+  monthly backup in the Android or iOS app (below). Dashtaan never makes a backup you did not choose;
 - is encrypted with a password you choose (AES, with PBKDF2 key derivation) before it is saved on
   your device or shared through another app (such as Telegram or email);
-- is never sent to any Dashtaan server or account. It is entirely manual and always your own action.
+- is never sent to any Dashtaan server or account. Making it is always your own choice.
   If you share the file somewhere (for example to move to a new phone), protecting it is up to you.
+
+**Monthly backup (Android and iOS apps only, since 2026-12-18; the web app has no such feature).**
+It stays switched off until you turn it on in Settings. In the app's words: "Dashtaan never sends
+your data anywhere itself. If you turn on monthly backup, it saves a file in a folder you choose;
+if that folder is in Google Drive or iCloud Drive, your phone uploads it." Once you turn it on, the file is written without a button press (once
+a month, when you open the app). Encrypted is the suggested choice; if you choose "no password",
+anyone with access to that folder can read the file. It is not offered in decoy mode, and "delete
+all my data" turns it off but does not delete a copy already in the folder.
 
 ## Background notifications via a server (ON by default — can be switched off)
 
@@ -104,8 +121,8 @@ measure, not an absolute security guarantee.
 
 Your cycle and health data (dates, symptoms, notes, anything you record in Dashtaan): nobody. Not the
 makers of Dashtaan, and no company or third party, because this data never leaves your device (except
-through your own manual backup, described above, which is shared only by your direct action and with
-your consent).
+through a backup you make yourself or chose to automate, described above, which is made or shared only
+by your own choice and with your consent).
 
 The one exception: because background notifications via a server are on by default, until you switch
 them off the operator of Dashtaan (who runs the relay on Cloudflare) can see the list of registered

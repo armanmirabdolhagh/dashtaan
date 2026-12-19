@@ -307,11 +307,17 @@ test('no Arabic string names a medical condition that its Persian source does no
     'bacterial vaginosis': ['واژینوز'], 'vaginitis': ['واژینیت'],
     'fibroids': ['فیبروم'], 'cancer': ['سرطان'], 'thyroid': ['تیروئید'],
   };
+  // A plural CATEGORY key (`.few`, `.many`, …) has no Persian twin: its source is the BASE key.
+  // Reading `fa[key]` there found nothing, so every category form of a key that faithfully names
+  // a condition was reported as inventing it (2026-12-13, when the agreement fix pluralized them).
+  const { pluralCategories } = await load();
+  const cats = new Set(pluralCategories());
+  const baseOf = k => { const i = k.lastIndexOf('.'); return i > 0 && cats.has(k.slice(i + 1)) && !Object.hasOwn(fa, k) ? k.slice(0, i) : k; };
   const invented = [];
   for (const [key, value] of Object.entries(ar)) {
     for (const [needle, name] of CONDITIONS) {
       if (!value.includes(needle)) continue;
-      const source = fa[key] || '';
+      const source = fa[baseOf(key)] || '';
       const namedInSource = (FA_EQUIV[name] || []).some(w => source.includes(w));
       if (!namedInSource) invented.push(`${key}: Arabic names "${name}" but the Persian source does not`);
     }

@@ -77,8 +77,8 @@ public enum YearReportModel {
         let lastDate = DateText.format(lastStart, calSystem: cal, withYear: true)
         let facts = [
             VisitBriefModel.Fact(label: t("medicalBrief.year.factLoggedCycles", ["year": year]), value: digits(periods.count)),
-            VisitBriefModel.Fact(label: t("medicalBrief.year.factAvgPeriodLength"), value: avgLen.map { t("medicalBrief.year.valueDaysOrDash", ["avg": $0]) } ?? "—"),
-            VisitBriefModel.Fact(label: t("medicalBrief.year.factAvgCycleLength"), value: avgCl.map { t("medicalBrief.year.valueDaysOrDash", ["avg": $0]) } ?? "—"),
+            VisitBriefModel.Fact(label: t("medicalBrief.year.factAvgPeriodLength"), value: avgLen.map { t("medicalBrief.year.valueDaysOrDash", ["avg": $0, "count": $0]) } ?? "—"),
+            VisitBriefModel.Fact(label: t("medicalBrief.year.factAvgCycleLength"), value: avgCl.map { t("medicalBrief.year.valueDaysOrDash", ["avg": $0, "count": $0]) } ?? "—"),
             VisitBriefModel.Fact(label: t("medicalBrief.year.factFirstPeriod"), value: firstDate),
             VisitBriefModel.Fact(label: t("medicalBrief.year.factLastPeriod"), value: lastDate),
         ]

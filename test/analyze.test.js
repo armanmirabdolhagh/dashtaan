@@ -223,12 +223,11 @@ test('analyze V13: possiblePregnancy can be true while phase is still "pms" (pha
   assert.equal(r.lutealSamples, 0);
 });
 
-test('analyze: lutealSamples and ovulatoryCycles are always identical (same underlying value)', () => {
-  // Note (Open Question 6): confirmed by reading that both fields are assigned
-  // lutealObs.length directly, nothing else writes to either. If the Kotlin port collapses
-  // these to one field, this test documents why that's safe to do — and if a future JS change
-  // ever makes them diverge, this test will catch it before the divergence gets silently
-  // ported as if it were a single value.
+test('analyze: lutealSamples and ovulatoryCycles agree while every high phase is 7-20 days', () => {
+  // They were one value (lutealObs.length) until 2026-12-16 and are now two: ovulatoryCycles
+  // counts every completed interval with a detected shift, lutealSamples only the ones whose high
+  // phase passes the luteal estimator's [7,20] filter. Inside that band they must still agree; the
+  // vector below is where they must not (2026-12-16).
   api.setToday('2026-05-15');
   const days = {};
   for (let i = 0; i < 5; i++) days[api.addISO('2026-04-01', i)] = { flow: i < 2 ? 'medium' : 'light' };
@@ -246,6 +245,20 @@ test('analyze: lutealSamples and ovulatoryCycles are always identical (same unde
 
   const r = api.analyze(days, 'track', null);
   assert.equal(r.ovulatoryCycles, r.lutealSamples);
+});
+
+test('analyze: ovulatoryCycles counts confirmed shifts whose high phase is too short for the luteal estimate (2026-12-16)', () => {
+  // Three confirmed shifts with 5-day high phases. lutealSamples stays 0 (V42: the estimator must
+  // not be polluted), but the shifts happened — the very-short-highphase note says so — and the
+  // full-analysis sentence «… N بار تخمک‌گذاری با جهش حرارتی تایید شده» used to read 0 here.
+  api.setToday('2026-01-01');
+  const { days, lastStart } = buildLutealCohort(5);
+  api.setToday(api.addISO(lastStart, 5));
+  const r = api.analyze(days, 'track', null);
+  assert.equal(r.ovulationPatternNote, 'possible-very-short-highphase');
+  assert.equal(r.lutealSamples, 0);
+  assert.equal(r.ovulatoryCycles, 3);
+  assert.equal(r.ovulatoryCycles, r.ovulationEvaluation.confirmed, 'same three shifts the coverage-gated evaluation confirms');
 });
 
 // ===========================================================================

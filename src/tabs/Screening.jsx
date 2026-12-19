@@ -9,12 +9,19 @@
 // definitions are extracted verbatim by scripts/extract-screening.cjs (16 tools, 144 questions,
 // per locale) and rendered with the app's own components; nothing here is raw HTML.
 //
-// ---- STATELESS, AND THAT IS A FEATURE -------------------------------------------------------
-// Nothing this tab produces is written anywhere: not to IndexedDB, not to a backup, not to the
-// decoy strip — because there is nothing to strip. That matches the website's own promise and
-// the maintainers' framing from the start ("screening results aren't persisted"), and it is why this tab
-// needs none of the five-place saveAll wiring, sanitizers or wipe paths that the removed
-// expertAssessments archive did. A score exists on screen and then it is gone.
+// ---- NOTHING IS SAVED UNLESS SHE TAPS SAVE (2026-12-16; stateless before that) ---------------
+// Until 2026-12-16 nothing this tab produced was written anywhere, and the banner said so. A user
+// took the anxiety test, came back days later to compare, and found it gone — she had never read
+// the banner. The maintainers' decision: a result MAY be saved, only when she taps «ذخیره», never
+// automatically. What is saved is `{toolId, date, totalScore, band}` — NEVER her answers, and above
+// all never PHQ-9 item 9 — built by screening/screeningResults.js, whose header says why each field
+// is what it is. The answers themselves are still stateless exactly as before: they live in this
+// component's state and are gone when the quiz closes.
+//
+// The archive is App.jsx's `screeningResults` (five-place saveAll, wipeAll, both backups,
+// replace-only on import). This component receives the DISPLAY copy (`results`, [] under decoy)
+// and two actions that are null under decoy — so under decoy there is no saved line, no history,
+// no count and no save button, and the actions refuse in App.jsx as well (decoyRef).
 //
 // ---- WHY TOOLS ARRIVE A FEW AT A TIME --------------------------------------------------------
 // The 16 tools share their question DATA but not their interpretation: the website has fifteen
@@ -38,12 +45,13 @@
 // stateless copy with different wording would be two instruments wearing one name.
 import React, { useEffect, useRef, useState } from 'react';
 import { t } from '../i18n.js';
-import { toLocaleDigits } from '../format.js';
+import { toLocaleDigits, fmtDate } from '../format.js';
 import { getLocale, baseLanguage } from '../locale-core.js';
-import { IcoChevronLeft, IcoDrop, IcoHeart, IcoInfo, IcoMoon } from '../icons.jsx';
+import { IcoChevronLeft, IcoDrop, IcoHeart, IcoInfo, IcoMoon, IcoTrash } from '../icons.jsx';
 // Pure, no-React helpers — see the file's own header for why they live apart from this component
 // (importable directly by a plain node:test file, and by scripts, with no esbuild/jsdom needed).
 import { SCREEN_GROUP_TOOLS, toolCard } from '../screening/screeningMeta.js';
+import { SCREENING_RESULT_TOOL_IDS, SCREENING_BAND_KEYS, resultsForTool } from '../screening/screeningResults.js';
 
 // Tools whose scoring comes entirely from data ON the tool (max/cutoff/bands) — the likert family.
 const LIKERT_READY = ['phq9', 'gad7'];
@@ -75,8 +83,9 @@ function readyToolsFor(mod) {
 
 // Kept for the tests, which assert the app never lists a tool it cannot score. It is the union of
 // what any locale can render, not a per-user list.
-const TOOLS_READY = ['phq9', 'gad7', 'iof', 'breast', 'cvd', 'thyroid', 'uterine', 'perinatal',
-  'endo', 'hmb', 'isi', 'findrisc', 'threeiq', 'psst', 'cervical'];
+// The list itself lives in screeningResults.js (2026-12-16) so the saved-results sanitizer and this
+// tab can never disagree about which tools exist.
+const TOOLS_READY = [...SCREENING_RESULT_TOOL_IDS];
 
 // Picker categories (2026-09-01, UI redesign — a deliberate product decision). The flat 15-row list read as one
 // undifferentiated wall of text (real screenshot); grouping it under three headings gives it scan
@@ -606,7 +615,162 @@ function CervicalResult({ cfg, values }) {
   );
 }
 
-function Result({ cfg, values, onRestart, onClose, onOpenBreastCheck }) {
+// ---- WHAT A SAVED RESULT CARRIES (2026-12-16) ------------------------------------------------
+// `summarizeResult` is the ONLY bridge between her answers and storage, and it returns two scalars.
+// It reuses the very selectors the result screen renders with (bandFor, weightedScore, isiBand,
+// endoBand, hmbBand, threeIqBranch, psstBranch), so the saved band is the band she was shown, not a
+// second classification of the same answers.
+//
+// totalScore is the number the screen itself showed, or null: the likert sum, ISI's sum, FINDRISC's
+// POINTS (not the index sum — see weightedScore), and the yes-count on the two yes/no tools that
+// print a count (cvd's «n از m», iof's «n مورد»). breast prints no count on purpose, and thyroid,
+// uterine, perinatal and cervical print no single score, so they save null rather than a number she
+// never saw. band is a key only where the screen shows a band TITLE we can show again.
+function summarizeResult(cfg, values) {
+  const id = cfg.id;
+  const keys = SCREENING_BAND_KEYS[id] || [];
+  const key = i => (i >= 0 && keys[i]) || null;
+  const total = values.reduce((n, v) => n + (v || 0), 0);
+  const bandIndex = score => (cfg.bands || []).indexOf(bandFor(cfg, score));
+  if (LIKERT_READY.includes(id)) return { totalScore: total, band: key(bandIndex(total)) };
+  if (WEIGHTED_READY.includes(id)) {
+    const score = weightedScore(cfg, values);
+    return { totalScore: score, band: key(bandIndex(score)) };
+  }
+  if (id === 'isi') return { totalScore: total, band: key(isiBand(total)) };
+  if (id === 'endo') return { totalScore: null, band: key(endoBand(values, flaggedOf(cfg, values).length)) };
+  if (id === 'hmb') return { totalScore: null, band: key(hmbBand(values, flaggedOf(cfg, values).length)) };
+  if (id === 'threeiq') return { totalScore: null, band: key(threeIqBranch(values)) };
+  if (id === 'psst') return { totalScore: null, band: key(psstBranch(values)) };
+  const rule = cfg.__yesno;
+  if (rule && (rule.shape === 'countBands' || !rule.overrideNote)) {
+    return { totalScore: flaggedOf(cfg, values).length, band: null };
+  }
+  return { totalScore: null, band: null };
+}
+
+// What a saved score is "out of": the instrument's own max, or the question count for a yes-count.
+function scoreMax(cfg) {
+  return cfg.max != null ? cfg.max : cfg.questions.length;
+}
+
+// The band's own title from the LOADED locale's tool data — never a string of the app's own.
+function bandTitle(cfg, band) {
+  const i = (SCREENING_BAND_KEYS[cfg.id] || []).indexOf(band);
+  if (i < 0) return null;
+  const branch = cfg.__perTool && cfg.__perTool.branches && cfg.__perTool.branches[i];
+  if (branch) return branch.title || null;
+  const b = (cfg.bands || [])[i];
+  return (b && b.label) || null;
+}
+
+// The save control under a result. Nothing happens until she taps; after the tap a quiet line says
+// it is kept on this phone, with an undo that removes exactly that record. Absent when onSave is
+// null — which is what App.jsx passes under decoy.
+function SaveResultControl({ cfg, values, onSave, onUndo }) {
+  const [savedId, setSavedId] = useState(null);
+  if (!onSave) return null;
+  // Nothing to compare next time — no score and no titled band (breast, thyroid, uterine, perinatal,
+  // cervical: their screens are composite) — means no button at all (2026-12-16).
+  const summary = summarizeResult(cfg, values);
+  if (summary.totalScore == null && !bandTitle(cfg, summary.band)) return null;
+  if (savedId) {
+    return (
+      <div className="qz-save qz-save-done" role="status" style={{ display: 'flex', alignItems: 'center', gap: 'var(--sm)', flexWrap: 'wrap', margin: 'var(--md) 0' }}>
+        <span className="note" style={{ margin: 0 }}>{t('screening.save.done')}</span>
+        <button type="button" className="btn btn-ghost btn-sm qz-save-undo" style={{ width: 'auto' }}
+          onClick={() => { if (onUndo) onUndo(savedId); setSavedId(null); }}>
+          {t('screening.save.undo')}
+        </button>
+      </div>
+    );
+  }
+  return (
+    <div className="qz-save" style={{ margin: 'var(--md) 0' }}>
+      <button type="button" className="btn btn-quiet qz-save-btn"
+        onClick={() => { const id = onSave(cfg.id, summary); if (id) setSavedId(id); }}>
+        {t('screening.save.button')}
+      </button>
+      <p className="note" style={{ marginTop: 6, marginBottom: 0, lineHeight: 1.9 }}>{t('screening.save.explain')}</p>
+    </div>
+  );
+}
+
+// One saved result as a line. Score and band are each optional, so four COMPLETE keys rather than a
+// sentence glued together from parts.
+function savedSummaryText(cfg, r, calSystem, prefix) {
+  const date = fmtDate(r.date, calSystem, { withYear: true });
+  const title = r.band ? bandTitle(cfg, r.band) : null;
+  const hasScore = typeof r.totalScore === 'number';
+  if (prefix) {
+    if (hasScore && title) return t('screening.saved.last.scoreBand', { date, score: r.totalScore, max: scoreMax(cfg), band: title });
+    if (hasScore) return t('screening.saved.last.score', { date, score: r.totalScore, max: scoreMax(cfg) });
+    if (title) return t('screening.saved.last.band', { date, band: title });
+    return t('screening.saved.last.dateOnly', { date });
+  }
+  if (hasScore && title) return t('screening.saved.item.scoreBand', { score: r.totalScore, max: scoreMax(cfg), band: title });
+  if (hasScore) return t('screening.saved.item.score', { score: r.totalScore, max: scoreMax(cfg) });
+  return title || '';
+}
+
+// Her saved results for one tool, each deletable. Reached from the tool's card; never rendered when
+// the list is empty, and the card link is absent under decoy because `results` is [] there.
+function SavedHistory({ cfg, results, calSystem, onDelete, onRestore, onClose }) {
+  const list = resultsForTool(results, cfg.id);
+  // After a delete: the same quiet line + undo as after a save, until she undoes, deletes another,
+  // or leaves the page. No confirm dialog (2026-12-16).
+  const [deletedId, setDeletedId] = useState(null);
+  return (
+    <div className="tab-content">
+      <button type="button" className="btn btn-ghost btn-sm qz-back-btn" style={{ marginBottom: 'var(--md)' }}
+        onClick={onClose}>{t('screening.quiz.back')}</button>
+      <div className="screen-page-head">
+        <div className="screen-eyebrow">{t('screening.history.title')}</div>
+        <div className="screen-title" role="heading" aria-level="1">{cfg.__card ? cfg.__card.title : cfg.title}</div>
+        <p className="note" style={{ marginTop: 6, marginBottom: 0, lineHeight: 1.9 }}>{t('screening.history.note')}</p>
+      </div>
+      {deletedId && (
+        <div className="qz-save qz-save-done screen-saved-deleted" role="status" style={{ display: 'flex', alignItems: 'center', gap: 'var(--sm)', flexWrap: 'wrap', margin: 'var(--md) 0' }}>
+          <span className="note" style={{ margin: 0 }}>{t('screening.history.deleted')}</span>
+          {onRestore && (
+            <button type="button" className="btn btn-ghost btn-sm screen-saved-undo" style={{ width: 'auto' }}
+              onClick={() => { onRestore(deletedId); setDeletedId(null); }}>
+              {t('screening.save.undo')}
+            </button>
+          )}
+        </div>
+      )}
+      {list.length === 0
+        ? <p className="note">{t('screening.history.empty')}</p>
+        : (
+          <ul className="bc-history screen-saved-list">
+            {list.map(r => {
+              const date = fmtDate(r.date, calSystem, { withYear: true });
+              const line = savedSummaryText(cfg, r, calSystem, false);
+              return (
+                <li key={r.id} className="bc-history-item">
+                  <div className="bc-history-main">
+                    <div className="bc-history-head">
+                      <span className="bc-history-date">{date}</span>
+                      {line && <span className="bc-history-result">{line}</span>}
+                    </div>
+                  </div>
+                  {onDelete && (
+                    <button type="button" className="alert-dismiss" aria-label={t('screening.history.deleteAria', { date })}
+                      onClick={() => { if (onDelete(r.id)) setDeletedId(r.id); }}>
+                      <IcoTrash size={16} aria-hidden="true" />
+                    </button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+    </div>
+  );
+}
+
+function Result({ cfg, values, onRestart, onClose, onOpenBreastCheck, onSave, onUndo }) {
   const total = values.reduce((n, v) => n + (v || 0), 0);
   const band = bandFor(cfg, total);
   const selfHarmPositive = cfg.selfHarmIndex != null && values[cfg.selfHarmIndex] > 0;
@@ -657,6 +821,7 @@ function Result({ cfg, values, onRestart, onClose, onOpenBreastCheck }) {
           {t('screening.breast.openGuide')}
         </button>
       )}
+      <SaveResultControl cfg={cfg} values={values} onSave={onSave} onUndo={onUndo} />
       <div style={{ display: 'flex', gap: 'var(--sm)', flexWrap: 'wrap' }}>
         <button type="button" className="btn btn-ghost btn-sm" style={{ width: 'auto' }} onClick={onRestart}>
           {t('screening.result.restart')}
@@ -669,7 +834,7 @@ function Result({ cfg, values, onRestart, onClose, onOpenBreastCheck }) {
   );
 }
 
-function Quiz({ cfg, onClose, onOpenBreastCheck }) {
+function Quiz({ cfg, onClose, onOpenBreastCheck, onSave, onUndo }) {
   const [values, setValues] = useState(() => new Array(cfg.questions.length).fill(null));
   const [step, setStep] = useState(0);
   const [selfHarmOpen, setSelfHarmOpen] = useState(false);
@@ -726,6 +891,7 @@ function Quiz({ cfg, onClose, onOpenBreastCheck }) {
       )}
       {done
         ? <Result cfg={cfg} values={values} onClose={onClose} onOpenBreastCheck={onOpenBreastCheck}
+            onSave={onSave} onUndo={onUndo}
             onRestart={() => { setValues(new Array(cfg.questions.length).fill(null)); setStep(0); setSelfHarmOpen(false); }} />
         : <Question cfg={cfg} index={step} value={values[step]} onPick={pick}
             selfHarmOpen={selfHarmOpen}
@@ -735,10 +901,14 @@ function Quiz({ cfg, onClose, onOpenBreastCheck }) {
   );
 }
 
-function Screening({ locale, onOpenBreastCheck }) {
+// results: the DISPLAY copy of App.jsx's screeningResults ([] under decoy). onSaveResult /
+// onDeleteResult: null under decoy, and each refuses in App.jsx too.
+function Screening({ locale, onOpenBreastCheck, results, calSystem, onSaveResult, onDeleteResult, onRestoreResult }) {
   const [tools, setTools] = useState(null);
   const [failed, setFailed] = useState(false);
   const [openId, setOpenId] = useState(null);
+  const [historyId, setHistoryId] = useState(null);
+  const saved = Array.isArray(results) ? results : [];
   const [filter, setFilter] = useState('all');
   const lang = baseLanguage(locale || getLocale());
 
@@ -789,7 +959,14 @@ function Screening({ locale, onOpenBreastCheck }) {
 
   if (failed) return <div className="tab-content"><p className="note">{t('screening.page.loadError')}</p></div>;
   if (!tools) return <div className="tab-content"><p className="note">{t('screening.page.loading')}</p></div>;
-  if (openId && tools[openId]) return <Quiz cfg={tools[openId]} onClose={() => setOpenId(null)} onOpenBreastCheck={onOpenBreastCheck} />;
+  if (openId && tools[openId]) {
+    return <Quiz cfg={tools[openId]} onClose={() => setOpenId(null)} onOpenBreastCheck={onOpenBreastCheck}
+      onSave={onSaveResult || null} onUndo={onDeleteResult || null} />;
+  }
+  if (historyId && tools[historyId]) {
+    return <SavedHistory cfg={tools[historyId]} results={saved} calSystem={calSystem}
+      onDelete={onDeleteResult || null} onRestore={onRestoreResult || null} onClose={() => setHistoryId(null)} />;
+  }
 
   // Counts drive both the filter chips and the "all" total — computed from what actually loaded
   // for this locale (readyToolsFor), never from the hard-coded TOOLS_READY union, so an Arabic
@@ -815,7 +992,9 @@ function Screening({ locale, onOpenBreastCheck }) {
           touches localStorage (see the file's own header comment). */}
       <div className="storage-banner is-info" role="status" style={{ marginBottom: 'var(--md)' }}>
         <span className="storage-banner-icon" aria-hidden="true"><IcoInfo size={16}/></span>
-        <span className="storage-banner-text">{t('screening.page.statelessNote')}</span>
+        {/* Which sentence is TRUE depends on whether saving is possible in this view: under decoy
+            there is no save button, so the old "nothing is saved" line is the accurate one. */}
+        <span className="storage-banner-text">{t(onSaveResult ? 'screening.page.savedOnTapNote' : 'screening.page.statelessNote')}</span>
       </div>
 
       {/* Filter labels reuse SCREEN_GROUPS' own titleKey rather than minting near-duplicate
@@ -853,21 +1032,36 @@ function Screening({ locale, onOpenBreastCheck }) {
                 query `.screen-row-head` directly. Reuses the group's own icon per row rather than
                 one bespoke icon per tool — see SCREEN_GROUPS' comment on why a picker sort isn't
                 the place to invent 15 more clinically-loaded icons. */}
-            {ids.map(id => (
-              <button type="button" key={id} className="screen-row screen-row-head" onClick={() => setOpenId(id)}>
-                <span className="screen-row-icon" aria-hidden="true"><GroupIcon size={16}/></span>
-                <span className="screen-row-text">
-                  <span className="screen-row-title">{tools[id].__card.title}</span>
-                  <span className="screen-row-desc">{tools[id].__card.desc}</span>
-                  <span className="screen-tool-meta">
-                    {tools[id].__code && <span className="screen-tool-badge">{tools[id].__code}</span>}
-                    <span className="screen-tool-badge">{t('screening.tool.meta.questions', { n: tools[id].questions.length })}</span>
-                    <span className="screen-tool-badge">{t('screening.tool.meta.minutes', { n: tools[id].__minutes })}</span>
-                  </span>
-                </span>
-                <IcoChevronLeft size={16} aria-hidden="true" className="screen-row-chev" />
-              </button>
-            ))}
+            {ids.map(id => {
+              // Her last SAVED result for this tool (2026-12-16) — never a result she did not save.
+              const mine = resultsForTool(saved, id);
+              return (
+                <React.Fragment key={id}>
+                  <button type="button" className="screen-row screen-row-head" onClick={() => setOpenId(id)}>
+                    <span className="screen-row-icon" aria-hidden="true"><GroupIcon size={16}/></span>
+                    <span className="screen-row-text">
+                      <span className="screen-row-title">{tools[id].__card.title}</span>
+                      <span className="screen-row-desc">{tools[id].__card.desc}</span>
+                      <span className="screen-tool-meta">
+                        {tools[id].__code && <span className="screen-tool-badge">{tools[id].__code}</span>}
+                        <span className="screen-tool-badge">{t('screening.tool.meta.questions', { n: tools[id].questions.length })}</span>
+                        <span className="screen-tool-badge">{t('screening.tool.meta.minutes', { n: tools[id].__minutes })}</span>
+                      </span>
+                      {mine.length > 0 && (
+                        <span className="screen-row-status screen-saved-last">{savedSummaryText(tools[id], mine[0], calSystem, true)}</span>
+                      )}
+                    </span>
+                    <IcoChevronLeft size={16} aria-hidden="true" className="screen-row-chev" />
+                  </button>
+                  {mine.length > 0 && (
+                    <button type="button" className="btn btn-ghost btn-sm screen-saved-open"
+                      style={{ width: 'auto', marginTop: -4, marginBottom: 10 }} onClick={() => setHistoryId(id)}>
+                      {t('screening.history.open', { n: mine.length })}
+                    </button>
+                  )}
+                </React.Fragment>
+              );
+            })}
           </div>
         );
       })}
@@ -877,4 +1071,4 @@ function Screening({ locale, onOpenBreastCheck }) {
   );
 }
 
-export { Screening, Result, TOOLS_READY, LIKERT_READY, readyToolsFor, SCREEN_GROUPS };
+export { Screening, Result, TOOLS_READY, LIKERT_READY, readyToolsFor, SCREEN_GROUPS, summarizeResult, bandTitle };

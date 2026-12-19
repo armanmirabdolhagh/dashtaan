@@ -77,8 +77,8 @@ object YearReportModel {
         val lastDate = DateText.format(lastStart, req.calSystem, withYear = true)
         val facts = listOf(
             t("medicalBrief.year.factLoggedCycles", "year" to req.year) to digits(periods.size),
-            t("medicalBrief.year.factAvgPeriodLength") to (avgLen?.let { t("medicalBrief.year.valueDaysOrDash", "avg" to it) } ?: "—"),
-            t("medicalBrief.year.factAvgCycleLength") to (avgCl?.let { t("medicalBrief.year.valueDaysOrDash", "avg" to it) } ?: "—"),
+            t("medicalBrief.year.factAvgPeriodLength") to (avgLen?.let { t("medicalBrief.year.valueDaysOrDash", "avg" to it, "count" to it) } ?: "—"),
+            t("medicalBrief.year.factAvgCycleLength") to (avgCl?.let { t("medicalBrief.year.valueDaysOrDash", "avg" to it, "count" to it) } ?: "—"),
             t("medicalBrief.year.factFirstPeriod") to firstDate,
             t("medicalBrief.year.factLastPeriod") to lastDate,
         )

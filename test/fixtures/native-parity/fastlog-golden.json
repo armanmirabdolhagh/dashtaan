@@ -3445,6 +3445,66 @@
    ],
    "setupNeeded": false,
    "goalKey": null
+  },
+  {
+   "seed": 1001,
+   "profile": {
+    "lifeStage": "undisclosed",
+    "intents": [
+     "avoid",
+     "patterns",
+     "undecided"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": false,
+   "isDecoy": false,
+   "enabledSymptoms": [
+    "bloating",
+    "fatigue",
+    "headache",
+    "backache",
+    "mood_swings",
+    "irritability",
+    "anxiety",
+    "breast_tender",
+    "ovulation_pain"
+   ],
+   "controls": [],
+   "symptoms": [
+    "bloating",
+    "fatigue",
+    "headache"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
+  },
+  {
+   "seed": 1002,
+   "profile": {
+    "lifeStage": "menarche",
+    "intents": [
+     "avoid",
+     "patterns",
+     "undecided"
+    ],
+    "drspPromptSince": null
+   },
+   "drspEnabled": true,
+   "isDecoy": false,
+   "enabledSymptoms": null,
+   "controls": [
+    "flow",
+    "pain",
+    "energy"
+   ],
+   "symptoms": [
+    "cramps",
+    "bloating",
+    "fatigue"
+   ],
+   "setupNeeded": false,
+   "goalKey": null
   }
  ]
 }

@@ -232,6 +232,16 @@ public enum ForecastAndProfile: Sendable {
         return a.phase
     }
 
+    ///     /// Whether the app may say, to her or her doctor, that her cycles were MEASURED as irregular. False
+    /// when the only reason behind isHighlyIrregular is "onboarding-prior" (her own answer, fewer than
+    /// three intervals): it still widens her windows, but nothing was measured. PWA forecast.js
+    /// measuredIrregularity (2026-12-16).
+    public static func measuredIrregularity(_ a: AnalyzeResult?) -> Bool {
+        guard let a, a.isHighlyIrregular else { return false }
+        let reasons = a.irregularityReasons
+        return !(!reasons.isEmpty && reasons.allSatisfy { $0 == "onboarding-prior" })
+    }
+
     public static func pmsClaimApplies(_ a: AnalyzeResult?) -> Bool {
         !phaseClaimBlocked(a) && a?.contraception == false
     }

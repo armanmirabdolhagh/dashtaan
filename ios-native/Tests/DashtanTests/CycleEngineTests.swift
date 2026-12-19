@@ -375,6 +375,48 @@ struct CycleEngineTests {
         #expect(r.ovulatoryCycles == r.lutealSamples)
     }
 
+    // ovulatoryCycles vs lutealSamples (2026-12-16; PWA analyze.test.js, same name): three
+    // confirmed shifts with 5-day high phases. lutealSamples stays 0 (V42); ovulatoryCycles counts them.
+    @Test("analyze: ovulatoryCycles counts confirmed shifts too short for the luteal estimate (2026-12-16)")
+    func ovulatoryCyclesCountsShiftsTooShortForTheLutealEstimate() {
+        DateCore.setToday("2026-01-01")
+        var days: [String: DayEntry] = [:]
+        var start = "2025-01-01"
+        for _ in 0..<4 {
+            for i in 0..<5 { days[DateCore.addISO(start, i)] = DayEntry(flow: i < 2 ? "medium" : "light") }
+            for i in 0..<24 {
+                let iso = DateCore.addISO(start, i)
+                var cur = days[iso] ?? DayEntry()
+                cur.bbt = round2(i < 24 - 5 ? (36.30 + Double(i % 2) * 0.05) : (36.75 + Double(i % 2) * 0.05))
+                days[iso] = cur
+            }
+            start = DateCore.addISO(start, 24)
+        }
+        DateCore.setToday(DateCore.addISO(start, 5))
+        let r = CycleEngine.analyze(days: days, trackingGoal: "track", cycleStage: nil)
+        #expect(r.ovulationPatternNote == "possible-very-short-highphase")
+        #expect(r.lutealSamples == 0)
+        #expect(r.ovulatoryCycles == 3)
+        #expect(r.ovulatoryCycles == r.ovulationEvaluation.confirmed)
+        DateCore.setToday(nil)
+    }
+
+    // §1: her onboarding answer alone flags her (wider windows) but is not a measured irregularity.
+    @Test("measuredIrregularity: onboarding-prior alone is not measured (2026-12-16)")
+    func onboardingPriorAloneIsNotMeasuredIrregularity() {
+        DateCore.setToday("2026-11-10")
+        var days: [String: DayEntry] = [:]
+        for s in ["2026-10-01", "2026-10-30"] { for i in 0..<5 { days[DateCore.addISO(s, i)] = DayEntry(flow: "medium") } }
+        let told = CycleEngine.analyze(days: days, trackingGoal: "track", cycleStage: "irregular")
+        #expect(told.irregularityReasons == ["onboarding-prior"])
+        #expect(told.isHighlyIrregular)
+        #expect(!ForecastAndProfile.measuredIrregularity(told))
+        var measured = told
+        measured.irregularityReasons = ["variability"]
+        #expect(ForecastAndProfile.measuredIrregularity(measured), "control")
+        DateCore.setToday(nil)
+    }
+
     @Test("analyze V10 - highly irregular cycle history sets isHighlyIrregular via variability range")
     func analyzeV10() {
         DateCore.setToday("2026-06-17")

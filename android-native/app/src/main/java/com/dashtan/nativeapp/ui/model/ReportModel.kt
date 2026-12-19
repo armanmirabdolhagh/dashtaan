@@ -4,6 +4,7 @@ import com.dashtan.nativeapp.core.DateCore
 import com.dashtan.nativeapp.core.LocaleDigits
 import com.dashtan.nativeapp.engine.CycleEngine
 import com.dashtan.nativeapp.engine.CycleEngine.DayEntry
+import com.dashtan.nativeapp.engine.ForecastAndProfile
 import com.dashtan.nativeapp.i18n.I18n
 import com.dashtan.nativeapp.ui.DateText
 
@@ -132,13 +133,13 @@ object ReportModel {
         val luteal = a.reportLuteal
         out += Block.Stats(listOf(
             (if (ov.evaluated > 0) "${digits(ov.confirmed)} / ${digits(ov.evaluated)}" else "—") to t("medicalReport.stat.confirmedOvulations"),
-            (if (luteal.samples > 0 && luteal.avg != null) join(digits(luteal.avg) + t("medicalReport.stat.samplesSuffix", "n" to luteal.samples)) else "—") to t("medicalReport.stat.lutealPhaseLength"),
+            (if (luteal.samples > 0 && luteal.avg != null) join(digits(luteal.avg) + t("medicalReport.stat.samplesSuffix", "n" to luteal.samples, "count" to luteal.samples)) else "—") to t("medicalReport.stat.lutealPhaseLength"),
             (if (intervals.isNotEmpty()) "${digits(intervals.min())}–${digits(intervals.max())}" else "-") to t("medicalReport.stat.cycleLengthRange"),
-            (if (a.isHighlyIrregular) t(when (a.cycleLengthBand) { "short" -> "medicalReport.stat.frequent"; "long" -> "medicalReport.stat.infrequent"; else -> "medicalReport.stat.irregular" })
+            (if (ForecastAndProfile.measuredIrregularity(a)) t(when (a.cycleLengthBand) { "short" -> "medicalReport.stat.frequent"; "long" -> "medicalReport.stat.infrequent"; else -> "medicalReport.stat.irregular" })
                 else t("medicalReport.stat.normalRange")) to t("medicalReport.stat.regularityPattern"),
         ))
         irregularityAlert(a, intervals)?.let { out += it }
-        a.noPeriodNote?.let { out += Block.Alert(join(t("medicalReport.alert.irregularLabel"), t("medicalReport.alert.noPeriodText", "days" to it.daysSince))) }
+        a.noPeriodNote?.let { out += Block.Alert(join(t("medicalReport.alert.irregularLabel"), t("medicalReport.alert.noPeriodText", "days" to it.daysSince, "count" to it.daysSince))) }
         val chartCycle = pickChartCycle(a, req.days, req.today)
         chartCycle?.let { (s, e) -> out += Block.Heading(t("medicalReport.chart.heading")); out += bbtChart(req.days, s, e) }
 
@@ -156,7 +157,8 @@ object ReportModel {
     }
 
     private fun irregularityAlert(a: CycleEngine.AnalyzeResult, intervals: List<Int>): Block.Alert? {
-        if (!(a.isHighlyIrregular || a.perimenopauseEarlySignal || a.perimenopauseLateSignal)) return null
+        // Measured only (2026-12-16): the alert states "high variance", which her onboarding answer never measured.
+        if (!(ForecastAndProfile.measuredIrregularity(a) || a.perimenopauseEarlySignal || a.perimenopauseLateSignal)) return null
         if (a.isHighlyIrregular && a.developmentallyNormal) {
             val outOfRange = intervals.any { it < ADOLESCENT_CYCLE_MIN_DAYS || it > ADOLESCENT_CYCLE_MAX_DAYS }
             return Block.Alert(join(t("medicalReport.alert.developmentalLabel"),
@@ -304,9 +306,9 @@ object ReportModel {
         val rows = VisitBriefModel.summarizeDrsp(req.a.drspItems, req.catalog).filter { it.domain != null }
         if (rows.none { it.state != "insufficient" }) return null
         fun result(s: VisitBriefModel.DrspSummary) = when (s.state) {
-            "pattern" -> t("medicalReport.drspSummary.pattern", "passed" to s.passed, "evaluated" to s.evaluated)
-            "persistent" -> t("medicalReport.drspSummary.persistent", "persistent" to s.persistent, "evaluated" to s.evaluated)
-            "no-pattern" -> t("medicalReport.drspSummary.noPattern", "evaluated" to s.evaluated)
+            "pattern" -> t("medicalReport.drspSummary.pattern", "passed" to s.passed, "evaluated" to s.evaluated, "count" to s.evaluated)
+            "persistent" -> t("medicalReport.drspSummary.persistent", "persistent" to s.persistent, "evaluated" to s.evaluated, "count" to s.evaluated)
+            "no-pattern" -> t("medicalReport.drspSummary.noPattern", "evaluated" to s.evaluated, "count" to s.evaluated)
             else -> t("medicalReport.drspSummary.insufficient")
         }
         return listOf(

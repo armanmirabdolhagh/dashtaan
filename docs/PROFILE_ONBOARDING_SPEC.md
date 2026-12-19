@@ -343,6 +343,26 @@ Current shipped flow is 3–6 for everyone. The new flow is comparable for the m
 
 ---
 
+### First-run language (2026-12-13)
+
+A clean first run opens in the phone's language: `src/localeDetect.js` matches
+`navigator.languages` by base language (`ar-SY` → `ar`) against `availableLocales()`, Persian
+otherwise. The first question carries a language switch, a native `<select>` of endonyms from
+`src/languageNames.js` (the one list; `tabs/Settings.jsx` re-exports it). Detection runs only in
+`Root.jsx`'s clean-first-run branch, so any stored locale (returning user, restored backup, wiped
+vault) wins. `Root.jsx` sets the locale for DISPLAY only (module `setLocale` + `<html lang/dir>`)
+and parks it in `writes.locale`; App.jsx persists it through `setAppLocale`, still the single writer.
+App.jsx's locale state starts from `getLocale()`, not `'fa'`, so its first render after the
+hand-over is not one frame in the wrong language or direction. Only the picked bundle loads
+(`ensureOwnBundle`), and a bundle that cannot load leaves the screen as it was rather than drawing
+Persian left-to-right. Pinned by `test/first-run-locale.test.js`.
+
+`setAppLocale` is async, and `localeTargetRef` covers its window. It holds the language she last
+CHOSE, which leads the on-screen `locale` until that bundle loads. The render-scope `savedStateRef`
+line re-applies it, so a re-render in that window can no longer make the next unrelated `saveAll`
+store the old language back; and `setAppLocale`'s `.then` drops a superseded pick whose bundle lands
+late. Pinned by `test/locale-save-race.test.js`, through the Settings picker.
+
 ## 8. Fast log — profile × phase
 
 The fast log is a single card on the **Calendar tab**, above the month grid. It shows **today's** inputs only. `DayEditor` is unchanged and remains the full surface, reached by tapping any day.

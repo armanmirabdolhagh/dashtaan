@@ -124,7 +124,7 @@ private fun DoctorsPart(req: ArchiveRequest, tabs: @Composable androidx.compose.
                 phoneSeparator = tr("doctorPage.doctors.phoneSeparator"),
                 address = d.address,
                 removeAria = I18n.t("doctorPage.doctors.removeAriaLabel", mapOf("name" to d.name)),
-            ), onDial = { dial -> ctx.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$dial"))) }) {
+            ), onDial = { dial -> runCatching { ctx.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$dial"))) } }) {
                 req.write(ArchiveModel.withDoctors(req.vault.backupPassthroughJson, all.filter { it.id != d.id }))
             }
         }

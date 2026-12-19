@@ -13,7 +13,7 @@ Dashtan is designed for users who may be compelled to unlock their phone or surr
    - Entering the Decoy PIN activates Decoy mode (`isDecoyMode = true`).
    - Rather than displaying an empty app (which immediately alerts an abuser to a hidden vault), Decoy mode **preserves menstrual flow dates, BBT, LH, and cervical mucus**, while masking sensitive state via `CoercionSafeStore.displayVaultState(rawState:isDecoy:forExport:)`:
      - Strips per-day `sex`, `notes`, `drsp`, `pain.note`, and `DECOY_STRIPPED_SYMPTOM_IDS` (`dyspareunia`, `libido_high`, `libido_low`, `vaginal_burning`, `vaginal_itching`, `vaginal_dryness`, `pelvic_pain`).
-     - Masks `trackingGoal` to `"track"` (never `"prevent"` or `"conceive"`), `perimenopauseFlag` to `false`, `contraceptionState` to `nil`, `contraceptionEvents` to `nil`, `pregnancyHistory` to `[]`, `postpartum.history` to `[]`, `breastChecks` to `[]`, and export `attachments` to `[:]`.
+     - Masks `trackingGoal` to `"track"` (never `"prevent"` or `"conceive"`), `perimenopauseFlag` to `false`, `contraceptionState` to `nil`, `contraceptionEvents` to `nil`, `pregnancyHistory` to `[]`, `postpartum.history` to `[]`, `breastChecks` to `[]`, `screeningResults` to `[]`, and export `attachments` to `[:]`.
      - Suppresses `pregnancyDangerSign`, `pregnancySignalWithIud`, `injectableLate`, and `recentPregnancyEnd` from the notification center (`NotificationsAndWidgets.notifItemsForToday`).
 3. **Profile Setup Invariant (`needsProfileSetup`)**:
    - In Decoy mode, `displayProfile` returns `DECOY_PROFILE` with `completedAt = nil`.

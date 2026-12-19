@@ -107,6 +107,58 @@ class ScreeningModel(private val root: JsonObject) {
         return out
     }
 
+    // ── Saving a result (Screening.jsx summarizeResult / bandTitle / scoreMax, 2026-12-16) ──
+    // The ONLY bridge between her answers and storage: two scalars out, never an answer. It reuses the
+    // selectors the result screen renders with, so the saved band is the band she was shown.
+    // NativeContentModelsTest holds it to the PWA's own summarizeResult on every screening-golden case.
+
+    private fun bandIndex(tool: Tool, score: Int): Int {
+        val bands = (tool.raw["bands"] as? JsonArray)?.map { it.jsonObject } ?: return -1
+        if (bands.isEmpty()) return -1
+        // JS bandFor: `total <= b.max` is false for a band without a max, so it falls through to the last.
+        val i = bands.indexOfFirst { b -> b["max"]?.jsonPrimitive?.intOrNull?.let { score <= it } == true }
+        return if (i >= 0) i else bands.size - 1
+    }
+
+    private fun weightedScore(tool: Tool, values: List<Int?>): Int =
+        (tool.raw["questions"] as? JsonArray).orEmpty().withIndex().sumOf { (qi, q) ->
+            val i = values.getOrNull(qi) ?: return@sumOf 0
+            ((q as? JsonObject)?.get("options") as? JsonArray)?.getOrNull(i)?.let { (it as? JsonObject)?.get("points")?.jsonPrimitive?.intOrNull } ?: 0
+        }
+
+    /** What a save of this result stores beside the tool and the date. */
+    fun summarize(tool: Tool, values: List<Int?>): com.dashtan.nativeapp.engine.ScreeningResults.Summary {
+        val id = tool.id
+        fun key(i: Int?) = com.dashtan.nativeapp.engine.ScreeningResults.bandKey(id, i)
+        fun s(score: Int?, band: String?) = com.dashtan.nativeapp.engine.ScreeningResults.Summary(score, band)
+        val total = values.sumOf { it ?: 0 }
+        if (id in LIKERT) return s(total, key(bandIndex(tool, total)))
+        if (id in WEIGHTED) { val score = weightedScore(tool, values); return s(score, key(bandIndex(tool, score))) }
+        if (id == "isi") return s(total, key(isiBand(total)))
+        if (id == "endo") return s(null, key(endoBand(values, flagged(tool, values).size)))
+        if (id == "hmb") return s(null, key(hmbBand(values, flagged(tool, values).size)))
+        if (id == "threeiq") return s(null, key(threeIqBranch(values)))
+        if (id == "psst") return s(null, key(psstBranch(values)))
+        val rule = yesNo?.get(id) as? JsonObject
+        if (rule != null && (str(rule, "shape") == "countBands" || str(rule, "overrideNote").isNullOrEmpty())) {
+            return s(flagged(tool, values).size, null)
+        }
+        return s(null, null)
+    }
+
+    /** What a saved score is "out of": the instrument's own max, or the question count for a yes-count. */
+    fun scoreMax(tool: Tool): Int = tool.raw["max"]?.jsonPrimitive?.intOrNull ?: tool.questions.size
+
+    /** The band's own title from this locale's tool data, never a string of the app's own. */
+    fun bandTitle(tool: Tool, band: String): String? {
+        val i = com.dashtan.nativeapp.engine.ScreeningResults.BAND_KEYS[tool.id]?.indexOf(band) ?: return null
+        if (i < 0) return null
+        val branch = ((perToolOf(tool.id)["branches"] as? JsonArray)?.getOrNull(i) as? JsonObject)
+        if (branch != null) return str(branch, "title")?.takeIf { it.isNotEmpty() }
+        val b = (tool.raw["bands"] as? JsonArray)?.getOrNull(i) as? JsonObject
+        return b?.let { str(it, "label") }?.takeIf { it.isNotEmpty() }
+    }
+
     /** Website's isYes(): option index 0 of a two-option scale. */
     private fun flagged(tool: Tool, values: List<Int?>) = tool.questions.filterIndexed { i, _ -> values.getOrNull(i) == 0 }
 

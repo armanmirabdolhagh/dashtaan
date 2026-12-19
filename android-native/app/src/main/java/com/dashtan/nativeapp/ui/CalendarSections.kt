@@ -13,10 +13,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
@@ -170,19 +170,33 @@ private fun HabitCard(input: SectionInput) {
                     .padding(horizontal = 4.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                Box(Modifier.size(32.dp).alpha(if (row.done) 0.55f else 1f), contentAlignment = Alignment.Center) {
-                    DIcon(HABIT_ICONS[row.category] ?: "leaf", 26.dp, tint = c.text)
-                    // habit-pop (G4): the check pops as it appears; still when motion is reduced.
-                    if (row.done) Box(Modifier.align(Alignment.BottomEnd).offset(x = 4.dp, y = 2.dp).motionPop().size(16.dp).background(c.fertileLine, CircleShape), contentAlignment = Alignment.Center) {
-                        DIcon("check", 10.dp, tint = c.bg)
-                    }
-                }
+                HabitIcon(HABIT_ICONS[row.category] ?: "leaf", row.done)
                 val deco = if (row.done) TextDecoration.LineThrough else null
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     // .habit-title{line-height:1.6}
                     Text(tr(row.titleKey), style = cssLine(DashtanDimens.fsBase, 1.6.em), color = if (row.done) c.textDim else c.text, textDecoration = deco)
                     Text(tr(row.descKey), fontSize = DashtanDimens.fsSm, color = if (row.done) c.textDim else c.text, textDecoration = deco, lineHeight = 22.sp)
                 }
+            }
+        }
+    }
+}
+
+/** .habit-cat: the category icon, dimmed when done, with the done badge (.habit-check) on its corner. */
+@Composable
+internal fun HabitIcon(icon: String, done: Boolean) {
+    val c = DashtanTheme.colors
+    // The .55 dim is one alpha layer over icon AND badge (CSS group opacity: the icon does not show through the
+    // badge), and an alpha layer clips to its own bounds. So the layer is 6dp wider and 4dp taller than the 32dp
+    // the row lays out: room for the badge's overhang (4dp end, 2dp down, .habit-check) plus 2dp for the
+    // habit-pop peak (1.12 × 16dp). Before 2026-12-16 the layer was the 32dp box and cut the badge flat on two
+    // sides (G4, seen on an emulator; HabitBadgeTest).
+    Box(Modifier.size(32.dp).wrapContentSize(Alignment.TopStart, unbounded = true)) {
+        Box(Modifier.size(38.dp, 36.dp).alpha(if (done) 0.55f else 1f)) {
+            Box(Modifier.size(32.dp), contentAlignment = Alignment.Center) { DIcon(icon, 26.dp, tint = c.text) }
+            // habit-pop (G4): the check pops as it appears; still when motion is reduced.
+            if (done) Box(Modifier.align(Alignment.BottomEnd).padding(end = 2.dp, bottom = 2.dp).motionPop().size(16.dp).background(c.fertileLine, CircleShape), contentAlignment = Alignment.Center) {
+                DIcon("check", 10.dp, tint = c.bg)
             }
         }
     }

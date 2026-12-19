@@ -33,18 +33,48 @@ object DayLog {
     private fun pbacLogged(p: CycleEngine.PbacEntry?): Boolean = p != null && CycleEngine.pbacDayScore(p) > 0
     private fun painLogged(p: CycleEngine.PainEntry?): Boolean = p != null && p != CycleEngine.PainEntry()
 
-    /** symptoms.jsx `poolSymptoms`: selected canonical ids (+ DRSP-derived highlights) and levels. */
-    data class Pool(val selected: List<String>, val levels: Map<String, Int>)
+    /**
+     * symptoms.jsx `poolSymptoms`: selected canonical ids (+ DRSP-derived highlights) and levels.
+     * [fromDrsp]: every chip the day's DRSP rating lights (≥2), tapped too or not. [tapped]: the ids
+     * she logged from the chips herself (symptoms/pmsSymptoms/postSymptoms), before the derivation.
+     */
+    data class Pool(
+        val selected: List<String>, val levels: Map<String, Int>,
+        val fromDrsp: List<String> = emptyList(), val tapped: List<String> = emptyList(),
+    )
 
     fun poolSymptoms(e: DayEntry?, catalog: Catalog): Pool {
         if (e == null) return Pool(emptyList(), emptyMap())
         val sel = LinkedHashSet<String>()
         (e.symptoms + e.pmsSymptoms + e.postSymptoms).forEach { sel.add(catalog.canonSym(it)) }
+        val tapped = sel.toList()
         val levels = LinkedHashMap<String, Int>()
         for ((k, v) in e.sympLevels) { val c = catalog.canonSym(k); if (levels[c] == null) levels[c] = v }
-        for ((sid, n) in catalog.symptoms.drspIdToN) { if ((e.drsp[n] ?: 0) >= 2) sel.add(sid) }
-        return Pool(sel.toList(), levels)
+        // Derived DRSP→chip highlight (DRSP_ITEM_LEVEL_SPEC §7.3): only adds to `sel`, never writes the entry.
+        val fromDrsp = ArrayList<String>()
+        for ((sid, n) in catalog.symptoms.drspIdToN) { if ((e.drsp[n] ?: 0) >= 2) { sel.add(sid); fromDrsp.add(sid) } }
+        return Pool(sel.toList(), levels, fromDrsp, tapped)
     }
+
+    /**
+     * Which sheet a SELECTED chip opens (GranularSymptomGrid, PWA 072111db, 2026-12-16). A chip lit only
+     * by her DRSP rating is not in `symptoms`, so the level sheet's delete removed nothing and the chip
+     * stayed on (user report). Such a chip names the form instead: [DRSP_LINK] with a button to the rating
+     * while the form is on, [DRSP_OFF] (no button) while it is off. A chip both tapped and rated keeps the
+     * level sheet plus a note ([LEVELS_DRSP_NOTE]). No variant ever edits `drsp` from here: §7.3 is one-way.
+     */
+    enum class SymptomSheet { LEVELS, LEVELS_DRSP_NOTE, DRSP_LINK, DRSP_OFF }
+
+    fun drspOnly(pool: Pool, id: String): Boolean = id in pool.fromDrsp && id !in pool.tapped
+
+    fun symptomSheet(pool: Pool, id: String, drspEnabled: Boolean): SymptomSheet = when {
+        drspOnly(pool, id) -> if (drspEnabled) SymptomSheet.DRSP_LINK else SymptomSheet.DRSP_OFF
+        id in pool.fromDrsp -> SymptomSheet.LEVELS_DRSP_NOTE
+        else -> SymptomSheet.LEVELS
+    }
+
+    /** DrspCard `focusN`: the screen the card opens on for DRSP item [n] (null = the first, as always). */
+    fun drspFocusScreen(catalog: Catalog, n: Int?): Int = n?.let { k -> catalog.drspItems.firstOrNull { it.n == k }?.screen } ?: 1
 
     /** App.jsx `setSymptomLevel`: level 0 removes the symptom and every legacy alias; 1..3 sets it. */
     fun setSymptomLevel(e: DayEntry, sid: String, level: Int, catalog: Catalog): DayEntry {

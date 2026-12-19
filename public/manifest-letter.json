@@ -1,0 +1,27 @@
+{
+  "short_name": "دشتان",
+  "name": "دشتان — ردیاب قاعدگی",
+  "description": "ردیاب ساده و خصوصیِ قاعدگی. داده‌ها روی همین گوشی می‌مونه.",
+  "lang": "fa",
+  "dir": "rtl",
+  "icons": [
+    { "src": "/icon-letter-any-192x192.png", "type": "image/png", "sizes": "192x192", "purpose": "any" },
+    { "src": "/icon-letter-any-384x384.png", "type": "image/png", "sizes": "384x384", "purpose": "any" },
+    { "src": "/icon-letter-any-512x512.png", "type": "image/png", "sizes": "512x512", "purpose": "any" },
+    { "src": "/icon-letter-192x192.png", "type": "image/png", "sizes": "192x192", "purpose": "maskable" },
+    { "src": "/icon-letter-384x384.png", "type": "image/png", "sizes": "384x384", "purpose": "maskable" },
+    { "src": "/icon-letter-512x512.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable" }
+  ],
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#141414",
+  "background_color": "#CC4429",
+  "orientation": "portrait",
+  "categories": [
+    "health",
+    "lifestyle",
+    "medical"
+  ]
+}

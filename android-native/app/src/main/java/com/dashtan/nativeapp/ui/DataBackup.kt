@@ -39,6 +39,8 @@ import kotlinx.coroutines.withContext
 
 /** What the Data rows can start; the dialogs they lead to are hosted by [rememberBackupActions]. */
 class BackupActions(
+    /** «دریافت فایل پشتیبان»: the plaintext warning first (DataTab.exportBackup), then the JSON file. */
+    val exportPlain: () -> Unit,
     val exportEncrypted: () -> Unit,
     val restore: () -> Unit,
     val importForeign: (label: String) -> Unit,
@@ -66,6 +68,7 @@ fun rememberBackupActions(
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var askExport by remember { mutableStateOf(false) }
+    var askPlain by remember { mutableStateOf(false) }
     var pendingExportBlob by remember { mutableStateOf<String?>(null) }
     var picked by remember { mutableStateOf<BackupFlow.Picked?>(null) }
     var confirmReplace by remember { mutableStateOf<Pair<String, () -> Unit>?>(null) }
@@ -76,14 +79,21 @@ fun rememberBackupActions(
     suspend fun readText(uri: Uri): String? =
         withContext(Dispatchers.IO) { runCatching { ctx.contentResolver.openInputStream(uri)!!.bufferedReader().use { it.readText() } }.getOrNull() }
 
-    val create = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri: Uri? ->
+    /** Writes the pending file where she chose; both exports stamp «آخرین: …». */
+    fun writeExport(uri: Uri?, okKey: String, failKey: String) {
         val blob = pendingExportBlob; pendingExportBlob = null
-        if (uri == null || blob == null) return@rememberLauncherForActivityResult
+        if (uri == null || blob == null) return
         scope.launch {
             val ok = withContext(Dispatchers.IO) { runCatching { ctx.contentResolver.openOutputStream(uri)!!.use { it.write(blob.toByteArray()) } }.isSuccess }
             if (ok) onReplaceVault(vault.copy(lastExportMillis = System.currentTimeMillis()))
-            onPing(if (ok) "dataTab.encrypted.pingReady" else "dataTab.encrypted.pingEncryptError")
+            onPing(if (ok) okKey else failKey)
         }
+    }
+    val create = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri: Uri? ->
+        writeExport(uri, "dataTab.encrypted.pingReady", "dataTab.encrypted.pingEncryptError")
+    }
+    val createPlain = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri: Uri? ->
+        writeExport(uri, "dataTab.backup.pingReady", "dataTab.backup.pingSaveError")
     }
     val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri == null) return@rememberLauncherForActivityResult
@@ -157,18 +167,30 @@ fun rememberBackupActions(
         picked = null
     }
 
+    /** The PWA backup document. Attachments added on this device live in files; the backup carries them as data URLs. */
+    fun exportDocument(): kotlinx.serialization.json.JsonObject {
+        val withFiles = vault.copy(backupPassthroughJson = com.dashtan.nativeapp.ui.model.AttachmentModel.forExport(
+            vault.backupPassthroughJson, com.dashtan.nativeapp.notifications.NativeAttachmentStore.files(ctx)))
+        return PwaBackupCodec.toDocument(withFiles, PwaBackupCodec.DocumentOptions(isDecoy = isDecoy, exportedIso = java.time.Instant.now().toString()))
+    }
+
+    // DataTab.exportBackup: the plaintext warning, then the file. Under decoy the document is the decoy view's.
+    if (askPlain) ConfirmDrawer(ConfirmQuestion(tr("dataTab.backup.confirmPlaintext"), tr("confirmDialog.button.confirm"), tr("confirmDialog.button.cancel"), destructive = false),
+        onCancel = { askPlain = false }, onConfirm = {
+            askPlain = false; busy = true
+            scope.launch {
+                val blob = withContext(Dispatchers.Default) { runCatching { PwaBackupCodec.encode(exportDocument()) }.getOrNull() }
+                busy = false
+                if (blob == null) onPing("dataTab.backup.pingSaveError") else { pendingExportBlob = blob; createPlain.launch(BackupFlow.plainExportFileName(DateCore.todayISO())) }
+            }
+        })
+
     if (askExport) PassphraseDialog(export = true, onCancel = { askExport = false }) { pass ->
         askExport = false; busy = true
         scope.launch {
             // 600k PBKDF2 rounds: off the main thread, or the UI freezes for seconds on a low-end phone.
             val blob = withContext(Dispatchers.Default) {
-                runCatching {
-                    // Attachments added on this device live in files; the backup carries them as data URLs.
-                    val withFiles = vault.copy(backupPassthroughJson = com.dashtan.nativeapp.ui.model.AttachmentModel.forExport(
-                        vault.backupPassthroughJson, com.dashtan.nativeapp.notifications.NativeAttachmentStore.files(ctx)))
-                    val doc = PwaBackupCodec.toDocument(withFiles, PwaBackupCodec.DocumentOptions(isDecoy = isDecoy, exportedIso = java.time.Instant.now().toString()))
-                    PwaBackupCodec.encryptedExport(doc, pass)
-                }.getOrNull()
+                runCatching { PwaBackupCodec.encryptedExport(exportDocument(), pass) }.getOrNull()
             }
             busy = false
             if (blob == null) onPing("dataTab.encrypted.pingEncryptError") else { pendingExportBlob = blob; create.launch(BackupFlow.exportFileName(DateCore.todayISO())) }
@@ -200,6 +222,7 @@ fun rememberBackupActions(
     }
 
     return BackupActions(
+        exportPlain = { askPlain = true },
         exportEncrypted = { askExport = true },
         restore = { open.launch(arrayOf("*/*")) },
         importForeign = { label -> foreignLabel = label; openForeign.launch(arrayOf("text/*", "application/json", "*/*")) },
@@ -247,7 +270,7 @@ private val OverlapLine = 20.4.sp
  * checks as the PWA: an empty field does nothing, then the mismatch, then the strength rule.
  */
 @Composable
-private fun PassphraseDialog(export: Boolean, onCancel: () -> Unit, onSubmit: (String) -> Unit) {
+internal fun PassphraseDialog(export: Boolean, onCancel: () -> Unit, onSubmit: (String) -> Unit) {
     var first by remember { mutableStateOf("") }
     var second by remember { mutableStateOf("") }
     var errKey by remember { mutableStateOf<String?>(null) }

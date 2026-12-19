@@ -64,7 +64,7 @@ public enum DataTabModel {
         let diff = nowMillis - last
         let ageDays = Int(diff >= 0 ? diff / dayMs : (diff - dayMs + 1) / dayMs)
         let stale = ageDays >= backupStaleDays
-        let base = ageDays == 0 ? t("dataTab.backup.today") : t("dataTab.backup.daysAgo", ["days": ageDays])
+        let base = ageDays == 0 ? t("dataTab.backup.today") : t("dataTab.backup.daysAgo", ["days": ageDays, "count": ageDays])
         return BackupAge(text: stale ? base + t("dataTab.backup.staleSuffix") : base, stale: stale)
     }
 
@@ -100,4 +100,8 @@ public enum DataTabModel {
     /// ABSENT under decoy (DataTab.jsx, App.wipeAll): from the decoy view it would destroy everything
     /// the decoy hides, and under coercion it is a destroy-everything button for whoever holds the phone.
     public static func canWipe(isDecoy: Bool) -> Bool { !isDecoy }
+
+    /// DataTab.jsx's two backup rows (C1, 2026-12-18): «پشتیبان آفلاین» (the plain file) always, and
+    /// «پشتیبان رمزنگاری‌شده» only once a PIN is set (`lock?.enabled`). Before, iOS had only the encrypted row.
+    public static func showEncryptedRow(hasPin: Bool) -> Bool { hasPin }
 }

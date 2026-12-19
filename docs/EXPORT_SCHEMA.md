@@ -6,7 +6,7 @@
 > `sanitizeDeleted` / `migrateBackup` in `src/engine.js`. **If you change a field there, update this
 > file in the same commit**: it has drifted behind the code before, each time with every test green.
 >
-> **Reconciled against the code on 2026-10-10.** The example payloads below are the real key lists
+> **Reconciled against the code on 2026-10-10; `screeningResults` added 2026-12-16.** The example payloads below are the real key lists
 > of both exports, in their order. `AGENTS.md` keeps the tripwires; this file is the contract.
 
 ## Two standing hazards
@@ -56,6 +56,7 @@
   "visitRecords": [ { "id": "…", "date": "YYYY-MM-DD", "doctorId": "…", "notes": "…", "attachmentId": null, "createdAt": 1718784000000 } ],
   "mrsAssessments": [ { "id": "…", "date": "YYYY-MM-DD", "items": { "1": 2, "2": 1, "...": "...", "11": 3 }, "createdAt": 1718784000000 } ],
   "breastChecks": [ { "id": "…", "date": "YYYY-MM-DD", "result": "usual", "signs": [], "side": null, "note": "", "followedUp": false, "createdAt": 1718784000000 } ],
+  "screeningResults": [ { "id": "…", "toolId": "gad7", "date": "YYYY-MM-DD", "totalScore": 12, "band": "moderate" } ],
   "breastCheckReminder": { "enabled": true, "since": "YYYY-MM-DD" },
   "profile": { "lifeStage": "reproductive", "menarcheApprox": null, "intents": ["patterns"], "effort": null, "conceiveSince": null, "drspPromptSince": null, "version": 1, "completedAt": "…", "lastReviewedAt": null },
   "enabledTabs": ["games"],
@@ -147,6 +148,28 @@ only through the masked `PassphraseDialog`:
   `result` or sign id is dropped PER RECORD / PER SIGN, never the whole array, so a backup from a
   later build that adds a value loses one record, not her history. Replace-only like the other
   archives. No `analyze()` consumer; the reminder's timing reads it. Optional; added 2026-09-26.
+- `screeningResults` — screening results she CHOSE to save, by tapping «ذخیره» under a result in
+  the Screening tab: `{id, toolId, date: 'YYYY-MM-DD', totalScore: integer|null, band: string|null}`
+  and nothing else — **never her answers, never PHQ-9 item 9**. `toolId` is one of
+  `SCREENING_RESULT_TOOL_IDS`; `totalScore` is the number the result screen showed (null for breast,
+  endo, hmb, threeiq and psst, which show a category instead, and for breast, thyroid, uterine,
+  perinatal and cervical, which the app no longer lets her save at all: their screens show neither
+  a score nor a titled category); `band` is a key from `SCREENING_BAND_KEYS[toolId]` or null
+  (cervical never has one: its steps encode pregnancy and sexual activity). Sanitized by `sanitizeScreeningResults`
+  (`src/screening/screeningResults.js`), which is TOTAL: it builds each record field by field (so
+  any extra key, `items` included, is dropped), drops a record with an unknown `toolId`, a bad date,
+  id or score ALONE, keeps a record whose `band` it does not know with `band: null`, dedupes by `id`
+  and caps at `MAX_ARCHIVE_RECORDS`. So a file from a later build that adds a tool or a band loses
+  that record or that band, never the list. **Replace** takes the file's list. **Merge UNIONS — the
+  one archive that does (2026-12-16):** `mergeScreeningResults(local, file)` keeps every
+  on-device record as is and in order, adds a file record only when no record already has the same
+  `{toolId, date, totalScore, band}` (ids are not compared), keeps a same-id/different-content file
+  record under a fresh id, and at the cap leaves out file records, never local ones. The union is
+  taken against the REAL on-device list, also under decoy. A file without the key (every backup
+  before 2026-12-16) changes nothing on either path. An OLDER build restoring a newer backup ignores
+  the key (it names its fields), so her other data restores normally and only these results are
+  not restored there. Exported as `[]` from the decoy view. No `analyze()` consumer, no
+  notification reads it. Optional; added 2026-12-16.
 - `breastCheckReminder` — `{enabled: boolean, since: 'YYYY-MM-DD'|null}`, the breast self-check
   reminder switch. **The one notification setting that is in the backup** (all others are still
   excluded as cheap to redo): the archive travels, and a restored history whose reminder silently

@@ -1592,11 +1592,18 @@ function analyze(days, trackingGoal='track', cycleStage=null, perimenopauseFlag=
   // classifyRuns above. Anchoring here and there must match, since personalLuteal computed here
   // is what classifyRuns' expectedMenses projection (and the nextStart prediction, further below)
   // both add days on top of.
+  // shiftCycleCount: completed intervals with ANY detected shift, before the [7,20] filter below.
+  // It is `ovulatoryCycles` ("ovulation confirmed by a thermal shift N times"). Until 2026-12-16
+  // that field was lutealObs.length, so a woman with three confirmed but very short (<7d) high
+  // phases read "confirmed 0 times" on the full-analysis page while Insights' very-short-highphase card told her
+  // the shift WAS confirmed. The [7,20] filter is right for the luteal ESTIMATE (V42), not for the
+  // count.
+  let shiftCycleCount=0;
   function lutealObsFrom(starts){
-    const obs=[];
+    const obs=[]; shiftCycleCount=0;
     for(let i=1;i<starts.length;i++){
       const sh=detectThermalShift(days, starts[i-1], starts[i]);
-      if(sh){ const L=diff(sh.firstHigh, starts[i]); if(L>=7&&L<=20) obs.push(L); }
+      if(sh){ shiftCycleCount++; const L=diff(sh.firstHigh, starts[i]); if(L>=7&&L<=20) obs.push(L); }
     }
     return obs;
   }
@@ -3258,7 +3265,7 @@ function analyze(days, trackingGoal='track', cycleStage=null, perimenopauseFlag=
   };
   const symptomPatterns=[];
   Object.entries(symCycleStats).forEach(([id,cyc])=>{
-    if(SYMPTOMS_EXCLUDED_FROM_PATTERN_CLASSIFIER.has(id)) return; // e.g. ovulation_pain — silence is correct, see Open question 7
+    if(SYMPTOMS_EXCLUDED_FROM_PATTERN_CLASSIFIER.has(id)) return; // e.g. ovulation_pain — silence is correct for it
     const present=cyc.filter(c=>c.premHits>0||c.baseHits>0);
     if(present.length<SYMPTOM_PATTERN_MIN_CYCLES) return;
     // POOLED across cycles, not a mean of per-cycle densities, and not gated per cycle either.
@@ -4230,7 +4237,7 @@ function analyze(days, trackingGoal='track', cycleStage=null, perimenopauseFlag=
     mucusPeakDate, lhSurgeDate:lastSurgeDate,
     fertileWindowMode,
     bbtLoggedThisCycle, lowAdherence, ovulationPatternNote, possiblePregnancy, daysSinceShift,
-    cycleTrend, ovulatoryCycles:lutealObs.length, priorCycles:Math.max(0,starts.length-1),
+    cycleTrend, ovulatoryCycles:shiftCycleCount, priorCycles:Math.max(0,starts.length-1),
     predictionPending, predictionEarliest, predictionLatest, pendingTightenedBy,
     personalLuteal, personalLutealRaw, lutealSamples:lutealObs.length, ovulationEvaluation, reportLuteal,
     missingDataWarning:lowAdherence, trackingGoal,

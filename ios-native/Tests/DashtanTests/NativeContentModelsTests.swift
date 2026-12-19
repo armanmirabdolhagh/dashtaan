@@ -113,6 +113,16 @@ struct NativeContentModelsTests {
                 .map { $0.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ") }
             let want = o["expected"]!.array!.compactMap { $0.string }
             if got != want { bad.append("\(l) \(tool.id):\n js=\(want)\n swift=\(got)") }
+            // What saving this result would store (Screening.jsx summarizeResult) and the band title shown with it.
+            let values = o["values"]!.array!.map { $0.number.map { Int($0) } }
+            let sum = o["summary"]!.object!
+            let mine = models[l]!.summarize(tool, values)
+            let wantScore = sum["totalScore"]?.number.map { Int($0) }
+            let wantBand = sum["band"]?.string, wantTitle = sum["bandTitle"]?.string
+            let gotTitle = mine.band.flatMap { models[l]!.bandTitle(tool, $0) }
+            if mine.totalScore != wantScore || mine.band != wantBand || gotTitle != wantTitle {
+                bad.append("\(l) \(tool.id) \(values) summary: js=(\(String(describing: wantScore)), \(wantBand ?? "nil"), \(wantTitle ?? "nil")) swift=(\(String(describing: mine.totalScore)), \(mine.band ?? "nil"), \(gotTitle ?? "nil"))")
+            }
         }
         #expect(bad.isEmpty, "\(bad.count) mismatches\n\(bad.prefix(4).joined(separator: "\n"))")
     }

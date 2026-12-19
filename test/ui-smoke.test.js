@@ -3181,6 +3181,44 @@ for (const mode of ['real', 'decoy']) {
   });
 }
 
+// --- decoy: no profile proposals at all (2026-12-16) ----------------------------------------------
+//
+// Every proposal's button opens «پروفایل من», which decoy keeps a holder away from, and under decoy
+// they are judged against DECOY_PROFILE (no intents), so the symptoms one fired for any decoy user
+// with a premenstrual pattern. The seed below gives her one (cramps + bloating on the 3 days before
+// each period) and a real profile that has not asked for symptoms, so the real run must show the
+// card: that is the control that the seed reaches the proposal. Negative control: dropping the
+// `isDecoy?[]:` gate in App.jsx's profileProposalItems makes the decoy run fail.
+function premenstrualSeedDays() {
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const at = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return iso(d); };
+  const days = {}, first = -28 * 4 + 10;
+  for (let c = 0; c < 4; c++) {
+    const s = first + 28 * c;
+    for (let i = 0; i < 5; i++) days[at(s + i)] = { flow: 'medium', symptoms: [], _m: 1 };
+    if (c > 0) for (let i = 1; i <= 3; i++) days[at(s - i)] = { symptoms: ['cramps', 'bloating'], _m: 1 };
+    for (const k of [9, 14, 19]) days[at(s + k)] = { symptoms: [], _m: 1 };
+  }
+  return days;
+}
+for (const mode of ['real', 'decoy']) {
+  test(`notification centre (${mode}): profile proposals are ${mode === 'decoy' ? 'ABSENT' : 'present'}`, async () => {
+    const r = await runScenario([], {
+      seedExtra: { lock: await decoyLock(), days: premenstrualSeedDays(), profile: { lifeStage: 'reproductive', intents: ['literacy'], version: 1 } },
+      probe: `(async()=>{ ${DATA_PROBE_HELPERS}
+        await unlock('${mode === 'decoy' ? DECOY_PIN : REAL_PIN}');
+        click(btn('اعلان‌ها'));
+        for(let i=0;i<100&&!document.querySelector('.ncard');i++) await wait(50);   // a lazy chunk
+        const html=document.body.innerHTML;
+        return { loaded: !!document.querySelector('.ncard'), symptoms: html.includes('انگار علائمت الگو دارن') };
+      })()`,
+    });
+    assertClean(r);
+    assert.equal(r.probe.loaded, true, 'the notification centre rendered its cards');
+    assert.equal(r.probe.symptoms, mode === 'real', 'the symptoms proposal shows only in the real view');
+  });
+}
+
 // The skipped-cycle question, end to end (2026-10-28): App passes toggleDay down through Insights to
 // CycleAnalysis, and "no" is written to storage AND removes the question from the screen. Asserting
 // only one of the two is how the `profile` UI-never-updates bug passed every test in 2026-08.
@@ -3236,8 +3274,12 @@ test('default settings: a late period links to the pregnancy-test article, which
       const opened=await until(()=>document.querySelector('#wiki-article-pregnancy-tests.open'));
       const page=!!document.querySelector('.wiki-page');
       const tabStillOff=![...document.querySelectorAll('nav.nav button')].some(b=>b.textContent.includes('دانستنی‌ها'));
-      window.history.back(); await wait(60);
-      return { card, badge, opened: !!opened, page, tabStillOff, closedByBack: !document.querySelector('.wiki-page') };
+      // Wait for the close rather than a fixed 60 ms: under load (a full run beside a simulator build,
+      // 2026-12-16) the fixed wait failed this with the page still closing. A back that never closes it
+      // still fails, after the 3 s limit.
+      window.history.back();
+      const closedByBack=await until(()=>!document.querySelector('.wiki-page'));
+      return { card, badge, opened: !!opened, page, tabStillOff, closedByBack };
     })()`,
   });
   assertClean(r);
@@ -3430,3 +3472,192 @@ test('contraception start date can be moved earlier from «پروفایل من»
   assert.ok(r.probe.since < today, `the stored start date must move earlier, got ${r.probe.since}`);
   assert.equal(r.probe.editorClosed, true, 'after saving, the picker must close back to the one-line summary');
 });
+
+// ── Saved screening results (2026-12-16) ─────────────────────────────────────────────────────
+// Saving is OPT-IN: nothing is written until she taps «ذخیره» under a result, and what
+// is written is {id, toolId, date, totalScore, band} — never an answer, never PHQ-9 item 9. These
+// drive the real quiz, the real store and (below) the real decoy unlock.
+const SCREENING_PROBE_HELPERS = `
+  const waitFor=async sel=>{ for(let i=0;i<80&&!document.querySelector(sel);i++) await wait(50); return document.querySelector(sel); };
+  const openScreening=async()=>{ click([...document.querySelectorAll('nav.nav button')].find(b=>b.textContent.includes('غربالگری'))); return waitFor('.screen-row-head'); };
+  const row=code=>[...document.querySelectorAll('.screen-row-head')].find(b=>b.textContent.includes(code));
+  const savedRecords=async()=>((await store.get()).screeningResults)||[];
+  // PHQ-9: items 1-8 at «بیش از نیمی از روزها» (2 each), item 9 POSITIVE (1), then «ادامه» past
+  // the self-harm pause. Total 17 -> the «نسبتاً شدید» band.
+  // Each answer waits for the question counter to move on, not a fixed 140 ms: under load
+  // (2026-12-16) a click landed before the next question rendered and the total came out 15, not 17.
+  const qNum=()=>(document.querySelector('.qz-q-num')||{}).textContent||'';
+  const nextQuestion=async prev=>{ for(let i=0;i<80&&qNum()===prev;i++) await wait(50); };
+  const answerPhq9=async()=>{ click(row('PHQ')); await waitFor('.qz-option');
+    for(let i=0;i<8;i++){ const q=qNum(); click(document.querySelectorAll('.qz-option')[2]); await nextQuestion(q); }
+    click(document.querySelectorAll('.qz-option')[1]); await waitFor('.qz-support-note button');
+    click(document.querySelector('.qz-support-note button')); await waitFor('.qz-result'); };
+`;
+
+test('screening results: nothing is saved until she taps save; the record holds no answers; undo and delete work', async () => {
+  // Negative controls run 2026-12-16: (1) calling onSaveResult from Result's render (an auto-save)
+  // fails `before`; (2) making makeScreeningResult spread its input fails the exact-keys assertion;
+  // (3) dropping the undo's onUndo call fails `afterUndo`; (4) removing the card's saved line fails
+  // `lastLine`.
+  const r = await runScenario([], {
+    seedExtra: { enabledTabs: ['screening'] },
+    probe: `(async()=>{ ${DATA_PROBE_HELPERS} ${SCREENING_PROBE_HELPERS}
+      await openScreening();
+      const banner=(document.querySelector('.storage-banner-text')||{}).textContent||'';
+      await answerPhq9();
+      const onResult=!!document.querySelector('.qz-result');
+      await wait(100);
+      const before=(await savedRecords()).length;
+      click(document.querySelector('.qz-save-btn')); await wait(100);
+      const afterSave=await savedRecords();
+      const done=!!document.querySelector('.qz-save-done');
+      click(document.querySelector('.qz-save-undo')); await wait(100);
+      const afterUndo=(await savedRecords()).length;
+      const saveBack=!!document.querySelector('.qz-save-btn');
+      click(document.querySelector('.qz-save-btn')); await wait(100);
+      click(document.querySelector('.qz-back-btn')); await waitFor('.screen-saved-last');
+      const lastLine=(document.querySelector('.screen-saved-last')||{}).textContent||'';
+      click(document.querySelector('.screen-saved-open')); await waitFor('.screen-saved-list');
+      const items=document.querySelectorAll('.screen-saved-list li').length;
+      const beforeDelete=await savedRecords();
+      click(document.querySelector('.screen-saved-list .alert-dismiss')); await wait(100);
+      const afterDelete=(await savedRecords()).length;
+      const deletedLine=!!document.querySelector('.screen-saved-deleted');
+      const confirmShown=!!document.querySelector('.confirm-dialog-yes');
+      click(document.querySelector('.screen-saved-undo')); await wait(100);
+      const afterRestore=await savedRecords();
+      const itemsAfterRestore=document.querySelectorAll('.screen-saved-list li').length;
+      return { banner, onResult, before, afterSave, done, afterUndo, saveBack, lastLine, items, afterDelete,
+        deletedLine, confirmShown, beforeDelete, afterRestore, itemsAfterRestore };
+    })()`,
+  });
+  assertClean(r);
+  const p = r.probe;
+  assert.ok(p.onResult, 'fixture guard: the PHQ-9 result screen must be reached');
+  assert.match(p.banner, /مگر خودت زیرش «ذخیره» را بزنی/, 'the banner must say nothing is saved unless she taps save');
+  assert.equal(p.before, 0, 'reaching a result must save NOTHING on its own');
+  assert.equal(p.afterSave.length, 1, 'one tap saves exactly one record');
+  const rec = p.afterSave[0];
+  assert.deepEqual(Object.keys(rec).sort(), ['band', 'date', 'id', 'toolId', 'totalScore'],
+    'a saved result holds exactly these fields — no answers, no items');
+  assert.equal(rec.toolId, 'phq9');
+  assert.equal(rec.totalScore, 17, 'the score she was shown');
+  assert.equal(rec.band, 'moderatelySevere', 'the band she was shown');
+  assert.ok(Object.values(rec).every(v => v === null || typeof v !== 'object'), 'no nested per-item data of any shape');
+  assert.ok(p.done, 'a quiet confirmation appears after the tap');
+  assert.equal(p.afterUndo, 0, 'undo removes the record it just saved');
+  assert.ok(p.saveBack, 'and the save button comes back');
+  assert.ok(p.lastLine.includes('۱۷') && p.lastLine.includes('۲۷'), `the card shows the last saved score in Persian digits, got "${p.lastLine}"`);
+  assert.equal(p.items, 1, 'the history lists the saved result');
+  assert.equal(p.afterDelete, 0, 'deleting from the history removes it from storage');
+  assert.equal(p.confirmShown, false, 'no confirm dialog on delete (2026-12-16)');
+  assert.ok(p.deletedLine, 'a quiet line with an undo appears after the delete');
+  assert.deepEqual(p.afterRestore, p.beforeDelete, 'undo puts back exactly the record she deleted');
+  assert.equal(p.itemsAfterRestore, 1, 'and it is listed again');
+});
+
+test('screening results: a category tool saves the key it showed; a tool with neither score nor key has no save button', async () => {
+  // Negative controls run 2026-12-16: removing SaveResultControl's no-score-no-key early return
+  // shows a save button on the breast checklist (fails `breastSave`); making summarizeResult return
+  // band:null for endo fails the stored-band and list-title assertions.
+  const r = await runScenario([], {
+    seedExtra: { enabledTabs: ['screening'] },
+    probe: `(async()=>{ ${DATA_PROBE_HELPERS} ${SCREENING_PROBE_HELPERS}
+      const finish=async()=>{ for(let i=0;i<60&&!document.querySelector('.qz-result');i++){
+        const o=document.querySelectorAll('.qz-option')[0]; if(o) click(o); else click(document.querySelector('.qz-support-note button')); await wait(120); } };
+      await openScreening();
+      click(row('تغییرات بافت سینه')); await wait(40);
+      const breastTitle=(document.querySelector('.qz-compact-head, .screen-page-head .screen-title')||{}).textContent||'';
+      await finish();
+      const breastResult=!!document.querySelector('.qz-result');
+      const breastSave=!!document.querySelector('.qz-save-btn');
+      click(document.querySelector('.qz-back-btn')); await waitFor('.screen-row-head');
+      click(row('مشکوک به اندومتریوز')); await wait(40);
+      await finish();
+      const endoBand=(document.querySelector('.qz-result .qz-band')||{}).textContent||'';
+      click(document.querySelector('.qz-save-btn')); await wait(100);
+      const stored=await savedRecords();
+      click(document.querySelector('.qz-back-btn')); await waitFor('.screen-saved-open');
+      click(document.querySelector('.screen-saved-open')); await waitFor('.screen-saved-list');
+      const listLine=(document.querySelector('.screen-saved-list .bc-history-result')||{}).textContent||'';
+      return { breastTitle, breastResult, breastSave, endoBand, stored, listLine };
+    })()`,
+  });
+  assertClean(r);
+  const p = r.probe;
+  assert.ok(p.breastResult, `fixture guard: the breast checklist result must be reached (opened "${p.breastTitle}")`);
+  assert.equal(p.breastSave, false, 'breast: no score and no titled category, so no save button');
+  assert.equal(p.stored.length, 1, 'endometriosis: one tap saves one record');
+  assert.equal(p.stored[0].toolId, 'endo');
+  assert.equal(p.stored[0].totalScore, null, 'a category tool has no score');
+  assert.ok(p.stored[0].band, 'it saves the category key the screen rendered');
+  assert.ok(p.listLine && p.endoBand.includes(p.listLine.trim()), `the list shows that category's title ("${p.listLine}" in "${p.endoBand}")`);
+});
+
+for (const mode of ['real', 'decoy']) {
+  test(`screening results (${mode}): merge-import is a UNION against the real list — local wins, nothing of hers is lost`, async () => {
+    // Negative controls run 2026-12-16: dropping the mergeArchives argument in DataTab adds nothing
+    // (fails `stored` in both modes); unioning against displayScreeningResults instead of
+    // savedStateRef loses `hers` in the decoy view.
+    const hers = { id: 'hers', toolId: 'gad7', date: '2026-05-01', totalScore: 12, band: 'moderate' };
+    const fileNew = { id: 'fromFile', toolId: 'phq9', date: '2026-04-02', totalScore: 9, band: 'mild' };
+    const backup = JSON.stringify({ app: 'dashtan', schemaVersion: 4, days: {},
+      screeningResults: [{ ...hers, id: 'sameResultOtherPhone' }, fileNew, { toolId: 'bogus' }] });
+    const r = await runScenario([], {
+      seedExtra: { lock: await decoyLock(), screeningResults: [hers] },
+      probe: `(async()=>{ ${DATA_PROBE_HELPERS} ${SCREENING_PROBE_HELPERS}
+        await unlock('${mode === 'decoy' ? DECOY_PIN : REAL_PIN}');
+        await openData();
+        await loadFile(${JSON.stringify(backup)});
+        click(document.querySelector('.drawer-inner > button'));   // «merge»
+        await wait(250);
+        return { stored: await savedRecords() };
+      })()`,
+    });
+    assertClean(r);
+    assert.deepEqual(r.probe.stored, [hers, fileNew],
+      'hers stays first and unchanged; the duplicate (other id) is not added; the new one is; the malformed one costs nothing');
+  });
+
+  test(`screening results (${mode}): saved results are ${mode === 'decoy' ? 'completely invisible, unsaveable and undeletable' : 'shown'}; the export ${mode === 'decoy' ? 'carries none' : 'carries them'}`, async () => {
+    // Negative controls run 2026-12-16: passing raw `screeningResults` instead of the display copy
+    // to <Screening> makes the decoy line/link appear; passing saveScreeningResult unconditionally
+    // makes the decoy save button appear; exporting raw state puts her record in the decoy file.
+    const hers = { id: 'hers', toolId: 'gad7', date: '2026-05-01', totalScore: 12, band: 'moderate' };
+    const r = await runScenario([], {
+      seedExtra: { lock: await decoyLock(), enabledTabs: ['screening'], screeningResults: [hers] },
+      probe: `(async()=>{ ${DATA_PROBE_HELPERS} ${SCREENING_PROBE_HELPERS}
+        await unlock('${mode === 'decoy' ? DECOY_PIN : REAL_PIN}');
+        await openScreening();
+        const banner=(document.querySelector('.storage-banner-text')||{}).textContent||'';
+        const lastLine=!!document.querySelector('.screen-saved-last');
+        const openLink=!!document.querySelector('.screen-saved-open');
+        const scoreOnScreen=document.body.textContent.includes('۱۲ از ۲۱');
+        click(row('GAD')); await wait(40);
+        for(let i=0;i<7;i++){ click(document.querySelectorAll('.qz-option')[0]); await wait(140); }
+        await waitFor('.qz-result');
+        const saveBtn=!!document.querySelector('.qz-save-btn');
+        // The real export path, with the blob captured.
+        let blob=null; window.URL.createObjectURL=b=>{ blob=b; return 'blob:x'; }; window.URL.revokeObjectURL=()=>{};
+        globalThis.URL.createObjectURL=window.URL.createObjectURL; globalThis.URL.revokeObjectURL=window.URL.revokeObjectURL;
+        await openData();
+        if(!document.querySelector('.data-row-backup.expanded')){ click(document.querySelector('.data-row-backup .data-row-head')); await wait(80); }
+        click(btn('دریافت فایل پشتیبان')); await answerYes(); await wait(200);
+        const exported=blob ? JSON.parse(await blob.text()).screeningResults : 'no-blob';
+        const stored=await savedRecords();
+        return { banner, lastLine, openLink, scoreOnScreen, saveBtn, exported, stored };
+      })()`,
+    });
+    assertClean(r);
+    const p = r.probe;
+    const decoy = mode === 'decoy';
+    assert.equal(p.lastLine, !decoy, 'the card line exists only in the real view');
+    assert.equal(p.openLink, !decoy, 'so does the link to the history (and with it any count)');
+    assert.equal(p.scoreOnScreen, !decoy, 'her saved score appears nowhere on the decoy screen');
+    assert.equal(p.saveBtn, !decoy, 'there is no save button under decoy');
+    assert.match(p.banner, decoy ? /هیچ‌کدام از پاسخ‌ها و نتیجه‌ها ذخیره نمی‌شود/ : /مگر خودت زیرش «ذخیره» را بزنی/,
+      'the banner says what is TRUE in this view');
+    assert.deepEqual(p.exported, decoy ? [] : [hers], 'a decoy export must not carry her results; a real one must');
+    assert.deepEqual(p.stored, [hers], 'and the decoy session destroyed nothing in real storage');
+  });
+}

@@ -14,19 +14,29 @@ struct CalendarSectionsView: View {
 
     var body: some View {
         let phase = ForecastAndProfile.claimablePhase(analysis)
+        // The day of the month of `today` (DateCore's, so `-dashtanToday` pins it), not of the clock: the line it
+        // picks used to follow the real date, and a UI test reading the Calendar could pass or fail by the day.
+        let note = CalendarNotes.phaseNote(phase, dayOfMonth: Int(today.suffix(2)) ?? 1)
+        // DailyHabit.jsx: under decoy the twin state is not even read, and the card is absent.
+        let habit: HabitModel.Request? = navigationState.isDecoyMode ? nil : navigationState.catalog.map { catalog in
+            .init(a: analysis, days: displayDays, today: today, hour: Calendar.current.component(.hour, from: Date()),
+                  passthroughJson: navigationState.vaultState.backupPassthroughJson, catalog: catalog)
+        }
+        let habitRows = habit.map(HabitModel.rows) ?? []
+        let share = CalendarNotes.share(phase)
         VStack(spacing: 0) {
             FertileNoteView(navigationState: navigationState, analysis: analysis, today: today)
-            // The day of the month of `today` (DateCore's, so `-dashtanToday` pins it), not of the clock: the line it
-            // picks used to follow the real date, and a UI test reading the Calendar could pass or fail by the day.
-            if let note = CalendarNotes.phaseNote(phase, dayOfMonth: Int(today.suffix(2)) ?? 1) {
-                PhaseNoteView(note: note, phase: phase ?? "").padding(.top, 28).padding(.bottom, 26)
+            // L4 (2026-12-19): each block is a `.micro-section{margin:28px 0 26px}`, and on the PWA the 26 under one and
+            // the 28 over the next COLLAPSE to 28. A VStack adds them (54), so every block takes the 28 above it and
+            // only the last keeps the 26 under it.
+            if let note {
+                PhaseNoteView(note: note, phase: phase ?? "").padding(.top, 28).padding(.bottom, habitRows.isEmpty && share == nil ? 26 : 0)
             }
-            // DailyHabit.jsx: under decoy the twin state is not even read, and the card is absent.
-            if !navigationState.isDecoyMode, let catalog = navigationState.catalog {
-                HabitCardView(navigationState: navigationState, request: .init(a: analysis, days: displayDays, today: today,
-                    hour: Calendar.current.component(.hour, from: Date()), passthroughJson: navigationState.vaultState.backupPassthroughJson, catalog: catalog))
+            if let habit, !habitRows.isEmpty {
+                HabitCardView(navigationState: navigationState, request: habit, rows: habitRows)
+                    .padding(.top, 28).padding(.bottom, share == nil ? 26 : 0)
             }
-            if let share = CalendarNotes.share(phase) { ShareCardView(share: share).padding(.top, 28).padding(.bottom, 26) }
+            if let share { ShareCardView(share: share).padding(.top, 28).padding(.bottom, 26) }
         }
     }
 }
@@ -87,24 +97,22 @@ private struct PhaseNoteView: View {
 private struct HabitCardView: View {
     @ObservedObject var navigationState: AppNavigationState
     let request: HabitModel.Request
+    /// `HabitModel.rows(request)`, worked out once by the parent, which needs to know whether the card shows.
+    let rows: [HabitModel.Row]
     @Environment(\.dashtanColors) private var c
     private static let icons = ["movement": "battery", "nutrition": "bowl", "sleep": "moon", "stress": "breath", "hydration": "cup", "cycle": "ring"]
 
     var body: some View {
-        let rows = HabitModel.rows(request)
-        if !rows.isEmpty {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(tr("twin.actions.title")).font(.dashtan(DashtanDimens.fsLg)).foregroundStyle(c.text).padding(.bottom, 8)
-                    .accessibilityAddTraits(.isHeader)
-                ForEach(rows, id: \.id) { row in
-                    Button { toggle(row.id, shown: rows.map(\.id)) } label: { rowView(row) }
-                        .buttonStyle(.plain)
-                        .accessibilityAddTraits(row.done ? [.isSelected] : [])
-                }
+        VStack(alignment: .leading, spacing: 6) {
+            Text(tr("twin.actions.title")).font(.dashtan(DashtanDimens.fsLg)).foregroundStyle(c.text).padding(.bottom, 8)
+                .accessibilityAddTraits(.isHeader)
+            ForEach(rows, id: \.id) { row in
+                Button { toggle(row.id, shown: rows.map(\.id)) } label: { rowView(row) }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(row.done ? [.isSelected] : [])
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.top, 28).padding(.bottom, 26)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func rowView(_ row: HabitModel.Row) -> some View {

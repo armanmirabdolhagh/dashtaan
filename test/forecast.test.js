@@ -8,7 +8,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('path');
-const { forecastWindows, dayForecast, currentFertileWindow, calendarFertileWindow, fertileTintApplies } = require(path.join(__dirname, '..', 'src', 'forecast.js'));
+const { forecastWindows, dayForecast, currentFertileWindow, calendarFertileWindow, fertileTintApplies, claimablePhase, measuredIrregularity } = require(path.join(__dirname, '..', 'src', 'forecast.js'));
 
 const { loadEngine } = require('./extract-engine.js');
 const api = loadEngine();
@@ -255,4 +255,62 @@ test('Calendar reads the window through calendarFertileWindow, not currentFertil
   const src = require('fs').readFileSync(path.join(__dirname, '..', 'src', 'tabs', 'Calendar.jsx'), 'utf8');
   assert.match(src, /const fertWin=calendarFertileWindow\(a\);/);
   assert.ok(!/currentFertileWindow\(/.test(src), 'Calendar must not read the ungated window');
+});
+
+// ---- 2026-12-16: possiblePregnancy never shown beside the PMS phase ----
+// analyze() still returns possiblePregnancy:true beside phase:'pms' (V13 pins that), and no screen
+// may show the two together. Nothing checks possiblePregnancy for that: it holds because the signal
+// needs 18 days of raised temperature while nextStart is firstHigh + personalLuteal, clamped to
+// <=17, so she is always overdue and claimablePhase() drops an overdue 'pms'. Two constants in two
+// places keep this true; this vector is what notices if either moves.
+test('possiblePregnancy never reaches a screen beside a PMS phase (claimablePhase)', () => {
+  let rawClashes = 0;
+  // luteal 20 with 6 prior cycles is the history that drives personalLuteal onto its 17-day clamp —
+  // without it, moving the clamp to 18 left this vector green (measured 2026-12-16).
+  for (const prior of [0, 1, 3, 6]) for (const luteal of [10, 12, 14, 16, 17, 20]) {
+    const days = {};
+    let start = '2026-01-01';
+    for (let c = 0; c <= prior; c++) {
+      for (let i = 0; i < 5; i++) days[api.addISO(start, i)] = { flow: i < 2 ? 'medium' : 'light' };
+      const firstHigh = 28 - luteal, len = c < prior ? 28 : 60;
+      for (let i = 0; i < len; i++) {
+        const iso = api.addISO(start, i);
+        days[iso] = { ...(days[iso] || {}), bbt: +((i < firstHigh ? 36.3 : 36.78) + (i % 2) * 0.05).toFixed(2) };
+      }
+      if (c < prior) start = api.addISO(start, 28);
+    }
+    for (let d = 10; d < 60; d++) {
+      const today = api.addISO(start, d);
+      api.setToday(today);
+      const seen = {};
+      for (const k in days) if (k <= today) seen[k] = days[k];
+      const a = api.analyze(seen, 'track', null);
+      if (!a.possiblePregnancy) continue;
+      if (a.phase === 'pms') rawClashes++;
+      assert.notEqual(claimablePhase(a), 'pms', `prior ${prior}, luteal ${luteal}, day ${d}: daysToNext ${a.daysToNext}`);
+    }
+  }
+  api.setToday(null);
+  assert.ok(rawClashes > 0, 'the raw clash must actually occur, or this vector proves nothing');
+});
+
+// ---- 2026-12-16: §1 — her onboarding answer alone is not a measured irregularity ----
+test('measuredIrregularity: onboarding-prior alone is not measured; any measured reason is', () => {
+  assert.equal(measuredIrregularity({ isHighlyIrregular: false, irregularityReasons: [] }), false);
+  assert.equal(measuredIrregularity({ isHighlyIrregular: true, irregularityReasons: ['onboarding-prior'] }), false);
+  assert.equal(measuredIrregularity({ isHighlyIrregular: true, irregularityReasons: ['length'] }), true);
+  assert.equal(measuredIrregularity({ isHighlyIrregular: true, irregularityReasons: ['variability'] }), true);
+  assert.equal(measuredIrregularity({ isHighlyIrregular: true }), true, 'an analysis without reasons keeps the old reading');
+  assert.equal(measuredIrregularity(null), false);
+});
+
+test('measuredIrregularity reads the real analyze() reasons', () => {
+  api.setToday('2026-11-10');
+  const days = {};
+  for (const s of ['2026-10-01', '2026-10-30']) for (let i = 0; i < 5; i++) days[api.addISO(s, i)] = { flow: 'medium' };
+  const told = api.analyze(days, 'track', 'irregular');
+  assert.deepEqual(told.irregularityReasons, ['onboarding-prior'], 'precondition');
+  assert.equal(told.isHighlyIrregular, true, 'the prior still widens her predictions');
+  assert.equal(measuredIrregularity(told), false);
+  api.setToday(null);
 });

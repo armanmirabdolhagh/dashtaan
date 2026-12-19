@@ -119,7 +119,7 @@ public enum AnalysisModel {
             if let trend = a.cycleTrend { items.append(.rich(trendRuns(trend, regularity: a.regularity))) }
             if a.cycleTrend != nil && showOvulatory { items.append(.lineBreak) }
             if showOvulatory {
-                items.append(.text(t("insights.cycleTrends.priorOvulatorySummary", ["prior": digits(a.priorCycles), "ovulatory": digits(a.ovulatoryCycles)]), .plain))
+                items.append(.text(t("insights.cycleTrends.priorOvulatorySummary", ["prior": a.priorCycles, "ovulatory": a.ovulatoryCycles, "count": a.priorCycles]), .plain))
             }
             out.append(Block(kind: .note, items: items))
         }
@@ -138,12 +138,12 @@ public enum AnalysisModel {
         if barRows.count >= 2 {
             let lens = barRows.compactMap(\.cycleLen)
             let bars = barRows.enumerated().map { i, r in
-                Bar(aria: t("cycleHistoryChart.bar.ariaLabel", ["index": i + 1, "days": r.cycleLen ?? 0]), length: r.cycleLen ?? 0, start: r.start, periodLen: r.periodLen,
+                Bar(aria: t("cycleHistoryChart.bar.ariaLabel", ["index": i + 1, "days": r.cycleLen ?? 0, "count": r.cycleLen ?? 0]), length: r.cycleLen ?? 0, start: r.start, periodLen: r.periodLen,
                     confirmed: days[r.start]?.noMissedPeriod == true)
             }
             out.append(Block(kind: .section, items: [
                 .head(text: t("insights.cycleLength.title"), icon: "drop"),
-                .bars(aria: t("cycleHistoryChart.svg.ariaLabel", ["avg": a.cycleLength]), bars: bars, average: a.cycleLength),
+                .bars(aria: t("cycleHistoryChart.svg.ariaLabel", ["avg": a.cycleLength, "count": a.cycleLength]), bars: bars, average: a.cycleLength),
                 .tiles([Tile(value: digits(lens.min()!), unit: t("insights.analysis.shortestUnit"), numeric: true),
                         Tile(value: digits(a.cycleLength), unit: t("insights.analysis.averageUnit"), numeric: true),
                         Tile(value: digits(lens.max()!), unit: t("insights.analysis.longestUnit"), numeric: true)]),
@@ -156,7 +156,7 @@ public enum AnalysisModel {
             out.append(Block(kind: .section, items: [
                 .head(text: t("insights.skippedCycle.title"), icon: nil),
                 .skippedQuestion(start: s.start,
-                    text: t("insights.skippedCycle.text", ["from": DateText.format(s.start, calSystem: req.calSystem, withYear: true), "days": s.length, "multiple": s.multiple]),
+                    text: t("insights.skippedCycle.text", ["from": DateText.format(s.start, calSystem: req.calSystem, withYear: true), "days": s.length, "multiple": s.multiple, "count": s.length]),
                     yes: t("insights.skippedCycle.yes"), yesHint: t("insights.skippedCycle.yesHint"), no: t("insights.skippedCycle.no")),
             ]))
         }
@@ -211,7 +211,7 @@ public enum AnalysisModel {
         case "lengthening": ("insights.trend.lengthening", [from, to])
         default: (regularity == "irregular" ? "insights.trend.stableIrregular" : "insights.trend.stable", [to])
         }
-        let sentence = values.count == 2 ? t(key, ["from": marker + "0" + marker, "to": marker + "1" + marker]) : t(key, ["avg": marker + "0" + marker])
+        let sentence = values.count == 2 ? t(key, ["from": marker + "0" + marker, "to": marker + "1" + marker, "count": trend.newerAvg]) : t(key, ["avg": marker + "0" + marker, "count": trend.newerAvg])
         return sentence.components(separatedBy: marker).enumerated().compactMap { i, part in
             if i % 2 == 1, let k = Int(part), k < values.count { return Run(text: values[k], bold: true) }
             return part.isEmpty ? nil : Run(text: part, bold: false)
@@ -223,9 +223,9 @@ public enum AnalysisModel {
         let acc = ForecastAndProfile.summarizeCycleAccuracy(a.cycleIntervals)
         let err = acc.meanAbsError ?? 0
         if !acc.enoughData { return (t("insights.accuracy.learningTitle"), t("insights.accuracy.learningSub")) }
-        if !a.predictionPending { return (t("insights.accuracy.anchoredTitle"), t("insights.accuracy.anchoredSub", ["days": err])) }
-        if !acc.canPredict { return (t("insights.accuracy.unreliableTitle"), t("insights.accuracy.unreliableSub", ["days": err])) }
-        return (t("insights.accuracy.title", ["days": err]), t("insights.accuracy.sub", ["count": acc.cycles, "tight": acc.withinTight]))
+        if !a.predictionPending { return (t("insights.accuracy.anchoredTitle"), t("insights.accuracy.anchoredSub", ["days": err, "count": err])) }
+        if !acc.canPredict { return (t("insights.accuracy.unreliableTitle"), t("insights.accuracy.unreliableSub", ["days": err, "count": err])) }
+        return (t("insights.accuracy.title", ["days": err, "count": err]), t("insights.accuracy.sub", ["count": acc.cycles, "tight": acc.withinTight]))
     }
 
     private static func bbtSection(_ days: [String: DayEntry], _ cyc: (start: String, end: String), _ calSystem: String) -> Block {
@@ -257,19 +257,19 @@ public enum AnalysisModel {
             for p in prem {
                 let meta = catalog.symptomMetabolicNoteKeys?[p.id].map { I18n.t($0) }
                 let fill = Double(max(8, CycleEngine.jsRound((p.premMean ?? 0) * 100))) / 100
-                items.append(.meter(Meter(label: symptomLabel(p.id, catalog), count: t("insights.symptomPattern.inCycles", ["count": digits(p.cycles)]),
+                items.append(.meter(Meter(label: symptomLabel(p.id, catalog), count: t("insights.symptomPattern.inCycles", ["count": p.cycles]),
                                           fill: fill, warning: false, toggle: meta.map { _ in t("insights.symptomPattern.toggleClose") }, explainer: meta)))
             }
         }
         if !mid.isEmpty {
             items.append(.text(t("insights.symptomPattern.midTitle"), .sectionTitle))
             items.append(.text(t("insights.symptomPattern.midNote"), .note))
-            for p in mid { items.append(.row(label: symptomLabel(p.id, catalog), count: t("insights.symptomPattern.inCycles", ["count": digits(p.cycles)]))) }
+            for p in mid { items.append(.row(label: symptomLabel(p.id, catalog), count: t("insights.symptomPattern.inCycles", ["count": p.cycles]))) }
         }
         if !recur.isEmpty {
             items.append(.text(t("insights.symptomPattern.recurringTitle"), .sectionTitle))
             items.append(.text(t("insights.symptomPattern.recurringNote"), .note))
-            for p in recur { items.append(.row(label: symptomLabel(p.id, catalog), count: t("insights.symptomPattern.inCycles", ["count": digits(p.cycles)]))) }
+            for p in recur { items.append(.row(label: symptomLabel(p.id, catalog), count: t("insights.symptomPattern.inCycles", ["count": p.cycles]))) }
         }
         // every symptom "insufficient" (CycleAnalysis.jsx, 2026-11-24)
         if prem.isEmpty && mid.isEmpty && recur.isEmpty { items.append(.text(t("insights.symptomPattern.notYetNote"), .note)) }
@@ -283,8 +283,8 @@ public enum AnalysisModel {
         if pattern.isEmpty && persistent.isEmpty && noPattern.isEmpty {
             var items: [Item] = [.text(t("insights.drsp.moreDetailsTitle"), .boxTitle), .text(t("insights.drsp.moreDetailsBody"), .boxText)]
             if let s = lastSpan, !s.adherent {
-                items.append(.text(t("insights.drsp.progressPrem", ["rated": s.premRatedDays, "required": s.premRequired]) + " "
-                                   + t("insights.drsp.progressPost", ["rated": s.postRatedDays, "required": s.postRequired]), .boxText))
+                items.append(.text(t("insights.drsp.progressPrem", ["rated": s.premRatedDays, "required": s.premRequired, "count": s.premRequired]) + " "
+                                   + t("insights.drsp.progressPost", ["rated": s.postRatedDays, "required": s.postRequired, "count": s.postRequired]), .boxText))
             }
             return Block(kind: .box, items: items)
         }
@@ -294,11 +294,11 @@ public enum AnalysisModel {
         var items: [Item] = [.head(text: t("insights.drsp.title"), icon: nil), .text(t("insights.drsp.note"), .note)]
         if !pattern.isEmpty || !persistent.isEmpty { items.append(.text(t("insights.drsp.safetyNote"), .safety)) }
         for s in pattern {
-            items.append(.meter(Meter(label: t(s.labelKey), count: t("insights.drsp.patternCount", ["passed": digits(s.passed), "evaluated": digits(s.evaluated)]),
+            items.append(.meter(Meter(label: t(s.labelKey), count: t("insights.drsp.patternCount", ["passed": s.passed, "evaluated": digits(s.evaluated), "count": s.passed]),
                                       fill: Double(max(8, CycleEngine.jsRound(Double(s.passed) / Double(s.evaluated) * 100))) / 100, warning: false, toggle: nil, explainer: nil)))
         }
         for s in persistent {
-            items.append(.meter(Meter(label: t(s.labelKey), count: t("insights.drsp.persistentCount", ["persistent": digits(s.persistent), "evaluated": digits(s.evaluated)]),
+            items.append(.meter(Meter(label: t(s.labelKey), count: t("insights.drsp.persistentCount", ["persistent": digits(s.persistent), "evaluated": s.evaluated, "count": s.evaluated]),
                                       fill: Double(max(8, CycleEngine.jsRound(Double(s.persistent) / Double(s.evaluated) * 100))) / 100, warning: true, toggle: nil, explainer: nil)))
         }
         if !persistent.isEmpty { items.append(.text(t("insights.drsp.persistentAdvice"), .note)) }
@@ -311,7 +311,7 @@ public enum AnalysisModel {
         for s in noPattern {
             items.append(.text(t("insights.drsp.noPatternItem", ["name": t(s.labelKey), "premLevel": s.typicalPremLevel.flatMap { scale[$0] }.map { t($0) } ?? "",
                                                                  "postLevel": s.typicalPostLevel.flatMap { scale[$0] }.map { t($0) } ?? ""]), .note))
-            items.append(.text(t("insights.drsp.noPatternBasis", ["premDays": digits(s.typicalPremRatedDays ?? 0), "postDays": digits(s.typicalPostRatedDays ?? 0)]), .subnote))
+            items.append(.text(t("insights.drsp.noPatternBasis", ["premDays": s.typicalPremRatedDays ?? 0, "postDays": digits(s.typicalPostRatedDays ?? 0), "count": s.typicalPremRatedDays ?? 0]), .subnote))
         }
         if summaries.contains(where: { $0.state == "insufficient" }) { items.append(.text(t("insights.drsp.insufficient"), .note)) }
         return Block(kind: .section, items: items)

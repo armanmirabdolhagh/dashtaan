@@ -6,6 +6,7 @@
 //   node -e "const l=require('./test/ios-key-coverage.cjs');console.log(Object.values(l).filter(e=>e.status==='gap').length)"
 
 module.exports = {
+  "settings.launcherIcon.descWeb": {"status":"pwaOnly","why":"The web app's icon row (src/appIcon.js): a web app can only change the icon used the next time it is added to the home screen; the native rows change the icon itself and have their own descriptions."},
   "notif.staleAppWarning.*": {"status":"pwaOnly","why":"Decision 2026-11-28: the native apps do not send the stale-app warning. Its message says the phone deletes an unopened app's data, which browsers do to a web app and Android/iOS do not do to an installed app."},
   "notifSettings.toggles.staleAppWarning.*": {"status":"pwaOnly","why":"Decision 2026-11-28: the native apps do not send the stale-app warning. Its message says the phone deletes an unopened app's data, which browsers do to a web app and Android/iOS do not do to an installed app."},
   "installBanner.*": {"status":"pwaOnly","why":"Installing the web app to the home screen."},
@@ -34,15 +35,7 @@ module.exports = {
   "wiki.page.loading": {"status":"pwaOnly","why":"Carried over from android-key-coverage.cjs; iOS lacks it too, the iOS reason is not separately checked: A lazy-loaded web chunk; Android reads bundled assets synchronously."},
   "wiki.page.loadError": {"status":"pwaOnly","why":"Carried over from android-key-coverage.cjs; iOS lacks it too, the iOS reason is not separately checked: A lazy-loaded web chunk; Android reads bundled assets synchronously."},
   "breastCheck.page.loading": {"status":"pwaOnly","why":"Carried over from android-key-coverage.cjs; iOS lacks it too, the iOS reason is not separately checked: A lazy-loaded web chunk; Android reads bundled assets synchronously."},
-  "confirmDialog.button.cancel": {"status":"pwaOnly","why":"Carried over from android-key-coverage.cjs; iOS lacks it too, the iOS reason is not separately checked: ConfirmDialog.jsx's generic defaults; Android's ConfirmDrawer always names the action (the Android parity audit 2026-11-15)."},
-  "confirmDialog.button.confirm": {"status":"pwaOnly","why":"Carried over from android-key-coverage.cjs; iOS lacks it too, the iOS reason is not separately checked: ConfirmDialog.jsx's generic defaults; Android's ConfirmDrawer always names the action (the Android parity audit 2026-11-15)."},
-  "dataTab.backup.title": {"status":"pwaOnly","why":"Carried over from android-key-coverage.cjs; iOS lacks it too, the iOS reason is not separately checked: Decision C1: no plain export natively; Android has one encrypted backup row."},
-  "dataTab.backup.desc": {"status":"pwaOnly","why":"Carried over from android-key-coverage.cjs; iOS lacks it too, the iOS reason is not separately checked: Decision C1: no plain export natively."},
-  "dataTab.backup.exportButton": {"status":"pwaOnly","why":"Carried over from android-key-coverage.cjs; iOS lacks it too, the iOS reason is not separately checked: Decision C1: no plain export natively."},
-  "dataTab.backup.neverWarning": {"status":"pwaOnly","why":"Carried over from android-key-coverage.cjs; iOS lacks it too, the iOS reason is not separately checked: Decision C1: no plain export natively."},
-  "dataTab.backup.confirmPlaintext": {"status":"pwaOnly","why":"Carried over from android-key-coverage.cjs; iOS lacks it too, the iOS reason is not separately checked: Decision C1: no plain export natively."},
-  "dataTab.backup.pingReady": {"status":"pwaOnly","why":"Carried over from android-key-coverage.cjs; iOS lacks it too, the iOS reason is not separately checked: Decision C1: no plain export natively."},
-  "dataTab.encrypted.subtitle": {"status":"pwaOnly","why":"Carried over from android-key-coverage.cjs; iOS lacks it too, the iOS reason is not separately checked: Decision C1: Android's single backup row uses the backup subtitle (DataTabModel.backupSubtitle)."},
+  "dataTab.backup.neverWarning": {"status":"pwaOnly","why":"Its line blames browsers clearing storage, untrue of a native app; the row's subtitle already says «هنوز گرفته نشده» (DataTabModel.backupAge). The plain row itself is native since C1, 2026-12-18."},
   "app.nav.quickLockTitle": {"status":"pwaOnly","why":"Carried over from android-key-coverage.cjs; iOS lacks it too, the iOS reason is not separately checked: A `title` hover tooltip. The spoken name is app.nav.quickLockAria (same words), which Android uses."},
   "helpGuide.header.helpBtnTitle": {"status":"pwaOnly","why":"Carried over from android-key-coverage.cjs; iOS lacks it too, the iOS reason is not separately checked: A `title` hover tooltip. The spoken name is helpGuide.header.helpBtnAria, which Android uses."},
   "twin.action.*.why": {"status":"notShown","why":"digital-twin.js lists the `.why` keys so i18n.test.js's orphan guard counts them, but no screen renders a whyKey."},

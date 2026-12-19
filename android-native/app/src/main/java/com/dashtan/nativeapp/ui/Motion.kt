@@ -19,13 +19,18 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -58,6 +63,8 @@ internal object MotionSpec {
     /** yr-card-in: the year cards, 70 ms apart, 10 px, .4 s. */
     const val YEAR_STEP_MS = 70L
     const val YEAR_RISE_MS = 400
+    /** useScrollReveal(threshold=0.15): how much of the year stack must be in view before it rises in. */
+    const val REVEAL_THRESHOLD = 0.15f
 
     /** eq-bounce at `t` seconds for a bar `delay` seconds late: .4 at 0 and 1 s, 1 at .5 s, eased. */
     fun eqScale(t: Double, delay: Double): Double {
@@ -85,13 +92,16 @@ internal fun Modifier.motionPop(): Modifier = composed {
     graphicsLayer { scaleX = scale.value; scaleY = scale.value }
 }
 
-/** Fades and rises the view in once, `index` steps of `stepMs` after it appears; in place when reduced. */
-internal fun Modifier.riseIn(index: Int, stepMs: Long, distance: Dp, durationMs: Int): Modifier = composed {
+/**
+ * Fades and rises the view in once, `index` steps of `stepMs` after `start` first holds (until then it is hidden,
+ * as `.yr-card{opacity:0}`); in place when reduced.
+ */
+internal fun Modifier.riseIn(index: Int, stepMs: Long, distance: Dp, durationMs: Int, start: Boolean = true): Modifier = composed {
     val reduced = reducedMotion()
     val shown = remember { Animatable(if (reduced) 1f else 0f) }
     val px = with(LocalDensity.current) { distance.toPx() }
-    LaunchedEffect(Unit) {
-        if (!reduced && shown.value < 1f) {
+    LaunchedEffect(start) {
+        if (start && !reduced && shown.value < 1f) {
             delay(index * stepMs)
             shown.animateTo(1f, tween(durationMs, easing = FastOutSlowInEasing))
         }
@@ -100,7 +110,21 @@ internal fun Modifier.riseIn(index: Int, stepMs: Long, distance: Dp, durationMs:
 }
 
 internal fun Modifier.hubRiseIn(index: Int) = riseIn(index, MotionSpec.HUB_STEP_MS, 8.dp, MotionSpec.HUB_RISE_MS)
-internal fun Modifier.yearCardRiseIn(index: Int) = riseIn(index, MotionSpec.YEAR_STEP_MS, 10.dp, MotionSpec.YEAR_RISE_MS)
+internal fun Modifier.yearCardRiseIn(index: Int, revealed: Boolean) = riseIn(index, MotionSpec.YEAR_STEP_MS, 10.dp, MotionSpec.YEAR_RISE_MS, revealed)
+
+/**
+ * Insights.jsx useScrollReveal: calls [onSeen] once, the first time at least `threshold` of this view's height is
+ * inside the window (and every scrolling parent), as its one-shot IntersectionObserver(threshold .15). The year
+ * stack sits below the fold, so a rise started at composition is over before she scrolls there (G7, seen on an
+ * emulator 2026-12-16).
+ */
+internal fun Modifier.onScrolledIntoView(threshold: Float = MotionSpec.REVEAL_THRESHOLD, onSeen: () -> Unit): Modifier = composed {
+    var seen by remember { mutableStateOf(false) }
+    onGloballyPositioned { coords ->
+        if (seen || coords.size.height == 0) return@onGloballyPositioned
+        if (coords.boundsInWindow().height >= threshold * coords.size.height) { seen = true; onSeen() }
+    }
+}
 
 /** `.ambient-eq.on`: three bars that bounce while a sound plays; still and full height when reduced. */
 @Composable

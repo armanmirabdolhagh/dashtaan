@@ -54,6 +54,14 @@ class DrawerParityTest {
         assertEquals(PassphraseForm.Ready, BackupFlow.checkPassphraseForm(true, "long enough pass", "long enough pass"))
     }
 
+    /** C1 (2026-12-18): the plain row always, the encrypted row only with a PIN, DataTab.exportBackup's file name. */
+    @Test fun backupRowsFollowTheDataTab() {
+        assertTrue(com.dashtan.nativeapp.ui.model.DataTabModel.showEncryptedRow(hasPin = true))
+        assertTrue(!com.dashtan.nativeapp.ui.model.DataTabModel.showEncryptedRow(hasPin = false))
+        assertEquals("dashtan-backup-2026-12-18.json", BackupFlow.plainExportFileName("2026-12-18"))
+        assertEquals("dashtan-encrypted-2026-12-18.txt", BackupFlow.exportFileName("2026-12-18"))
+    }
+
     private fun src(name: String) = File("src/main/java/com/dashtan/nativeapp/ui/$name").readText()
 
     @Test fun noMaterialDialogLeftOnTheDataTabOrInTheLockPanel() {

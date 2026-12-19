@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -124,6 +125,14 @@ fun SettingsScreen(req: SettingsRequest) {
             DisclosureCard("lock_circle", tr("settings.lockRow.label"),
                 tr(if (LockModel.isLockOn(v)) "settings.lockRow.active" else "settings.lockRow.inactive"), open == "lock", { toggle("lock") }) {
                 LockBody(v, req.onReplaceVault, req.onPing)
+            }
+        }
+        // «پشتیبان خودکار ماهانه» (2026-12-18): absent under decoy, as the lock row.
+        if (com.dashtan.nativeapp.ui.model.AutoBackup.canOffer(req.isDecoy)) {
+            DisclosureCard("refresh_down", tr("settings.autoBackup.title"),
+                com.dashtan.nativeapp.ui.model.AutoBackup.status(v.autoBackup, v.displayPrefs.calSystem).ifEmpty { null },
+                open == "autobackup", { toggle("autobackup") }) {
+                AutoBackupBody(v, req)
             }
         }
         PageLinkCard("shield_tick", tr("settings.privacyRow.label"), null, req.onOpenPrivacy)
@@ -311,36 +320,65 @@ private fun WidgetRow(v: VaultState, onReplaceVault: (VaultState) -> Unit) {
 }
 
 /**
- * The disguised launcher icon (LauncherIcon.kt). The options are the launcher's own two names, read
- * from the same resources the launcher reads, so what she picks is exactly what the home screen shows.
- * The description names what the disguise does not hide.
+ * The launcher icon (LauncherIcon.kt): the mascot's face, the «د», or the disguised icon. The options
+ * are the icons themselves, drawn from the same layers the launcher draws (the mascot and the «د»
+ * share the name «دشتان», so names alone could not tell them apart). The description names the
+ * disguised launcher name and what the disguise does not hide.
  */
 @Composable
 private fun LauncherIconRow() {
     val ctx = androidx.compose.ui.platform.LocalContext.current
-    var disguised by remember { mutableStateOf(LauncherIcon.isDisguised(ctx)) }
-    val plainName = LauncherIcon.launcherLabel(ctx, false)
+    val c = DashtanTheme.colors
+    var choice by remember { mutableStateOf(LauncherIcon.current(ctx)) }
     val disguisedName = LauncherIcon.launcherLabel(ctx, true)
     OutlinedCard {
         RowHead(null, tr("settings.launcherIcon.label"))
         Hint(tr("settings.launcherIcon.desc", "name" to disguisedName))
-        Segmented(
-            listOf(
-                "plain" to @Composable { col: Color -> SegText(plainName, col) },
-                "disguised" to @Composable { col: Color -> SegText(disguisedName, col) },
-            ),
-            if (disguised) "disguised" else "plain", { null },
-        ) { choice ->
-            val next = choice == "disguised"
-            if (next != disguised) {
-                LauncherIcon.setDisguised(ctx, next)
-                disguised = next
-                // Placed widgets carry the launcher name as their title: redraw them now, not at the next log.
-                com.dashtan.nativeapp.notifications.NativeWidgetStore.refreshAll(ctx)
-                (ctx as? android.app.Activity)?.let(LauncherIcon::applyTaskLabel)
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            LauncherIcon.CHOICES.forEach { id ->
+                val on = id == choice
+                val (fg, bg) = launcherPreviewLayers(id)
+                val aria = tr(launcherIconAriaKey(id))
+                Box(
+                    Modifier.size(52.dp).clip(RoundedCornerShape(13.dp))
+                        .border(2.dp, if (on) c.signal else Color.Transparent, RoundedCornerShape(13.dp))
+                        .clickable(role = Role.Button) {
+                            if (id != choice) {
+                                LauncherIcon.set(ctx, id)
+                                choice = id
+                                // Placed widgets carry the launcher name as their title: redraw them now, not at the next log.
+                                com.dashtan.nativeapp.notifications.NativeWidgetStore.refreshAll(ctx)
+                                (ctx as? android.app.Activity)?.let(LauncherIcon::applyTaskLabel)
+                            }
+                        }
+                        .semantics { contentDescription = aria; selected = on },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    // The adaptive icon's 108-unit layer shows its middle 72 units: 44dp of icon is 66dp of layer.
+                    Box(Modifier.size(44.dp).clip(RoundedCornerShape(10.dp)).background(androidx.compose.ui.res.colorResource(bg)), contentAlignment = Alignment.Center) {
+                        androidx.compose.foundation.Image(
+                            androidx.compose.ui.res.painterResource(fg), contentDescription = null,
+                            modifier = Modifier.requiredSize(66.dp),
+                        )
+                    }
+                }
             }
         }
     }
+}
+
+/** (foreground drawable, background colour) of each choice's adaptive icon (mipmap-anydpi-v26). */
+internal fun launcherPreviewLayers(choice: String): Pair<Int, Int> = when (choice) {
+    LauncherIcon.LETTER -> com.dashtan.nativeapp.R.drawable.ic_launcher_letter_foreground to com.dashtan.nativeapp.R.color.ic_launcher_background
+    LauncherIcon.DISGUISED -> com.dashtan.nativeapp.R.drawable.ic_launcher_disguised_foreground to com.dashtan.nativeapp.R.color.ic_launcher_disguised_background
+    else -> com.dashtan.nativeapp.R.drawable.ic_launcher_foreground to com.dashtan.nativeapp.R.color.ic_launcher_background
+}
+
+/** Each option's spoken name: the options are pictures, so TalkBack needs words (same keys as iOS). */
+internal fun launcherIconAriaKey(choice: String): String = when (choice) {
+    LauncherIcon.LETTER -> "settings.launcherIcon.letterAria"
+    LauncherIcon.DISGUISED -> "settings.launcherIcon.disguisedAria"
+    else -> "settings.launcherIcon.mascotAria"
 }
 
 @Composable
@@ -789,6 +827,54 @@ private fun PillButton(label: String, primary: Boolean, enabled: Boolean = true,
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) { Text(label, style = cssButtonLine(DashtanDimens.fsBase), fontWeight = FontWeight.Medium, color = if (primary) c.ctaText else if (enabled) c.text else c.textDim) }
+}
+
+// ── «پشتیبان خودکار ماهانه» (monthly backup) ─────────────────────────────────────────────
+
+/**
+ * Off: her choice of encrypted (the passphrase asked twice, the export rule) or plain (after a warning), then the
+ * system folder picker. On: the folder, «الان پشتیبان بگیر», a change of folder, and turning it off (which gives the
+ * folder permission back). The file itself is written by MainActivity's unlock effect (NativeAutoBackup).
+ */
+@Composable
+private fun AutoBackupBody(v: VaultState, req: SettingsRequest) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val c = v.autoBackup
+    var encryptedChoice by remember { mutableStateOf(true) }
+    var askPass by remember { mutableStateOf(false) }
+    var askPlain by remember { mutableStateOf(false) }
+    var pendingPass by remember { mutableStateOf<String?>(null) }
+    val pick = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree()) { uri ->
+        val pass = pendingPass; pendingPass = null
+        if (uri == null) return@rememberLauncherForActivityResult
+        val name = com.dashtan.nativeapp.notifications.NativeAutoBackup.takeFolder(ctx, uri)
+        if (name == null) { req.onPing("settings.autoBackup.folderRefused"); return@rememberLauncherForActivityResult }
+        if (c.folder != null && c.folder != uri.toString()) com.dashtan.nativeapp.notifications.NativeAutoBackup.releaseFolder(ctx, c.folder)
+        val encrypted = if (c.enabled) c.encrypted else encryptedChoice
+        val next = c.copy(enabled = true, encrypted = encrypted, folder = uri.toString(), folderName = name,
+            passphrase = if (encrypted) pass ?: c.passphrase else null)
+        req.onReplaceVault(v.copy(autoBackup = com.dashtan.nativeapp.ui.model.AutoBackup.runNow(next)))
+    }
+    Hint(tr("settings.autoBackup.desc"))
+    if (!c.enabled) {
+        FullWidthSegmented(listOf("encrypted" to tr("settings.autoBackup.formatEncrypted"), "plain" to tr("settings.autoBackup.formatPlain")),
+            if (encryptedChoice) "encrypted" else "plain") { encryptedChoice = it == "encrypted" }
+        if (encryptedChoice) Hint(tr("settings.autoBackup.passphraseNote"))
+        PillButton(tr("settings.autoBackup.chooseFolder"), primary = true) { if (encryptedChoice) askPass = true else askPlain = true }
+    } else {
+        c.folderName?.let { Hint(it) }
+        PillButton(tr("settings.autoBackup.runNow"), primary = true) {
+            req.onReplaceVault(v.copy(autoBackup = com.dashtan.nativeapp.ui.model.AutoBackup.runNow(c)))
+        }
+        PillButton(tr("settings.autoBackup.changeFolder"), primary = false) { pick.launch(null) }
+        PillButton(tr("settings.autoBackup.turnOff"), primary = false, danger = true) {
+            com.dashtan.nativeapp.notifications.NativeAutoBackup.releaseFolder(ctx, c.folder)
+            req.onReplaceVault(v.copy(autoBackup = com.dashtan.nativeapp.security.AutoBackupConfig()))
+        }
+    }
+    if (askPass) PassphraseDialog(export = true, onCancel = { askPass = false }) { p -> askPass = false; pendingPass = p; pick.launch(null) }
+    if (askPlain) ConfirmDrawer(ConfirmQuestion(tr("settings.autoBackup.plainWarning"), tr("confirmDialog.button.confirm"), tr("confirmDialog.button.cancel"), destructive = false),
+        onConfirm = { askPlain = false; pick.launch(null) }, onCancel = { askPlain = false })
 }
 
 // ── «تنظیم اعلان‌ها» (NotificationSettings.jsx) ───────────────────────────────────────────────

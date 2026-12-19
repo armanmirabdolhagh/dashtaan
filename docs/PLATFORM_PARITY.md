@@ -18,7 +18,8 @@ is listed in the open-gaps section below, and `test/ios-key-coverage.cjs` /
 
 ## What catches drift
 
-`npm run native:regen` runs every generator below. `test/native-parity-golden.test.js` fails
+`npm run native:regen` runs every generator below; `test/native-regen-complete.test.js` fails if a
+`scripts/native-parity-*golden.mjs` is left out of it. `test/native-parity-golden.test.js` fails
 `npm test` whenever a generated file no longer matches what its script would write now.
 
 | Layer | Generator (`scripts/`) | Written to | Native check |
@@ -69,8 +70,9 @@ shows, not that it shows it in the right place or under the right conditions.
 - **Devices.** The iOS app has run only on the simulator. The PIN-wrapped vault, Keychain, file
   protection, background refresh, HealthKit permissions and the home-screen widgets all need a real
   device to confirm. Neither native app has printed the PDF report.
-- **iOS message coverage.** The open `gap` entries in `test/ios-key-coverage.cjs` are the iOS to-do
-  list; entries marked SAFETY or CLINICAL come first. Android has none left.
+- **Message coverage.** Neither `test/ios-key-coverage.cjs` nor `test/android-key-coverage.cjs` has
+  an open `gap` entry left. A new PWA key that a native app doesn't render must be added there as a
+  `gap` (SAFETY or CLINICAL first) until it is ported.
 - **Android notification channel names** come from `notif.channel.*` keys (native only); iOS has
   no channels.
 

@@ -186,9 +186,20 @@ private fun SheetPill(p: Glyph, on: Boolean, light: Boolean, centred: Boolean, o
     val line = if (on || !light) 1.dp else 0.5.dp
     Row(
         Modifier.fillMaxWidth().heightIn(min = 33.dp).clip(shape)
-            .border(line, if (on) c.signal else c.text, shape)
+            .then(if (p.dashed) Modifier.drawBehind {
+                // `.symp-chip.is-drsp`: the same outline, dashed (a DRSP-lit chip, not one she tapped).
+                val w = line.toPx()
+                drawRoundRect(if (on) c.signal else c.text, topLeft = androidx.compose.ui.geometry.Offset(w / 2, w / 2),
+                    size = androidx.compose.ui.geometry.Size(size.width - w, size.height - w),
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(12.dp.toPx() - w / 2),
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(w,
+                        pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))))
+            } else Modifier.border(line, if (on) c.signal else c.text, shape))
             .clickable(onClick = onTap)
-            .semantics { selected = on; role = Role.Button; p.state?.let { stateDescription = it } }
+            .semantics {
+                selected = on; role = Role.Button
+                if (p.aria != null) contentDescription = p.aria else p.state?.let { stateDescription = it }
+            }
             .padding(horizontal = 8.dp + line, vertical = 4.dp + line),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp, if (centred) Alignment.CenterHorizontally else Alignment.Start)

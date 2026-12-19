@@ -236,12 +236,12 @@ object FeedModel {
         }
         if (showPeriodAlert) {
             val title = when (daysToNext) { 0 -> t("feed.alert.periodAlert.title.today"); 1 -> t("feed.alert.periodAlert.title.tomorrow")
-                else -> t("feed.alert.periodAlert.title.inDays", "days" to daysToNext) }
+                else -> t("feed.alert.periodAlert.title.inDays", "days" to daysToNext, "count" to daysToNext) }
             out += Card("periodAlert", "signal", "bell", title, t("feed.alert.periodAlert.text") + personalizedSuffix("feed.alert.periodAlert.text.personalizedSuffix", a))
         }
         if (showPmsAlert) {
             out += Card("pmsAlert", "info", "bell", t("feed.alert.pmsAlert.title"),
-                t("feed.alert.pmsAlert.text", "days" to daysToNext) + personalizedSuffix("feed.alert.pmsAlert.text.personalizedSuffix", a))
+                t("feed.alert.pmsAlert.text", "days" to daysToNext, "count" to daysToNext) + personalizedSuffix("feed.alert.pmsAlert.text.personalizedSuffix", a))
         }
         if (a.trackingGoal == "prevent") {
             out += Card("preventWarning", "signal", "insight", t("feed.alert.preventWarning.title"),
@@ -251,11 +251,11 @@ object FeedModel {
         val pregnancyTone = if (a.pregnancySignalWithIud) "warn" else "info"
         if (a.possiblePregnancy) {
             out += Card("possiblePregnancy", pregnancyTone, "insight", t("feed.alert.possiblePregnancy.title"),
-                t("feed.alert.possiblePregnancy.text", "days" to a.daysSinceShift) + iudSuffix + " " + t("feed.alert.possiblePregnancy.warningSuffix"),
+                t("feed.alert.possiblePregnancy.text", "days" to a.daysSinceShift, "count" to a.daysSinceShift) + iudSuffix + " " + t("feed.alert.possiblePregnancy.warningSuffix"),
                 "openPregnancySettings", t("feed.alert.possiblePregnancy.actionLabel"))
         }
         // In-app only: "your periods have stopped" on a lock screen is both alarming and a disclosure.
-        a.noPeriodNote?.let { out += Card("noPeriodLong", "warn", "insight", t("feed.alert.noPeriodLong.title"), t("feed.alert.noPeriodLong.text", "days" to it.daysSince)) }
+        a.noPeriodNote?.let { out += Card("noPeriodLong", "warn", "insight", t("feed.alert.noPeriodLong.title"), t("feed.alert.noPeriodLong.text", "days" to it.daysSince, "count" to it.daysSince)) }
         // feed.js: perimenopause, under three periods logged, period late — the calm pregnancy-test prompt.
         if (a.perimenopausePregnancyNote != null) {
             out += Card("periPregnancyTest", "info", "insight", t("feed.alert.periPregnancyTest.title"),
@@ -268,7 +268,7 @@ object FeedModel {
                 "openPregnancySettings", t("feed.alert.unusuallyLongCycle.actionLabel"))
         }
         if (a.lowAdherence && a.trackingGoal != "track") {
-            out += Card("lowAdherence", "info", "insight", t("feed.alert.lowAdherence.title"), t("feed.alert.lowAdherence.text", "days" to a.bbtLoggedThisCycle))
+            out += Card("lowAdherence", "info", "insight", t("feed.alert.lowAdherence.title"), t("feed.alert.lowAdherence.text", "days" to a.bbtLoggedThisCycle, "count" to a.bbtLoggedThisCycle))
         }
         if (a.contraception) out += Card("contraception", "signal", "insight", t("feed.alert.contraception.title"), t("feed.alert.contraception.text"))
         // Only for the goals that use a morning temperature, and never after ~3 months without a period.
@@ -277,7 +277,8 @@ object FeedModel {
             out += Card("predictionPending", "signal", "insight", t("feed.alert.predictionPending.title"),
                 t("feed.alert.predictionPending.text", "date" to (a.predictionEarliest?.let { DateText.format(it, req.calSystem) } ?: "")))
         }
-        if (a.isHighlyIrregular) {
+        // Measured only (2026-12-16); the prevent warning above keeps the raw flag on purpose.
+        if (ForecastAndProfile.measuredIrregularity(a)) {
             out += if (a.developmentallyNormal) {
                 Card("highlyIrregular", "info", "insight", t("feed.alert.highlyIrregular.developmental.title"), t("feed.alert.highlyIrregular.developmental.text"))
             } else when (a.cycleLengthBand) {
@@ -310,7 +311,7 @@ object FeedModel {
         val staleDays = req.lastExportMillis?.let { floor((req.nowMillis - it).toDouble() / DAY_MS).toInt() }
         if (hasAnyData && req.localHour >= req.hours.from && (staleDays == null || staleDays >= BACKUP_STALE_DAYS)) {
             out += Card("backupNudgeAlert", "info", "bell", t("feed.alert.backupNudgeAlert.title"),
-                if (staleDays == null) t("feed.alert.backupNudgeAlert.text.never") else t("feed.alert.backupNudgeAlert.text.stale", "days" to staleDays),
+                if (staleDays == null) t("feed.alert.backupNudgeAlert.text.never") else t("feed.alert.backupNudgeAlert.text.stale", "days" to staleDays, "count" to staleDays),
                 "openBackup", t("feed.alert.backupNudgeAlert.actionLabel"))
         }
         return out

@@ -265,3 +265,52 @@ test('a backup picked on a phone with no days logged still asks merge or replace
   assert.equal(received, null, 'nothing is applied before she chooses');
   assert.ok([...document.querySelectorAll('.drawer-inner button')].some(b => b.textContent.includes('جایگزین')), 'the merge/replace sheet is open');
 });
+
+// Saved screening results (2026-12-16). Replace takes the file's list. Merge UNIONS
+// (2026-12-16): the profile argument stays free of the field (so nothing REPLACES hers), and the
+// file's raw list goes up as the fifth argument for App.jsx to join to the real on-device list
+// (mergeScreeningResults, local wins — screening-results.test.js; the real path is ui-smoke).
+// Negative controls run 2026-12-16: extracting profile fields on merge too
+// (`const profile = extractProfileFields(j)`) fails the first vector; dropping the fifth argument
+// fails it too.
+const FILE_RESULTS = [
+  { id: 'fromFile', toolId: 'phq9', date: '2026-01-02', totalScore: 9, band: 'mild', items: { 9: 2 } },
+  { id: 'junk', toolId: 'notATool', date: '2026-01-02', totalScore: 1, band: null },
+];
+
+test('merge-import never REPLACES her screening results; it hands the file\'s list up to be unioned', async () => {
+  let fields = 'not-called', merge = 'not-called';
+  const { act } = await mountDataTab(baseProps({ onImport: (d, del, v, profile, m) => { fields = profile; merge = m; } }));
+  await pickBackupFile(act, { days: { '2026-06-10': { flow: 'heavy', _m: BACKUP_TAKEN } }, deleted: {}, screeningResults: FILE_RESULTS });
+  await act(async () => { clickButtonContaining('ادغام'); await new Promise(r => setTimeout(r, 30)); });
+  assert.notEqual(fields, 'not-called', 'onImport must have been called');
+  assert.equal(fields?.screeningResults, undefined, 'a merge never replaces her list');
+  assert.deepEqual(merge, { screeningResults: FILE_RESULTS }, 'the file\'s list goes up for the union (sanitized there)');
+});
+
+test('merge-import of an OLDER backup (no screeningResults key) has nothing to union', async () => {
+  let merge = 'not-called';
+  const { act } = await mountDataTab(baseProps({ onImport: (d, del, v, profile, m) => { merge = m; } }));
+  await pickBackupFile(act, { days: { '2026-06-11': { flow: 'light', _m: BACKUP_TAKEN } }, deleted: {} });
+  await act(async () => { clickButtonContaining('ادغام'); await new Promise(r => setTimeout(r, 30)); });
+  assert.equal(merge, undefined);
+});
+
+test('replace-import takes the file\'s screening results, sanitized — no answers, no unknown tools', async () => {
+  let fields = null;
+  const { act } = await mountDataTab(baseProps({ onImport: (d, del, v, profile) => { fields = profile; } }));
+  await pickBackupFile(act, { days: {}, deleted: {}, screeningResults: FILE_RESULTS });
+  await act(async () => { clickButtonContaining('جایگزین'); await new Promise(r => setTimeout(r, 30)); });
+  await act(async () => { document.querySelector('.confirm-dialog-yes').click(); await new Promise(r => setTimeout(r, 30)); });
+  assert.deepEqual(fields.screeningResults, [{ id: 'fromFile', toolId: 'phq9', date: '2026-01-02', totalScore: 9, band: 'mild' }]);
+});
+
+test('replace-import of an OLDER backup (no screeningResults key) leaves hers untouched', async () => {
+  let fields = null;
+  const { act } = await mountDataTab(baseProps({ onImport: (d, del, v, profile) => { fields = profile; } }));
+  await pickBackupFile(act, { days: {}, deleted: {} });
+  await act(async () => { clickButtonContaining('جایگزین'); await new Promise(r => setTimeout(r, 30)); });
+  await act(async () => { document.querySelector('.confirm-dialog-yes').click(); await new Promise(r => setTimeout(r, 30)); });
+  assert.ok(fields, 'onImport must have been called');
+  assert.equal(fields.screeningResults, undefined);
+});

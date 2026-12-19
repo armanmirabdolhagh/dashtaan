@@ -314,6 +314,19 @@ private fun DashtanAppBody(
         return removed
     }
 
+    // «پشتیبان خودکار ماهانه» (AutoBackup): at a real unlock once the month is up, after setup, after «الان پشتیبان
+    // بگیر». Never under decoy, never locked, never before onboarding. The result is recorded only if she is still in
+    // her real vault: a switch to decoy mid-write must not stamp the decoy copy.
+    val autoBackup = vaultState.autoBackup
+    androidx.compose.runtime.LaunchedEffect(isLocked, isDecoyMode, autoBackup.enabled, autoBackup.folder, autoBackup.lastSuccessMillis, autoBackup.lastFailedMillis) {
+        val now = System.currentTimeMillis()
+        val needsOnboarding = CoercionSafeStore.needsProfileSetup(vaultState.profile) || vaultState.onboardingPending
+        if (!com.dashtan.nativeapp.ui.model.AutoBackup.mayRun(vaultState.autoBackup, now, isDecoyMode, isLocked, needsOnboarding)) return@LaunchedEffect
+        val ok = com.dashtan.nativeapp.notifications.NativeAutoBackup.run(context, vaultState)
+        if (lockedNow || decoyNow) return@LaunchedEffect
+        modifyVault { v -> v.copy(autoBackup = if (ok) com.dashtan.nativeapp.ui.model.AutoBackup.succeeded(v.autoBackup, now) else com.dashtan.nativeapp.ui.model.AutoBackup.failed(v.autoBackup, now)) }
+    }
+
     // Drain pending widget quick-logs safely (never in decoy, never overwriting existing days, <= 3 days old)
     androidx.compose.runtime.LaunchedEffect(isDecoyMode, isLocked) {
         if (!isLocked && !isDecoyMode) {
@@ -373,6 +386,38 @@ private fun DashtanAppBody(
         CoercionSafeStore.displayVaultState(vaultState, isDecoy = isDecoyMode, forExport = false)
     }
     val displayDays = displayVault.days
+    // App.jsx saveScreeningResult / deleteScreeningResult (2026-12-16). Saved ONLY from the result screen's
+    // save tap; both read the decoy flag at the moment of the tap and refuse under decoy, writing nothing.
+    // They start from the live vault (modifyVaultState), so an undo right after a save sees the save.
+    fun saveScreeningResult(toolId: String, summary: com.dashtan.nativeapp.engine.ScreeningResults.Summary): String? {
+        if (isDecoyMode) return null
+        var savedId: String? = null
+        val req = com.dashtan.nativeapp.ui.model.ScreeningArchive.SaveRequest(toolId, summary, DateCore.todayISO(),
+            com.dashtan.nativeapp.ui.model.MrsArchive.newId(System.currentTimeMillis()), isDecoy = isDecoyMode)
+        modifyVaultState { v -> com.dashtan.nativeapp.ui.model.ScreeningArchive.save(v, req)?.also { savedId = it.id }?.state ?: v }
+        return savedId
+    }
+    // Delete keeps what it removed (and where) for the page's undo; no ping, the page shows the line (2026-12-16).
+    val lastDeletedScreening = remember { arrayOfNulls<com.dashtan.nativeapp.ui.model.ScreeningArchive.Removed>(1) }
+    fun deleteScreeningResult(id: String): Boolean {
+        if (isDecoyMode) return false
+        var done = false
+        modifyVaultState { v ->
+            com.dashtan.nativeapp.ui.model.ScreeningArchive.delete(v, id, isDecoy = isDecoyMode)
+                ?.also { done = true; lastDeletedScreening[0] = it.removed }?.state ?: v
+        }
+        return done
+    }
+    fun restoreScreeningResult(id: String): Boolean {
+        if (isDecoyMode) return false
+        val last = lastDeletedScreening[0]
+        if (last == null || last.record.id != id) return false
+        lastDeletedScreening[0] = null
+        var done = false
+        val req = com.dashtan.nativeapp.ui.model.ScreeningArchive.RestoreRequest(last, id, isDecoy = isDecoyMode)
+        modifyVaultState { v -> com.dashtan.nativeapp.ui.model.ScreeningArchive.restore(v, req)?.also { done = true } ?: v }
+        return done
+    }
     val displayProfile = displayVault.profile
     // Every way into the wiki is absent under decoy (App.jsx wikiOpeners), and the page closes when she locks
     // or the decoy view comes up: what the decoy view cannot reach, it must not find left open either.
@@ -603,6 +648,9 @@ private fun DashtanAppBody(
                                 com.dashtan.nativeapp.notifications.NativeNotificationDispatcher.cancelAllOnDecoyOrWipe(context)
                                 com.dashtan.nativeapp.notifications.NativeWidgetStore.wipe(context)
                                 com.dashtan.nativeapp.notifications.NativeAttachmentStore.files(context).wipe()
+                                // The monthly backup stops and gives its folder back; the file there stays
+                                // (2026-12-18), and the wipe question said so.
+                                com.dashtan.nativeapp.notifications.NativeAutoBackup.releaseFolder(context, vaultState.autoBackup.folder)
                                 replaceVaultNoSave(CoercionSafeStore.wipeAll(vaultState))
                             }
                         },
@@ -626,7 +674,15 @@ private fun DashtanAppBody(
                     requestNotificationPermission = ::requestNotificationPermission,
                 ))
                 "games" -> RestScreen(vaultState.gamesJson) { updateVaultState(vaultState.copy(gamesJson = it)) }
-                "screening" -> ScreeningScreen(onOpenBreastCheck = { navigateTab("breastcheck") })
+                "screening" -> ScreeningScreen(ScreeningRequest(
+                    // The display copy: empty under decoy, so no card line, no list and no count there.
+                    results = displayVault.screeningResults, calSystem = vaultState.displayPrefs.calSystem,
+                    // Absent under decoy (no button), and each action refuses under decoy too (ScreeningArchive).
+                    onSave = if (isDecoyMode) null else ::saveScreeningResult,
+                    onDelete = if (isDecoyMode) null else ::deleteScreeningResult,
+                    onRestore = if (isDecoyMode) null else ::restoreScreeningResult,
+                    onOpenBreastCheck = { navigateTab("breastcheck") },
+                ))
                 "notifications" -> NotificationsScreen(centreCards, vaultState, isDecoyMode, updateVaultState) { action ->
                     navigateTab(com.dashtan.nativeapp.ui.model.FeedModel.actionTab(action))
                     // App.jsx opens «پروفایل من» itself for these, not just the Settings tab.
@@ -733,6 +789,9 @@ private fun DashtanAppBody(
                             navigateTab("settings")
                             if (!isDecoyMode) showProfile = true
                         },
+                        seenTours = vaultState.seenTours,
+                        // From the live vault: the day's own save has just gone through updateVaultState.
+                        onFastLogUsed = { modifyVaultState { v -> v.copy(seenTours = v.seenTours + CoercionSafeStore.FAST_LOG_SETUP_SEEN) } },
                     ))
                 }
             }

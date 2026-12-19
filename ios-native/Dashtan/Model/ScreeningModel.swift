@@ -104,6 +104,57 @@ public struct ScreeningModel: Sendable {
         return out
     }
 
+    // MARK: - Saving a result (Screening.jsx summarizeResult / bandTitle / scoreMax, 2026-12-16)
+    // The ONLY bridge between her answers and storage: two scalars out, never an answer. It reuses the
+    // selectors the result screen renders with, so the saved band is the band she was shown.
+    // NativeContentModelsTests holds it to the PWA's own summarizeResult on every screening-golden case.
+
+    /// JS bandFor: the first band whose max the score does not exceed (a band without a max never matches), else the last.
+    private func bandIndex(_ tool: Tool, _ score: Int) -> Int {
+        let bands = tool.raw["bands"]?.array?.compactMap { $0.object } ?? []
+        if bands.isEmpty { return -1 }
+        return bands.firstIndex { b in Self.int(b["max"]).map { score <= $0 } ?? false } ?? bands.count - 1
+    }
+
+    private func weightedScore(_ tool: Tool, _ values: [Int?]) -> Int {
+        (tool.raw["questions"]?.array ?? []).enumerated().reduce(0) { sum, q in
+            guard q.offset < values.count, let i = values[q.offset], let opts = q.element.object?["options"]?.array, i >= 0, i < opts.count else { return sum }
+            return sum + (Self.int(opts[i].object?["points"]) ?? 0)
+        }
+    }
+
+    /// What a save of this result stores beside the tool and the date.
+    public func summarize(_ tool: Tool, _ values: [Int?]) -> ScreeningResults.Summary {
+        let id = tool.id
+        func key(_ i: Int?) -> String? { ScreeningResults.bandKey(id, i) }
+        func s(_ score: Int?, _ band: String?) -> ScreeningResults.Summary { .init(totalScore: score, band: band) }
+        let total = values.reduce(0) { $0 + ($1 ?? 0) }
+        if Self.likert.contains(id) { return s(total, key(bandIndex(tool, total))) }
+        if Self.weighted.contains(id) { let score = weightedScore(tool, values); return s(score, key(bandIndex(tool, score))) }
+        if id == "isi" { return s(total, key(Self.isiBand(total))) }
+        if id == "endo" { return s(nil, key(Self.endoBand(values, flagged(tool, values).count))) }
+        if id == "hmb" { return s(nil, key(Self.hmbBand(values, flagged(tool, values).count))) }
+        if id == "threeiq" { return s(nil, key(Self.threeIqBranch(values))) }
+        if id == "psst" { return s(nil, key(Self.psstBranch(values))) }
+        if let rule = yesNo[id]?.object, rule["shape"]?.string == "countBands" || (rule["overrideNote"]?.string ?? "").isEmpty {
+            return s(flagged(tool, values).count, nil)
+        }
+        return s(nil, nil)
+    }
+
+    /// What a saved score is "out of": the instrument's own max, or the question count for a yes-count.
+    public func scoreMax(_ tool: Tool) -> Int { Self.int(tool.raw["max"]) ?? tool.questions.count }
+
+    /// The band's own title from this locale's tool data, never a string of the app's own.
+    public func bandTitle(_ tool: Tool, _ band: String) -> String? {
+        guard let i = ScreeningResults.BAND_KEYS[tool.id]?.firstIndex(of: band) else { return nil }
+        if let branches = perTool(tool.id)["branches"]?.array, i < branches.count, let branch = branches[i].object {
+            return branch["title"]?.string.flatMap { $0.isEmpty ? nil : $0 }
+        }
+        guard let bands = tool.raw["bands"]?.array, i < bands.count else { return nil }
+        return bands[i].object?["label"]?.string.flatMap { $0.isEmpty ? nil : $0 }
+    }
+
     private func flagged(_ tool: Tool, _ values: [Int?]) -> [String] {
         tool.questions.enumerated().filter { $0.offset < values.count && values[$0.offset] == 0 }.map { $0.element }
     }

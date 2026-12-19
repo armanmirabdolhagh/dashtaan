@@ -8,7 +8,7 @@ import { addISO, diff, fmtDate } from './format.js';
 import { dailyQuotes } from './content.jsx';
 import { seededDailyHash, backupNudgeBody, personalizedPhaseSymptom, PHASE_SYMPTOM_COPY, reminderHours, dailyQuoteHour } from './notifications.js';
 import { hasLoggedDay } from './engine.js';
-import { claimablePhase, currentFertileWindow, fertileAlertTextKey, fertileDayKind, fertilityClaimApplies, periodDateApplies } from './forecast.js';
+import { claimablePhase, currentFertileWindow, fertileAlertTextKey, fertileDayKind, fertilityClaimApplies, measuredIrregularity, periodDateApplies } from './forecast.js';
 
 // The irregular-cycle alert names what is actually out of range (2026-10-04, survey cases 23-24):
 // a.cycleLengthBand is 'short' or 'long' only when the cycles are steady, otherwise variability.
@@ -143,7 +143,7 @@ function generateDailyFeed(a, days, today, settings) {
 // notification-feed screen; user decision: move EVERYTHING, including safety warnings — the
 // notification page + unread bell badge is now the delivery channel for all of these).
 // Pure derivation: re-computed fresh from analyze() output each render, no state. Tones map to
-// the PARASTOO notification-card styles: 'signal' = filled tangerine (warnings/urgent),
+// the design system's notification-card styles: 'signal' = filled tangerine (warnings/urgent),
 // 'info' = filled cobalt (informational), 'plain' = outlined (educational feed).
 // ⚠️ Clinical copy below was clinician-reviewed in its Today.jsx banner form (2026-07-04/05) and
 // moved verbatim — do not reword without a clinician re-review (see AGENTS.md Conventions). That
@@ -201,12 +201,12 @@ function generateAlertItems(a, days, today, visitDue, calSystem, lastExport, hou
     items.push({ id: 'periodAlert', tone: 'signal', icon: 'bell',
       title: a.daysToNext === 0 ? t('feed.alert.periodAlert.title.today')
         : a.daysToNext === 1 ? t('feed.alert.periodAlert.title.tomorrow')
-        : t('feed.alert.periodAlert.title.inDays', { days: a.daysToNext }),
+        : t('feed.alert.periodAlert.title.inDays', { days: a.daysToNext, count: a.daysToNext }),
       text: t('feed.alert.periodAlert.text') + personalizedPhaseSuffix('feed.alert.periodAlert.text.personalizedSuffix', a) });
   }
   if (showPmsAlert) {
     items.push({ id: 'pmsAlert', tone: 'info', icon: 'bell', title: t('feed.alert.pmsAlert.title'),
-      text: t('feed.alert.pmsAlert.text', { days: a.daysToNext }) + personalizedPhaseSuffix('feed.alert.pmsAlert.text.personalizedSuffix', a) });
+      text: t('feed.alert.pmsAlert.text', { days: a.daysToNext, count: a.daysToNext }) + personalizedPhaseSuffix('feed.alert.pmsAlert.text.personalizedSuffix', a) });
   }
   if (a.trackingGoal === 'prevent') {
     items.push({ id: 'preventWarning', tone: 'signal', icon: 'insight', title: t('feed.alert.preventWarning.title'),
@@ -220,7 +220,7 @@ function generateAlertItems(a, days, today, visitDue, calSystem, lastExport, hou
     // a.pregnancySignalWithIud escalates BOTH pregnancy alerts (see engine.js's own comment): with
     // an IUD in place this moves from "worth a test sometime" to "worth checking soon". The `warn`
     // tone is deliberate and is the only tone change in this function driven by contraception.
-    items.push({ id: 'possiblePregnancy', tone: a.pregnancySignalWithIud ? 'warn' : 'info', icon: 'insight', title: t('feed.alert.possiblePregnancy.title'), text: t('feed.alert.possiblePregnancy.text', { days: a.daysSinceShift }) + (a.pregnancySignalWithIud ? ' ' + t('feed.alert.iudPregnancy.suffix') : '') + ' ' + t('feed.alert.possiblePregnancy.warningSuffix'), action: 'openPregnancySettings', actionLabel: t('feed.alert.possiblePregnancy.actionLabel') });
+    items.push({ id: 'possiblePregnancy', tone: a.pregnancySignalWithIud ? 'warn' : 'info', icon: 'insight', title: t('feed.alert.possiblePregnancy.title'), text: t('feed.alert.possiblePregnancy.text', { days: a.daysSinceShift, count: a.daysSinceShift }) + (a.pregnancySignalWithIud ? ' ' + t('feed.alert.iudPregnancy.suffix') : '') + ' ' + t('feed.alert.possiblePregnancy.warningSuffix'), action: 'openPregnancySettings', actionLabel: t('feed.alert.possiblePregnancy.actionLabel') });
   }
   // Unusually long running cycle (option 3): the calendar-only equivalent of possiblePregnancy above
   // — for users with no BBT signal, `a.possiblePregnancy` can never fire, so this is their only
@@ -229,7 +229,7 @@ function generateAlertItems(a, days, today, visitDue, calSystem, lastExport, hou
   // "your periods have stopped" on a lock screen is both alarming and a disclosure.
   if (a.noPeriodNote) {
     items.push({ id: 'noPeriodLong', tone: 'warn', icon: 'insight', title: t('feed.alert.noPeriodLong.title'),
-      text: t('feed.alert.noPeriodLong.text', { days: a.noPeriodNote.daysSince }) });
+      text: t('feed.alert.noPeriodLong.text', { days: a.noPeriodNote.daysSince, count: a.noPeriodNote.daysSince }) });
   }
   // Perimenopause with fewer than three periods logged and a late period (engine.js's
   // perimenopausePregnancyNoteFor, 2026-11-15): the calm pregnancy-test prompt. In-app only, like
@@ -243,7 +243,7 @@ function generateAlertItems(a, days, today, visitDue, calSystem, lastExport, hou
     items.push({ id: 'unusuallyLongCycle', tone: a.pregnancySignalWithIud ? 'warn' : 'info', icon: 'insight', title: t('feed.alert.unusuallyLongCycle.title'), text: t('feed.alert.unusuallyLongCycle.text') + (a.pregnancySignalWithIud ? ' ' + t('feed.alert.iudPregnancy.suffix') : '') + ' ' + t('feed.alert.possiblePregnancy.warningSuffix'), action: 'openPregnancySettings', actionLabel: t('feed.alert.unusuallyLongCycle.actionLabel') });
   }
   if (a.lowAdherence && a.trackingGoal !== 'track') {
-    items.push({ id: 'lowAdherence', tone: 'info', icon: 'insight', title: t('feed.alert.lowAdherence.title'), text: t('feed.alert.lowAdherence.text', { days: a.bbtLoggedThisCycle }) });
+    items.push({ id: 'lowAdherence', tone: 'info', icon: 'insight', title: t('feed.alert.lowAdherence.title'), text: t('feed.alert.lowAdherence.text', { days: a.bbtLoggedThisCycle, count: a.bbtLoggedThisCycle }) });
   }
   if (a.contraception) {
     items.push({ id: 'contraception', tone: 'signal', icon: 'insight', title: t('feed.alert.contraception.title'), text: t('feed.alert.contraception.text') });
@@ -255,7 +255,10 @@ function generateAlertItems(a, days, today, visitDue, calSystem, lastExport, hou
       && a.predictionPending && a.cycleDay > a.periodLength) {
     items.push({ id: 'predictionPending', tone: 'signal', icon: 'insight', title: t('feed.alert.predictionPending.title'), text: t('feed.alert.predictionPending.text', { date: fmtJ(a.predictionEarliest) }) });
   }
-  if (a.isHighlyIrregular) {
+  // measuredIrregularity: her onboarding answer alone is not "your cycle pattern is very irregular"
+  // (2026-12-16). The prevent warning above keeps the raw flag on purpose — there her own report is
+  // reason enough to warn, and that warning only errs toward caution.
+  if (measuredIrregularity(a)) {
     if (a.developmentallyNormal) {
       items.push({ id: 'highlyIrregular', tone: 'info', icon: 'insight', title: t('feed.alert.highlyIrregular.developmental.title'), text: t('feed.alert.highlyIrregular.developmental.text') });
     } else {

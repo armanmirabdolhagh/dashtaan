@@ -31,15 +31,15 @@ public enum VisitBriefModel {
         var facts: [Fact] = []
         if let last = a.starts.last {
             facts.append(Fact(label: t("medicalBrief.fact.lastPeriod"), value: DateText.format(last, calSystem: req.calSystem, withYear: true)))
-            facts.append(Fact(label: t("medicalBrief.fact.currentCycleDayLabel"), value: t("medicalBrief.fact.currentCycleDayValue", ["days": DateCore.diff(last, req.today) + 1])))
+            facts.append(Fact(label: t("medicalBrief.fact.currentCycleDayLabel"), value: t("medicalBrief.fact.currentCycleDayValue", ["days": DateCore.diff(last, req.today) + 1, "count": DateCore.diff(last, req.today) + 1])))
         }
         let intervals = a.cycleHistory.compactMap(\.cycleLen).filter { $0 != 0 }
-        var cycle = t("medicalBrief.fact.cycleLengthValue", ["avg": a.cycleLength])
+        var cycle = t("medicalBrief.fact.cycleLengthValue", ["avg": a.cycleLength, "count": a.cycleLength])
         if intervals.count >= 2, let lo = intervals.min(), let hi = intervals.max() {
             cycle += t("medicalBrief.fact.cycleLengthRangeSuffix", ["min": lo, "max": hi])
         }
         facts.append(Fact(label: t("medicalBrief.fact.cycleLength"), value: cycle))
-        facts.append(Fact(label: t("medicalBrief.fact.periodLength"), value: t("medicalBrief.fact.periodLengthValue", ["avg": a.periodLength])))
+        facts.append(Fact(label: t("medicalBrief.fact.periodLength"), value: t("medicalBrief.fact.periodLengthValue", ["avg": a.periodLength, "count": a.periodLength])))
         facts.append(Fact(label: t("medicalBrief.fact.loggedCycles"),
                           value: LocaleDigits.toLocaleDigits(String(a.cycleHistory.filter { ($0.cycleLen ?? 0) != 0 }.count), locale: I18n.locale)))
         return Brief(facts: facts, questions: questions(req, intervals))
@@ -94,10 +94,10 @@ public enum VisitBriefModel {
         func add(_ q: String, _ ev: String?) { out.append(Question(text: q, evidence: ev)) }
 
         if let q = severePainQuestion(days, order: days.keys.sorted()) { out.append(q) }
-        if let n = a.noPeriodNote { add(t("doctorQuestions.noPeriod.question"), t("doctorQuestions.noPeriod.ev", ["days": n.daysSince])) }
+        if let n = a.noPeriodNote { add(t("doctorQuestions.noPeriod.question"), t("doctorQuestions.noPeriod.ev", ["days": n.daysSince, "count": n.daysSince])) }
         if let o = a.offPeriodPainNote {
             add(t("doctorQuestions.offPeriodPain.question"),
-                o.allMonths ? t("doctorQuestions.offPeriodPain.evAll") : t("doctorQuestions.offPeriodPain.ev", ["months": o.months]))
+                o.allMonths ? t("doctorQuestions.offPeriodPain.evAll") : t("doctorQuestions.offPeriodPain.ev", ["months": o.months, "count": o.months]))
         }
         if let q = prolongedQuestion(a.cycles) { out.append(q) }
         if req.includeSex, let p = a.postcoitalBleedNote {
@@ -107,16 +107,17 @@ public enum VisitBriefModel {
         if let q = menorrhagiaQuestion(a.bleedEpisodes, nearMenarche: a.pbacMenorrhagiaNearMenarche == true) {
             out.append(q)
         } else if let h = a.heavyFlowNote {
-            add(t("doctorQuestions.heavyFlow.question"), t("doctorQuestions.heavyFlow.ev", ["periods": h.periods, "evaluated": h.evaluated]))
+            add(t("doctorQuestions.heavyFlow.question"), t("doctorQuestions.heavyFlow.ev", ["periods": h.periods, "evaluated": h.evaluated, "count": h.evaluated]))
         }
 
         let perimenopause = a.perimenopauseEarlySignal || a.perimenopauseLateSignal
-        if a.isHighlyIrregular && !a.developmentallyNormal && !perimenopause {
+        // Not for her onboarding answer alone (2026-12-16): see ForecastAndProfile.measuredIrregularity.
+        if ForecastAndProfile.measuredIrregularity(a) && !a.developmentallyNormal && !perimenopause {
             out.append(irregularityQuestion(.init(band: a.cycleLengthBand, intervals: intervals, minCycle: a.minCycle, maxCycle: a.maxCycle)))
         }
         switch a.ovulationPatternNote {
         case "possible-anovulatory-pattern": add(t("doctorQuestions.anovulatory.question"), t("doctorQuestions.anovulatory.ev"))
-        case "possible-short-luteal-pattern": add(t("doctorQuestions.shortLuteal.question"), t("doctorQuestions.shortLuteal.ev", ["avgLuteal": a.avgLuteal]))
+        case "possible-short-luteal-pattern": add(t("doctorQuestions.shortLuteal.question"), t("doctorQuestions.shortLuteal.ev", ["avgLuteal": a.avgLuteal, "count": a.avgLuteal]))
         case "possible-very-short-highphase": add(t("doctorQuestions.veryShortHighPhase.question"), t("doctorQuestions.veryShortHighPhase.ev"))
         default: break
         }
@@ -141,7 +142,7 @@ public enum VisitBriefModel {
             case "no-cycle-anchor": base = "doctorQuestions.vaginal.noCycleAnchor"
             default: base = nil
             }
-            if let base { add(t("\(base).question"), t("\(base).ev", ["n": v.count])) }
+            if let base { add(t("\(base).question"), t("\(base).ev", ["n": v.count, "count": v.count])) }
         }
 
         let drsp = summarizeDrsp(a.drspItems, catalog: req.catalog)
@@ -157,10 +158,10 @@ public enum VisitBriefModel {
         }
         if let p = bestOf("pattern") {
             add(t("doctorQuestions.drspPattern.question", ["domain": domainLabel(p)]),
-                t("doctorQuestions.drspPattern.ev", ["passed": p.passed, "evaluated": p.evaluated]))
+                t("doctorQuestions.drspPattern.ev", ["passed": p.passed, "evaluated": p.evaluated, "count": p.evaluated]))
         } else if let p = bestOf("persistent") {
             add(t("doctorQuestions.drspPersistent.question", ["domain": domainLabel(p)]),
-                t("doctorQuestions.drspPersistent.ev", ["persistent": p.persistent, "evaluated": p.evaluated]))
+                t("doctorQuestions.drspPersistent.ev", ["persistent": p.persistent, "evaluated": p.evaluated, "count": p.evaluated]))
         }
 
         if a.perimenopauseEarlySignal { add(t("doctorQuestions.perimenopauseEarly.question"), t("doctorQuestions.perimenopauseEarly.ev")) }
@@ -170,8 +171,8 @@ public enum VisitBriefModel {
             let cyclic = p.timing == "cyclic-with-menses"
             let f = p.flags
             var ev = f.intensity
-                ? t(cyclic ? "doctorQuestions.painCyclic.ev" : "doctorQuestions.painNonCyclic.ev", ["cycles": p.cycles])
-                : t(cyclic ? "doctorQuestions.painCyclic.evLowIntensity" : "doctorQuestions.painNonCyclic.evLowIntensity", ["cycles": p.cycles])
+                ? t(cyclic ? "doctorQuestions.painCyclic.ev" : "doctorQuestions.painNonCyclic.ev", ["cycles": p.cycles, "count": p.cycles])
+                : t(cyclic ? "doctorQuestions.painCyclic.evLowIntensity" : "doctorQuestions.painNonCyclic.evLowIntensity", ["cycles": p.cycles, "count": p.cycles])
             if f.worsening { ev += t("doctorQuestions.painPattern.worseningSuffix") }
             if f.lingering { ev += t("doctorQuestions.painPattern.lingeringSuffix") }
             if f.reliefFailed { ev += t("doctorQuestions.painPattern.reliefFailedSuffix") }
@@ -206,9 +207,9 @@ public enum VisitBriefModel {
         let top = counts.values.max()
         let dom = locOrder.first { counts[$0] == top }
         let overlap = severe.filter { days[$0]?.flow != nil }.count
-        var ev = t("doctorQuestions.severePain.evBase", ["days": severe.count])
+        var ev = t("doctorQuestions.severePain.evBase", ["days": severe.count, "count": severe.count])
         if let dom { ev += t("doctorQuestions.severePain.evLocation", ["location": locLabels[dom] ?? dom]) }
-        if overlap > 0 { ev += t("doctorQuestions.severePain.evOverlap", ["days": overlap]) }
+        if overlap > 0 { ev += t("doctorQuestions.severePain.evOverlap", ["days": overlap, "count": overlap]) }
         return Question(text: t("doctorQuestions.severePain.question"), evidence: ev)
     }
 

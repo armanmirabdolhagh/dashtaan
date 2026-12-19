@@ -60,6 +60,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.dashtan.nativeapp.core.LocaleDigits
 import com.dashtan.nativeapp.i18n.I18n
+import com.dashtan.nativeapp.ui.model.ScreeningArchive
 import com.dashtan.nativeapp.ui.model.ScreeningModel
 import com.dashtan.nativeapp.ui.model.WikiModel
 import com.dashtan.nativeapp.ui.model.WikiSearch
@@ -299,9 +300,29 @@ private fun WikiSources(label: String, sources: List<WikiModel.Source>) {
 
 private val GROUP_ICONS = mapOf("mind" to "moon", "reproductive" to "drop", "general" to "heart")
 
-/** Screening.jsx: the picker (title, the stateless banner, chips, cards per group) or one tool's quiz; nothing is stored. */
+/**
+ * What the Screening tab gets from the app (App.jsx's props to Screening). [results] is the DISPLAY copy
+ * (empty under decoy); [onSave] and [onDelete] are null under decoy, so there is no save button, no list
+ * and no delete there, and each action refuses under decoy as well (ScreeningArchive). [onSave] returns
+ * the saved record's id, for undo; [onDelete] returns whether it removed one, and [onRestore] (the undo of a
+ * delete) puts back only the record just deleted, once.
+ */
+data class ScreeningRequest(
+    val results: List<com.dashtan.nativeapp.engine.ScreeningResults.Record> = emptyList(),
+    val calSystem: String = "jalali",
+    val onSave: ((String, com.dashtan.nativeapp.engine.ScreeningResults.Summary) -> String?)? = null,
+    val onDelete: ((String) -> Boolean)? = null,
+    val onRestore: ((String) -> Boolean)? = null,
+    val onOpenBreastCheck: () -> Unit = {},
+)
+
+/**
+ * Screening.jsx: the picker (title, the banner, chips, cards per group), one tool's quiz, or one tool's
+ * saved results. Her answers are never stored; a result is stored only when she taps save (2026-12-16).
+ */
 @Composable
-fun ScreeningScreen(onOpenBreastCheck: () -> Unit = {}) {
+fun ScreeningScreen(req: ScreeningRequest = ScreeningRequest()) {
+    val onOpenBreastCheck = req.onOpenBreastCheck
     val ctx = LocalContext.current
     val locale = LocalLocale.current
     val c = DashtanTheme.colors
@@ -309,13 +330,16 @@ fun ScreeningScreen(onOpenBreastCheck: () -> Unit = {}) {
     val model = remember(locale) { AppContent.readAsset(ctx, "content/screening.$lang.json")?.let(ScreeningModel::parse) }
     val list = remember(locale) { ScreeningModel.PickerList.parse(AppContent.readAsset(ctx, "content/screeningList.$lang.json")) }
     var openId by rememberSaveable { mutableStateOf<String?>(null) }
+    var historyId by rememberSaveable { mutableStateOf<String?>(null) }
     var filter by rememberSaveable { mutableStateOf("all") }
     val tool = model?.readyTools()?.firstOrNull { it.id == openId }
     if (model == null || list == null) {
         ContentColumn { Text(tr("screening.page.loadError"), fontSize = DashtanDimens.fsSm, color = c.textDim) }
         return
     }
-    if (tool != null) { Quiz(model, tool, list.cards[tool.id], onOpenBreastCheck) { openId = null }; return }
+    if (tool != null) { Quiz(QuizRequest(model, tool, list.cards[tool.id], onOpenBreastCheck, req)) { openId = null }; return }
+    val historyTool = model.readyTools().firstOrNull { it.id == historyId }
+    if (historyTool != null) { SavedHistory(model, historyTool, list.cards[historyTool.id], req) { historyId = null }; return }
     val groups = model.pickerGroups(list)
     ContentColumn {
         ContentPageHead(tr("screening.page.title"), tr("screening.page.intro"))
@@ -327,14 +351,23 @@ fun ScreeningScreen(onOpenBreastCheck: () -> Unit = {}) {
             horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Box(Modifier.size(24.dp).clip(CircleShape).background(if (c.isDark) Color.White.copy(alpha = 0.1f) else Color.Black.copy(alpha = 0.06f)),
                 contentAlignment = Alignment.Center) { DIcon("info", 16.dp, c.text) }
-            Text(tr("screening.page.statelessNote"), style = cssLine(13.sp), color = c.text, modifier = Modifier.weight(1f))
+            // Which sentence is TRUE depends on whether saving is possible in this view: under decoy there is no
+            // save button, so the old "nothing is saved" line is the accurate one there.
+            Text(if (req.onSave != null) tr("screening.page.savedOnTapNote") else tr("screening.page.statelessNote"),
+                style = cssLine(13.sp), color = c.text, modifier = Modifier.weight(1f))
         }
         FilterStrip(listOf("all" to tr("screening.filter.all", "count" to groups.sumOf { it.second.size })) +
             groups.map { (g, tools) -> g.id to "${tr(g.titleKey)} (${LocaleDigits.toLocaleDigits(tools.size.toString())})" }, filter) { filter = it }
         groups.filter { filter == "all" || it.first.id == filter }.forEach { (g, tools) ->
             val icon = GROUP_ICONS[g.id] ?: "leaf"
             GroupHead(tr(g.titleKey), icon)
-            tools.forEach { t -> ToolRow(t, list.cards[t.id], icon) { openId = t.id } }
+            tools.forEach { t ->
+                // Her last SAVED result for this tool, never a result she did not save.
+                val mine = com.dashtan.nativeapp.engine.ScreeningResults.forTool(req.results, t.id)
+                val last = mine.firstOrNull()?.let { savedParts(model, t, it, req.calSystem) }?.let(ScreeningArchive::lastLine)
+                ToolRow(t, list.cards[t.id], icon, last) { openId = t.id }
+                if (mine.isNotEmpty()) SmallGhostButton(tr("screening.history.open", "n" to mine.size), Modifier.padding(bottom = 10.dp)) { historyId = t.id }
+            }
             // .screen-group{margin-bottom:var(--lg)}: 32px under the last row, whose own 10px is already there.
             Spacer(Modifier.height(22.dp))
         }
@@ -344,7 +377,7 @@ fun ScreeningScreen(onOpenBreastCheck: () -> Unit = {}) {
 
 /** .screen-row: the whole card is the control. */
 @Composable
-private fun ToolRow(t: ScreeningModel.Tool, card: ScreeningModel.PickerList.Card?, icon: String, onOpen: () -> Unit) {
+private fun ToolRow(t: ScreeningModel.Tool, card: ScreeningModel.PickerList.Card?, icon: String, lastSaved: String?, onOpen: () -> Unit) {
     val c = DashtanTheme.colors
     Row(Modifier.fillMaxWidth().padding(bottom = 10.dp).clip(RoundedCornerShape(DashtanDimens.rCard)).background(c.surface2)
         .clickable(role = Role.Button, onClick = onOpen).padding(horizontal = 18.dp, vertical = 16.dp),
@@ -359,14 +392,92 @@ private fun ToolRow(t: ScreeningModel.Tool, card: ScreeningModel.PickerList.Card
                 MetaBadge(tr("screening.tool.meta.questions", "n" to t.questions.size))
                 card?.let { MetaBadge(tr("screening.tool.meta.minutes", "n" to it.minutes)) }
             }
+            // .screen-row-status.screen-saved-last
+            lastSaved?.let { Text(it, fontSize = 12.5.sp, color = c.textDim, lineHeight = 20.sp, modifier = Modifier.padding(top = 2.dp)) }
         }
         DIcon("chevron_left", 16.dp, c.textDim)
     }
 }
 
+/** .btn.btn-ghost.btn-sm, sized to its label. */
+@Composable
+private fun SmallGhostButton(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val c = DashtanTheme.colors
+    Box(modifier.heightIn(min = 44.dp).clickable(role = Role.Button, onClick = onClick), contentAlignment = Alignment.Center) {
+        Text(label, fontSize = DashtanDimens.fsSm, fontWeight = FontWeight.Medium, color = c.text,
+            modifier = Modifier.border(1.dp, c.line, CircleShape).padding(horizontal = 15.dp, vertical = 9.dp))
+    }
+}
+
+private fun savedParts(model: ScreeningModel, tool: ScreeningModel.Tool, r: com.dashtan.nativeapp.engine.ScreeningResults.Record, cal: String) =
+    ScreeningArchive.LineParts(DateText.format(r.date, cal, withYear = true), r.totalScore, model.scoreMax(tool), r.band?.let { model.bandTitle(tool, it) })
+
+/** Screening.jsx SavedHistory: her saved results for one tool, newest first, each deletable. */
+@Composable
+private fun SavedHistory(model: ScreeningModel, tool: ScreeningModel.Tool, card: ScreeningModel.PickerList.Card?, req: ScreeningRequest, onClose: () -> Unit) {
+    val c = DashtanTheme.colors
+    val rows = com.dashtan.nativeapp.engine.ScreeningResults.forTool(req.results, tool.id)
+    // After a delete: the same quiet line + undo as after a save, until she undoes, deletes another or leaves.
+    var deletedId by remember(tool.id) { mutableStateOf<String?>(null) }
+    ContentColumn {
+        SmallGhostButton(tr("screening.quiz.back"), Modifier.padding(bottom = 12.dp), onClick = onClose)
+        Text(tr("screening.history.title"), fontSize = DashtanDimens.fsSm, fontWeight = FontWeight.Medium, color = c.textDim)
+        Text(card?.title ?: tool.title, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = c.text,
+            modifier = Modifier.padding(top = 4.dp).semantics { heading() })
+        Text(tr("screening.history.note"), fontSize = DashtanDimens.fsSm, color = c.textDim, lineHeight = 24.sp, modifier = Modifier.padding(top = 6.dp, bottom = 16.dp))
+        deletedId?.let { gone ->
+            Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(tr("screening.history.deleted"), fontSize = DashtanDimens.fsSm, color = c.textDim, modifier = Modifier.weight(1f, fill = false))
+                req.onRestore?.let { restore -> SmallGhostButton(tr("screening.save.undo")) { restore(gone); deletedId = null } }
+            }
+        }
+        if (rows.isEmpty()) Text(tr("screening.history.empty"), fontSize = DashtanDimens.fsSm, color = c.textDim)
+        rows.forEach { r ->
+            val p = savedParts(model, tool, r, req.calSystem)
+            val line = ScreeningArchive.itemLine(p)
+            Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(p.date, fontSize = DashtanDimens.fsBase, fontWeight = FontWeight.Bold, color = c.text)
+                    if (line.isNotEmpty()) Text(line, fontSize = DashtanDimens.fsSm, color = c.textDim)
+                }
+                req.onDelete?.let { del -> PageIconButton("trash", tr("screening.history.deleteAria", "date" to p.date)) { if (del(r.id)) deletedId = r.id } }
+            }
+            HorizontalDivider(color = c.line)
+        }
+    }
+}
+
+/**
+ * Screening.jsx SaveResultControl: nothing happens until she taps; then a quiet line says it is kept on this
+ * phone, with an undo that removes exactly that record. Absent when saving is not offered (decoy). Its state
+ * lives only while the result is on screen, so a restart starts unsaved, as on the PWA.
+ */
+@Composable
+private fun SaveResultControl(req: ScreeningRequest, toolId: String, summary: () -> com.dashtan.nativeapp.engine.ScreeningResults.Summary) {
+    val onSave = req.onSave ?: return
+    val c = DashtanTheme.colors
+    var savedId by remember(toolId) { mutableStateOf<String?>(null) }
+    val id = savedId
+    if (id != null) {
+        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(tr("screening.save.done"), fontSize = DashtanDimens.fsSm, color = c.textDim, modifier = Modifier.weight(1f, fill = false))
+            SmallGhostButton(tr("screening.save.undo")) { req.onDelete?.invoke(id); savedId = null }
+        }
+        return
+    }
+    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        PageButton(tr("screening.save.button")) { onSave(toolId, summary())?.let { savedId = it } }
+        Text(tr("screening.save.explain"), fontSize = DashtanDimens.fsSm, color = c.textDim, lineHeight = 22.sp)
+    }
+}
+
+private data class QuizRequest(val model: ScreeningModel, val tool: ScreeningModel.Tool, val card: ScreeningModel.PickerList.Card?,
+    val onOpenBreastCheck: () -> Unit, val screen: ScreeningRequest)
+
 /** The quiz: back, the instrument's name (full on question one), progress, the timeframe anchor, the options, then the result. */
 @Composable
-private fun Quiz(model: ScreeningModel, tool: ScreeningModel.Tool, card: ScreeningModel.PickerList.Card?, onOpenBreastCheck: () -> Unit, onClose: () -> Unit) {
+private fun Quiz(q: QuizRequest, onClose: () -> Unit) {
+    val (model, tool, card, onOpenBreastCheck) = q
     val c = DashtanTheme.colors
     val values = remember(tool.id) { mutableStateListOf<Int?>().apply { repeat(tool.questions.size) { add(null) } } }
     var step by rememberSaveable(tool.id) { androidx.compose.runtime.mutableIntStateOf(0) }
@@ -398,6 +509,12 @@ private fun Quiz(model: ScreeningModel, tool: ScreeningModel.Tool, card: Screeni
             }
             // App-side, as the PWA's: the breast checklist's result links to the self-check guide and reminder.
             if (tool.id == "breast") PageButton(tr("screening.breast.openGuide"), icon = "self_check", onClick = onOpenBreastCheck)
+            // Only the two scalars summarize returns reach the save; the answers stay in this composable.
+            // No score and no titled band (breast, thyroid, uterine, perinatal, cervical) means no save button at
+            // all: nothing she could compare next time (2026-12-16). The save action refuses it too.
+            val summary = model.summarize(tool, values.toList())
+            if (summary.totalScore != null || !summary.band?.let { model.bandTitle(tool, it) }.isNullOrEmpty())
+                SaveResultControl(q.screen, tool.id) { summary }
             Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Box(Modifier.weight(1f)) { PageButton(tr("screening.result.restart")) { for (i in values.indices) values[i] = null; step = 0; selfHarmOpen = false } }
                 Box(Modifier.weight(1f)) { PageButton(tr("screening.result.backToList"), onClick = onClose) }

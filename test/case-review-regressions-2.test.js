@@ -259,3 +259,50 @@ test('J: no next-period date on the injection; a plain user keeps hers', () => {
 test('J: the engine reports a late injection even with no bleeding logged at all', () => {
   assert.deepEqual(analyze({}, { contraception: { method: 'injectable', since: '2026-06-17' } }).injectableLate, { daysSince: 108 });
 });
+
+// ── 2026-12-16: her onboarding answer alone is not a measured irregularity ─────────────────────
+// One 29-day cycle and «نامنظم» at onboarding:
+// the engine still flags her (the prior keeps her early windows wide), but the doctor brief asked
+// about a hormone workup for cycles that "fluctuate a lot" beside «۲۹ تا ۲۹ روز در ۱ سیکل», and
+// the report stated "high variance". Each surface is checked against a measured control.
+const toldIrregular = e.analyze({ ...flowDays('2026-08-15', 5), ...flowDays('2026-09-13', 5) }, 'track', 'irregular');
+const measuredIrregular = analyze(regularHistory('2026-09-20', [22, 35, 24, 37, 23]));
+const briefFor = a => M.buildDoctorQuestions({ days: {}, cycleHistory: [], intervals: a.cycleHistory.map(c => c.cycleLen).filter(Boolean),
+  bleedEpisodes: [], ovulatoryCycles: 0, isHighlyIrregular: a.isHighlyIrregular, irregularityReasons: a.irregularityReasons,
+  cycleLengthBand: a.cycleLengthBand, developmentallyNormal: a.developmentallyNormal, minCycle: a.minCycle, maxCycle: a.maxCycle });
+test('onboarding-prior: preconditions — flagged by her answer alone; the control is measured', () => {
+  assert.deepEqual(toldIrregular.irregularityReasons, ['onboarding-prior']);
+  assert.equal(toldIrregular.isHighlyIrregular, true);
+  assert.ok(measuredIrregular.irregularityReasons.includes('variability'), measuredIrregular.irregularityReasons.join());
+});
+test('onboarding-prior: no "my cycles fluctuate a lot" question in the doctor brief', () => {
+  const asks = a => briefFor(a).some(q => q.q.includes('نوسان زیادی'));
+  assert.equal(asks(toldIrregular), false);
+  assert.equal(asks(measuredIrregular), true, 'control: a measured variability still asks');
+});
+test('onboarding-prior: no "very irregular" feed alert', () => {
+  assert.ok(!alertIds(toldIrregular).includes('highlyIrregular'));
+  assert.ok(alertIds(measuredIrregular).includes('highlyIrregular'), 'control');
+});
+test('onboarding-prior: the medical report claims no variance', async () => {
+  const text = a => render(M.MedicalReport, reportFor(a), doc => doc.body.textContent);
+  const told = await text(toldIrregular);
+  assert.ok(!told.includes('نوسان شدید (Irregular)') && !told.includes('واریانس بالایی'), 'no irregular stat or alert');
+  const measured = await text(measuredIrregular);
+  assert.ok(measured.includes('نوسان شدید (Irregular)') && measured.includes('واریانس بالایی'), 'control');
+});
+test('onboarding-prior: the Insights confidence reason does not say her cycles fluctuated', async () => {
+  const reason = async a => {
+    setupDom();
+    const root = M.createRoot(document.getElementById('root'));
+    await M.act(async () => { root.render(M.React.createElement(M.Insights, { a, days: {}, today: TODAY, onTabSwitch: () => {}, calSystem: 'jalali', drspEnabled: false })); });
+    const badge = document.querySelector('.conf-badge-btn');
+    assert.ok(badge, 'the confidence badge renders');
+    await M.act(async () => { badge.click(); }); // the reason is behind the badge
+    const says = document.body.textContent.includes('طول چرخه‌های اخیرت نوسان زیادی داشته');
+    await M.act(async () => { root.unmount(); });
+    return says;
+  };
+  assert.equal(await reason(toldIrregular), false);
+  assert.equal(await reason(measuredIrregular), true, 'control');
+});

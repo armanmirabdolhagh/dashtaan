@@ -2,7 +2,7 @@
 // Run `node scripts/build-sw-messages.cjs` to regenerate; `test/boot-messages.test.js` fails if
 // this file and that script disagree.
 //
-// The Persian keys the FIRST-RUN (onboarding) screen can reach: 160 of 2417 keys in
+// The Persian keys the FIRST-RUN (onboarding) screen can reach: 160 of 2460 keys in
 // messages.fa.js. The APP build serves this in place of messages.fa.js to i18n.js
 // (vite.config.js, serveFaBootSubsetToTheApp), so the full bundle is not on the first-paint
 // critical path; main.jsx loads it as its own chunk right after. Tests and the service worker never

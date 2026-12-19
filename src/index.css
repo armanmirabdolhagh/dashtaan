@@ -1,5 +1,5 @@
 /* =====================================================================
-   "PARASTOO" DESIGN SYSTEM (2026-07-10) — replaces the 5-swatch no-tint
+   DESIGN SYSTEM (2026-07-10) — replaces the 5-swatch no-tint
    palette as the app's design principle, per explicit user request.
    Source of truth: the design's Figma draft (Dashtaan file, 18 screens).
    Language: flat minimal, white surfaces, thin outlines, full-pill radii,
@@ -8,7 +8,6 @@
    secondary hues (the old "no second hue" rule is retired), light color
    washes allowed for soft states. Dark theme is an adaptation (the draft
    is light-only): near-black surfaces, same accents, washes darkened.
-   Revert path: src/index.css.pre-parastoo.bak (5-swatch state).
    ===================================================================== */
 :root{
   /* --- fixed brand swatches --- */
@@ -136,6 +135,15 @@ html[lang="ps"]{
 *{box-sizing:border-box;margin:0;padding:0}
 html{overflow-x:hidden}
 html,body{height:100%}
+/* Chrome-tab pull-to-refresh (2026-12-16): in a plain Android Chrome tab a downward drag at the
+   top of the page reloaded the whole app — boot screen, back to Calendar, a half-done screening
+   test lost (Screening keeps nothing). `none`, not `contain`: contain still bounces.
+   BOTH selectors are load-bearing. BODY is the element that scrolls on every tab: html has
+   overflow-x:hidden, so body's overflow is not propagated to the viewport, and body's own
+   overflow-x:hidden + height:100% make it a scroll box (measured in Chrome: window.scrollY stays
+   0, body.scrollTop moves). Its overscroll chains to the viewport, which reads HTML's value — as
+   do the position:fixed .notif-page sub-pages. Guarded by test/overscroll-root.test.js. */
+html,body{overscroll-behavior-y:none}
 /* iOS 26 WebKit regression (2026-09-27, iPhone screenshot): in an installed PWA with
    black-translucent + viewport-fit=cover, height:100% / 100dvh / 100svh come up short by the
    status-bar height (~47px), leaving a blank band at the bottom. 100lvh is reported to be the
@@ -685,7 +693,7 @@ html[dir="rtl"] input.field:placeholder-shown{direction:rtl;text-align:right}
    full-analysis section (less inline-style sprawl; AGENTS.md Principle 4). */
 .section-title{font-size:var(--fs-sm);font-weight:500;color:var(--text)}
 .subnote{font-size:var(--fs-sm);color:var(--text-dim);line-height:1.8}
-/* "Your Cycle" summary card (2026-07-11, PARASTOO screen — black period/cycle-length chips
+/* "Your Cycle" summary card (2026-07-11, design-system screen — black period/cycle-length chips
    plus a 2x2 stat-tile grid). Additive: sits above the existing detailed Insights cards, none
    of which were removed. The segmented track/pin/legend in this card reuses Today.jsx's
    original .track-wrap, .track, .seg-, .caret, .ticks, .legend, .dot- classes verbatim (moved from
@@ -1022,6 +1030,13 @@ html[dir="ltr"] .settings-link-chevron{transform:scaleX(-1)}
 .settings-page .settings-theme-toggle{border:0;background:transparent;width:auto;max-width:none;gap:6px;overflow:visible}
 .settings-page .settings-theme-toggle button{flex:none;width:44px;height:44px;padding:0;background:transparent;color:inherit}
 .settings-page .settings-theme-toggle button.on{background:transparent;color:var(--signal)}
+/* «آیکون برنامه»: each option is the icon itself, 34px inside a 44px target. The chosen one is ringed
+   in the text colour with a gap: a signal (tangerine) ring would vanish against the tangerine icons. */
+.settings-page .settings-app-icon-toggle{border:0;background:transparent;width:auto;max-width:none;gap:8px;overflow:visible}
+.settings-page .settings-app-icon-toggle button{flex:none;width:44px;height:44px;padding:0;background:transparent;color:inherit;display:flex;align-items:center;justify-content:center}
+.settings-page .settings-app-icon-toggle button.on{background:transparent;color:inherit}
+.settings-page .settings-app-icon-toggle img{width:34px;height:34px;border-radius:9px;display:block;outline:2px solid transparent;outline-offset:3px}
+.settings-page .settings-app-icon-toggle button.on img{outline-color:currentColor}
 /* Language, open: the card turns black like an open Data-tab row; options are bare names with
    signal-outlined radio rings, the chosen ring filled. The current-value line hides while open. */
 .settings-page .settings-row-language.is-open{background:#000;color:#fff;border-color:#000}
@@ -1153,6 +1168,9 @@ html[dir="ltr"] .settings-link-chevron{transform:scaleX(-1)}
 .sheet-pill::before,.symptom-grid.is-pills .symp-chip::before{content:'';position:absolute;inset:-6px -2px}
 .sheet-pill svg,.symptom-grid.is-pills .symp-chip svg{flex-shrink:0}
 .sheet-pill.on,.symptom-grid.is-pills .symp-chip.active{border-color:var(--signal);color:var(--signal-text);font-weight:700}
+/* A chip lit only by her DRSP rating, not by a tap (2026-12-16): dashed, so it does not read as a
+   symptom she logged here. Its sheet names the source and links to the rating (GranularSymptomGrid). */
+.symp-chip.active.is-drsp,.symptom-grid.is-pills .symp-chip.active.is-drsp{border-style:dashed}
 /* Temperature panel: the BBT row and the divider under it. */
 .clin-bbt{display:flex;align-items:center;gap:14px;margin-top:22px;padding-inline:var(--pill-inset-start,0px) var(--pill-inset-end,0px)}
 .clin-bbt > svg{flex-shrink:0}
@@ -1210,7 +1228,7 @@ html[dir="ltr"] .settings-link-chevron{transform:scaleX(-1)}
 .sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 /* Boot splash — paints instantly from static HTML and during the IndexedDB load, so a cold start
    never shows a blank screen while React mounts / the engine warms up. */
-/* PARASTOO splash: full Burnt Tangerine field, white Latin "DASHTAAN" wordmark centered,
+/* Splash: full Burnt Tangerine field, white Latin "DASHTAAN" wordmark centered,
    "by dashtaan team" small near the lower quarter — per the 2026-07-11 SVG reference.
    2026-09-26: the د mark (.boot-logo) sits above the wordmark. Its SVG is duplicated in
    index.html and App.jsx by design (static paint vs React); test/brand-assets.test.js pins both.
@@ -1408,7 +1426,7 @@ html[dir="ltr"] .settings-link-chevron{transform:scaleX(-1)}
 @media(prefers-reduced-motion:reduce){.row-flash{animation:none}}
 
 /* =====================================================================
-   PARASTOO — structural layer. Replaces the "Earth & Stone" structural
+   Design system — structural layer. Replaces the "Earth & Stone" structural
    block (organic radii / stone shadows / signal-soft active nav pill).
    Same contract as before: every rule below only ADDS to or overrides an
    existing selector by source order, so this section can be deleted on
@@ -2277,7 +2295,7 @@ html:not([dir="ltr"]) .ground-arrow.prev svg,html[dir="ltr"] .ground-arrow.next 
 .care-handle svg{vertical-align:middle;margin-inline-end:3px}
 
 /* ================================================================
-   PARASTOO — notification center page (2026-07-11)
+   Design system — notification center page (2026-07-11)
    Full-screen feed per the Figma notification screen: colored cards
    with a black speech-bubble icon tile overlapping the top edge, a
    checkmark to mark read, and a greyed "دیده‌شده‌ها" history below.
@@ -2287,7 +2305,7 @@ html:not([dir="ltr"]) .ground-arrow.prev svg,html[dir="ltr"] .ground-arrow.next 
 /* Colors below are sampled directly from the reference SVG (1.svg), not approximated:
    page #EDDCC6 (almond) · cards #CC4429 / #1A69C9 filled + #CC4429 outline · bubble fill black
    with #DFDFEC icon strokes · checkmarks black on every card · Old Notify #707070 (border+text).
-   Dark theme is the usual PARASTOO adaptation (draft is light-only): warm near-black page,
+   Dark theme is the usual design-system adaptation (draft is light-only): warm near-black page,
    same card accents. */
 /* Top padding is a flat floor (56px), not just env(safe-area-inset-top)+buffer — the installed
    iOS PWA (standalone/fullscreen) has been observed reporting env(safe-area-inset-top) as 0 or

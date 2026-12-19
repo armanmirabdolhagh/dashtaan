@@ -43,7 +43,7 @@ public final class AppNavigationState: ObservableObject {
             // locked, its App Group file is deleted FIRST, before anything else here runs.
             // The widgets' queued log taps reach her days only here and on return to the app, never while locked or
             // in the decoy view (drainPendingWidgetLogsIfSafe; Android drains on the same two keys).
-            guard isLocked else { shareWidget(); drainPendingWidgetLogsIfSafe(); return }
+            guard isLocked else { shareWidget(); drainPendingWidgetLogsIfSafe(); runAutoBackupIfDue(); return }
             NativeWidgetStore.clearShared()
             visitTicks = []; closeEverythingOpen()
             // A ping does not outlive a lock: the banner is not on screen while locked, so it would replay after the
@@ -193,6 +193,39 @@ public final class AppNavigationState: ObservableObject {
             today: DateCore.todayISO(), isDecoy: isDecoyMode, widgetDetail: vaultState.widgetDetail)
         NativeWidgetStore.share(.init(snapshot: s, isLocked: isLocked, isDecoy: isDecoyMode,
                                       hideContent: vaultState.notifSettings.hideContent))
+    }
+
+    /// App.jsx saveScreeningResult (2026-12-16). Saved ONLY from the result screen's save tap; reads the decoy
+    /// flag at the moment of the tap and refuses under decoy, writing nothing. Returns the record's id, for undo.
+    public func saveScreeningResult(toolId: String, summary: ScreeningResults.Summary) -> String? {
+        if isDecoyMode { return nil }
+        let req = ScreeningArchive.SaveRequest(toolId: toolId, summary: summary, today: DateCore.todayISO(),
+                                               id: MrsArchive.newId(now: Int64(Date().timeIntervalSince1970 * 1000)), isDecoy: isDecoyMode)
+        guard let saved = ScreeningArchive.save(vaultState, req) else { return nil }
+        updateVaultState(saved.state)
+        return saved.id
+    }
+
+    /// What the last screening delete removed, for the page's undo (App.jsx lastDeletedScreeningRef).
+    private var lastDeletedScreening: ScreeningArchive.Removed? = nil
+
+    /// App.jsx deleteScreeningResult: refused under decoy (a result she cannot see must not be destroyed from
+    /// there). No ping: the page shows the deleted line with its undo (2026-12-16).
+    @discardableResult public func deleteScreeningResult(id: String) -> Bool {
+        guard !isDecoyMode, let d = ScreeningArchive.delete(vaultState, id: id, isDecoy: isDecoyMode) else { return false }
+        lastDeletedScreening = d.removed
+        updateVaultState(d.state)
+        return true
+    }
+
+    /// App.jsx restoreScreeningResult: the undo of a delete; only the record just deleted, once; refused under decoy.
+    @discardableResult public func restoreScreeningResult(id: String) -> Bool {
+        if isDecoyMode { return false }
+        guard let last = lastDeletedScreening, last.record.id == id else { return false }
+        lastDeletedScreening = nil
+        guard let next = ScreeningArchive.restore(vaultState, .init(last: last, id: id, isDecoy: isDecoyMode)) else { return false }
+        updateVaultState(next)
+        return true
     }
 
     public func ping(_ key: String) { ping(key, values: [:]) }
@@ -354,6 +387,7 @@ public final class AppNavigationState: ObservableObject {
             hiddenAtMillis = 0
             if !isLocked && vaultState.pinHash != nil { shareWidget() } // back within the minute: unlocked still
             drainPendingWidgetLogsIfSafe() // a widget tap made while she was away (guarded: not locked, not decoy)
+            runAutoBackupIfDue()
             // App.jsx's lastOpenedAt stamp (the stale-app warning's clock), on the open and on return.
             if let stamp = NotificationsAndWidgets.openStamp(lastOpenedAtMillis: vaultState.lastOpenedAtMillis, nowMillis: now, isLaunch: !launched) {
                 var next = vaultState
@@ -443,6 +477,14 @@ public final class AppNavigationState: ObservableObject {
         updateVaultState(next)
     }
 
+    /// App.jsx markFastLogSetupSeen: her first log through the fast log retires its setup footer.
+    public func markFastLogSetupSeen() {
+        guard !vaultState.seenTours.contains(CoercionSafeStore.FAST_LOG_SETUP_SEEN) else { return }
+        var next = vaultState
+        next.seenTours.insert(CoercionSafeStore.FAST_LOG_SETUP_SEEN)
+        updateVaultState(next)
+    }
+
     public func toggleMissedDose() {
         guard !isDecoyMode else { return }
         var next = vaultState
@@ -466,6 +508,8 @@ public final class AppNavigationState: ObservableObject {
     /// The four-substrate wipe; refused under decoy (App.wipeAll), not only hidden from the decoy view.
     public func wipeAll() {
         guard DataTabModel.canWipe(isDecoy: isDecoyMode) else { return }
+        // The monthly backup stops with the vault (its bookmark and passphrase live in it); the file in her folder
+        // stays (2026-12-18), and the wipe question said so.
         // The wipe already cleared every store; saving the result would only rewrite it.
         vaultState = NativeVaultPersistence.performFourSubstrateWipe(current: vaultState)
     }
@@ -479,6 +523,29 @@ public final class AppNavigationState: ObservableObject {
         var next = vaultState
         next.noteDismissals = BreastCheckTwinAndImporters.withNoteDismissed(vaultState.noteDismissals, noteId, analysis.lastStart)
         updateVaultState(next)
+    }
+
+    private var autoBackupRunning = false
+
+    /// «پشتیبان خودکار ماهانه» (AutoBackup): at a real unlock once the month is up, on return to the app, after setup
+    /// and after «الان پشتیبان بگیر». Never under decoy, never locked, never before onboarding. The result is recorded
+    /// only if she is still in her real vault: a switch to decoy mid-write must not stamp the decoy copy.
+    public func runAutoBackupIfDue() {
+        let now = Int64(Date().timeIntervalSince1970 * 1000)
+        let needsOnboarding = CoercionSafeStore.needsProfileSetup(profile: vaultState.profile) || vaultState.onboardingPending
+        guard !autoBackupRunning,
+              AutoBackup.mayRun(vaultState.autoBackup, nowMillis: now, isDecoy: isDecoyMode, isLocked: isLocked, needsOnboarding: needsOnboarding)
+        else { return }
+        autoBackupRunning = true
+        let state = vaultState
+        Task { @MainActor in
+            let ok = await NativeAutoBackup.run(state)
+            autoBackupRunning = false
+            guard !isLocked, !isDecoyMode else { return }
+            var next = vaultState
+            next.autoBackup = ok ? AutoBackup.succeeded(next.autoBackup, nowMillis: now) : AutoBackup.failed(next.autoBackup, nowMillis: now)
+            updateVaultState(next)
+        }
     }
 
     public func drainPendingWidgetLogsIfSafe() {
@@ -582,6 +649,7 @@ public struct ContentView: View {
                 navigationState.isLocked = true
             }
             navigationState.drainPendingWidgetLogsIfSafe()
+            navigationState.runAutoBackupIfDue()
             navigationState.seedSuggestedDoctorsIfDue()
             #if DEBUG
             // Simulator checks only: `-dashtanOpenDay` opens today's day sheet at launch (with `-dashtanOpenRow <id>`,
@@ -685,7 +753,15 @@ public struct ContentView: View {
         case .games:
             RestScreenView(navigationState: navigationState)
         case .screening:
-            ScreeningScreen(locale: navigationState.locale, onOpenBreastCheck: { navigationState.openTab("breastcheck") })
+            ScreeningScreen(locale: navigationState.locale, saved: ScreeningSaving(
+                // The display copy: empty under decoy, so no card line, no list and no count there.
+                results: navigationState.displayVault.screeningResults,
+                calSystem: navigationState.vaultState.displayPrefs.calSystem,
+                // Absent under decoy (no button), and each action refuses under decoy too (ScreeningArchive).
+                onSave: navigationState.isDecoyMode ? nil : { navigationState.saveScreeningResult(toolId: $0, summary: $1) },
+                onDelete: navigationState.isDecoyMode ? nil : { navigationState.deleteScreeningResult(id: $0) },
+                onRestore: navigationState.isDecoyMode ? nil : { navigationState.restoreScreeningResult(id: $0) }),
+                onOpenBreastCheck: { navigationState.openTab("breastcheck") })
         }
     }
 
@@ -808,7 +884,9 @@ public struct ContentView: View {
                             e.notPeriod = w.notPeriod
                             navigationState.saveDay(w.start, e)
                         },
-                        onOpenProfile: navigationState.openProfileFromDaySheet
+                        onOpenProfile: navigationState.openProfileFromDaySheet,
+                        seenTours: navigationState.vaultState.seenTours,
+                        onFastLogUsed: navigationState.markFastLogSetupSeen
                     )
                 }
                 // index.css `.day-sheet` (a523d8e): black with the DARK tokens in both themes, 29pt top corners.

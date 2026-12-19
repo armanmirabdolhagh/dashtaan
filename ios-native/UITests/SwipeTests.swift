@@ -47,6 +47,21 @@ final class SwipeTests: DashtanUITestCase {
         XCTAssertTrue(app.buttons[L("calendar.nav.nextMonth")].firstMatch.exists, "the month's buttons are gone")
     }
 
+    /// L7 of the iOS parity audit (2026-12-16): an upward drag that starts on the month scrolls the page, as on the
+    /// PWA and Android. Before the fix nothing moved: the month's drag took the touch from the page's scroll.
+    func testAnUpwardDragOnTheMonthScrollsThePage() {
+        launch()
+        XCTAssertTrue(month(7).waitForExistence(timeout: 15), "the calendar is not on مهر")
+        let day = app.buttons["calendar.day.2026-09-27"]
+        XCTAssertTrue(day.waitForExistence(timeout: 5), "no day in the grid")
+        let before = day.frame.minY
+        let start = day.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -200)))
+        XCTAssertLessThan(day.frame.minY, before - 40, "an upward drag that began on the grid did not scroll the page")
+        XCTAssertTrue(month(7).exists, "the upward drag changed the month")
+        XCTAssertFalse(app.buttons[L("calendar.daySheet.closeAriaLabel")].firstMatch.exists, "the drag opened the day it started on")
+    }
+
     func testThePosesFollowASwipe() {
         launch(args: ["-dashtanOpenGame", "yoga"])
         let previous = app.buttons[L("yogaFlow.nav.previous")].firstMatch

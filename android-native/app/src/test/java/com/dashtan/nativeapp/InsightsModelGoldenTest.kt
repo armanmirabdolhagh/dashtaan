@@ -42,6 +42,25 @@ class InsightsModelGoldenTest {
     private fun strs(e: JsonElement?): List<String> = (e as? JsonArray)?.map { str(it)!! }.orEmpty()
     private fun pairs(e: JsonElement?): List<Pair<String, String>> = (e as? JsonArray)?.map { p -> strs(p).let { it[0] to it[1] } }.orEmpty()
 
+    private fun analyzed(case: JsonObject): Triple<CycleEngine.AnalyzeResult, Map<String, CycleEngine.DayEntry>, String> {
+        val input = case["input"]!!.jsonObject
+        val days = PwaBackupCodec.sanitizeDays(case["days"])
+        val trackingGoal = str(input["trackingGoal"]) ?: "track"
+        val a = CycleEngine.analyze(CycleEngine.AnalyzeRequest(
+            days = days, trackingGoal = trackingGoal,
+            cycleStage = decode<String>(input, "cycleStage"),
+            perimenopauseFlag = decode<Boolean>(input, "perimenopauseFlag") ?: false,
+            postpartum = decode<CycleEngine.PostpartumState>(input, "postpartum"),
+            pregnantSince = decode<String>(input, "pregnantSince"),
+            contraceptionState = decode<CycleEngine.ContraceptionState>(input, "contraceptionState"),
+            contraceptionEvents = decode<CycleEngine.ContraceptionEvents>(input, "contraceptionEvents") ?: CycleEngine.ContraceptionEvents(),
+            menarcheApprox = decode<String>(input, "menarcheApprox"),
+            pregnancyHistory = decode<List<CycleEngine.PregnancyEpisode>>(input, "pregnancyHistory") ?: emptyList(),
+            intents = decode<List<String>>(input, "intents"),
+        ))
+        return Triple(a, days, trackingGoal)
+    }
+
     @Before fun bundles() {
         I18n.install { l -> File("src/main/assets/i18n/$l.json").takeIf { it.exists() }?.readText() }
         I18n.setLocale("fa")
@@ -60,21 +79,7 @@ class InsightsModelGoldenTest {
                 val gc = g.jsonObject
                 val seed = gc["seed"]!!.jsonPrimitive.content
                 val case = bySeed[seed]!!.jsonObject
-                val input = case["input"]!!.jsonObject
-                val days = PwaBackupCodec.sanitizeDays(case["days"])
-                val trackingGoal = str(input["trackingGoal"]) ?: "track"
-                val a = CycleEngine.analyze(CycleEngine.AnalyzeRequest(
-                    days = days, trackingGoal = trackingGoal,
-                    cycleStage = decode<String>(input, "cycleStage"),
-                    perimenopauseFlag = decode<Boolean>(input, "perimenopauseFlag") ?: false,
-                    postpartum = decode<CycleEngine.PostpartumState>(input, "postpartum"),
-                    pregnantSince = decode<String>(input, "pregnantSince"),
-                    contraceptionState = decode<CycleEngine.ContraceptionState>(input, "contraceptionState"),
-                    contraceptionEvents = decode<CycleEngine.ContraceptionEvents>(input, "contraceptionEvents") ?: CycleEngine.ContraceptionEvents(),
-                    menarcheApprox = decode<String>(input, "menarcheApprox"),
-                    pregnancyHistory = decode<List<CycleEngine.PregnancyEpisode>>(input, "pregnancyHistory") ?: emptyList(),
-                    intents = decode<List<String>>(input, "intents"),
-                ))
+                val (a, days, trackingGoal) = analyzed(case)
                 val p = gc["profile"]!!.jsonObject
                 val profile = CoercionSafeStore.UserProfile(lifeStage = str(p["lifeStage"])!!, intents = strs(p["intents"]), conceiveSince = str(p["conceiveSince"]))
                 val want = gc["page"]!!.jsonObject
@@ -113,5 +118,62 @@ class InsightsModelGoldenTest {
             }
         } finally { DateCore.setToday(prev) }
         assertTrue("${failures.size} mismatches\n" + failures.joinToString("\n"), failures.isEmpty())
+    }
+
+    /**
+     * The golden above runs in Persian only, and the screen capture runs under Robolectric, which
+     * may reset the JVM locale, so nothing proved that the multi-cycle cards render in the active
+     * locale's digits, or that Arabic gets its plural forms (2026-12-13). Every page with at least
+     * four history rows is rebuilt under fa and ar, with the JVM default set to match: the text must
+     * carry that locale's digits (Persian text none of the Arabic-Indic ones), the JVM locale must still be what
+     * was set, and the Arabic day counts must agree with their number («٥ أيام», «٢٨ يومًا»).
+     */
+    @Test fun multiCycleCardsRenderTheLocalesDigitsAndArabicPlurals() {
+        val rich = fixture("analyze-rich-golden.json")
+        val golden = fixture("insights-golden.json")
+        val today = str(golden["today"])!!
+        val bySeed = rich["cases"]!!.jsonArray.associateBy { it.jsonObject["seed"]!!.jsonPrimitive.content }
+        val prevToday = DateCore._getRawToday()
+        val prevJvm = java.util.Locale.getDefault()
+        val failures = mutableListOf<String>()
+        var pages = 0
+        DateCore.setToday(today)
+        try {
+            for ((app, jvm, mine, other) in listOf(
+                listOf("fa", "fa-IR", "[\u06F0-\u06F9]", "[\u0660-\u0669]"),
+                listOf("ar", "ar-SA", "[\u0660-\u0669]", "[\u06F0-\u06F9]"),
+            )) {
+                java.util.Locale.setDefault(java.util.Locale.forLanguageTag(jvm))
+                I18n.setLocale(app)
+                for (g in golden["cases"]!!.jsonArray) {
+                    val gc = g.jsonObject
+                    val seed = gc["seed"]!!.jsonPrimitive.content
+                    val (a, days, trackingGoal) = analyzed(bySeed[seed]!!.jsonObject)
+                    if (InsightsModel.empty(a) != null) continue
+                    val p = gc["profile"]!!.jsonObject
+                    val profile = CoercionSafeStore.UserProfile(lifeStage = str(p["lifeStage"])!!, intents = strs(p["intents"]), conceiveSince = str(p["conceiveSince"]))
+                    val page = InsightsModel.build(InsightsModel.Request(a, days, today, profile, trackingGoal, "jalali", listOf("games"), emptyMap(),
+                        mrsAssessments = com.dashtan.nativeapp.ui.model.MrsArchive.sanitize(gc["mrsAssessments"]), historyExpanded = true))
+                    if (page.history.size < 4) continue
+                    pages++
+                    val stats = page.history.flatMap { it.stats.map { s -> s.text } }
+                    val text = (page.chips.flatMap { listOf(it.first, it.second) } + page.tiles.flatMap { listOf(it.first, it.second) } +
+                        page.notes.flatMap { it.lines + it.items } + stats).joinToString("\n")
+                    if (!Regex(mine).containsMatchIn(text)) failures += "$app seed $seed: no $mine digits"
+                    // Not asserted: the OTHER script's digits are absent. Under ar they are not — ten Arabic
+                    // bundle strings carry typed Persian digits (e.g. «۱۰۰» in insights.pbac.menorrhagiaSignal),
+                    // found by this test on 2026-12-13 and reported, not fixed: they are reviewed copy.
+                    if (app == "fa" && Regex(other).containsMatchIn(text)) failures += "fa seed $seed: Arabic-Indic digits in Persian"
+                    if (app == "ar") stats.filter { Regex("^([\u0663-\u0669]|\u0661\u0660) يوم$").matches(it) || Regex("^(\u0661[\u0661-\u0669]|[\u0662-\u0669][\u0660-\u0669]) أيام$").matches(it) }
+                        .forEach { failures += "ar seed $seed: «$it» does not agree with its number" }
+                }
+                if (java.util.Locale.getDefault() != java.util.Locale.forLanguageTag(jvm)) failures += "JVM locale was reset to ${java.util.Locale.getDefault()} under $app"
+                if (I18n.locale != app) failures += "I18n locale was reset to ${I18n.locale} under $app"
+            }
+        } finally {
+            DateCore.setToday(prevToday); java.util.Locale.setDefault(prevJvm); I18n.setLocale("fa")
+        }
+        assertTrue("no multi-cycle page was built", pages > 0)
+        assertTrue(failures.take(20).joinToString("\n"), failures.isEmpty())
     }
 }

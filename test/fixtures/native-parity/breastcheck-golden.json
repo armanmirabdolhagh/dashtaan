@@ -4997,6 +4997,88 @@
    },
    "reminderOffered": true,
    "adolescent": false
+  },
+  {
+   "seed": 1001,
+   "checks": [
+    {
+     "id": "b1001-0",
+     "date": "2026-09-12",
+     "result": "usual",
+     "signs": [],
+     "side": null,
+     "note": "",
+     "followedUp": false,
+     "createdAt": 0
+    }
+   ],
+   "since": null,
+   "profile": {
+    "lifeStage": "reproductive",
+    "intents": [],
+    "conceiveSince": null
+   },
+   "schedule": {
+    "mode": "cycle",
+    "lastCheck": "2026-09-12",
+    "nextDate": null,
+    "key": "cycle:2026-09-13",
+    "state": "missed",
+    "windowStart": "2026-09-20",
+    "windowEnd": "2026-09-26"
+   },
+   "status": {
+    "line": "زمان پیشنهادی این دوره گذشته، ولی هر وقت خواستی می‌تونی انجامش بدی. دفعهٔ بعد: چند روز بعد از پریود بعدی."
+   },
+   "reminderOffered": true,
+   "adolescent": false
+  },
+  {
+   "seed": 1002,
+   "checks": [
+    {
+     "id": "b1002-0",
+     "date": "2026-09-01",
+     "result": "changed",
+     "signs": [
+      "lump"
+     ],
+     "side": "left",
+     "note": "",
+     "followedUp": false,
+     "createdAt": 0
+    },
+    {
+     "id": "b1002-1",
+     "date": "2026-08-09",
+     "result": "usual",
+     "signs": [],
+     "side": null,
+     "note": "",
+     "followedUp": false,
+     "createdAt": 1
+    }
+   ],
+   "since": "2026-07-11",
+   "profile": {
+    "lifeStage": "reproductive",
+    "intents": [],
+    "conceiveSince": null
+   },
+   "schedule": {
+    "mode": "cycle",
+    "lastCheck": "2026-09-01",
+    "nextDate": null,
+    "key": "cycle:2026-09-28",
+    "state": "upcoming",
+    "windowStart": "2026-10-05",
+    "windowEnd": "2026-10-11"
+   },
+   "status": {
+    "line": "بهترین زمان این دوره: از ۱۳ مهر"
+   },
+   "reminderOffered": true,
+   "adolescent": false
   }
  ],
  "monthly": [

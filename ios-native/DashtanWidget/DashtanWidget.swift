@@ -114,6 +114,12 @@ struct WordsEntry: TimelineEntry {
     let confirming: Bool
 }
 
+/// The gallery's words (`WidgetWords.forGallery`): the neutral button, never an empty tile, and nothing of her data.
+private func galleryWords() -> WidgetWords {
+    WidgetWords.forGallery(stored: WidgetWords.read(), neutralLabel: String(localized: "widget.quickLog.name"),
+                           rtl: Locale.current.language.characterDirection == .rightToLeft)
+}
+
 /// Entries for the widgets that draw her words: now, and the moment the «در صف» confirmation ends.
 private func wordsTimeline(_ now: Date, extra: [Date] = []) -> [WordsEntry] {
     let words = WidgetWords.read()
@@ -124,9 +130,9 @@ private func wordsTimeline(_ now: Date, extra: [Date] = []) -> [WordsEntry] {
 }
 
 struct QuickLogProvider: TimelineProvider {
-    func placeholder(in context: Context) -> WordsEntry { WordsEntry(date: Date(), words: nil, confirming: false) }
+    func placeholder(in context: Context) -> WordsEntry { WordsEntry(date: Date(), words: galleryWords(), confirming: false) }
     func getSnapshot(in context: Context, completion: @escaping (WordsEntry) -> Void) {
-        completion(WordsEntry(date: Date(), words: WidgetWords.read(), confirming: false))
+        completion(WordsEntry(date: Date(), words: context.isPreview ? galleryWords() : WidgetWords.read(), confirming: false))
     }
     func getTimeline(in context: Context, completion: @escaping (Timeline<WordsEntry>) -> Void) {
         completion(Timeline(entries: wordsTimeline(Date()), policy: .never))
@@ -164,14 +170,20 @@ struct CycleEntry: TimelineEntry {
     let snapshot: SharedWidgetSnapshot?
     let confirming: Bool
     let queued: String
+    /// Gallery and placeholder only: the neutral button where her snapshot would be (none of her data).
+    var neutral: WidgetWords? = nil
 }
 
 struct CycleProvider: TimelineProvider {
-    func placeholder(in context: Context) -> CycleEntry { CycleEntry(date: Date(), snapshot: nil, confirming: false, queued: "") }
+    func placeholder(in context: Context) -> CycleEntry {
+        CycleEntry(date: Date(), snapshot: nil, confirming: false, queued: "", neutral: galleryWords())
+    }
 
     func getSnapshot(in context: Context, completion: @escaping (CycleEntry) -> Void) {
         // The gallery preview shows nothing of hers.
-        completion(CycleEntry(date: Date(), snapshot: context.isPreview ? nil : SharedWidgetFile.read(), confirming: false, queued: ""))
+        completion(context.isPreview
+                   ? CycleEntry(date: Date(), snapshot: nil, confirming: false, queued: "", neutral: galleryWords())
+                   : CycleEntry(date: Date(), snapshot: SharedWidgetFile.read(), confirming: false, queued: ""))
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<CycleEntry>) -> Void) {
@@ -213,6 +225,9 @@ struct CycleView: View {
                 .foregroundStyle(WidgetInk.text)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
                 .environment(\.layoutDirection, s.rtl ? .rightToLeft : .leftToRight)
+            } else if let w = entry.neutral {
+                VStack { Spacer(minLength: 0); LogButton(label: w.logButton) }
+                    .environment(\.layoutDirection, w.rtl ? .rightToLeft : .leftToRight)
             } else {
                 // PIN-locked, off, never written, or unreadable while the phone is locked: an empty tile.
                 Color.clear
@@ -293,9 +308,9 @@ struct MascotEntry: TimelineEntry {
 
 struct MascotProvider: TimelineProvider {
     /// The plain look for the hour (placeholder, gallery, clock boundaries): no tap run or log reaction in it.
-    private func entry(_ d: Date, confirming: Bool = false) -> MascotEntry {
+    private func entry(_ d: Date, confirming: Bool = false, gallery: Bool = false) -> MascotEntry {
         MascotEntry(date: d, look: NarengiClock.dayLook(hour: WidgetClock.hour(d), today: WidgetClock.iso(d)),
-                    words: WidgetWords.read(), confirming: confirming)
+                    words: gallery ? galleryWords() : WidgetWords.read(), confirming: confirming)
     }
 
     /// The frame at `d` with the tap run and the last log tap, and when it ends.
@@ -305,8 +320,10 @@ struct MascotProvider: TimelineProvider {
         return (e, f.redrawInMs.map { d.addingTimeInterval(Double($0) / 1000 + 0.05) })
     }
 
-    func placeholder(in context: Context) -> MascotEntry { entry(Date()) }
-    func getSnapshot(in context: Context, completion: @escaping (MascotEntry) -> Void) { completion(entry(Date())) }
+    func placeholder(in context: Context) -> MascotEntry { entry(Date(), gallery: true) }
+    func getSnapshot(in context: Context, completion: @escaping (MascotEntry) -> Void) {
+        completion(entry(Date(), gallery: context.isPreview))
+    }
 
     /// Now, then each moment a tap's or a log's frame ends (Android redraws when `Frame.redrawInMs` is due), then one
     /// entry per clock boundary for a day ahead (Android schedules one inexact alarm per boundary): no polling.

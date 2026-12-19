@@ -291,19 +291,19 @@ function Calendar({a,profileName,fertileNoteDismissedFor,onDismissFertileNote,da
   const phaseRemaining=(a.hasData && !a.predictionsSuspended)?(()=>{
     if(phase==='menstrual'){
       const left=a.periodLength-a.cycleDay;
-      return left<=0?t('calendar.phaseRemaining.menstrual.done'):t('calendar.phaseRemaining.menstrual.daysLeft',{days:left});
+      return left<=0?t('calendar.phaseRemaining.menstrual.done'):t('calendar.phaseRemaining.menstrual.daysLeft',{days:left, count:left});
     }
     if(phase==='follicular'){
       const left=diff(today,a.fertileStart);
-      return left>0?t('calendar.phaseRemaining.follicular.startsIn',{days:left}):null;
+      return left>0?t('calendar.phaseRemaining.follicular.startsIn',{days:left, count:left}):null;
     }
     if(phase==='ovulation'){
       const left=diff(today,a.fertileEnd);
-      return left>0?t('calendar.phaseRemaining.ovulation.endsIn',{days:left}):t('calendar.phaseRemaining.ovulation.almostDone');
+      return left>0?t('calendar.phaseRemaining.ovulation.endsIn',{days:left, count:left}):t('calendar.phaseRemaining.ovulation.almostDone');
     }
     if(phase==='luteal'){
       const left=diff(today,a.pmsStart);
-      return left>0?t('calendar.phaseRemaining.luteal.endsIn',{days:left}):null;
+      return left>0?t('calendar.phaseRemaining.luteal.endsIn',{days:left, count:left}):null;
     }
     // No PMS line (removed 2026-11-29, user report): in PMS "time left in this phase" IS the
     // days-to-next-period figure the sub-headline already shows one line up, and its «این علائم»
@@ -453,7 +453,7 @@ function Calendar({a,profileName,fertileNoteDismissedFor,onDismissFertileNote,da
     </section>
     {/* MicroInsight — per the design draft (screen 2) the phase note is a soft gray card
         BELOW the calendar grid, under a hairline divider — not a card above it. Moved
-        2026-07-12; styling lives in .micro-section (index.css PARASTOO layer). */}
+        2026-07-12; styling lives in .micro-section (index.css design-system layer). */}
     <section className="micro-section">
       <MicroInsight phase={phase}/>
     </section>

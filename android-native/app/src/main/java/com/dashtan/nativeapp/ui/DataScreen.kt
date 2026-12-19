@@ -98,14 +98,19 @@ fun DataScreen(vault: VaultState, isDecoy: Boolean, actions: DataScreenActions) 
         DataRow(RowHead("two_squares", tr("dataTab.healthConnect.title"), tr("dataTab.healthConnect.subtitle")), row("healthconnect")) {
             HealthConnectBody(backup)
         }
-        // V3: the lock, as the PWA (IcoLock): this row IS the encrypted backup; the download arrow
-        // pointed at the plain export Android does not have (C1). The «آخرین: …» chip stays: the only backup row here.
-        DataRow(RowHead("lock", tr("dataTab.encrypted.title"), DataTabModel.backupSubtitle(vault.lastExportMillis, calSystem), badge = true), row("backup")) {
+        // C1 (2026-12-18): DataTab.jsx's two rows. «پشتیبان آفلاین» always, with the «آخرین: …» chip; the
+        // encrypted row (the lock, IcoLock) once a PIN is set, as `lock?.enabled` gates it on the PWA.
+        DataRow(RowHead("refresh_down", tr("dataTab.backup.title"), DataTabModel.backupSubtitle(vault.lastExportMillis, calSystem), badge = true), row("backup")) {
             BackupBody(vault, backup)
+        }
+        if (DataTabModel.showEncryptedRow(hasPin = vault.pinHash != null)) {
+            DataRow(RowHead("lock", tr("dataTab.encrypted.title"), tr("dataTab.encrypted.subtitle")), row("encrypted")) {
+                EncryptedBody(isDecoy, backup)
+            }
         }
         if (DataTabModel.canWipe(isDecoy)) {
             DataRow(RowHead("trash_lines", tr("dataTab.wipe.title"), tr("dataTab.wipe.subtitle"), danger = true), row("wipe")) {
-                WipeBody(actions.onWipeAll)
+                WipeBody(com.dashtan.nativeapp.ui.model.AutoBackup.wipeNoteApplies(vault.autoBackup), actions.onWipeAll)
             }
         }
         DataFooter()
@@ -245,30 +250,43 @@ private fun ForeignImportBody(backup: BackupActions) {
 private fun HealthConnectBody(backup: BackupActions) {
     DataNote(tr("dataTab.healthConnect.desc"), top = 0.dp, bottom = 14.dp)
     val label = if (backup.healthConnectSyncing) tr("dataTab.healthConnect.syncing")
-        else tr("dataTab.healthConnect.syncButton", "days" to com.dashtan.nativeapp.notifications.NativeHealthConnect.LOOKBACK_DAYS)
+        else tr("dataTab.healthConnect.syncButton", "days" to com.dashtan.nativeapp.notifications.NativeHealthConnect.LOOKBACK_DAYS, "count" to com.dashtan.nativeapp.notifications.NativeHealthConnect.LOOKBACK_DAYS)
     PwaButton(label, "up", BtnKind.Quiet, enabled = !backup.healthConnectSyncing, onClick = backup.syncHealthConnect)
 }
 
 @Composable
 private fun BackupBody(vault: VaultState, backup: BackupActions) {
     val c = DashtanTheme.colors
-    DataNote(tr("dataTab.encrypted.desc"), top = 0.dp, bottom = 14.dp)
+    DataNote(tr("dataTab.backup.desc"), top = 0.dp, bottom = 14.dp)
     // DataTab.jsx's age line: 12px / 1.8, the signal colour once stale.
     DataTabModel.backupAge(vault.lastExportMillis, System.currentTimeMillis())?.let { age ->
         DataNote(age.text, top = 0.dp, bottom = 12.dp, color = if (age.stale) c.signal else null)
     }
-    PwaButton(tr("dataTab.encrypted.exportButton"), "lock", BtnKind.Ghost, enabled = !backup.busy, onClick = backup.exportEncrypted)
+    PwaButton(tr("dataTab.backup.exportButton"), "down", BtnKind.Ghost, enabled = !backup.busy, onClick = backup.exportPlain)
     Gap(8.dp)
     // Restore offers merge always; replace and every encrypted restore are refused under decoy inside the flow.
     PwaButton(tr("dataTab.backup.restoreButton"), "refresh_down", BtnKind.Quiet, enabled = !backup.busy, onClick = backup.restore)
 }
 
+/** DataTab.jsx's «پشتیبان رمزنگاری‌شده» row: its restore button is absent under decoy (`isDecoy===false`). */
 @Composable
-private fun WipeBody(onWipeAll: () -> Unit) {
+private fun EncryptedBody(isDecoy: Boolean, backup: BackupActions) {
+    DataNote(tr("dataTab.encrypted.desc"), top = 0.dp, bottom = 14.dp)
+    PwaButton(tr("dataTab.encrypted.exportButton"), "lock", BtnKind.Ghost, enabled = !backup.busy, onClick = backup.exportEncrypted)
+    if (!isDecoy) {
+        Gap(8.dp)
+        PwaButton(tr("dataTab.encrypted.restoreButton"), "refresh_down", BtnKind.Quiet, enabled = !backup.busy, onClick = backup.restore)
+    }
+}
+
+@Composable
+private fun WipeBody(autoBackupOn: Boolean, onWipeAll: () -> Unit) {
     var confirm by remember { mutableStateOf(false) }
     // .btn-danger: an outline in the signal colour, so the destructive action never reads as the main one.
     PwaButton(tr("dataTab.wipe.button"), "trash_lines", BtnKind.Danger) { confirm = true }
     DataNote(tr("dataTab.wipe.desc"))
-    if (confirm) ConfirmDrawer(ConfirmQuestion(tr("dataTab.wipe.confirm"), tr("dataTab.wipe.button"), tr("dataTab.passphrase.cancel"), destructive = true),
+    // With the monthly backup on, the question says a copy may remain in her folder (a separate sentence).
+    val question = if (autoBackupOn) tr("dataTab.wipe.confirm") + " " + tr("dataTab.wipe.confirmAutoBackupNote") else tr("dataTab.wipe.confirm")
+    if (confirm) ConfirmDrawer(ConfirmQuestion(question, tr("dataTab.wipe.button"), tr("dataTab.passphrase.cancel"), destructive = true),
         onConfirm = { confirm = false; onWipeAll() }, onCancel = { confirm = false })
 }

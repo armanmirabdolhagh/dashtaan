@@ -18,17 +18,46 @@ public enum DayLog {
         }
     }
 
-    public struct Pool: Equatable, Sendable { public let selected: [String]; public let levels: [String: Int] }
+    /// symptoms.jsx `poolSymptoms`: selected canonical ids (+ DRSP-derived highlights) and levels.
+    /// `fromDrsp`: every chip the day's DRSP rating lights (≥2), tapped too or not. `tapped`: the ids she
+    /// logged from the chips herself (symptoms/pmsSymptoms/postSymptoms), before the derivation.
+    public struct Pool: Equatable, Sendable {
+        public let selected: [String]; public let levels: [String: Int]
+        public var fromDrsp: [String] = []; public var tapped: [String] = []
+    }
 
     public static func poolSymptoms(_ e: DayEntry?, _ catalog: Catalog) -> Pool {
         guard let e = e else { return Pool(selected: [], levels: [:]) }
         var sel: [String] = []
         func add(_ id: String) { if !sel.contains(id) { sel.append(id) } }
         (e.symptoms + e.pmsSymptoms + e.postSymptoms).forEach { add(catalog.canonSym($0)) }
+        let tapped = sel
         var levels: [String: Int] = [:]
         for (k, v) in e.sympLevels.sorted(by: { $0.key < $1.key }) { let c = catalog.canonSym(k); if levels[c] == nil { levels[c] = v } }
-        for (sid, n) in catalog.symptoms.drspIdToN.sorted(by: { $0.key < $1.key }) where (e.drsp[n] ?? 0) >= 2 { add(sid) }
-        return Pool(selected: sel, levels: levels)
+        // Derived DRSP→chip highlight (DRSP_ITEM_LEVEL_SPEC §7.3): only adds to `sel`, never writes the entry.
+        var fromDrsp: [String] = []
+        for (sid, n) in catalog.symptoms.drspIdToN.sorted(by: { $0.key < $1.key }) where (e.drsp[n] ?? 0) >= 2 { add(sid); fromDrsp.append(sid) }
+        return Pool(selected: sel, levels: levels, fromDrsp: fromDrsp, tapped: tapped)
+    }
+
+    /// Which sheet a SELECTED chip opens (GranularSymptomGrid, PWA 072111db, 2026-12-16). A chip lit only by
+    /// her DRSP rating is not in `symptoms`, so the level sheet's delete removed nothing and the chip stayed
+    /// on (user report). Such a chip names the form instead: `.drspLink` with a button to the rating while
+    /// the form is on, `.drspOff` (no button) while it is off. A chip both tapped and rated keeps the level
+    /// sheet plus a note (`.levelsDrspNote`). No variant ever edits `drsp` from here: §7.3 is one-way.
+    public enum SymptomSheet: Equatable, Sendable { case levels, levelsDrspNote, drspLink, drspOff }
+
+    public static func drspOnly(_ pool: Pool, _ id: String) -> Bool { pool.fromDrsp.contains(id) && !pool.tapped.contains(id) }
+
+    public static func symptomSheet(_ pool: Pool, _ id: String, drspEnabled: Bool) -> SymptomSheet {
+        if drspOnly(pool, id) { return drspEnabled ? .drspLink : .drspOff }
+        return pool.fromDrsp.contains(id) ? .levelsDrspNote : .levels
+    }
+
+    /// DrspCard `focusN`: the screen the card opens on for DRSP item `n` (nil = the first, as always).
+    public static func drspFocusScreen(_ catalog: Catalog, _ n: Int?) -> Int {
+        guard let n else { return 1 }
+        return catalog.drspItems.first { $0.n == n }?.screen ?? 1
     }
 
     public static func setSymptomLevel(_ e: DayEntry, _ sid: String, _ level: Int, _ catalog: Catalog) -> DayEntry {

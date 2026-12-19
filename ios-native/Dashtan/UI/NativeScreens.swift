@@ -97,7 +97,9 @@ struct DaySheetHeaderView: View {
     }
 }
 
-struct Glyph: Identifiable { let id: String; let label: String; let icon: String? }
+/// `dashed`: SheetPill strokes its outline dashed (`.symp-chip.is-drsp`, a chip lit only by her DRSP rating).
+/// `aria`: SheetPill's spoken name in place of label + level (GranularSymptomGrid's `aria-label`).
+struct Glyph: Identifiable { let id: String; let label: String; let icon: String?; var dashed = false; var aria: String? = nil }
 
 // View-local state lives in ObservableObjects, not @State: in the current SDKs @State is a macro
 // whose plugin ships only with Xcode, so `swift build` under the Command Line Tools fails on it.
@@ -109,6 +111,12 @@ struct Glyph: Identifiable { let id: String; let label: String; let icon: String
     /// field does not save puts back (BbtEntry.nextStored).
     var bbtBaseline: Double? = nil
     @Published var editing: Catalog.Item? = nil
+    /// The chip in `editing` came from the symptoms row, the one grid that knows the DRSP source (as the PWA,
+    /// where only that grid gets `fromDrsp`); the discharge mirror's chips always open the level sheet.
+    @Published var editingDrspAware = false
+    /// DRSP item to land on when a DRSP-lit chip's sheet sends her to the rating (PWA 072111db). Cleared by
+    /// every other way of opening a row, so opening the energy row by hand behaves as it always has.
+    @Published var drspFocusN: Int? = nil
     /// The symptom chip she tapped last: which one the «… طبیعیه؟» card speaks about.
     @Published var lastTappedSymptom: String? = nil
     @Published var drspScreen = 1
@@ -130,7 +138,11 @@ struct Glyph: Identifiable { let id: String; let label: String; let icon: String
 
 @MainActor final class BackupState: ObservableObject {
     @Published var askExport = false
+    /// «دریافت فایل پشتیبان» asked: the plaintext warning is showing (DataTab.exportBackup).
+    @Published var askPlain = false
     @Published var exporting: BackupTextFile? = nil
+    /// Which file `exporting` holds: its type, name and toasts follow it.
+    @Published var exportingPlain = false
     @Published var importing = false
     @Published var picked: BackupFlow.Picked? = nil
     @Published var pass1 = ""
@@ -158,6 +170,8 @@ struct DaySheetScreen: View {
     @FocusState private var bbtFocused: String?
     @Environment(\.dashtanColors) private var c
     @Environment(\.sheetInsets) private var sheet
+    /// C6: the scroll to a DRSP item jumps instead of gliding under reduced motion.
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let iso: String
     let entry: DayEntry
     let analysis: AnalyzeResult
@@ -168,14 +182,18 @@ struct DaySheetScreen: View {
     let catalog: Catalog
     /// App.jsx enabledSymptoms (nil = all): which chips are offered; a logged one always shows.
     var enabledSymptoms: Set<String>? = nil
-    let onLog: (DayEntry) -> Void
+    var onLog: (DayEntry) -> Void
     let onEmergencyContraception: (String?) -> Void
-    let onMissedDoseToggle: () -> Void
+    var onMissedDoseToggle: () -> Void
     var isDecoy = false
     /// BleedClassificationCard's exclude/restore: `notPeriod` on the episode's first day, not this one.
     var onNotPeriod: (NotPeriodWrite) -> Void = { _ in }
     /// The fast log's setup footer: closes the sheet and opens «پروفایل من».
     var onOpenProfile: () -> Void = {}
+    /// App.jsx seenTours: retires the fast log's setup footer once she has logged through the fast log.
+    var seenTours: Set<String> = []
+    /// Called after a log made through the fast log while its setup footer shows (FastLog.jsx `onUsed`).
+    var onFastLogUsed: () -> Void = {}
 
     private var pool: DayLog.Pool { DayLog.poolSymptoms(entry, catalog) }
     private var guides: DayGuides.Content? { s.guides(I18n.locale) }
@@ -187,6 +205,7 @@ struct DaySheetScreen: View {
         // Every row is shown, as on the PWA and Android (2026-11-18): no «بیشتر» expander. The profile
         // decides only the ORDER; primaryCount is not read.
         let shown = order.order
+        ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 // FastLog.jsx, on TODAY only: the controls ranked for her, above the rows; absent when none rank.
@@ -198,7 +217,7 @@ struct DaySheetScreen: View {
                     ForEach(shown, id: \.self) { id in
                         let open = s.active == id
                         VStack(alignment: .leading, spacing: 0) {
-                            DayRow(open: open, onTap: { s.active = open ? nil : id }) {
+                            DayRow(open: open, onTap: { s.drspFocusN = nil; s.active = open ? nil : id }) {
                                 if !open { DIcon(name: rowIcon[id] ?? "dots", size: 24).accessibilityHidden(true) }
                                 Text(tr(catalog.dayRows.first { $0.id == id }?.labelKey ?? id)).font(.dashtan(14, .bold))
                                 if DayLog.sectionLogged(id, entry) {
@@ -216,6 +235,16 @@ struct DaySheetScreen: View {
             }
             .padding(.horizontal, SheetInsets.bodyPadding).padding(.bottom, 18)
         }
+        // DrspCard `focusN`: scroll to the item she was sent to, once the energy row has laid it out.
+        .onChange(of: s.drspFocusN) { _, n in
+            guard let n else { return }
+            let reduce = reduceMotion
+            DispatchQueue.main.async {
+                if reduce { proxy.scrollTo("drsp-\(n)", anchor: .center) }
+                else { withAnimation { proxy.scrollTo("drsp-\(n)", anchor: .center) } }
+            }
+        }
+        }
         .onAppear {
             s.note = entry.notes ?? ""; s.bbtText = entry.bbt.map { BbtEntry.display(String($0), locale: I18n.locale) } ?? ""; s.bbtBaseline = entry.bbt
             #if DEBUG
@@ -231,17 +260,54 @@ struct DaySheetScreen: View {
         // GranularSymptomGrid's level drawer (aeede39: was a system alert): the title, the hint, the three levels as a
         // .seg-toggle 24pt above the two actions, «حذف» (.btn-danger) and «بستن» (.btn-quiet).
         .pwaDrawer(isPresented: Binding(get: { s.editing != nil }, set: { if !$0 { s.editing = nil } })) {
-            if let item = s.editing { levelDrawer(item) }
+            if let item = s.editing { symptomDrawer(item) }
         }
     }
 
-    private func levelDrawer(_ item: Catalog.Item) -> some View {
+    /// Which sheet a selected chip opens (DayLog.symptomSheet, PWA 072111db).
+    @ViewBuilder private func symptomDrawer(_ item: Catalog.Item) -> some View {
+        let kind = s.editingDrspAware ? DayLog.symptomSheet(pool, item.id, drspEnabled: drspEnabled) : .levels
+        switch kind {
+        case .drspLink, .drspOff: drspChipDrawer(item, link: kind == .drspLink)
+        case .levels, .levelsDrspNote: levelDrawer(item, drspNote: kind == .levelsDrspNote)
+        }
+    }
+
+    /// A chip lit only by the DRSP rating: no levels and no delete (it removed nothing, the reported bug). The
+    /// sheet names the form and, while the form is on, opens the energy row on this item. Never edits `drsp`.
+    private func drspChipDrawer(_ item: Catalog.Item, link: Bool) -> some View {
+        let title = tr("granularSymptomGrid.drawer.drspTitle", ["name": tr(item.labelKey)])
+        return PwaDrawer(ariaLabel: title, onDismiss: { s.editing = nil }) {
+            DrawerTitle(text: title)
+            DrawerSub(text: tr(link ? "granularSymptomGrid.drawer.drspBody" : "granularSymptomGrid.drawer.drspBodyOff"), bottom: 20)
+            HStack(spacing: 10) {
+                if link {
+                    PwaButton(label: tr("granularSymptomGrid.drawer.openDrspButton"), icon: nil, kind: .signal) { openDrsp(for: item.id) }
+                }
+                PwaButton(label: tr("granularSymptomGrid.drawer.closeButton"), icon: nil, kind: .quiet) { s.editing = nil }
+            }
+        }
+    }
+
+    /// DayEditor `openDrspFor`: the energy row, DrspCard on the item's screen, scrolled to it.
+    private func openDrsp(for sid: String) {
+        let n = catalog.symptoms.drspIdToN[sid]
+        s.editing = nil
+        s.drspScreen = DayLog.drspFocusScreen(catalog, n)
+        s.drspShowAll = false
+        s.active = "energy"
+        s.drspFocusN = n
+    }
+
+    private func levelDrawer(_ item: Catalog.Item, drspNote: Bool) -> some View {
         let title = tr("granularSymptomGrid.drawer.title", ["name": tr(item.labelKey)])
         let current = pool.levels[item.id] ?? 2
         let levels = [(1, "granularSymptomGrid.level.mild"), (2, "granularSymptomGrid.level.moderate"), (3, "granularSymptomGrid.level.severe")]
         return PwaDrawer(ariaLabel: title, onDismiss: { s.editing = nil }) {
             DrawerTitle(text: title)
             DrawerSub(text: tr("granularSymptomGrid.drawer.subtitle"), bottom: 20)
+            // Tapped AND DRSP-rated: deleting here clears her tap and the rating keeps the chip lit. Say so first.
+            if drspNote { DrawerSub(text: tr("granularSymptomGrid.drawer.drspAlsoNote"), bottom: 20) }
             SegToggle(options: levels.map { Glyph(id: String($0.0), label: tr($0.1), icon: nil) }, isOn: { $0 == String(current) },
                       onTap: { id in onLog(DayLog.setSymptomLevel(entry, item.id, Int(id) ?? 2, catalog)); s.editing = nil })
                 .padding(.bottom, 24)
@@ -265,14 +331,22 @@ struct DaySheetScreen: View {
 
     /// GranularSymptomGrid as `.symptom-group` blocks (23 apart, the first 20 below what precedes it): the first tap
     /// logs at the moderate level, a second opens the level drawer. `light` is the symptoms row's hairline pills.
-    private func symptomPills(_ blocks: [[Catalog.Item]], light: Bool) -> some View {
+    /// `drspAware`: the symptoms row, whose chips know the DRSP source (dashed when lit only by the rating, PWA 072111db).
+    private func symptomPills(_ blocks: [[Catalog.Item]], light: Bool, drspAware: Bool = false) -> some View {
         let items = blocks.flatMap { $0 }
+        let pool = self.pool
+        func glyph(_ it: Catalog.Item) -> Glyph {
+            let drspOnly = drspAware && pool.selected.contains(it.id) && DayLog.drspOnly(pool, it.id)
+            return Glyph(id: it.id, label: tr(it.labelKey), icon: "symptom_\(it.id)", dashed: drspOnly,
+                         aria: drspOnly ? tr("granularSymptomGrid.chip.drspAria", ["name": tr(it.labelKey)]) : nil)
+        }
         return VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(blocks.enumerated()), id: \.offset) { idx, block in
-                SheetPillGrid(pills: block.map { Glyph(id: $0.id, label: tr($0.labelKey), icon: "symptom_\($0.id)") }, isOn: { pool.selected.contains($0) },
+                SheetPillGrid(pills: block.map(glyph), isOn: { pool.selected.contains($0) },
                               onTap: { id in
                                   s.lastTappedSymptom = id
-                                  if pool.selected.contains(id) { s.editing = items.first { $0.id == id } } else { onLog(DayLog.setSymptomLevel(entry, id, 2, catalog)) }
+                                  if pool.selected.contains(id) { s.editingDrspAware = drspAware; s.editing = items.first { $0.id == id } }
+                                  else { onLog(DayLog.setSymptomLevel(entry, id, 2, catalog)) }
                               },
                               light: light, top: idx == 0 ? 20 : 23,
                               stateLabel: { id in tr("symptom.severity.\(pool.levels[id] ?? 2)") })
@@ -464,7 +538,7 @@ struct DaySheetScreen: View {
             energyControl()
             if drspEnabled { drspCard }
         case "symptoms":
-            symptomPills(DayLog.symptomBlocks(catalog, enabled: enabledSymptoms, selected: pool.selected), light: true)
+            symptomPills(DayLog.symptomBlocks(catalog, enabled: enabledSymptoms, selected: pool.selected), light: true, drspAware: true)
             // One card under the whole grid, never between rows (a card there would move the next chip).
             if let sid = DayLog.contextSymptomId(lastTapped: s.lastTappedSymptom, selected: pool.selected, catalog: catalog),
                let ctx = catalog.symptomContext?[sid] {
@@ -550,19 +624,32 @@ struct DaySheetScreen: View {
 
     /// The controls profileControls.js ranks for her today, cut to her cap, each saving on tap. With nothing
     /// ranked it renders NOTHING (the empty state is absence); under decoy the ranking offers flow at most.
-    /// The setup footer shows only to a user with no profile at all, which is never the decoy view.
+    /// The setup footer shows only to a user with no profile at all, which is never the decoy view, and only
+    /// until her first log through this panel (FastLog.jsx `markUsed`, seenTours.fastLogSetup).
     @ViewBuilder private var fastLog: some View {
         let controls = ForecastAndProfile.fastLogControls(.init(profile: profile, a: analysis, entry: entry,
             drspEnabled: drspEnabled, isDecoy: isDecoy, today: DateCore.todayISO()))
+        let setupNeeded = CoercionSafeStore.fastLogSetupFooterShows(profile: profile, seenTours: seenTours)
+        // The panel's controls are the sheet's own, drawn from a copy whose saves also retire the footer.
+        let panel = setupNeeded ? markingFastLogUse() : self
         if !controls.isEmpty {
             // FastLogControls.swift: the panel, a row per control (a rule under all but the last), the setup footer.
             FastLogPanelBox(title: tr("fastLog.pill.title"), saves: tr("fastLog.sheet.saveOnTapNote")) {
                 ForEach(Array(controls.enumerated()), id: \.element) { i, id in
-                    FastLogRow(label: tr(Self.fastLogLabelKeys[id] ?? id), last: i == controls.count - 1) { fastLogControl(id) }
+                    FastLogRow(label: tr(Self.fastLogLabelKeys[id] ?? id), last: i == controls.count - 1) { panel.fastLogControl(id) }
                 }
-                if profile == nil { fastLogSetup(controls) }
+                if setupNeeded { fastLogSetup(controls) }
             }
         }
+    }
+
+    /// This sheet with every save also calling `onFastLogUsed` (FastLog.jsx `markUsed`): the fast log's own controls.
+    private func markingFastLogUse() -> DaySheetScreen {
+        var v = self
+        let log = onLog, toggle = onMissedDoseToggle, used = onFastLogUsed
+        v.onLog = { log($0); used() }
+        v.onMissedDoseToggle = { toggle(); used() }
+        return v
     }
 
     @ViewBuilder private func fastLogControl(_ id: String) -> some View {
@@ -593,7 +680,7 @@ struct DaySheetScreen: View {
             SheetPillGrid(pills: items.map { Glyph(id: $0.id, label: tr($0.labelKey), icon: nil) }, isOn: { (pool.levels[$0] ?? 0) > 0 },
                           onTap: { id in onLog(DayLog.setSymptomLevel(entry, id, (pool.levels[id] ?? 0) > 0 ? 0 : 2, catalog)) }, top: 0)
         case "drsp":
-            PwaButton(label: tr("fastLog.drsp.goToFormButton"), icon: nil, kind: .ghost) { s.active = ForecastAndProfile.dayTabForControl("drsp") }
+            PwaButton(label: tr("fastLog.drsp.goToFormButton"), icon: nil, kind: .ghost) { s.drspFocusN = nil; s.active = ForecastAndProfile.dayTabForControl("drsp") }
             if profile?.drspPromptSince != nil { FastLogNote(text: tr("fastLog.drsp.autoStartNote")) }
         case "pain": painCard
         case "energy": energyControl()
@@ -694,6 +781,7 @@ struct DaySheetScreen: View {
             .accessibilityElement(children: .contain).accessibilityLabel(tr(item.labelKey))
         }
         .padding(.bottom, 18)
+        .id("drsp-\(item.n)")
     }
 
     /// PainCard's note input: `maxLength={80}`.
@@ -785,10 +873,14 @@ struct BackupFlowHost: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-        .fileExporter(isPresented: Binding(get: { s.exporting != nil }, set: { if !$0 { s.exporting = nil } }), document: s.exporting, contentType: .plainText,
-                      defaultFilename: BackupFlow.exportFileName(DateCore.todayISO())) { result in
-            if case .success = result { var v = vault; v.lastExportMillis = Int64(Date().timeIntervalSince1970 * 1000); onReplaceVault(v); onPing("dataTab.encrypted.pingReady") }
-            else { onPing("dataTab.encrypted.pingEncryptError") }
+        .fileExporter(isPresented: Binding(get: { s.exporting != nil }, set: { if !$0 { s.exporting = nil } }), document: s.exporting,
+                      contentType: s.exportingPlain ? .json : .plainText,
+                      defaultFilename: s.exportingPlain ? BackupFlow.plainExportFileName(DateCore.todayISO()) : BackupFlow.exportFileName(DateCore.todayISO())) { result in
+            let plain = s.exportingPlain
+            if case .success = result {
+                var v = vault; v.lastExportMillis = Int64(Date().timeIntervalSince1970 * 1000); onReplaceVault(v)
+                onPing(plain ? "dataTab.backup.pingReady" : "dataTab.encrypted.pingReady")
+            } else { onPing(plain ? "dataTab.backup.pingSaveError" : "dataTab.encrypted.pingEncryptError") }
             s.exporting = nil
         }
         .fileImporter(isPresented: $s.importing, allowedContentTypes: [.plainText, .json, .commaSeparatedText, .data]) { result in
@@ -803,8 +895,8 @@ struct BackupFlowHost: ViewModifier {
         // ONE drawer for the passphrase, the import and the replace question (9af49f2): going from the import
         // drawer to its replace question changes what the drawer shows instead of closing one cover while
         // opening another, which UIKit can refuse.
-        .pwaDrawer(isPresented: Binding(get: { s.askExport || s.picked != nil || s.confirmReplace != nil },
-                                        set: { if !$0 { s.askExport = false; s.picked = nil; s.confirmReplace = nil } })) { drawer }
+        .pwaDrawer(isPresented: Binding(get: { s.askExport || s.askPlain || s.picked != nil || s.confirmReplace != nil },
+                                        set: { if !$0 { s.askExport = false; s.askPlain = false; s.picked = nil; s.confirmReplace = nil } })) { drawer }
     }
 
     private func picked(_ text: String) {
@@ -830,6 +922,11 @@ struct BackupFlowHost: ViewModifier {
             ConfirmDrawer(question: ConfirmQuestion(message: tr(s.confirmReplaceKey), confirmLabel: tr("dataTab.importDrawer.replaceButton"),
                                                     cancelLabel: tr("dataTab.passphrase.cancel"), destructive: true),
                           onConfirm: { let go = s.confirmReplace; s.confirmReplace = nil; go?() }, onCancel: { s.confirmReplace = nil })
+        } else if s.askPlain {
+            // DataTab.exportBackup: the plaintext warning before the file; «بله» / «انصراف» as the PWA's ConfirmDialog.
+            ConfirmDrawer(question: ConfirmQuestion(message: tr("dataTab.backup.confirmPlaintext"), confirmLabel: tr("confirmDialog.button.confirm"),
+                                                    cancelLabel: tr("confirmDialog.button.cancel"), destructive: false),
+                          onConfirm: { startPlainExport() }, onCancel: { s.askPlain = false })
         } else if s.askExport {
             PassphraseDrawer(s: s, export: true, onCancel: { s.askExport = false }) { pass in startExport(pass) }
         } else {
@@ -846,19 +943,31 @@ struct BackupFlowHost: ViewModifier {
         }
     }
 
+    /// The PWA backup document. Attachments added on this device live in files; the backup carries them as data URLs.
+    /// Under decoy it is the decoy view's document.
+    nonisolated private static func exportDocument(_ state: CoercionSafeStore.VaultState, isDecoy: Bool) -> [String: JSONValue] {
+        var withFiles = state
+        withFiles.backupPassthroughJson = AttachmentModel.forExport(state.backupPassthroughJson, NativeVaultPersistence.attachmentFiles)
+        return PwaBackupCodec.toDocument(withFiles, PwaBackupCodec.DocumentOptions(isDecoy: isDecoy, exportedIso: ISO8601DateFormatter().string(from: Date())))
+    }
+
+    private func startPlainExport() {
+        let state = vault, decoy = isDecoy
+        s.askPlain = false; s.busy = true
+        Task {
+            let text = await Task.detached { JSONValue.object(Self.exportDocument(state, isDecoy: decoy)).encoded() }.value
+            s.busy = false
+            s.exportingPlain = true; s.exporting = BackupTextFile(text: text)
+        }
+    }
+
     private func startExport(_ pass: String) {
         let state = vault, decoy = isDecoy
         s.askExport = false; s.busy = true
         Task {
-            let blob = await Task.detached {
-                // Attachments added on this device live in files; the backup carries them as data URLs.
-                var withFiles = state
-                withFiles.backupPassthroughJson = AttachmentModel.forExport(state.backupPassthroughJson, NativeVaultPersistence.attachmentFiles)
-                let doc = PwaBackupCodec.toDocument(withFiles, PwaBackupCodec.DocumentOptions(isDecoy: decoy, exportedIso: ISO8601DateFormatter().string(from: Date())))
-                return try? PwaBackupCodec.encryptedExport(doc, passphrase: pass)
-            }.value
+            let blob = await Task.detached { try? PwaBackupCodec.encryptedExport(Self.exportDocument(state, isDecoy: decoy), passphrase: pass) }.value
             s.busy = false
-            if let b = blob { s.exporting = BackupTextFile(text: b) } else { onPing("dataTab.encrypted.pingEncryptError") }
+            if let b = blob { s.exportingPlain = false; s.exporting = BackupTextFile(text: b) } else { onPing("dataTab.encrypted.pingEncryptError") }
         }
     }
 
@@ -939,7 +1048,7 @@ private struct ImportDrawer: View {
 /// DataTab's PassphraseDialog (.drawer): masked .field inputs written left to right, no reveal toggle, asked twice
 /// on export, the rule shown up front and replaced by the error in --warning. Same order of checks as the PWA
 /// (BackupFlow.checkPassphraseForm): an empty field does nothing, then the mismatch, then the strength rule.
-private struct PassphraseDrawer: View {
+struct PassphraseDrawer: View {
     @ObservedObject var s: BackupState
     let export: Bool
     let onCancel: () -> Void

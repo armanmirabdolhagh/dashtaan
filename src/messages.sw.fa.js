@@ -2,7 +2,7 @@
 // Run `node scripts/build-sw-messages.cjs` to regenerate; `test/sw-messages-subset.test.js`
 // fails if this file and that script disagree, so an edit here is reverted by CI, not merged.
 //
-// The Persian message keys reachable from `src/sw.js`: 403 of 2417 keys in
+// The Persian message keys reachable from `src/sw.js`: 403 of 2460 keys in
 // messages.fa.js. The service worker registers this instead of the full bundle, which it used to
 // carry and re-parse on every push and every periodic background sync. Persian is the t() FALLBACK,
 // so this is deliberately a STATIC import and not a fetch — a cache miss on an offline phone would

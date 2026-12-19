@@ -1069,11 +1069,17 @@ object CycleEngine {
             return rr
         }
 
+        // shiftCycleCount: intervals with ANY detected shift, before the [7,20] filter. It is
+        // ovulatoryCycles (PWA engine.js, 2026-12-16): three confirmed but very short high phases
+        // used to read "confirmed 0 times".
+        var shiftCycleCount = 0
         fun lutealObsFrom(startsList: List<String>): List<Int> {
             val obs = mutableListOf<Int>()
+            shiftCycleCount = 0
             for (i in 1 until startsList.size) {
                 val sh = detectThermalShift(days, startsList[i - 1], startsList[i])
                 if (sh != null) {
+                    shiftCycleCount++
                     val l = diff(sh.firstHigh, startsList[i])
                     if (l in 7..20) obs.add(l)
                 }
@@ -1980,7 +1986,7 @@ object CycleEngine {
             possiblePregnancy = possiblePregnancy,
             daysSinceShift = daysSinceShift,
             cycleTrend = cycleTrend,
-            ovulatoryCycles = lutealObs.size,
+            ovulatoryCycles = shiftCycleCount,
             priorCycles = max(0, starts.size - 1),
             predictionPending = predictionPending,
             predictionEarliest = predictionEarliest,

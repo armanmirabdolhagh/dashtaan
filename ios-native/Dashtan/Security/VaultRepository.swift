@@ -261,6 +261,7 @@ public final class VaultRepository: @unchecked Sendable {
         set("contraceptionEvents", value: state.contraceptionEvents)
         set("pregnancyHistory", value: state.pregnancyHistory)
         set("breastChecks", value: state.breastChecks)
+        set("screeningResults", value: state.screeningResults)
         set("noteDismissals", value: state.noteDismissals)
         set("notifRead", value: state.notifRead)
         set("attachments", value: state.attachments)
@@ -297,6 +298,7 @@ public final class VaultRepository: @unchecked Sendable {
                 contraceptionEvents: get("contraceptionEvents"),
                 pregnancyHistory: get("pregnancyHistory") ?? defaultState.pregnancyHistory,
                 breastChecks: get("breastChecks") ?? defaultState.breastChecks,
+                screeningResults: get("screeningResults") ?? defaultState.screeningResults,
                 noteDismissals: get("noteDismissals") ?? defaultState.noteDismissals,
                 notifRead: get("notifRead") ?? defaultState.notifRead,
                 attachments: get("attachments") ?? defaultState.attachments,

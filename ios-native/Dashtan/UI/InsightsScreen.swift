@@ -293,7 +293,9 @@ private struct InsightsLegend: View {
 
 private struct InsightsTiles: View {
     let tiles: [InsightsModel.Labelled]
-    private static let icons = ["drop", "cloud", "sun", "bolt"]
+    /// L5 (2026-12-19): Insights.jsx's tiles draw IcoBleeding (--signal), IcoPms (--pms-color), IcoOvulation
+    /// (--ovulation, the same violet as --fertile-line in both themes) and IcoBolt (--pms-color), at 22px.
+    private static let icons = ["bleeding", "pms", "ovulation", "bolt"]
     @Environment(\.dashtanColors) private var c
 
     var body: some View {
@@ -302,10 +304,18 @@ private struct InsightsTiles: View {
         }
     }
 
+    private func tint(_ icon: String) -> Color {
+        switch icon {
+        case "bleeding": return c.signal
+        case "ovulation": return c.fertileLine
+        default: return c.pms
+        }
+    }
+
     private func tile(_ icon: String, _ t: InsightsModel.Labelled) -> some View {
         VStack(spacing: 8) {
             HStack(spacing: 6) {
-                DIcon(name: icon, size: 18).foregroundStyle(icon == "drop" ? c.signal : icon == "cloud" ? c.pms : c.text)
+                DIcon(name: icon, size: 22).foregroundStyle(tint(icon))
                 Text(t.first).font(.dashtan(DashtanDimens.fsXs)).foregroundStyle(c.text)
             }
             Text(t.second).font(.dashtan(DashtanDimens.fsLg, .semibold)).foregroundStyle(c.text).multilineTextAlignment(.center)
@@ -467,13 +477,15 @@ private struct InsightsHistoryRowView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Button(action: onTap) {
-                HStack {
-                    VStack(alignment: .leading, spacing: 7) {
+                // L6 (2026-12-19): `.hist-row-btn` holds only the chevron and the date, so the chevron (16px in a 4px
+                // pad) is level with the date line, not with the middle of the row; the stats sit under both.
+                VStack(alignment: .leading, spacing: 7) {
+                    HStack {
                         Text(row.title).font(.dashtan(DashtanDimens.fsMd, .bold)).foregroundStyle(c.text)
-                        HStack(spacing: 28) { ForEach(row.stats.indices, id: \.self) { stat(row.stats[$0]) } }
+                        Spacer()
+                        DIcon(name: "chevron_down", size: 16).padding(4).foregroundStyle(c.text).rotationEffect(.degrees(isOpen ? 180 : 0))
                     }
-                    Spacer()
-                    DIcon(name: "chevron_down", size: 18).foregroundStyle(c.text).rotationEffect(.degrees(isOpen ? 180 : 0))
+                    HStack(spacing: 28) { ForEach(row.stats.indices, id: \.self) { stat(row.stats[$0]) } }
                 }
                 .contentShape(Rectangle())
             }

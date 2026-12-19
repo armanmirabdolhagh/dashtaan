@@ -61,6 +61,9 @@ npm run sweep   # required before changing any engine constant
 - **`wipeAll()` must clear IndexedDB, the localStorage mirror and OPFS attachment files.** A survivor
   is a security failure. `locale`, theme and calendar choice deliberately survive, so the screen
   doesn't change script in front of whoever prompted the wipe.
+- **Screening saves a result only when she taps save**, and only `{toolId, date, totalScore, band}`,
+  never her answers (`src/screening/screeningResults.js`). Under decoy there is no save, delete or
+  history, and the actions refuse in `App.jsx` via `decoyRef`. Merge-import unions the lists.
 - **The per-year delete is refused under decoy, inside `deleteDays`.** It writes tombstones for every
   date in one `saveAll`, so a later merge-import can't restore the year.
 - **Merge-import goes through `engine.js`'s `mergeDays()` with `preferLocalOnConflict`.** Importing
@@ -117,7 +120,9 @@ npm run sweep   # required before changing any engine constant
 - The DRSP auto-start only ever writes `drspEnabled: true`, gated by a life-stage allowlist.
 - `profile.effort` gates nothing. BBT and mucus tracking come from `trackingGoal`.
 - Profile drift proposes a change; it never adapts silently. Every proposal action must be handled
-  in `App.jsx` (`PROFILE_PROPOSAL_ACTIONS`).
+  in `App.jsx` (`PROFILE_PROPOSAL_ACTIONS`). Under decoy there are no proposals at all
+  (`profileProposalItems` is `[]`): each one opens the profile page, and `DECOY_PROFILE` would
+  trigger them.
 - A clean first run draws onboarding from `Root.jsx` before `App.jsx` loads. Nothing on first paint
   may import App, components, engine or icons (`guardFirstPaint`).
 - The fast log renders nothing when it has nothing to offer. Don't pad it.

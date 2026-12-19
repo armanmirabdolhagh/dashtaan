@@ -11,9 +11,9 @@ struct LauncherIconModelTests {
     private static let ios = InsightsModelGoldenTests.repoRoot.appendingPathComponent("ios-native")
     private static let assets = ios.appendingPathComponent("Dashtan/Resources/App.xcassets")
 
-    @Test("a fresh install (no alternate icon) is the plain brand icon")
+    @Test("a fresh install (no alternate icon) is the mascot")
     func freshInstall() {
-        #expect(LauncherIconModel.choice(alternateIconName: nil) == LauncherIconModel.plain)
+        #expect(LauncherIconModel.choice(alternateIconName: nil) == LauncherIconModel.mascot)
     }
 
     @Test("each choice round-trips through the icon name iOS stores")
@@ -21,8 +21,9 @@ struct LauncherIconModelTests {
         for c in LauncherIconModel.choices {
             #expect(LauncherIconModel.choice(alternateIconName: LauncherIconModel.alternateIconName(for: c)) == c)
         }
-        #expect(LauncherIconModel.alternateIconName(for: LauncherIconModel.plain) == nil)
-        #expect(LauncherIconModel.choice(alternateIconName: "SomethingElse") == LauncherIconModel.plain)
+        #expect(LauncherIconModel.alternateIconName(for: LauncherIconModel.mascot) == nil)
+        #expect(LauncherIconModel.choice(alternateIconName: "SomethingElse") == LauncherIconModel.mascot)
+        #expect(Set(LauncherIconModel.choices.compactMap(LauncherIconModel.alternateIconName(for:))) == Set(LauncherIconModel.alternateIconNames))
     }
 
     @Test("the row is absent under decoy")
@@ -31,16 +32,16 @@ struct LauncherIconModelTests {
         #expect(!LauncherIconModel.isShown(isDecoy: true))
     }
 
-    @Test("project.yml makes AppIcon primary and lists the disguised icon as the only alternate")
+    @Test("project.yml makes AppIcon (the mascot) primary and lists the «د» and the disguised icon as alternates")
     func projectWiring() throws {
         let yml = try String(contentsOf: Self.ios.appendingPathComponent("project.yml"), encoding: .utf8)
         #expect(yml.contains("ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon\n"))
-        #expect(yml.contains("ASSETCATALOG_COMPILER_ALTERNATE_APP_ICON_NAMES: \(LauncherIconModel.disguisedIconName)\n"))
+        #expect(yml.contains("ASSETCATALOG_COMPILER_ALTERNATE_APP_ICON_NAMES: \(LauncherIconModel.alternateIconNames.joined(separator: " "))\n"))
     }
 
-    @Test("both app icons exist as opaque 1024 PNGs, and each choice has its preview")
+    @Test("every app icon exists as an opaque 1024 PNG, and each choice has its preview")
     func assetCatalog() throws {
-        for set in ["AppIcon", LauncherIconModel.disguisedIconName] {
+        for set in ["AppIcon"] + LauncherIconModel.alternateIconNames {
             let png = try Data(contentsOf: Self.assets.appendingPathComponent("\(set).appiconset/icon-1024.png"))
             #expect(png.count > 26)
             // IHDR: width and height at bytes 16..23, colour type at byte 25 (2 = RGB, no alpha).

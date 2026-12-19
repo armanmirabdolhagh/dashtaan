@@ -132,6 +132,27 @@ struct WidgetThreeTests {
         #expect(NotificationsAndWidgets.selectApplicablePendingLogs(logs: logs, days: [:], today: "2026-10-05", isDecoy: true).isEmpty)
     }
 
+    @Test("gallery preview: the neutral button, not an empty tile, in the gallery name's words; hers win once written")
+    func galleryWords() throws {
+        let neutral = WidgetWords.forGallery(stored: nil, neutralLabel: "Log today", rtl: false)
+        #expect(neutral.logButton == "Log today", "before the app has run, the gallery still draws the button")
+        let hers = WidgetWords(logButton: "ثبت امروز", logQueued: "در صف", rtl: true)
+        #expect(WidgetWords.forGallery(stored: hers, neutralLabel: "Log today", rtl: false) == hers)
+        // The preview borrows the gallery NAME as the button's words, which is only right while the two are the same
+        // phrase. If a translator changes one, this fails rather than the gallery showing a button she never sees.
+        NativeContentModelsTests.installBundles()
+        let widgetDir = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("DashtanWidget")
+        for lang in ["fa", "ar", "ur", "ps", "en", "es", "fr"] {
+            let strings = try String(contentsOf: widgetDir.appendingPathComponent("\(lang).lproj/Localizable.strings"), encoding: .utf8)
+            let line = strings.split(separator: "\n").first { $0.hasPrefix("\"widget.quickLog.name\"") }
+            let name = line.flatMap { $0.split(separator: "\"").dropFirst(2).first }.map(String.init)
+            I18n.setLocale(lang)
+            #expect(name == I18n.t("widget.log.button"), "\(lang): gallery name \(name ?? "nil") vs log button")
+        }
+        I18n.setLocale("fa")
+    }
+
     @Test("quick log: its words are written while locked too (they carry no data); a wipe clears queue and snapshot")
     func wordsAndWipe() {
         let dir = Self.tempDir()

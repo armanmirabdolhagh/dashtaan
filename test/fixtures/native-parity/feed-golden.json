@@ -9271,6 +9271,109 @@
      "actionLabel": null
     }
    ]
+  },
+  {
+   "seed": 1001,
+   "hour": 8,
+   "nowMs": 1791016200000,
+   "visitDue": false,
+   "lastExportMillis": 1790584200000,
+   "dailyQuote": true,
+   "items": [
+    {
+     "id": "phase",
+     "tone": "plain",
+     "icon": "insight",
+     "title": "بازه فولیکولار",
+     "text": "اگه این روزها انرژیت بالاست، وقتِ خوبیه برای یه تمرینِ سخت‌تر — ولی پژوهش‌ها نشون می‌دن فازِ چرخه اثرِ زیادی روی عملکرد نداره؛ پس ملاک حالِ خودته.",
+     "action": null,
+     "actionLabel": null
+    }
+   ]
+  },
+  {
+   "seed": 1001,
+   "hour": 21,
+   "nowMs": 1791063000000,
+   "visitDue": false,
+   "lastExportMillis": 1790631000000,
+   "dailyQuote": true,
+   "items": [
+    {
+     "id": "dailyLogAlert",
+     "tone": "info",
+     "icon": "note",
+     "title": "ثبت داده‌های امروز",
+     "text": "اطلاعات امروز هنوز ثبت نشده. اگه خواستی، وضعیت امروزت رو ثبت کن تا پیش‌بینی‌ها دقیق بمونن.",
+     "action": null,
+     "actionLabel": null
+    },
+    {
+     "id": "phase",
+     "tone": "plain",
+     "icon": "insight",
+     "title": "بازه فولیکولار",
+     "text": "اگه این روزها انرژیت بالاست، وقتِ خوبیه برای یه تمرینِ سخت‌تر — ولی پژوهش‌ها نشون می‌دن فازِ چرخه اثرِ زیادی روی عملکرد نداره؛ پس ملاک حالِ خودته.",
+     "action": null,
+     "actionLabel": null
+    },
+    {
+     "id": "daily_quote",
+     "tone": "plain",
+     "icon": "note",
+     "title": "پیام روزانه",
+     "text": "من به قلبم اجازه می‌دهم که استراحت کند و بازسازی شود. (دشتان)",
+     "action": null,
+     "actionLabel": null
+    }
+   ]
+  },
+  {
+   "seed": 1002,
+   "hour": 8,
+   "nowMs": 1791016200000,
+   "visitDue": false,
+   "lastExportMillis": null,
+   "dailyQuote": false,
+   "items": [
+    {
+     "id": "phase",
+     "tone": "plain",
+     "icon": "insight",
+     "title": "فاز قاعدگی",
+     "text": "توی روزهای پریود، ترکیبِ منابعِ آهن با کربوهیدراتِ پیچیده به جبرانِ آهن و پایداریِ انرژیت کمک می‌کنه.",
+     "action": null,
+     "actionLabel": null
+    }
+   ]
+  },
+  {
+   "seed": 1002,
+   "hour": 21,
+   "nowMs": 1791063000000,
+   "visitDue": false,
+   "lastExportMillis": null,
+   "dailyQuote": false,
+   "items": [
+    {
+     "id": "backupNudgeAlert",
+     "tone": "info",
+     "icon": "bell",
+     "title": "یادآور پشتیبان‌گیری",
+     "text": "هنوز هیچ فایل پشتیبانی نگرفته‌ای. برای جلوگیری از از دست رفتن داده‌ها، یک فایل پشتیبان ذخیره کن.",
+     "action": "openBackup",
+     "actionLabel": "پشتیبان‌گیری"
+    },
+    {
+     "id": "phase",
+     "tone": "plain",
+     "icon": "insight",
+     "title": "فاز قاعدگی",
+     "text": "توی روزهای پریود، ترکیبِ منابعِ آهن با کربوهیدراتِ پیچیده به جبرانِ آهن و پایداریِ انرژیت کمک می‌کنه.",
+     "action": null,
+     "actionLabel": null
+    }
+   ]
   }
  ]
 }

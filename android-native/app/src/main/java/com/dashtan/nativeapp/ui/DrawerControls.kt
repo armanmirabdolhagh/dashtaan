@@ -1,5 +1,8 @@
 package com.dashtan.nativeapp.ui
 
+import android.os.Build
+import android.view.Window
+import android.view.WindowManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -15,6 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.padding
@@ -25,6 +29,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -72,19 +77,28 @@ internal fun PwaDrawer(ariaLabel: String?, onDismiss: () -> Unit, content: @Comp
         // The overlay draws its own .6 black, so the window's dim is switched off rather than stacked on it.
         val window = (LocalView.current.parent as? DialogWindowProvider)?.window
         SideEffect { window?.setDimAmount(0f) }
+        // Once per window: the IME inset recomposes this every frame of the keyboard's animation.
+        LaunchedEffect(window) { window?.let(::coverWholeScreen) }
         val c = DashtanTheme.colors
         val shape = RoundedCornerShape(topStart = DashtanDimens.rSheet, topEnd = DashtanDimens.rSheet)
+        val navBottom = maxOf(hostNavBottom, WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding())
+        // The keyboard is read HERE, in the Dialog's own window: a field in the drawer focuses this window, so
+        // the IME inset arrives on it, not on the activity's (the opposite of the nav bar above). Without it the
+        // keyboard covered the passphrase fields and taps meant for the repeat field landed on keys (2026-12-18).
+        val imeBottom = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
         BoxWithConstraints(
             Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.6f))
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onDismiss)
-                .semantics { ariaLabel?.let { paneTitle = it } },
+                .semantics { ariaLabel?.let { paneTitle = it } }
+                // After the dim, so the dim still fills the screen; maxHeight then shrinks with the keyboard.
+                .padding(bottom = drawerKeyboardLift(imeBottom, navBottom)),
             contentAlignment = Alignment.BottomCenter,
         ) {
             Column(
                 Modifier.widthIn(max = 480.dp).fillMaxWidth().heightIn(max = maxHeight * 0.9f).clip(shape).background(c.surface).border(1.dp, c.line, shape)
                     .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
                     .verticalScroll(rememberScrollState())
-                    .padding(bottom = maxOf(hostNavBottom, WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()) + 12.dp),
+                    .padding(bottom = navBottom + 12.dp),
             ) {
                 Box(Modifier.padding(top = 12.dp, bottom = 20.dp).width(40.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(c.lineStrong)
                     .align(Alignment.CenterHorizontally))
@@ -95,6 +109,44 @@ internal fun PwaDrawer(ariaLabel: String?, onDismiss: () -> Unit, content: @Comp
         }
     }
 }
+
+/**
+ * Lays the drawer's window over the WHOLE screen, status and navigation bars included. `decorFitsSystemWindows =
+ * false` alone left the platform's default `fitInsetsTypes` in place, so the window's frame stopped between the
+ * bars (measured [0,136]-[1079,2337] on a 1080x2400 screen) while Compose drew a full-height layout into it: the
+ * sheet sat one status bar too low and its last button («بی‌خیال», «انصراف») ran under the gesture handle and off
+ * the edge, whatever padding it carried (K2, 2026-12-18). Covering the screen also lets the dim reach the status
+ * bar, as the PWA's overlay does, and makes the window's own insets real.
+ */
+internal fun coverWholeScreen(window: Window) {
+    val a = window.attributes
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        a.fitInsetsTypes = 0
+        a.isFitInsetsIgnoringVisibility = true
+    } else {
+        @Suppress("DEPRECATION")
+        window.addFlags(WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS)
+    }
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        a.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+    }
+    window.attributes = a
+    // Without this flag the system paints both bars opaque black over this window, hiding the dim at the top and
+    // the sheet's foot at the bottom; with it, the bars take this window's (transparent) colours.
+    window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
+    @Suppress("DEPRECATION")
+    run {
+        window.statusBarColor = android.graphics.Color.TRANSPARENT
+        window.navigationBarColor = android.graphics.Color.TRANSPARENT
+    }
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) window.isNavigationBarContrastEnforced = false
+}
+
+/**
+ * How far the drawer rises over the keyboard. The IME inset is measured from the screen's bottom edge and
+ * already contains the navigation bar, which the sheet pads for itself, so only the part above it is added.
+ */
+internal fun drawerKeyboardLift(imeBottom: Dp, navBottom: Dp): Dp = (imeBottom - navBottom).coerceAtLeast(0.dp)
 
 @Composable
 internal fun DrawerTitle(text: String) =

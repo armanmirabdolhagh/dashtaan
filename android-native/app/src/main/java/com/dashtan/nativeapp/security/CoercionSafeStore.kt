@@ -84,6 +84,8 @@ object CoercionSafeStore {
         val contraceptionEvents: CycleEngine.ContraceptionEvents? = null,
         val pregnancyHistory: List<CycleEngine.PregnancyEpisode> = emptyList(),
         val breastChecks: List<BreastCheckTwinAndImporters.BreastCheckRecord> = emptyList(),
+        /** Screening results she chose to save (screeningResults.js): {id, toolId, date, totalScore, band}, never her answers. */
+        val screeningResults: List<com.dashtan.nativeapp.engine.ScreeningResults.Record> = emptyList(),
         val noteDismissals: Map<String, String> = emptyMap(),
         val notifRead: Map<String, NotificationsAndWidgets.NotifReadEntry> = emptyMap(),
         val attachments: Map<String, BreastCheckTwinAndImporters.AttachmentMeta> = emptyMap(),
@@ -112,6 +114,8 @@ object CoercionSafeStore {
         val reportInclude: Set<String> = emptySet(),
         /** The Rest tab's scores and choices (engine.js DEFAULT_GAMES shape). Device-only: never exported; reset by a wipe. */
         val gamesJson: String? = null,
+        /** «پشتیبان خودکار ماهانه» (AutoBackupConfig). Device-only and sealed; stripped under decoy; reset by a wipe. */
+        val autoBackup: AutoBackupConfig = AutoBackupConfig(),
         // PWA backup keys this app has no model for yet (twin, archives, attachments, ...), kept
         // verbatim as a JSON object so PWA -> native -> PWA loses nothing. See PwaBackupCodec.
         val backupPassthroughJson: String? = null
@@ -132,6 +136,16 @@ object CoercionSafeStore {
      * MUST check `profile == null`, NOT `profile?.completedAt == null`.
      */
     fun needsProfileSetup(profile: UserProfile?): Boolean = profile == null
+
+    /** App.jsx seenTours key set by her first log through the fast log (FastLog.jsx `markUsed`, 2026-11-26). */
+    const val FAST_LOG_SETUP_SEEN = "fastLogSetup"
+
+    /**
+     * FastLog.jsx `setupNeeded`: the legacy-user setup footer shows to a user with no profile (never the decoy
+     * view, whose profile is DECOY_PROFILE) until her first log through the fast log itself.
+     */
+    fun fastLogSetupFooterShows(profile: UserProfile?, seenTours: Set<String>): Boolean =
+        needsProfileSetup(profile) && FAST_LOG_SETUP_SEEN !in seenTours
 
     fun displayProfile(rawProfile: UserProfile?, isDecoy: Boolean): UserProfile? =
         if (isDecoy) DECOY_PROFILE else rawProfile
@@ -214,8 +228,14 @@ object CoercionSafeStore {
             contraceptionEvents = CycleEngine.ContraceptionEvents(emergencyContraception = null, missedDose = null),
             pregnancyHistory = emptyList(),
             breastChecks = emptyList(),
+            // Saved screening results are INVISIBLE under decoy (2026-12-16): no card line, no list, no
+            // count, [] in an export. The decoy copy (DecoyCopy.projection) is built from this, so it
+            // never holds them at all.
+            screeningResults = emptyList(),
             attachments = emptyMap(),
-            doctorVisits = if (forExport) emptyList() else rawState.doctorVisits
+            doctorVisits = if (forExport) emptyList() else rawState.doctorVisits,
+            // Where her real backups go, and their passphrase: never in the decoy view or the decoy copy.
+            autoBackup = AutoBackupConfig(),
         )
     }
 

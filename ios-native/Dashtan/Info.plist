@@ -12,6 +12,18 @@
 	</array>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>fa</string>
+	<!-- The seven languages whose <l>.lproj/InfoPlist.strings carry the Health permission reason. Without a
+	     language here and its folder, iOS shows the Persian sheet on that phone (InfoPlistLocalizationTests). -->
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>fa</string>
+		<string>ar</string>
+		<string>en</string>
+		<string>ur</string>
+		<string>ps</string>
+		<string>es</string>
+		<string>fr</string>
+	</array>
 	<key>CFBundleDisplayName</key>
 	<string>دشتان</string>
 	<key>CFBundleExecutable</key>
@@ -33,7 +45,7 @@
 	<key>MinimumOSVersion</key>
 	<string>17.0</string>
 	<key>NSHealthShareUsageDescription</key>
-	<string>دشتان برای ثبت خودکار دمای پایه بدن (BBT) به اطلاعات سلامت شما دسترسی پیدا می‌کند. تمام اطلاعات ۱۰۰٪ آفلاین بر روی دستگاه باقی می‌مانند.</string>
+	<string>فقط «دمای پایه» (Basal Body Temperature) خونده می‌شه، نه دمای بدن هنگام تب یا بیماری. دشتان هیچ‌وقت چیزی توی Health نمی‌نویسه.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

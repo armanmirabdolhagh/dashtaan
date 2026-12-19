@@ -1,5 +1,5 @@
 // SVG icon primitives — pure presentational components (automatic JSX runtime, no app deps).
-// Base stroke style follows the PARASTOO design system (round caps/joins, thin 1.5 stroke) —
+// Base stroke style follows the app's design system (round caps/joins, thin 1.5 stroke) —
 // see the icon set redrawn below from the "Dashtaan" Figma draft's line-icon reference (Iconsax-
 // style linear pack: arrow-circle-left/right, bubble, calendar, drop, frame, grammerly, setting-2,
 // sms-notification, sun). All colors are currentColor (never hardcoded), so every icon still

@@ -154,7 +154,7 @@ public enum ReportModel {
         let ov = a.ovulationEvaluation
         let luteal = a.reportLuteal
         let pattern: String
-        if a.isHighlyIrregular {
+        if ForecastAndProfile.measuredIrregularity(a) {
             switch a.cycleLengthBand {
             case "short": pattern = t("medicalReport.stat.frequent")
             case "long": pattern = t("medicalReport.stat.infrequent")
@@ -165,14 +165,14 @@ public enum ReportModel {
         out.append(.stats([
             Stat(value: ov.evaluated > 0 ? "\(digits(ov.confirmed)) / \(digits(ov.evaluated))" : "—", label: t("medicalReport.stat.confirmedOvulations")),
             Stat(value: luteal.samples > 0 && luteal.avg != nil
-                    ? join(digits(luteal.avg!) + t("medicalReport.stat.samplesSuffix", ["n": luteal.samples])) : "—",
+                    ? join(digits(luteal.avg!) + t("medicalReport.stat.samplesSuffix", ["n": luteal.samples, "count": luteal.samples])) : "—",
                  label: t("medicalReport.stat.lutealPhaseLength")),
             Stat(value: range, label: t("medicalReport.stat.cycleLengthRange")),
             Stat(value: pattern, label: t("medicalReport.stat.regularityPattern")),
         ]))
         if let alert = irregularityAlert(a, intervals) { out.append(alert) }
         if let n = a.noPeriodNote {
-            out.append(.alert(join(t("medicalReport.alert.irregularLabel"), t("medicalReport.alert.noPeriodText", ["days": n.daysSince]))))
+            out.append(.alert(join(t("medicalReport.alert.irregularLabel"), t("medicalReport.alert.noPeriodText", ["days": n.daysSince, "count": n.daysSince]))))
         }
         let chartCycle = pickChartCycle(a, days: req.days, today: req.today)
         if let c = chartCycle {
@@ -193,7 +193,8 @@ public enum ReportModel {
     }
 
     private static func irregularityAlert(_ a: AnalyzeResult, _ intervals: [Int]) -> Block? {
-        guard a.isHighlyIrregular || a.perimenopauseEarlySignal || a.perimenopauseLateSignal else { return nil }
+        // Measured only (2026-12-16): the alert states "high variance", which her onboarding answer never measured.
+        guard ForecastAndProfile.measuredIrregularity(a) || a.perimenopauseEarlySignal || a.perimenopauseLateSignal else { return nil }
         if a.isHighlyIrregular && a.developmentallyNormal {
             let outOfRange = intervals.contains { $0 < adolescentCycleMinDays || $0 > adolescentCycleMaxDays }
             return .alert(join(t("medicalReport.alert.developmentalLabel"),
@@ -376,9 +377,9 @@ public enum ReportModel {
         guard rows.contains(where: { $0.state != "insufficient" }) else { return [] }
         func result(_ s: VisitBriefModel.DrspSummary) -> String {
             switch s.state {
-            case "pattern": return t("medicalReport.drspSummary.pattern", ["passed": s.passed, "evaluated": s.evaluated])
-            case "persistent": return t("medicalReport.drspSummary.persistent", ["persistent": s.persistent, "evaluated": s.evaluated])
-            case "no-pattern": return t("medicalReport.drspSummary.noPattern", ["evaluated": s.evaluated])
+            case "pattern": return t("medicalReport.drspSummary.pattern", ["passed": s.passed, "evaluated": s.evaluated, "count": s.evaluated])
+            case "persistent": return t("medicalReport.drspSummary.persistent", ["persistent": s.persistent, "evaluated": s.evaluated, "count": s.evaluated])
+            case "no-pattern": return t("medicalReport.drspSummary.noPattern", ["evaluated": s.evaluated, "count": s.evaluated])
             default: return t("medicalReport.drspSummary.insufficient")
             }
         }

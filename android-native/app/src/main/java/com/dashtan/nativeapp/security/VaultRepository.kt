@@ -213,6 +213,7 @@ class VaultRepository(
         set("contraceptionEvents", state.contraceptionEvents)
         set("pregnancyHistory", state.pregnancyHistory)
         set("breastChecks", state.breastChecks)
+        set("screeningResults", state.screeningResults)
         set("noteDismissals", state.noteDismissals)
         set("notifRead", state.notifRead)
         set("attachments", state.attachments)
@@ -248,6 +249,7 @@ class VaultRepository(
             contraceptionEvents = get<CycleEngine.ContraceptionEvents?>("contraceptionEvents"),
             pregnancyHistory = get<List<CycleEngine.PregnancyEpisode>>("pregnancyHistory") ?: defaultState.pregnancyHistory,
             breastChecks = get<List<com.dashtan.nativeapp.engine.BreastCheckTwinAndImporters.BreastCheckRecord>>("breastChecks") ?: defaultState.breastChecks,
+            screeningResults = get<List<com.dashtan.nativeapp.engine.ScreeningResults.Record>>("screeningResults") ?: defaultState.screeningResults,
             noteDismissals = get<Map<String, String>>("noteDismissals") ?: defaultState.noteDismissals,
             notifRead = get<Map<String, com.dashtan.nativeapp.notifications.NotificationsAndWidgets.NotifReadEntry>>("notifRead") ?: defaultState.notifRead,
             attachments = get<Map<String, com.dashtan.nativeapp.engine.BreastCheckTwinAndImporters.AttachmentMeta>>("attachments") ?: defaultState.attachments,

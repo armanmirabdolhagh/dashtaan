@@ -914,6 +914,8 @@ export const MESSAGES_FA = {
   'privacyPolicy.item.lockScreenHiding.text': 'به‌طور پیش‌فرض روشن؛ از تنظیمات ← «تنظیم اعلان‌ها» قابل بررسی و تغییر است.',
   'privacyPolicy.dialog.backupParagraph': 'تنها راهی که داده‌ی سیکل/سلامتی شما از این دستگاه خارج می‌شود، پشتیبان‌گیری (Backup) دستیِ خودتان است — یک فایل رمزنگاری‌شده با رمزی که خودتان انتخاب می‌کنید، که فقط با اقدام مستقیم شما ساخته و فقط توسط خودتان به اشتراک گذاشته می‌شود.',
   'privacyPolicy.dialog.pinParagraph': 'قفل برنامه (PIN) فقط روی همین دستگاه نگهداری می‌شود و قابل بازیابی نیست. حالت «مستتر» برای شرایط پرخطر طراحی شده، اما یک تضمین امنیتی مطلق نیست.',
+  // 2026-12-16: the one thing the Screening tab can store, and only on her tap. Review outstanding.
+  'privacyPolicy.dialog.screeningParagraph': 'پاسخ‌های بخش غربالگری هیچ‌وقت ذخیره نمی‌شوند. نتیجهٔ یک غربالگری (فقط تاریخ، امتیاز و سطح آن) فقط وقتی خودتان «ذخیره» را بزنید روی همین دستگاه می‌ماند؛ در فایل پشتیبان هم می‌آید و با «حذف همه داده‌هام» پاک می‌شود.',
   // CORRECTED 2026-09-06 (D1). Said «اختیاری، خاموش‌به‌طور‌پیش‌فرض» while the code shipped
   // pushRelay:true — the in-app policy is where a user actually reads this, so it mattered more
   // than PRIVACY.md. The body below must keep saying the server never sees cycle data (true) AND
@@ -969,6 +971,12 @@ export const MESSAGES_FA = {
   'granularSymptomGrid.level.severe': 'شدید (Severe)',
   'granularSymptomGrid.drawer.deleteButton': 'حذف این علامت',
   'granularSymptomGrid.drawer.closeButton': 'بستن',
+  'granularSymptomGrid.chip.drspAria': '{name} (از ردیابی روزانهٔ حال‌وهوا)',
+  'granularSymptomGrid.drawer.drspTitle': '{name}: از ردیابی حال‌وهوا',
+  'granularSymptomGrid.drawer.drspBody': 'این مورد رو تو «ردیابی روزانهٔ حال‌وهوا» (بخش انرژی) امتیاز دادی، برای همین اینجا هم روشنه. برای خاموش کردنش، امتیازش رو همون‌جا پاک کن یا «اصلاً» رو بزن.',
+  'granularSymptomGrid.drawer.drspBodyOff': 'این مورد رو قبلاً تو «ردیابی روزانهٔ حال‌وهوا» امتیاز دادی، برای همین اینجا روشنه. برای تغییر امتیازش، «ثبت روزانهٔ DRSP» رو از «پروفایل من» دوباره روشن کن.',
+  'granularSymptomGrid.drawer.drspAlsoNote': 'این مورد از «ردیابی روزانهٔ حال‌وهوا» هم روشنه؛ حذفش از اینجا اون امتیاز رو پاک نمی‌کنه، پس اینجا روشن می‌مونه.',
+  'granularSymptomGrid.drawer.openDrspButton': 'رفتن به ردیابی حال‌وهوا',
 
   // --- PainCard (components.jsx) -----------------------------------------------------------
   // Fourth pass of the components.jsx §4A REMAINDER. Pass 1
@@ -1318,6 +1326,27 @@ export const MESSAGES_FA = {
   'dataTab.backup.pingReady': 'فایل پشتیبان آماده‌ست.',
   'dataTab.backup.pingNotDashtan': 'این فایل پشتیبانِ دشتان نیست.',
   'dataTab.backup.pingUnreadable': 'فایل خوانده نشد.',
+  // Native only (android-native, ios-native; C1, 2026-12-18): the plain backup file could not be written where she
+  // chose. The PWA's download cannot fail this way. Not clinical; native-speaker review outstanding.
+  'dataTab.backup.pingSaveError': 'فایل ذخیره نشد.',
+  // Native only (android-native, ios-native): «پشتیبان خودکار ماهانه», 2026-12-18.
+  // fa and en approved by the maintainers; the other five await native-speaker review.
+  'settings.autoBackup.title': 'پشتیبان خودکار ماهانه',
+  'settings.autoBackup.desc': 'هر ماه، وقتی برنامه رو باز می‌کنی، یه نسخه‌ی پشتیبان توی پوشه‌ای که خودت انتخاب می‌کنی ذخیره می‌شه. اگه اون پوشه توی Google Drive یا iCloud Drive باشه، خود گوشی آپلودش می‌کنه؛ دشتان به هیچ سروری چیزی نمی‌فرسته.',
+  'settings.autoBackup.formatEncrypted': 'رمزنگاری‌شده (پیشنهادی)',
+  'settings.autoBackup.formatPlain': 'بدون رمز',
+  'settings.autoBackup.plainWarning': 'فایل بدون رمز توی اون پوشه ذخیره می‌شه و هرکی به اون حساب دسترسی داشته باشه می‌تونه بخوندش. ادامه می‌دی؟',
+  'settings.autoBackup.passphraseNote': 'این رمز رو جای امنی نگه دار؛ بدونش فایل باز نمی‌شه.',
+  'settings.autoBackup.chooseFolder': 'انتخاب پوشه',
+  'settings.autoBackup.changeFolder': 'تغییر پوشه',
+  'settings.autoBackup.runNow': 'الان پشتیبان بگیر',
+  'settings.autoBackup.turnOff': 'خاموش کردن',
+  'settings.autoBackup.statusOff': 'خاموش',
+  'settings.autoBackup.statusLast': 'آخرین: {date}',
+  'settings.autoBackup.statusFailed': 'آخرین تلاش انجام نشد. پوشه رو دوباره انتخاب کن.',
+  'settings.autoBackup.folderRefused': 'این پوشه قابل استفاده نیست. یه پوشه‌ی دیگه انتخاب کن.',
+  'dataTab.wipe.confirmAutoBackupNote': 'یه نسخه از پشتیبان خودکار ممکنه توی پوشه‌ای که انتخاب کردی بمونه؛ اونو باید خودت پاک کنی.',
+  'privacyPolicy.dialog.autoBackupParagraph': 'دشتان خودش داده‌هات رو هیچ‌جا نمی‌فرسته. اگه پشتیبان خودکار ماهانه رو روشن کنی، یه فایل توی پوشه‌ای که خودت انتخاب می‌کنی ذخیره می‌کنه؛ اگه اون پوشه توی Google Drive یا iCloud Drive باشه، خود گوشی آپلودش می‌کنه.',
   'dataTab.encrypted.title': 'پشتیبان رمزنگاری‌شده',
   'dataTab.encrypted.subtitle': 'با رمز عبور خودت',
   'dataTab.encrypted.desc': 'از داده‌هات یه فایل رمزنگاری‌شده بگیر که فقط با رمز عبور خودت باز می‌شه. این فایل رو می‌تونی توی تلگرام، ایمیل یا فضای ابری ذخیره کنی.',
@@ -1918,6 +1947,28 @@ export const MESSAGES_FA = {
   'screening.page.intro': 'ابزارهای استاندارد بالینی برای سنجش نشانه‌ها و آمادگی پیش از مراجعه به پزشک — همان‌هایی که در وب‌سایت دشتان هست، بدون نیاز به اینترنت.',
   // Load-bearing: it is the reason this tab can exist at all under the app's threat model.
   'screening.page.statelessNote': 'هیچ‌کدام از پاسخ‌ها و نتیجه‌ها ذخیره نمی‌شود — نه روی گوشی، نه جایی دیگر. با بستن صفحه پاک می‌شوند.',
+  // 2026-12-16 — saving a result is OPT-IN. savedOnTapNote replaces statelessNote on the
+  // PWA's banner; statelessNote stays because the native apps still show it (they save nothing) and
+  // the PWA shows it under decoy, where there is no save button. SHIPPING WITH REVIEW OUTSTANDING:
+  // the clinical copy review list, 2026-12-16 entry. Constraint: every one of these must keep saying
+  // that her ANSWERS are never stored and that nothing is saved without her tap.
+  'screening.page.savedOnTapNote': 'پاسخ‌هایت هیچ‌وقت ذخیره نمی‌شود. نتیجه هم ذخیره نمی‌شود، مگر خودت زیرش «ذخیره» را بزنی — آن هم فقط تاریخ و امتیاز، فقط روی همین گوشی.',
+  'screening.save.button': 'ذخیره برای مقایسهٔ دفعهٔ بعد',
+  'screening.save.explain': 'فقط تاریخ و امتیاز روی همین گوشی می‌ماند — نه پاسخ‌هایت. اگر نزنی، چیزی ذخیره نمی‌شود.',
+  'screening.save.done': 'ذخیره شد، فقط روی همین گوشی.',
+  'screening.save.undo': 'برگرداندن',
+  'screening.saved.last.scoreBand': 'آخرین نتیجهٔ ذخیره‌شده: {date} — امتیاز {score} از {max}، {band}',
+  'screening.saved.last.score': 'آخرین نتیجهٔ ذخیره‌شده: {date} — امتیاز {score} از {max}',
+  'screening.saved.last.band': 'آخرین نتیجهٔ ذخیره‌شده: {date} — {band}',
+  'screening.saved.last.dateOnly': 'آخرین بار ذخیره‌شده: {date}',
+  'screening.saved.item.scoreBand': 'امتیاز {score} از {max}، {band}',
+  'screening.saved.item.score': 'امتیاز {score} از {max}',
+  'screening.history.open': 'نتیجه‌های ذخیره‌شده ({n})',
+  'screening.history.title': 'نتیجه‌های ذخیره‌شده',
+  'screening.history.note': 'فقط چیزهایی که خودت ذخیره کردی، فقط روی همین گوشی. پاسخ‌هایت هیچ‌وقت ذخیره نشده‌اند. «حذف همه داده‌هام» این‌ها را هم پاک می‌کند.',
+  'screening.history.empty': 'برای این ابزار نتیجهٔ ذخیره‌شده‌ای نمانده.',
+  'screening.history.deleteAria': 'حذف نتیجهٔ {date}',
+  'screening.history.deleted': 'حذف شد.',
   'screening.page.footer': 'این‌ها ابزار غربالگری‌اند، نه تشخیص. نتیجه را با پزشک مطرح کن.',
   'screening.page.loading': 'در حال باز کردن…',
   'screening.page.loadError': 'باز کردن این بخش ممکن نشد. یک‌بار دیگر برنامه را باز کن.',
@@ -2190,7 +2241,12 @@ export const MESSAGES_FA = {
   'settings.launcherIcon.desc': 'با «{name}»، برنامه روی صفحهٔ اصلی و در فهرست برنامه‌ها با نام «{name}» و یک آیکون ساده دیده می‌شود. نام دشتان همچنان در تنظیمات گوشی، اعلان‌ها و ابزارک‌ها پیداست. اگر میان‌بر صفحهٔ اصلی حذف شد، از فهرست برنامه‌ها دوباره اضافه‌اش کن.',
   // iOS only (LauncherIconModel.swift): iOS changes the picture but never the name under it. UNREVIEWED copy.
   'settings.launcherIcon.descIos': 'با آیکون ساده فقط تصویر برنامه روی صفحهٔ اصلی عوض می‌شود: iOS نام «دشتان» را زیر آن نگه می‌دارد و هنگام تغییر، یک بار پیامی با نام برنامه نشان می‌دهد. نام دشتان در تنظیمات گوشی و اعلان‌ها هم پیداست.',
-  'settings.launcherIcon.plainAria': 'آیکون دشتان',
+  // The icon choice (2026-12-18): the mascot's face (the default) or the «د»; spoken names for
+  // the picture options, on the PWA (src/appIcon.js) and both native apps. descWeb is the PWA's row
+  // only: a web app cannot change an icon already on the home screen, and it must not promise to. Unreviewed.
+  'settings.launcherIcon.descWeb': 'آیکونی که دشتان هنگام افزودن به صفحهٔ اصلی می‌گیرد. آیکونی که الان روی صفحهٔ اصلی است ممکن است تا دفعهٔ بعدی که دشتان را اضافه کنی عوض نشود.',
+  'settings.launcherIcon.mascotAria': 'آیکون با چهرهٔ شخصیت دشتان',
+  'settings.launcherIcon.letterAria': 'آیکون با حرف «د»',
   'settings.launcherIcon.disguisedAria': 'آیکون سادهٔ یادداشت',
   'notif.coOccurrence.title': 'چند الگو هم‌زمان تکرار شده‌اند',
   'notif.coOccurrence.body': 'دشتان {count} الگوی جداگانه دیده که در همین چند سیکل با هم تکرار شده‌اند. برای دیدن جزئیات و سؤال‌های پیشنهادی برای پزشک، برنامه را باز کن.',

@@ -192,6 +192,20 @@ export function claimablePhase(a) {
   return a.phase || null;
 }
 
+/**
+ * Whether the app may tell her, or her doctor, that her cycles were MEASURED as irregular.
+ * False when the only reason behind `a.isHighlyIrregular` is 'onboarding-prior': her own "irregular"
+ * onboarding answer, with fewer than three intervals logged. That reason still widens her prediction windows
+ * (engine.js, where it belongs), but nothing was measured, and the doctor brief used to ask about a
+ * hormone workup for cycles that "fluctuate a lot" beside one 29-day cycle. A missing reasons
+ * array (an older or hand-built analysis) counts as measured, as it did before (2026-12-16).
+ */
+export function measuredIrregularity(a) {
+  if (!a || !a.isHighlyIrregular) return false;
+  const reasons = a.irregularityReasons;
+  return !(Array.isArray(reasons) && reasons.length > 0 && reasons.every(r => r === 'onboarding-prior'));
+}
+
 /** Whether a "PMS starts" claim (the push, which fires on a date, not on `phase`) can be true. */
 export function pmsClaimApplies(a) {
   return !phaseClaimBlocked(a) && !a.contraception;

@@ -114,6 +114,8 @@ public enum CoercionSafeStore: Sendable {
         public var contraceptionEvents: ContraceptionEvents?
         public var pregnancyHistory: [PregnancyEpisode]
         public var breastChecks: [BreastCheckTwinAndImporters.BreastCheckRecord]
+        /// Screening results she chose to save (screeningResults.js): {id, toolId, date, totalScore, band}, never her answers.
+        public var screeningResults: [ScreeningResults.Record] = []
         public var noteDismissals: [String: String]
         public var notifRead: [String: NotificationsAndWidgets.NotifReadEntry]
         public var attachments: [String: BreastCheckTwinAndImporters.AttachmentMeta]
@@ -142,6 +144,8 @@ public enum CoercionSafeStore: Sendable {
         public var reportInclude: Set<String> = []
         /// The Rest tab's scores and choices (engine.js DEFAULT_GAMES shape). Device-only: never exported; reset by a wipe.
         public var gamesJson: String? = nil
+        /// «پشتیبان خودکار ماهانه» (AutoBackupConfig). Device-only and sealed; stripped under decoy; reset by a wipe.
+        public var autoBackup = AutoBackupConfig()
         /// PWA backup keys this app has no model for yet (twin, archives, attachments, ...), kept
         /// verbatim as a JSON object so PWA -> native -> PWA loses nothing. See PwaBackupCodec.
         public var backupPassthroughJson: String?
@@ -160,6 +164,7 @@ public enum CoercionSafeStore: Sendable {
             contraceptionEvents: ContraceptionEvents? = nil,
             pregnancyHistory: [PregnancyEpisode] = [],
             breastChecks: [BreastCheckTwinAndImporters.BreastCheckRecord] = [],
+            screeningResults: [ScreeningResults.Record] = [],
             noteDismissals: [String: String] = [:],
             notifRead: [String: NotificationsAndWidgets.NotifReadEntry] = [:],
             attachments: [String: BreastCheckTwinAndImporters.AttachmentMeta] = [:],
@@ -187,6 +192,7 @@ public enum CoercionSafeStore: Sendable {
             self.contraceptionEvents = contraceptionEvents
             self.pregnancyHistory = pregnancyHistory
             self.breastChecks = breastChecks
+            self.screeningResults = screeningResults
             self.noteDismissals = noteDismissals
             self.notifRead = notifRead
             self.attachments = attachments
@@ -219,6 +225,15 @@ public enum CoercionSafeStore: Sendable {
      */
     public static func needsProfileSetup(profile: UserProfile?) -> Bool {
         return profile == nil
+    }
+
+    /// App.jsx seenTours key set by her first log through the fast log (FastLog.jsx `markUsed`, 2026-11-26).
+    public static let FAST_LOG_SETUP_SEEN = "fastLogSetup"
+
+    /// FastLog.jsx `setupNeeded`: the legacy-user setup footer shows to a user with no profile (never the decoy
+    /// view, whose profile is DECOY_PROFILE) until her first log through the fast log itself.
+    public static func fastLogSetupFooterShows(profile: UserProfile?, seenTours: Set<String>) -> Bool {
+        needsProfileSetup(profile: profile) && !seenTours.contains(FAST_LOG_SETUP_SEEN)
     }
 
     public static func displayProfile(rawProfile: UserProfile?, isDecoy: Bool) -> UserProfile? {
@@ -281,7 +296,12 @@ public enum CoercionSafeStore: Sendable {
         masked.contraceptionEvents = ContraceptionEvents(emergencyContraception: nil, missedDose: nil)
         masked.pregnancyHistory = []
         masked.breastChecks = []
+        // Saved screening results are INVISIBLE under decoy (2026-12-16): no card line, no list, no count,
+        // [] in an export. The decoy copy (DecoyCopy.projection) is built from this, so it never holds them.
+        masked.screeningResults = []
         masked.attachments = [:]
+        // Where her real backups go, and their passphrase: never in the decoy view or the decoy copy.
+        masked.autoBackup = AutoBackupConfig()
         if forExport {
             masked.postpartum = nil
             masked.pregnantSince = nil
@@ -502,3 +522,28 @@ public typealias UserProfile = CoercionSafeStore.UserProfile
 public typealias DisplayPreferences = CoercionSafeStore.DisplayPreferences
 public typealias PinVerifyOutcome = CoercionSafeStore.PinVerifyOutcome
 public typealias VaultState = CoercionSafeStore.VaultState
+
+/// «پشتیبان خودکار ماهانه» (2026-12-18): the monthly backup file
+/// written to a folder she chose. Device-only: it lives in the vault's native section, sealed with the vault (the
+/// PIN-derived key once a PIN is set), never in a PWA export, never in the pre-unlock shell (PinKeyring.shellOf is an
+/// allowlist), and stripped from the decoy view and the decoy copy (CoercionSafeStore.displayVaultState). A wipe resets
+/// it with the rest of the vault. Twin of android-native's `security/AutoBackupConfig.kt`.
+public struct AutoBackupConfig: Codable, Equatable, Sendable {
+    public var enabled = false
+    /// Her choice at setup: encrypted (recommended) or a plain JSON file, after a warning.
+    public var encrypted = true
+    /// The folder she picked: a bookmark (base64) to the security-scoped URL the folder picker returned.
+    public var folder: String? = nil
+    /// The folder's name, shown in Settings.
+    public var folderName: String? = nil
+    /// The encrypted file's passphrase, asked twice at setup. Only ever inside the sealed vault.
+    public var passphrase: String? = nil
+    public var lastSuccessMillis: Int64? = nil
+    public var lastFailedMillis: Int64? = nil
+
+    public init(enabled: Bool = false, encrypted: Bool = true, folder: String? = nil, folderName: String? = nil, passphrase: String? = nil,
+                lastSuccessMillis: Int64? = nil, lastFailedMillis: Int64? = nil) {
+        self.enabled = enabled; self.encrypted = encrypted; self.folder = folder; self.folderName = folderName
+        self.passphrase = passphrase; self.lastSuccessMillis = lastSuccessMillis; self.lastFailedMillis = lastFailedMillis
+    }
+}

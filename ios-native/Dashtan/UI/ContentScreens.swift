@@ -31,6 +31,26 @@ import UIKit
     @Published var step = 0
     @Published var selfHarmOpen = false
     @Published var filter = "all"
+    /// The tool whose saved results are open (Screening.jsx historyId).
+    @Published var historyId: String? = nil
+    /// The record the save just wrote, for its undo; cleared whenever a quiz (re)starts, as the PWA's
+    /// SaveResultControl state goes with the result screen.
+    @Published var savedId: String? = nil
+    /// The record just deleted on the history page, for its undo line; cleared on undo, another delete or leaving.
+    @Published var deletedId: String? = nil
+}
+
+/// What the Screening tab gets from the app (App.jsx's props to Screening). `results` is the DISPLAY copy
+/// (empty under decoy); `onSave` and `onDelete` are nil under decoy, so there is no save button, no list and
+/// no delete there, and each action refuses under decoy as well (ScreeningArchive). `onSave` returns the saved
+/// record's id, for undo; `onDelete` returns whether it removed one, and `onRestore` (the undo of a delete)
+/// puts back only the record just deleted, once.
+struct ScreeningSaving {
+    var results: [ScreeningResults.Record] = []
+    var calSystem = "jalali"
+    var onSave: ((String, ScreeningResults.Summary) -> String?)? = nil
+    var onDelete: ((String) -> Bool)? = nil
+    var onRestore: ((String) -> Bool)? = nil
 }
 
 /// .screen-page-head: the page title and its one-line intro.
@@ -309,6 +329,8 @@ struct WikiScreen: View {
 struct ScreeningScreen: View {
     @StateObject private var s = ScreeningState()
     let locale: String
+    /// Saving results on her tap (2026-12-16); the default offers no saving, as under decoy.
+    var saved = ScreeningSaving()
     /// The breast checklist's result links to the self-check guide and reminder (app-side, as the PWA's).
     var onOpenBreastCheck: () -> Void = {}
     @Environment(\.dashtanColors) private var c
@@ -323,6 +345,8 @@ struct ScreeningScreen: View {
                 if let model, let list {
                     if let tool = model.readyTools().first(where: { $0.id == s.openId }) {
                         quiz(model, tool, list.cards[tool.id])
+                    } else if let tool = model.readyTools().first(where: { $0.id == s.historyId }) {
+                        savedHistory(model, tool, list.cards[tool.id])
                     } else {
                         picker(model, list)
                     }
@@ -355,7 +379,9 @@ struct ScreeningScreen: View {
         HStack(alignment: .top, spacing: 10) {
             DIcon(name: "info", size: 16).foregroundStyle(c.text).frame(width: 24, height: 24)
                 .background(c.isDark ? Color.white.opacity(0.1) : Color.black.opacity(0.06), in: Circle())
-            Text(tr("screening.page.statelessNote")).font(.dashtan(13)).foregroundStyle(c.text).cssLine(13, 1.8).fixedSize(horizontal: false, vertical: true)
+            // Which sentence is TRUE depends on whether saving is possible in this view: under decoy there is no
+            // save button, so the old "nothing is saved" line is the accurate one there.
+            Text(saved.onSave != nil ? tr("screening.page.savedOnTapNote") : tr("screening.page.statelessNote")).font(.dashtan(13)).foregroundStyle(c.text).cssLine(13, 1.8).fixedSize(horizontal: false, vertical: true)
         }
         .padding(.vertical, 12).padding(.horizontal, 14).frame(maxWidth: .infinity, alignment: .leading)
         .background(c.fertileSoft, in: RoundedRectangle(cornerRadius: DashtanDimens.rMd))
@@ -367,7 +393,15 @@ struct ScreeningScreen: View {
                     selected: s.filter) { s.filter = $0 }
         ForEach(groups.filter { s.filter == "all" || $0.group.id == s.filter }, id: \.group.id) { g in
             GroupHead(title: tr(g.group.titleKey), icon: Self.groupIcons[g.group.id])
-            ForEach(g.tools, id: \.id) { t in toolRow(t, list.cards[t.id], icon: Self.groupIcons[g.group.id] ?? "leaf") }
+            ForEach(g.tools, id: \.id) { t in
+                // Her last SAVED result for this tool, never a result she did not save.
+                let mine = ScreeningResults.forTool(saved.results, t.id)
+                toolRow(t, list.cards[t.id], icon: Self.groupIcons[g.group.id] ?? "leaf",
+                        lastSaved: mine.first.map { ScreeningArchive.lastLine(parts(model, t, $0)) })
+                if !mine.isEmpty {
+                    ghostButton(tr("screening.history.open", ["n": mine.count])) { s.deletedId = nil; s.historyId = t.id }.padding(.bottom, 10)
+                }
+            }
             // .screen-group{margin-bottom:var(--lg)}: 32pt under the last row, whose own 10pt is already there.
             Color.clear.frame(height: 22)
         }
@@ -376,7 +410,7 @@ struct ScreeningScreen: View {
     }
 
     /// .screen-row: the whole card is the control.
-    private func toolRow(_ t: ScreeningModel.Tool, _ card: ScreeningModel.Card?, icon: String) -> some View {
+    private func toolRow(_ t: ScreeningModel.Tool, _ card: ScreeningModel.Card?, icon: String, lastSaved: String?) -> some View {
         Button { open(t) } label: {
             HStack(spacing: 12) {
                 DIcon(name: icon, size: 16).foregroundStyle(c.textDim).frame(width: 34, height: 34).background(c.surface, in: Circle())
@@ -390,6 +424,11 @@ struct ScreeningScreen: View {
                         if let m = card?.minutes { MetaBadge(text: tr("screening.tool.meta.minutes", ["n": m])) }
                     }
                     .padding(.top, 2)
+                    // .screen-row-status.screen-saved-last
+                    if let lastSaved {
+                        Text(lastSaved).font(.dashtan(12.5)).foregroundStyle(c.textDim).multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true).padding(.top, 2)
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 DIcon(name: "chevron_left", size: 16).foregroundStyle(c.textDim).pointing(.end)  // as .screen-row-chev
@@ -401,14 +440,92 @@ struct ScreeningScreen: View {
     }
 
     private func open(_ t: ScreeningModel.Tool) {
-        s.values = Array(repeating: nil, count: t.questions.count); s.step = 0; s.selfHarmOpen = false; s.openId = t.id
+        s.values = Array(repeating: nil, count: t.questions.count); s.step = 0; s.selfHarmOpen = false; s.savedId = nil; s.openId = t.id
+    }
+
+    /// .btn.btn-ghost.btn-sm, sized to its label.
+    private func ghostButton(_ label: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(label).font(.dashtan(DashtanDimens.fsSm, .medium)).foregroundStyle(c.text)
+                .padding(.horizontal, 15).padding(.vertical, 9).overlay(Capsule().stroke(c.line, lineWidth: 1)).frame(minHeight: 44)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func parts(_ m: ScreeningModel, _ t: ScreeningModel.Tool, _ r: ScreeningResults.Record) -> ScreeningArchive.LineParts {
+        .init(date: DateText.format(r.date, calSystem: saved.calSystem, withYear: true), score: r.totalScore,
+              max: m.scoreMax(t), bandTitle: r.band.flatMap { m.bandTitle(t, $0) })
+    }
+
+    /// Screening.jsx SavedHistory: her saved results for one tool, newest first, each deletable.
+    @ViewBuilder private func savedHistory(_ m: ScreeningModel, _ tool: ScreeningModel.Tool, _ card: ScreeningModel.Card?) -> some View {
+        let rows = ScreeningResults.forTool(saved.results, tool.id)
+        ghostButton(tr("screening.quiz.back")) { s.historyId = nil; s.deletedId = nil }.padding(.bottom, 12)
+        Text(tr("screening.history.title")).font(.dashtan(DashtanDimens.fsSm, .medium)).foregroundStyle(c.textDim)
+        Text(card?.title ?? tool.title).font(.dashtan(20, .bold)).foregroundStyle(c.text).accessibilityAddTraits(.isHeader).padding(.top, 4)
+        Text(tr("screening.history.note")).font(.dashtan(DashtanDimens.fsSm)).foregroundStyle(c.textDim).cssLine(DashtanDimens.fsSm, 1.9)
+            .fixedSize(horizontal: false, vertical: true).padding(.top, 6).padding(.bottom, 16)
+        if let gone = s.deletedId {
+            HStack(spacing: 8) {
+                Text(tr("screening.history.deleted")).font(.dashtan(DashtanDimens.fsSm)).foregroundStyle(c.textDim)
+                if let restore = saved.onRestore {
+                    ghostButton(tr("screening.save.undo")) { _ = restore(gone); s.deletedId = nil }
+                }
+            }
+            .accessibilityElement(children: .contain).padding(.bottom, 8)
+        }
+        if rows.isEmpty {
+            Text(tr("screening.history.empty")).font(.dashtan(DashtanDimens.fsSm)).foregroundStyle(c.textDim)
+        }
+        ForEach(rows, id: \.id) { r in
+            let p = parts(m, tool, r)
+            let line = ScreeningArchive.itemLine(p)
+            HStack(alignment: .center, spacing: 8) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(p.date).font(.dashtan(DashtanDimens.fsBase, .bold)).foregroundStyle(c.text)
+                    if !line.isEmpty { Text(line).font(.dashtan(DashtanDimens.fsSm)).foregroundStyle(c.textDim) }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if let del = saved.onDelete {
+                    PageIconButton(icon: "trash", aria: tr("screening.history.deleteAria", ["date": p.date])) { if del(r.id) { s.deletedId = r.id } }
+                }
+            }
+            .padding(.vertical, 6)
+            Divider().overlay(c.line)
+        }
+    }
+
+    /// Screening.jsx SaveResultControl: nothing happens until she taps; then a quiet line says it is kept on this
+    /// phone, with an undo that removes exactly that record. Absent when saving is not offered (decoy). Only the
+    /// two scalars `summarize` returns reach the save; the answers stay in this screen's state.
+    @ViewBuilder private func saveControl(_ m: ScreeningModel, _ tool: ScreeningModel.Tool) -> some View {
+        // No score and no titled band (breast, thyroid, uterine, perinatal, cervical) means no save button at all:
+        // nothing she could compare next time (2026-12-16). The save action refuses it too.
+        let summary = m.summarize(tool, s.values)
+        if let onSave = saved.onSave, summary.totalScore != nil || !(summary.band.flatMap { m.bandTitle(tool, $0) } ?? "").isEmpty {
+            if let id = s.savedId {
+                HStack(spacing: 8) {
+                    Text(tr("screening.save.done")).font(.dashtan(DashtanDimens.fsSm)).foregroundStyle(c.textDim)
+                    ghostButton(tr("screening.save.undo")) { _ = saved.onDelete?(id); s.savedId = nil }
+                }
+                .accessibilityElement(children: .contain)
+            } else {
+                VStack(alignment: .leading, spacing: 6) {
+                    PageButton(label: tr("screening.save.button")) {
+                        if let id = onSave(tool.id, summary) { s.savedId = id }
+                    }
+                    Text(tr("screening.save.explain")).font(.dashtan(DashtanDimens.fsSm)).foregroundStyle(c.textDim)
+                        .cssLine(DashtanDimens.fsSm, 1.9).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
     }
 
     // The quiz: back, the instrument's name (full on question one), progress, the timeframe anchor, the options.
     @ViewBuilder private func quiz(_ m: ScreeningModel, _ tool: ScreeningModel.Tool, _ card: ScreeningModel.Card?) -> some View {
         let total = tool.questions.count
         let done = s.step >= total
-        Button { s.openId = nil } label: {
+        Button { s.openId = nil; s.savedId = nil } label: {
             Text(tr("screening.quiz.back")).font(.dashtan(DashtanDimens.fsSm, .medium)).foregroundStyle(c.text)
                 // .btn-sm 14/9 + the 1pt border, which CSS counts inside the box.
                 .padding(.horizontal, 15).padding(.vertical, 10).overlay(Capsule().stroke(c.line, lineWidth: 1)).frame(minHeight: 44)
@@ -520,9 +637,10 @@ struct ScreeningScreen: View {
             if tool.id == "breast" {
                 PageButton(label: tr("screening.breast.openGuide"), icon: "self_check", action: onOpenBreastCheck)
             }
+            saveControl(m, tool)
             HStack(spacing: 8) {
                 PageButton(label: tr("screening.result.restart")) { open(tool) }
-                PageButton(label: tr("screening.result.backToList")) { s.openId = nil }
+                PageButton(label: tr("screening.result.backToList")) { s.openId = nil; s.savedId = nil }
             }
             .padding(.top, 8)
         }

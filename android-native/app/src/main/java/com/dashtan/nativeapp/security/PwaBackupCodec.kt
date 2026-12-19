@@ -377,6 +377,9 @@ object PwaBackupCodec {
         if ("pregnantSince" in backup) s = s.copy(pregnantSince = backup["pregnantSince"].takeIf { it.isIso() }?.str())
         if ("pregnancyHistory" in backup) s = s.copy(pregnancyHistory = sanitizePregnancyHistory(backup["pregnancyHistory"]))
         if ("breastChecks" in backup) s = s.copy(breastChecks = sanitizeBreastChecks(backup["breastChecks"]))
+        // screeningResults (2026-12-16): replace-only like every archive. A file without the key (any
+        // backup before that date) leaves hers alone; a merge never reaches this function.
+        if ("screeningResults" in backup) s = s.copy(screeningResults = com.dashtan.nativeapp.engine.ScreeningResults.sanitize(backup["screeningResults"]))
         if ("profile" in backup) {
             // trackingGoal is NOT in the PWA's profile (it is a top-level field the backup never
             // carries); keep this device's.
@@ -497,6 +500,8 @@ object PwaBackupCodec {
                     })
                 }
             })
+            // [] under decoy: view is displayVaultState(forExport), which empties it.
+            put("screeningResults", com.dashtan.nativeapp.engine.ScreeningResults.toJson(view.screeningResults))
             passKey("breastCheckReminder", JsonNull)
             put("profile", view.profile?.let(::profileToJson) ?: JsonNull)
             (real["enabledTabs"] ?: JsonArray(listOf(JsonPrimitive("games"))).takeUnless { options.includeNativeSection })?.let { put("enabledTabs", it) }
@@ -528,6 +533,7 @@ object PwaBackupCodec {
         put("enabledSymptoms", s.enabledSymptoms?.let { e -> JsonArray(e.sorted().map(::JsonPrimitive)) } ?: JsonNull)
         put("defaultDoctorsSeeded", s.defaultDoctorsSeeded)
         put("reportInclude", JsonArray(s.reportInclude.sorted().map(::JsonPrimitive)))
+        put("autoBackup", Json.encodeToJsonElement(AutoBackupConfig.serializer(), s.autoBackup))
     }
 
     private val lenient = Json { ignoreUnknownKeys = true }
@@ -563,6 +569,7 @@ object PwaBackupCodec {
             enabledSymptoms = (n["enabledSymptoms"] as? JsonArray)?.mapNotNull { it.str() }?.toSet(),
             defaultDoctorsSeeded = n["defaultDoctorsSeeded"].isTrue(),
             reportInclude = (n["reportInclude"] as? JsonArray)?.mapNotNull { it.str() }?.filter { it in setOf("sex", "drsp", "drspDetail") }?.toSet() ?: emptySet(),
+            autoBackup = decodeOr(n["autoBackup"], AutoBackupConfig.serializer(), AutoBackupConfig()),
         )
         val s = applyDocument(base, doc)
         return s.copy(profile = s.profile?.copy(trackingGoal = n["profileTrackingGoal"].str() ?: s.trackingGoal))
@@ -680,6 +687,13 @@ object PwaBackupCodec {
         )
         val visits = if (request.backup["doctorVisits"] is JsonArray)
             (request.state.doctorVisits + sanitizeVisits(request.backup["doctorVisits"])).distinct().sorted() else request.state.doctorVisits
-        return ImportOutcome.Applied(request.state.copy(days = days, deleted = deleted, doctorVisits = visits))
+        // Saved screening results UNION on merge (PWA mergeScreeningResults, 2026-12-16), against the RAW
+        // on-device list, so a merge under decoy keeps hers. Only when the file carries an array.
+        val screening = if (request.backup["screeningResults"] is JsonArray)
+            com.dashtan.nativeapp.engine.ScreeningResults.merge(com.dashtan.nativeapp.engine.ScreeningResults.MergeRequest(
+                request.state.screeningResults, request.backup["screeningResults"]
+            ) { com.dashtan.nativeapp.ui.model.MrsArchive.newId(request.nowMillis) })
+        else request.state.screeningResults
+        return ImportOutcome.Applied(request.state.copy(days = days, deleted = deleted, doctorVisits = visits, screeningResults = screening))
     }
 }

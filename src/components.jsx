@@ -24,11 +24,11 @@ import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { addISO, diff, fmtDate, getLocale, toLatinDigits, toLocaleDigits, todayISO } from './format.js';
 import { ADOLESCENT_CYCLE_MAX_DAYS, ADOLESCENT_CYCLE_MIN_DAYS, canonSym, cycleRowsFromStarts, detectThermalShift, hasMissableDose, mrsScoreFor, pbacDayScore, PBAC_MENORRHAGIA_THRESHOLD, VAGINAL_SYMPTOM_IDS, DISCHARGE_CONSISTENCY_IDS, DISCHARGE_ODOR_IDS } from './engine.js';
 import { DAY_TAB_IDS, daySectionLogged, orderDayTabs } from './profileControls.js';
-import { dayForecast } from './forecast.js';
+import { dayForecast, measuredIrregularity } from './forecast.js';
 import { PREGNANCY_WARNING_KEYS, POSTPARTUM_WARNING_KEYS, PREGNANCY_END_RED_FLAG_KEYS } from './dangerCheck.js';
 import { I, IcoHintMark, IcoInfoMark, IcoContextQuestion, IcoEcPill, IcoWarning, IcoChevronDown, IcoArrowCircleLeft, IcoArrowCircleRight, IcoCheck, IcoLock, IcoPill, IcoSecPeriod, IcoSecFluid, IcoSecSex, IcoSecSymptoms, IcoSecEnergy, IcoSecTemp, IcoSendTilted, IcoChatBubbles } from './icons.jsx';
 import { ENERGY_LEVELS, MUCUS_TYPES, SYMPTOM_SHEET_GROUPS, SYMPTOMS, SYMPTOMS_PERIOD, SYMPTOMS_PMS, SYMPTOMS_POSTPERIOD, poolSymptoms, sortByUsage } from './symptoms.jsx';
-import { DRSP_ITEMS, DRSP_SCALE, DRSP_BY_SCREEN, DRSP_DOMAIN_LABEL_KEYS, DRSP_DOMAIN_ORDER, DRSP_CORE_IDS, summarizeDrspItems, drspDoctorTier } from './drsp.jsx';
+import { DRSP_ITEMS, DRSP_SCALE, DRSP_BY_SCREEN, DRSP_ID_TO_N, DRSP_DOMAIN_LABEL_KEYS, DRSP_DOMAIN_ORDER, DRSP_CORE_IDS, summarizeDrspItems, drspDoctorTier } from './drsp.jsx';
 import { haptic, hashPin, scrollIntoViewSafe, useFocusTrap } from './lib.js';
 import { t } from './i18n.js';
 import { bbtFieldState, bbtNextStored, bbtNormalize } from './bbtEntry.js';
@@ -161,7 +161,7 @@ function LockScreen({lock,onUnlock,onDecoy}){
 }
 
 
-function GranularSymptomGrid({ items: catalogItems, selected, levels, onChange, isPms, disclosureIds, usage, pills = false, groups = null }) {
+function GranularSymptomGrid({ items: catalogItems, selected, levels, onChange, isPms, disclosureIds, usage, pills = false, groups = null, fromDrsp = null, tapped = null, onOpenDrsp = null }) {
   const [editingItem, setEditingItem] = useState(null);
   const editTrap = useFocusTrap(!!editingItem, () => setEditingItem(null));
   // Track the last chip the user physically tapped so the context card follows their
@@ -225,6 +225,13 @@ function GranularSymptomGrid({ items: catalogItems, selected, levels, onChange, 
 
   const levelLabels = { 1: t('symptom.severity.1'), 2: t('symptom.severity.2'), 3: t('symptom.severity.3') };
 
+  // DRSP-lit chips (poolSymptoms' `fromDrsp`, 2026-12-16). A chip lit ONLY by her DRSP rating is not
+  // in `symptoms[]`, so the sheet's «حذف این علامت» used to remove nothing and the chip stayed on —
+  // reported as anxiety that "could not be turned off". Such a chip now opens a sheet that names the
+  // source and links to the rating. It must NOT edit `drsp` itself: the sync is one-way (spec §7.3).
+  const drspLit = id => !!fromDrsp && fromDrsp.includes(id);
+  const drspOnly = id => drspLit(id) && !(tapped || []).includes(id);
+
   // One chip. A plain helper returning JSX, not a nested component (a component declared in a
   // render function is a new type every render, so React would remount every chip on each tap).
   const renderChip = s => {
@@ -235,9 +242,10 @@ function GranularSymptomGrid({ items: catalogItems, selected, levels, onChange, 
             <button
               key={s.id}
               type="button"
-              className={`symp-chip ${isActive ? (isPms ? 'active-pms' : 'active') : ''}`}
+              className={`symp-chip ${isActive ? (isPms ? 'active-pms' : 'active') : ''}${isActive && drspOnly(s.id) ? ' is-drsp' : ''}`}
               onClick={() => handleChipClick(s)}
-              aria-label={pills && isActive ? `${t(s.labelKey)} (${levelLabels[currentLevel]})` : undefined}
+              aria-label={isActive && drspOnly(s.id) ? t('granularSymptomGrid.chip.drspAria', { name: t(s.labelKey) })
+                : pills && isActive ? `${t(s.labelKey)} (${levelLabels[currentLevel]})` : undefined}
               style={pills ? undefined : {
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -250,7 +258,7 @@ function GranularSymptomGrid({ items: catalogItems, selected, levels, onChange, 
                 // exactly the "chips blend together" complaint. Still no shadow/scale/bold-fill,
                 // matching the flat wash pattern used everywhere else (.flow-btn, .drsp-seg, the
                 // daytab strip) — just a real border-color change on top of the existing tint.
-                border: `1px solid ${isActive ? (isPms ? 'var(--pms-color)' : 'var(--signal)') : 'var(--line)'}`,
+                border: `1px ${isActive && drspOnly(s.id) ? 'dashed' : 'solid'} ${isActive ? (isPms ? 'var(--pms-color)' : 'var(--signal)') : 'var(--line)'}`,
                 borderRadius: '8px',
                 fontSize: '13px',
                 cursor: 'pointer',
@@ -265,7 +273,7 @@ function GranularSymptomGrid({ items: catalogItems, selected, levels, onChange, 
                 color: isActive ? (isPms ? 'var(--pms-color)' : 'var(--signal)') : undefined}}><I d={s.icon} size={15}/></span>
               <span>
                 {t(s.labelKey)}
-                {isActive && !pills && (
+                {isActive && !pills && !drspOnly(s.id) && (
                   <span style={{ fontSize: '12px', opacity: 0.7, marginInlineStart: '5px' }}>
                     ({levelLabels[currentLevel]})
                   </span>
@@ -338,6 +346,28 @@ function GranularSymptomGrid({ items: catalogItems, selected, levels, onChange, 
         >
           <div className="drawer" ref={editTrap}>
             <div className="drawer-handle" />
+            {drspOnly(editingItem.id) ? (
+            <div className="drawer-inner" style={{ textAlign: 'start' }} data-drsp-sheet="">
+              <div className="drawer-title" style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+                <span aria-hidden="true" style={{display:'inline-flex',alignItems:'center'}}><I d={editingItem.icon} size={18}/></span>
+                <span>{t('granularSymptomGrid.drawer.drspTitle', { name: t(editingItem.labelKey) })}</span>
+              </div>
+              <div className="drawer-sub" style={{ marginBottom: '20px' }}>
+                {onOpenDrsp ? t('granularSymptomGrid.drawer.drspBody') : t('granularSymptomGrid.drawer.drspBodyOff')}
+              </div>
+              <div style={{ display: 'flex', gap: '10px' }}>
+                {onOpenDrsp && (
+                  <button type="button" className="btn btn-signal" style={{ flex: 1 }}
+                    onClick={() => { const id = editingItem.id; setEditingItem(null); onOpenDrsp(id); }}>
+                    {t('granularSymptomGrid.drawer.openDrspButton')}
+                  </button>
+                )}
+                <button type="button" className="btn btn-quiet" style={{ flex: 1 }} onClick={() => setEditingItem(null)}>
+                  {t('granularSymptomGrid.drawer.closeButton')}
+                </button>
+              </div>
+            </div>
+            ) : (
             <div className="drawer-inner" style={{ textAlign: 'start' }}>
               <div className="drawer-title" style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
                 <span aria-hidden="true" style={{display:'inline-flex',alignItems:'center'}}><I d={editingItem.icon} size={18}/></span>
@@ -346,6 +376,13 @@ function GranularSymptomGrid({ items: catalogItems, selected, levels, onChange, 
               <div className="drawer-sub" style={{ marginBottom: '20px' }}>
                 {t('granularSymptomGrid.drawer.subtitle')}
               </div>
+              {/* Tap-logged AND DRSP-rated: deleting here clears her tap, and the chip stays lit from
+                  the rating. Say so before she presses it, rather than after it appears to fail. */}
+              {drspLit(editingItem.id) && (
+                <div className="drawer-sub" style={{ marginTop: '-12px', marginBottom: '20px' }}>
+                  {t('granularSymptomGrid.drawer.drspAlsoNote')}
+                </div>
+              )}
 
               {/* Semantic Segment Picker */}
               <div className="seg-toggle" style={{ display: 'flex', width: '100%', marginBottom: '24px' }}>
@@ -392,6 +429,7 @@ function GranularSymptomGrid({ items: catalogItems, selected, levels, onChange, 
                 </button>
               </div>
             </div>
+            )}
           </div>
         </div>
       )}
@@ -442,7 +480,7 @@ function CrisisLines(){
 
 
 
-function buildDoctorQuestions({days, cycleHistory, intervals, bleedEpisodes, isHighlyIrregular, cycleLengthBand, developmentallyNormal, minCycle, maxCycle, ovulationPatternNote, hotFlashNote, spottingPatternNote, vaginalSymptomNote, painPatternNote, avgLuteal, drspItems, perimenopauseEarlySignal, perimenopauseLateSignal, ovulatoryCycles, contraception, pbacMenorrhagiaNearMenarche, noPeriodNote, postcoitalBleedNote, includeSex, offPeriodPainNote, heavyFlowNote}){
+function buildDoctorQuestions({days, cycleHistory, intervals, bleedEpisodes, isHighlyIrregular, irregularityReasons, cycleLengthBand, developmentallyNormal, minCycle, maxCycle, ovulationPatternNote, hotFlashNote, spottingPatternNote, vaginalSymptomNote, painPatternNote, avgLuteal, drspItems, perimenopauseEarlySignal, perimenopauseLateSignal, ovulatoryCycles, contraception, pbacMenorrhagiaNearMenarche, noPeriodNote, postcoitalBleedNote, includeSex, offPeriodPainNote, heavyFlowNote}){
   const candidates=[];
   const locLabels={upper_abdomen:t('pain.location.upper_abdomen'),lower_abdomen:t('pain.location.lower_abdomen'),pelvic:t('pain.location.pelvic'),lower_back:t('doctorQuestions.painLocation.lowerBack')};
 
@@ -462,9 +500,9 @@ function buildDoctorQuestions({days, cycleHistory, intervals, bleedEpisodes, isH
     severeDays.forEach(d=>{ const loc=days[d].pain.location; if(loc) locCounts[loc]=(locCounts[loc]||0)+1; });
     const domLoc=Object.entries(locCounts).sort((x,y)=>y[1]-x[1])[0];
     const overlap=severeDays.filter(d=>days[d].flow).length;
-    let ev=t('doctorQuestions.severePain.evBase',{days:severeDays.length});
+    let ev=t('doctorQuestions.severePain.evBase',{days:severeDays.length, count:severeDays.length});
     if(domLoc) ev+=t('doctorQuestions.severePain.evLocation',{location:locLabels[domLoc[0]]||domLoc[0]});
-    if(overlap>0) ev+=t('doctorQuestions.severePain.evOverlap',{days:overlap});
+    if(overlap>0) ev+=t('doctorQuestions.severePain.evOverlap',{days:overlap, count:overlap});
     candidates.push({
       q:t('doctorQuestions.severePain.question'),
       ev
@@ -478,7 +516,7 @@ function buildDoctorQuestions({days, cycleHistory, intervals, bleedEpisodes, isH
   if(noPeriodNote){
     candidates.push({
       q:t('doctorQuestions.noPeriod.question'),
-      ev:t('doctorQuestions.noPeriod.ev',{days:noPeriodNote.daysSince})
+      ev:t('doctorQuestions.noPeriod.ev',{days:noPeriodNote.daysSince, count:noPeriodNote.daysSince})
     });
   }
 
@@ -486,7 +524,7 @@ function buildDoctorQuestions({days, cycleHistory, intervals, bleedEpisodes, isH
   if(offPeriodPainNote){
     candidates.push({
       q:t('doctorQuestions.offPeriodPain.question'),
-      ev:offPeriodPainNote.allMonths?t('doctorQuestions.offPeriodPain.evAll'):t('doctorQuestions.offPeriodPain.ev',{months:offPeriodPainNote.months})
+      ev:offPeriodPainNote.allMonths?t('doctorQuestions.offPeriodPain.evAll'):t('doctorQuestions.offPeriodPain.ev',{months:offPeriodPainNote.months, count:offPeriodPainNote.months})
     });
   }
 
@@ -566,7 +604,7 @@ function buildDoctorQuestions({days, cycleHistory, intervals, bleedEpisodes, isH
   if(heavyFlowNote && menorrhagiaEpisodes.length===0){
     candidates.push({
       q:t('doctorQuestions.heavyFlow.question'),
-      ev:t('doctorQuestions.heavyFlow.ev',{periods:heavyFlowNote.periods, evaluated:heavyFlowNote.evaluated})
+      ev:t('doctorQuestions.heavyFlow.ev',{periods:heavyFlowNote.periods, evaluated:heavyFlowNote.evaluated, count:heavyFlowNote.evaluated})
     });
   }
 
@@ -577,7 +615,9 @@ function buildDoctorQuestions({days, cycleHistory, intervals, bleedEpisodes, isH
   const perimenopauseSignal=!!(perimenopauseEarlySignal||perimenopauseLateSignal);
 
   // Priority 3 — high irregularity
-  if(isHighlyIrregular&&!developmentallyNormal&&!perimenopauseSignal){
+  // Not for her onboarding answer alone (2026-12-16): the question claims her cycles "fluctuate a
+  // lot" and its evidence line printed one in-range cycle beside it. See measuredIrregularity.
+  if(measuredIrregularity({isHighlyIrregular, irregularityReasons})&&!developmentallyNormal&&!perimenopauseSignal){
     candidates.push({
       // Short or long but steady cycles get their own question (2026-10-04, survey cases 23-24).
       q:t(cycleLengthBand==='short' ? 'doctorQuestions.frequentCycles.question' : cycleLengthBand==='long' ? 'doctorQuestions.infrequentCycles.question' : 'doctorQuestions.highIrregularity.question'),
@@ -608,7 +648,7 @@ function buildDoctorQuestions({days, cycleHistory, intervals, bleedEpisodes, isH
   } else if(ovulationPatternNote==='possible-short-luteal-pattern'){
     candidates.push({
       q:t('doctorQuestions.shortLuteal.question'),
-      ev:t('doctorQuestions.shortLuteal.ev',{avgLuteal})
+      ev:t('doctorQuestions.shortLuteal.ev',{avgLuteal, count: avgLuteal})
     });
   } else if(ovulationPatternNote==='possible-very-short-highphase'){
     candidates.push({
@@ -753,7 +793,7 @@ function buildDoctorQuestions({days, cycleHistory, intervals, bleedEpisodes, isH
     }[vaginalSymptomNote.pattern];
     if(VAGINAL_Q) candidates.push({
       q:VAGINAL_Q.q,
-      ev:t(VAGINAL_Q.evKey,{n:vaginalSymptomNote.count}),
+      ev:t(VAGINAL_Q.evKey,{n:vaginalSymptomNote.count, count:vaginalSymptomNote.count}),
     });
   }
 
@@ -796,7 +836,7 @@ function buildDoctorQuestions({days, cycleHistory, intervals, bleedEpisodes, isH
       const domainLabel=(DRSP_DOMAIN_LABEL_KEYS[best.domain]?t(DRSP_DOMAIN_LABEL_KEYS[best.domain]):null)||t(best.labelKey);
       candidates.push({
         q:t('doctorQuestions.drspPattern.question',{domain:domainLabel}),
-        ev:t('doctorQuestions.drspPattern.ev',{passed:best.passed,evaluated:best.evaluated})
+        ev:t('doctorQuestions.drspPattern.ev',{passed:best.passed,evaluated:best.evaluated, count:best.evaluated})
       });
     } else if(drspPersistent.length){
       drspPersistent.sort((x,y)=>(drspDoctorTier(x.domain)-drspDoctorTier(y.domain))||(x.n-y.n));
@@ -804,7 +844,7 @@ function buildDoctorQuestions({days, cycleHistory, intervals, bleedEpisodes, isH
       const domainLabel=(DRSP_DOMAIN_LABEL_KEYS[best.domain]?t(DRSP_DOMAIN_LABEL_KEYS[best.domain]):null)||t(best.labelKey);
       candidates.push({
         q:t('doctorQuestions.drspPersistent.question',{domain:domainLabel}),
-        ev:t('doctorQuestions.drspPersistent.ev',{persistent:best.persistent,evaluated:best.evaluated})
+        ev:t('doctorQuestions.drspPersistent.ev',{persistent:best.persistent,evaluated:best.evaluated, count:best.evaluated})
       });
     }
   }
@@ -852,10 +892,10 @@ function buildDoctorQuestions({days, cycleHistory, intervals, bleedEpisodes, isH
     const cyclic=painPatternNote.timing==='cyclic-with-menses';
     const flags=painPatternNote.flags||{};
     let ev = flags.intensity
-      ? (cyclic ? t('doctorQuestions.painCyclic.ev',{cycles:painPatternNote.cycles})
-                : t('doctorQuestions.painNonCyclic.ev',{cycles:painPatternNote.cycles}))
-      : (cyclic ? t('doctorQuestions.painCyclic.evLowIntensity',{cycles:painPatternNote.cycles})
-                : t('doctorQuestions.painNonCyclic.evLowIntensity',{cycles:painPatternNote.cycles}));
+      ? (cyclic ? t('doctorQuestions.painCyclic.ev',{cycles:painPatternNote.cycles, count:painPatternNote.cycles})
+                : t('doctorQuestions.painNonCyclic.ev',{cycles:painPatternNote.cycles, count:painPatternNote.cycles}))
+      : (cyclic ? t('doctorQuestions.painCyclic.evLowIntensity',{cycles:painPatternNote.cycles, count:painPatternNote.cycles})
+                : t('doctorQuestions.painNonCyclic.evLowIntensity',{cycles:painPatternNote.cycles, count:painPatternNote.cycles}));
     if(flags.worsening) ev += t('doctorQuestions.painPattern.worseningSuffix');
     if(flags.lingering) ev += t('doctorQuestions.painPattern.lingeringSuffix');
     if(flags.reliefFailed) ev += t('doctorQuestions.painPattern.reliefFailedSuffix');
@@ -1999,17 +2039,28 @@ function PainCard({ iso, data, onLog }){
 // tab-switch / unmount before onBlur can't lose the note"). DRSP reintroduced precisely the pattern
 // that fix removed. Fixed by calling `onSave` synchronously from `setRating`, same as every other
 // day-tab control; there is no longer a save button to forget to tap, and no unmount can lose data.
-function DrspCard({ drspData, onSave }) {
+function DrspCard({ drspData, onSave, focusN = null }) {
   // Local draft — starts from the persisted drsp for today; kept only so DrspItemRow can render
   // the current selection without re-deriving it from onSave's caller on every keystroke. It is
   // NOT the source of truth for persistence — onSave (called synchronously from setRating, below)
   // is, exactly like every sibling control in DayEditor.
   const [draft, setDraft] = useState(() => ({ ...(drspData || {}) }));
   // Which multi-screen page we're on (1–5). Screen 1 = core 4; screens 2–5 = detail sections.
-  const [screen, setScreen] = useState(1);
+  // `focusN` (2026-12-16): opened from a DRSP-lit symptom chip — start on that item's screen and
+  // scroll to it. The card mounts fresh when the energy row opens, so an initializer is enough.
+  const focusItem = focusN != null ? DRSP_ITEMS.find(it => it.n === focusN) : null;
+  const [screen, setScreen] = useState(() => focusItem ? focusItem.screen : 1);
   // Whether the user has opened the full 17 on screen 1 (the «همهٔ موارد» toggle).
   // Not used when navigating into screens 2+, which always show their full item list.
   const [showAll, setShowAll] = useState(false);
+  const cardRef = useRef(null);
+  useEffect(() => {
+    if (focusN == null) return;
+    requestAnimationFrame(() => {
+      const row = cardRef.current && cardRef.current.querySelector(`[data-drsp-n="${focusN}"]`);
+      scrollIntoViewSafe(row || cardRef.current);
+    });
+  }, [focusN]);
 
   // Keep draft in sync if the persisted data changes externally (e.g. another tab).
   useEffect(() => { setDraft({ ...(drspData || {}) }); }, [drspData]);
@@ -2031,7 +2082,7 @@ function DrspCard({ drspData, onSave }) {
   const coreItems = DRSP_BY_SCREEN[1]; // always the 4 core items
 
   return (
-    <div className="drsp-card">
+    <div className="drsp-card" ref={cardRef}>
       {/* §7.2 placement notice — tells the user chips appear in the علائم و درد section. */}
       {/* Copy clinician-reviewed 2026-07-27 (§4c). «نمایش داده می‌شن» not «ثبت می‌شن» — invariant. */}
       <div className="drsp-placement-notice">
@@ -2114,7 +2165,7 @@ function DrspCard({ drspData, onSave }) {
 function DrspItemRow({ item, draft, setRating }) {
   const current = draft[String(item.n)] || null;
   return (
-    <div className="drsp-item">
+    <div className="drsp-item" data-drsp-n={item.n}>
       <div className="drsp-item-prompt">{t(item.promptKey)}</div>
       <div className="drsp-seg" role="group" aria-label={t(item.labelKey)}>
         {DRSP_SCALE.map(({ v, labelKey, glossKey }) => {
@@ -2505,7 +2556,7 @@ function EnergyFace({ level }) {
 }
 
 function DayEditor({iso,label,showDate=true,onSectionOpen,data,entry,episode,profile,onLog,onSymptom,trackingGoal,enabledSymptoms,drspEnabled,a,contraception,onEmergencyContraceptionLog,onMissedDoseToggle,openTab,onTabOpened}){
-  const {selected:symSelected, levels:symLevels}=poolSymptoms(entry||data);
+  const {selected:symSelected, levels:symLevels, fromDrsp:symFromDrsp, tapped:symTapped}=poolSymptoms(entry||data);
   const currentEnergy=(entry||data)?.energy;
   const[noteVal,setNoteVal]=useState((entry||data)?.notes||'');
   // Tab selection deliberately does NOT reset on iso change (unlike noteVal above) —
@@ -2530,7 +2581,13 @@ function DayEditor({iso,label,showDate=true,onSectionOpen,data,entry,episode,pro
   // unused here — and the rule that it is never 'sex' is now moot for this surface, since nothing
   // opens by itself at all.
   const[activeTab,setActiveTab]=useState(null);
-  // Every row is shown: in the list layout the rows are closed and short, so
+  // DRSP item to land on when a DRSP-lit symptom chip's sheet sends her to the rating (2026-12-16).
+  // Cleared whenever the energy row is not the open one, so opening that row by hand later starts the
+  // form at its first screen as it always has.
+  const[drspFocusN,setDrspFocusN]=useState(null);
+  useEffect(()=>{ if(activeTab!=='energy') setDrspFocusN(null); },[activeTab]);
+  const openDrspFor=useCallback(sid=>{ setDrspFocusN(DRSP_ID_TO_N[sid]??null); setActiveTab('energy'); },[]);
+  // Every row is shown (2026-11-18): in the list layout the rows are closed and short, so
   // the «بیشتر» expander that hid the profile-demoted ones only cost a tap. The profile still
   // decides the ORDER (orderDayTabs); its primaryCount is unused here (the iOS port still reads it).
   const shownTabs=tabOrder;
@@ -2641,6 +2698,7 @@ function DayEditor({iso,label,showDate=true,onSectionOpen,data,entry,episode,pro
           <DrspCard
             drspData={(entry||data)?.drsp}
             onSave={patch => onLog(iso, patch)}
+            focusN={drspFocusN}
           />
         )}
       </div>
@@ -2813,6 +2871,7 @@ function DayEditor({iso,label,showDate=true,onSectionOpen,data,entry,episode,pro
         <GranularSymptomGrid pills groups={SYMPTOM_SHEET_GROUPS}
           items={enabledSymptoms ? SYMPTOMS.filter(s=>enabledSymptoms.includes(s.id)||symSelected.includes(s.id)) : SYMPTOMS}
           selected={symSelected} levels={symLevels}
+          fromDrsp={symFromDrsp} tapped={symTapped} onOpenDrsp={drspEnabled ? openDrspFor : null}
           onChange={(sid, lvl) => onSymptom(iso, sid, lvl)} isPms={false} />
         <SheetHint>{t('dayEditor.symptoms.subtitle')}</SheetHint>
       </div>
@@ -3501,9 +3560,9 @@ function DrspSummaryTable({ drspItems }) {
   const rows = summarizeDrspItems(drspItems).filter(s => s.domain);
   if (!rows.some(s => s.state !== 'insufficient')) return null;
   const resultText = s => (
-    s.state === 'pattern' ? t('medicalReport.drspSummary.pattern', { passed: s.passed, evaluated: s.evaluated })
-      : s.state === 'persistent' ? t('medicalReport.drspSummary.persistent', { persistent: s.persistent, evaluated: s.evaluated })
-        : s.state === 'no-pattern' ? t('medicalReport.drspSummary.noPattern', { evaluated: s.evaluated })
+    s.state === 'pattern' ? t('medicalReport.drspSummary.pattern', { passed: s.passed, evaluated: s.evaluated, count: s.evaluated })
+      : s.state === 'persistent' ? t('medicalReport.drspSummary.persistent', { persistent: s.persistent, evaluated: s.evaluated, count: s.evaluated })
+        : s.state === 'no-pattern' ? t('medicalReport.drspSummary.noPattern', { evaluated: s.evaluated, count: s.evaluated })
           : t('medicalReport.drspSummary.insufficient')
   );
   return (
@@ -3593,11 +3652,13 @@ function MedicalReport({a, days, calSystem, reportInclude, drspEnabled, mrsAsses
               {/* Measured luteal length only. This tile used to print the population default
                   (12) under «طول فاز لوتئال محاسباتی» when nothing had been measured, which a
                   clinician reads as her own value. No luteal observation => «—» (2026-09-29). */}
-              <div className="med-stat"><div className="med-stat-v num">{a.reportLuteal?.samples>0?<>{toLocaleDigits(a.reportLuteal.avg)}<span style={{fontSize:'0.55em',fontWeight:400}}>{t('medicalReport.stat.samplesSuffix', {n: a.reportLuteal.samples})}</span></>:'—'}</div><div className="med-stat-l">{t('medicalReport.stat.lutealPhaseLength')}</div></div>
+              <div className="med-stat"><div className="med-stat-v num">{a.reportLuteal?.samples>0?<>{toLocaleDigits(a.reportLuteal.avg)}<span style={{fontSize:'0.55em',fontWeight:400}}>{t('medicalReport.stat.samplesSuffix', {n: a.reportLuteal.samples, count: a.reportLuteal.samples})}</span></>:'—'}</div><div className="med-stat-l">{t('medicalReport.stat.lutealPhaseLength')}</div></div>
               <div className="med-stat"><div className="med-stat-v num">{range}</div><div className="med-stat-l">{t('medicalReport.stat.cycleLengthRange')}</div></div>
-              <div className="med-stat"><div className="med-stat-v">{a.isHighlyIrregular?t(a.cycleLengthBand==='short'?'medicalReport.stat.frequent':a.cycleLengthBand==='long'?'medicalReport.stat.infrequent':'medicalReport.stat.irregular'):t('medicalReport.stat.normalRange')}</div><div className="med-stat-l">{t('medicalReport.stat.regularityPattern')}</div></div>
+              <div className="med-stat"><div className="med-stat-v">{measuredIrregularity(a)?t(a.cycleLengthBand==='short'?'medicalReport.stat.frequent':a.cycleLengthBand==='long'?'medicalReport.stat.infrequent':'medicalReport.stat.irregular'):t('medicalReport.stat.normalRange')}</div><div className="med-stat-l">{t('medicalReport.stat.regularityPattern')}</div></div>
             </div>
-            {(a.isHighlyIrregular || a.perimenopauseEarlySignal || a.perimenopauseLateSignal) && (() => {
+            {/* measuredIrregularity, not the raw flag (2026-12-16): the alert below states the cycles had
+                "high variance", which her onboarding answer alone never measured. */}
+            {(measuredIrregularity(a) || a.perimenopauseEarlySignal || a.perimenopauseLateSignal) && (() => {
               // 2026-09-29: the developmental note used to reassure about irregularity while the
               // girl's actual complaint was heavy bleeding, and to call a 54-day cycle normal
               // (ACOG: 21-45). For a woman in the menopausal transition the generic irregularity
@@ -3626,7 +3687,7 @@ function MedicalReport({a, days, calSystem, reportInclude, drspEnabled, mrsAsses
                 but not this report, where 118 days showed only as a «در جریان» row to subtract by
                 hand (gynecologist case review, case 7). */}
             {a.noPeriodNote && (
-              <div className="med-alert"><b>{t('medicalReport.alert.irregularLabel')}</b> {t('medicalReport.alert.noPeriodText', { days: a.noPeriodNote.daysSince })}</div>
+              <div className="med-alert"><b>{t('medicalReport.alert.irregularLabel')}</b> {t('medicalReport.alert.noPeriodText', { days: a.noPeriodNote.daysSince, count: a.noPeriodNote.daysSince })}</div>
             )}
             {(() => {
               const cyc=pickChartCycle(a,days);
@@ -3853,6 +3914,11 @@ function PrivacyPolicy({ onClose }) {
             </p>
             <p style={{ marginBottom: 10 }}>
               {t('privacyPolicy.dialog.pinParagraph')}
+            </p>
+            {/* 2026-12-16: the Screening tab can now keep a result, but only on her tap. The claim
+                is pinned against the real behaviour by test/screening-results.test.js. */}
+            <p style={{ marginBottom: 10 }}>
+              {t('privacyPolicy.dialog.screeningParagraph')}
             </p>
             <div style={{ marginTop: 4, marginBottom: 14, padding: '12px 14px', background: 'var(--surface-2)', border: '1px solid var(--line)', borderRadius: 8 }}>
               <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--text)', marginBottom: 6 }}>{t('privacyPolicy.pushRelay.title')}</div>

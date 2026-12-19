@@ -41,7 +41,7 @@ function canonical(P, j) {
   if (Array.isArray(j.doctorVisits)) out.doctorVisits = E.sanitizeVisits(j.doctorVisits);
   const pf = P.extractProfileFields(j);
   for (const k of ['contraception', 'contraceptionHistory', 'emergencyContraception', 'missedContraceptionDose',
-    'postpartumHistory', 'pregnantSince', 'pregnancyHistory', 'breastChecks', 'profile']) {
+    'postpartumHistory', 'pregnantSince', 'pregnancyHistory', 'breastChecks', 'screeningResults', 'profile']) {
     if (pf[k] !== undefined) out[k] = pf[k];
   }
   if (pf.postpartumSince !== undefined) out.postpartum = pf.postpartumSince ? { since: pf.postpartumSince, breastfeeding: pf.postpartumBreastfeeding } : null;
@@ -101,10 +101,28 @@ function fuzzBackup(E, seed) {
       { id: 'b1', date: '2026-09-10', result: 'usual', signs: ['lump'], side: 'left', note: 'x', followedUp: true, createdAt: 1 },
       { id: 'b2', date: '2026-08-10', result: 'changed', signs: ['lump', 'alien', 'skin'], side: 'middle', note: '  y  ', followedUp: true, createdAt: 2 },
       { id: 'b3', date: '2026-07-10', result: 'unknown', createdAt: 3 }, { id: 'b4', date: 'bad', result: 'usual', createdAt: 4 }],
+    // screeningResults (2026-12-16): one good record per shape, plus every way a record must be dropped
+    // or trimmed — answers smuggled in (dropped field by field), an unknown band (kept, band null), an
+    // unknown tool, a bad date/score/id, a duplicate id. Fixed, not drawn from rng, so the other keys'
+    // random draws are unchanged.
+    screeningResults: [
+      { id: 's1', toolId: 'phq9', date: '2026-09-01', totalScore: 14, band: 'moderate', items: [0, 1, 2, 3, 2, 1, 2, 2, 1], values: [3] },
+      { id: 's2', toolId: 'gad7', date: '2026-09-02', totalScore: 3, band: 'catastrophic' },
+      { id: 's3', toolId: 'cervical', date: '2026-09-03', totalScore: null, band: null },
+      { id: 's4', toolId: 'endo', date: '2026-09-04', band: 'low' },
+      { id: 's5', toolId: 'mmse', date: '2026-09-05', totalScore: 1, band: null },
+      { id: 's6', toolId: 'phq9', date: 'yesterday', totalScore: 1, band: 'mild' },
+      { id: 's7', toolId: 'phq9', date: '2026-09-07', totalScore: 2.5, band: 'mild' },
+      { id: 's8', toolId: 'phq9', date: '2026-09-08', totalScore: -1, band: 'mild' },
+      { id: '', toolId: 'phq9', date: '2026-09-09', totalScore: 1, band: 'mild' },
+      { id: 's1', toolId: 'gad7', date: '2026-09-10', totalScore: 9, band: 'mild' },
+      { id: 's11', toolId: 'findrisc', date: '2026-09-11', totalScore: '12', band: 'low' },
+      ['s12'], null,
+      { id: 's13', toolId: 'isi', date: '2026-09-13', totalScore: 9, band: 'subthreshold' }],
     profile: pick([{ lifeStage: 'reproductive', menarcheApprox: '2010-04', intents: ['patterns', 'avoid', 'patterns', 'fly'], effort: 'full',
       completedAt: '2026-01-01', lastReviewedAt: null, drspPromptSince: '2026-09-01', conceiveSince: 'soon', version: 0 },
     { lifeStage: 'alien', menarcheApprox: '2030-01', intents: 'x' }, { menarcheApprox: '1950-01' }, null, ['array']]),
-    profileName: 'Parastoo', enabledTabs: ['games', 'wiki'], tests: [], doctors: [], visitRecords: [], mrsAssessments: [],
+    profileName: 'Sara', enabledTabs: ['games', 'wiki'], tests: [], doctors: [], visitRecords: [], mrsAssessments: [],
     breastCheckReminder: { enabled: true, since: '2026-01-01' }, twin: { _v: 1, priorities: { sleep: 4 } },
     attachments: { att1: { name: 'r.pdf', mime: 'application/pdf', size: 3, dataUrl: 'data:application/pdf;base64,AAAA', addedAt: 5 } },
   };

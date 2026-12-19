@@ -56,7 +56,7 @@
 //
 // v5 (2026-08-08, same day) — attach-button copy changed to "ضمیمه کردن نتیجه (اختیاری)" (was
 // "…فایل…") and its style from `.btn-quiet` to `.btn-signal` (the design BLACK `--cta` pill,
-// despite the "signal" name — see index.css's PARASTOO override) to match the design reference
+// despite the "signal" name — see index.css's design-system override) to match the design reference
 // screenshot. Scoped to this file only, per her explicit "توی سکشن تست" — DoctorPage's identical
 // attach button (same old copy/style) is untouched.
 //

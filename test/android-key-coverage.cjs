@@ -23,6 +23,7 @@ const LAZY = 'A lazy-loaded web chunk; Android reads bundled assets synchronousl
 
 module.exports = {
   // ── pwaOnly ────────────────────────────────────────────────────────────────────────────────
+  'settings.launcherIcon.descWeb': { status: 'pwaOnly', why: "The web app's icon row (src/appIcon.js): a web app can only change the icon used the next time it is added to the home screen; the native rows change the icon itself and have their own descriptions." },
   'installBanner.*': { status: 'pwaOnly', why: 'Installing the web app to the home screen.' },
   'installRow.*': { status: 'pwaOnly', why: 'Installing the web app to the home screen.' },
   'notifSettings.body.pwaNote': { status: 'pwaOnly', why: 'A note about installing the web app (NotifSettingsModel.kt header).' },
@@ -51,15 +52,7 @@ module.exports = {
   'wiki.page.loading': { status: 'pwaOnly', why: LAZY },
   'wiki.page.loadError': { status: 'pwaOnly', why: LAZY },
   'breastCheck.page.loading': { status: 'pwaOnly', why: LAZY },
-  'confirmDialog.button.cancel': { status: 'pwaOnly', why: "ConfirmDialog.jsx's generic defaults; Android's ConfirmDrawer always names the action (the Android parity audit 2026-11-15)." },
-  'confirmDialog.button.confirm': { status: 'pwaOnly', why: "ConfirmDialog.jsx's generic defaults; Android's ConfirmDrawer always names the action (the Android parity audit 2026-11-15)." },
-  'dataTab.backup.title': { status: 'pwaOnly', why: 'Decision C1: no plain export natively; Android has one encrypted backup row.' },
-  'dataTab.backup.desc': { status: 'pwaOnly', why: 'Decision C1: no plain export natively.' },
-  'dataTab.backup.exportButton': { status: 'pwaOnly', why: 'Decision C1: no plain export natively.' },
-  'dataTab.backup.neverWarning': { status: 'pwaOnly', why: 'Decision C1: no plain export natively.' },
-  'dataTab.backup.confirmPlaintext': { status: 'pwaOnly', why: 'Decision C1: no plain export natively.' },
-  'dataTab.backup.pingReady': { status: 'pwaOnly', why: 'Decision C1: no plain export natively.' },
-  'dataTab.encrypted.subtitle': { status: 'pwaOnly', why: "Decision C1: Android's single backup row uses the backup subtitle (DataTabModel.backupSubtitle)." },
+  'dataTab.backup.neverWarning': { status: 'pwaOnly', why: "Its line blames browsers clearing storage, untrue of a native app; the row's subtitle already says «هنوز گرفته نشده» (DataTabModel.backupAge). The plain row itself is native since C1, 2026-12-18." },
 
   'app.nav.quickLockTitle': { status: 'pwaOnly', why: "A `title` hover tooltip. The spoken name is app.nav.quickLockAria (same words), which Android uses." },
   'helpGuide.header.helpBtnTitle': { status: 'pwaOnly', why: "A `title` hover tooltip. The spoken name is helpGuide.header.helpBtnAria, which Android uses." },

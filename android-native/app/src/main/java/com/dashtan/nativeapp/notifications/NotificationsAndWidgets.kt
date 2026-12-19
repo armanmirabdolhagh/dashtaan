@@ -510,7 +510,7 @@ object NotificationsAndWidgets {
         // 5. Annual doctor visit, 30/7/5/3 days ahead and on the day.
         val visitDaysLeft = if (isMorningOrLater && s.doctorVisit) DrspAndMrsEngine.doctorVisitReminderDaysLeft(r.doctorVisits, today) else null
         if (visitDaysLeft != null) {
-            val body = if (visitDaysLeft == 0) t("notif.doctorVisit.body.today") else t("notif.doctorVisit.body.soon", "days" to visitDaysLeft)
+            val body = if (visitDaysLeft == 0) t("notif.doctorVisit.body.today") else t("notif.doctorVisit.body.soon", "days" to visitDaysLeft, "count" to visitDaysLeft)
             emit("doctor_visit", t("notif.doctorVisit.title"), body)
         }
         // 6. Backup nudge: day 0, 3 and 7 of an episode, then weekly.
@@ -522,7 +522,7 @@ object NotificationsAndWidgets {
                 if (step.write) cadence = cadence.copy(backupNudge = step.state)
                 if (step.fire) {
                     val body = if (staleDays == null) t("feed.alert.backupNudgeAlert.text.never")
-                        else t("feed.alert.backupNudgeAlert.text.stale", "days" to staleDays)
+                        else t("feed.alert.backupNudgeAlert.text.stale", "days" to staleDays, "count" to staleDays)
                     emit("backup_nudge", t("feed.alert.backupNudgeAlert.title"), body)
                 }
             }

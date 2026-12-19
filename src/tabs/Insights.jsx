@@ -11,7 +11,7 @@ import { symptomLabel } from '../symptoms.jsx';
 import { t } from '../i18n.js';
 import { MRS_DOMAIN_LABELS } from '../MrsSettings.jsx';
 import { fertilityHelpNote } from '../profileControls.js';
-import { claimablePhase, currentFertileWindow, fertileTintApplies } from '../forecast.js';
+import { claimablePhase, currentFertileWindow, fertileTintApplies, measuredIrregularity } from '../forecast.js';
 import { isNoteDismissed } from '../noteDismissals.js';
 import { askConfirm } from '../ConfirmDialog.jsx';
 import { usualPmsSymptomIds } from '../notifications.js';
@@ -342,7 +342,7 @@ function Insights({a,days,today,profile,trackingGoal,onTabSwitch,calSystem,drspE
     ? 'insights.confidence.mucusDisagrees'
     : a.isOvulationConfirmed
     ? 'insights.confidence.bbtShift'
-    : a.isHighlyIrregular
+    : measuredIrregularity(a) // the copy says recent cycles "fluctuated"; a self-report alone did not (2026-12-16)
     ? 'insights.confidence.irregular'
     : 'insights.confidence.default';
   const confReason = t(confReasonKey);
@@ -411,8 +411,8 @@ function Insights({a,days,today,profile,trackingGoal,onTabSwitch,calSystem,drspE
       )}
 
       <div className="cycle-chip-row">
-        <div className="cycle-chip"><div className="cycle-chip-val num">{t('insights.hero.daysUnit', { count: toLocaleDigits(a.periodLength) })}</div><div className="cycle-chip-label">{t('insights.hero.periodLengthLabel')}</div></div>
-        <div className="cycle-chip"><div className="cycle-chip-val num">{t('insights.hero.daysUnit', { count: toLocaleDigits(a.cycleLength) })}</div><div className="cycle-chip-label">{t('insights.hero.cycleLengthLabel')}</div></div>
+        <div className="cycle-chip"><div className="cycle-chip-val num">{t('insights.hero.daysUnit', { count: a.periodLength })}</div><div className="cycle-chip-label">{t('insights.hero.periodLengthLabel')}</div></div>
+        <div className="cycle-chip"><div className="cycle-chip-val num">{t('insights.hero.daysUnit', { count: a.cycleLength })}</div><div className="cycle-chip-label">{t('insights.hero.cycleLengthLabel')}</div></div>
       </div>
 
       <section className="card cycle-card">
@@ -471,9 +471,9 @@ function Insights({a,days,today,profile,trackingGoal,onTabSwitch,calSystem,drspE
       <div className="cycle-tiles">
         {[
           { key: 'intensity', Icon: IcoBleeding, color: 'var(--signal)', label: t('insights.summary.periodIntensityLabel'), value: periodIntensity, numeric: false },
-          { key: 'pms', Icon: IcoPms, color: 'var(--pms-color)', label: t('insights.summary.pmsWindowLabel'), value: t('insights.hero.daysUnit', { count: toLocaleDigits(a.pmsDays) }), numeric: true },
+          { key: 'pms', Icon: IcoPms, color: 'var(--pms-color)', label: t('insights.summary.pmsWindowLabel'), value: t('insights.hero.daysUnit', { count: a.pmsDays }), numeric: true },
           { key: 'ovulation', Icon: IcoOvulation, color: 'var(--ovulation)', label: t('insights.summary.ovDayLabel'), value: ovDay==null ? t('insights.summary.ovDayUnknown') : a.isOvulationConfirmed ? t('insights.summary.ovDayVal', { day: toLocaleDigits(ovDay) }) : t('insights.summary.ovDayApprox', { day: ovDay }), numeric: true },
-          { key: 'luteal', Icon: IcoBolt, color: 'var(--pms-color)', label: t('insights.summary.lutealPhaseLabel'), value: a.lutealSamples > 0 ? t('insights.hero.daysUnit', { count: toLocaleDigits(a.avgLuteal) }) : '—', numeric: true },
+          { key: 'luteal', Icon: IcoBolt, color: 'var(--pms-color)', label: t('insights.summary.lutealPhaseLabel'), value: a.lutealSamples > 0 ? t('insights.hero.daysUnit', { count: a.avgLuteal }) : '—', numeric: true },
         ].map(({ key, Icon, color, label, value, numeric }) => (
           <div className="cycle-tile" key={key}>
             <div className="cycle-tile-head"><Icon size={22} color={color}/><span className="cycle-tile-label">{label}</span></div>
@@ -574,10 +574,10 @@ function Insights({a,days,today,profile,trackingGoal,onTabSwitch,calSystem,drspE
           <div className="eyebrow" role="heading" aria-level="2"><IcoBell size={14}/>{t('insights.fertilityHelp.title')}</div>
           <p className="note" style={{marginTop:0,marginBottom:8,lineHeight:1.9}}>
             {fertility.variant === 'irregularOverdue'
-              ? t('insights.fertilityHelp.irregularOverdue', { months: fertility.months })
+              ? t('insights.fertilityHelp.irregularOverdue', { months: fertility.months, count: fertility.months })
               : fertility.variant === 'irregular'
               ? t('insights.fertilityHelp.irregular')
-              : t('insights.fertilityHelp.time', { months: fertility.months })}
+              : t('insights.fertilityHelp.time', { months: fertility.months, count: fertility.months })}
           </p>
           <p className="note" style={{marginTop:0,marginBottom:14,lineHeight:1.9}}>{t('insights.fertilityHelp.partners')}</p>
           <button className="btn btn-ghost btn-sm note-dismiss-fertilityHelp" style={{width:'auto'}} onClick={()=>closeNote('fertilityHelp')}>{t('insights.action.dismiss')}</button>
@@ -589,7 +589,7 @@ function Insights({a,days,today,profile,trackingGoal,onTabSwitch,calSystem,drspE
         <section className="card off-period-pain-card">
           <div className="eyebrow" role="heading" aria-level="2"><IcoBell size={14}/>{t('insights.offPeriodPain.title')}</div>
           <p className="note" style={{marginTop:0,marginBottom:14,lineHeight:1.9}}>
-            {a.offPeriodPainNote.allMonths ? t('insights.offPeriodPain.bodyAll') : t('insights.offPeriodPain.body', { months: a.offPeriodPainNote.months })}
+            {a.offPeriodPainNote.allMonths ? t('insights.offPeriodPain.bodyAll') : t('insights.offPeriodPain.body', { months: a.offPeriodPainNote.months, count: a.offPeriodPainNote.months })}
           </p>
           <button className="btn btn-ghost btn-sm note-dismiss-offPeriodPain" style={{width:'auto'}} onClick={()=>closeNote('offPeriodPain')}>{t('insights.action.dismiss')}</button>
         </section>
@@ -601,7 +601,7 @@ function Insights({a,days,today,profile,trackingGoal,onTabSwitch,calSystem,drspE
         <section className="card heavy-flow-card">
           <div className="eyebrow" role="heading" aria-level="2"><IcoBell size={14}/>{t('insights.heavyFlow.title')}</div>
           <p className="note" style={{marginTop:0,marginBottom:14,lineHeight:1.9}}>
-            {t('insights.heavyFlow.body', { periods: a.heavyFlowNote.periods, evaluated: a.heavyFlowNote.evaluated })}
+            {t('insights.heavyFlow.body', { periods: a.heavyFlowNote.periods, evaluated: a.heavyFlowNote.evaluated, count: a.heavyFlowNote.evaluated })}
           </p>
           <button className="btn btn-ghost btn-sm note-dismiss-heavyFlow" style={{width:'auto'}} onClick={()=>closeNote('heavyFlow')}>{t('insights.action.dismiss')}</button>
         </section>
@@ -651,12 +651,12 @@ function Insights({a,days,today,profile,trackingGoal,onTabSwitch,calSystem,drspE
           <div className="eyebrow" role="heading" aria-level="2"><IcoBell size={14}/>{t('insights.vaginal.title')}</div>
           <p className="note" style={{marginTop:0,marginBottom:14,lineHeight:1.9}}>
             {a.vaginalSymptomNote.pattern==='post-menstrual'
-              ? t('insights.vaginal.postMenstrual', { count: toLocaleDigits(a.vaginalSymptomNote.count) })
+              ? t('insights.vaginal.postMenstrual', { count: a.vaginalSymptomNote.count })
               : a.vaginalSymptomNote.pattern==='premenstrual'
-              ? t('insights.vaginal.premenstrual', { count: toLocaleDigits(a.vaginalSymptomNote.count) })
+              ? t('insights.vaginal.premenstrual', { count: a.vaginalSymptomNote.count })
               : a.vaginalSymptomNote.pattern==='no-cycle-anchor'
-              ? t('insights.vaginal.noCycleAnchor', { count: toLocaleDigits(a.vaginalSymptomNote.count) })
-              : t('insights.vaginal.persistent', { count: toLocaleDigits(a.vaginalSymptomNote.count) })}
+              ? t('insights.vaginal.noCycleAnchor', { count: a.vaginalSymptomNote.count })
+              : t('insights.vaginal.persistent', { count: a.vaginalSymptomNote.count })}
             {a.vaginalSymptomNote.dryMucusContext ? ' ' + t('insights.vaginal.dryMucusContext') : ''}
             {/* 2026-10-02: visit-prep line. Its own complete sentence, not glued into another key. */}
             {' ' + t('insights.vaginal.visitPrepTip')}
@@ -709,7 +709,7 @@ function Insights({a,days,today,profile,trackingGoal,onTabSwitch,calSystem,drspE
                 ? (cyclic ? 'insights.painPattern.cyclic' : 'insights.painPattern.nonCyclic')
                 : (cyclic ? 'insights.painPattern.cyclicLowIntensity' : 'insights.painPattern.nonCyclicLowIntensity');
               return <>
-                {t(baseKey, {cycles:a.painPatternNote.cycles})}
+                {t(baseKey, {cycles:a.painPatternNote.cycles, count:a.painPatternNote.cycles})}
                 {a.painPatternNote.laterality==='unilateral'
                   // Literal keys, never `side.${...}` — a template key is invisible to
                   // i18n.test.js's static scanner, which would blind both the missing-key and
@@ -839,7 +839,7 @@ function Insights({a,days,today,profile,trackingGoal,onTabSwitch,calSystem,drspE
         <section className="card">
           <div className="eyebrow" role="heading" aria-level="2"><IcoBell size={14}/>{t('insights.ovulation.title')}</div>
           <p className="note" style={{marginTop:0,marginBottom:14,lineHeight:1.9}}>
-            {t('insights.ovulation.shortLuteal', { avg: toLocaleDigits(a.avgLuteal) })}
+            {t('insights.ovulation.shortLuteal', { avg: a.avgLuteal, count: a.avgLuteal })}
           </p>
           <button className="btn btn-ghost btn-sm note-dismiss-ovulationPattern" style={{width:'auto'}} onClick={()=>closeNote('ovulationPattern')}>{t('insights.action.dismiss')}</button>
         </section>
@@ -887,15 +887,15 @@ function Insights({a,days,today,profile,trackingGoal,onTabSwitch,calSystem,drspE
               <div className="hist-stats">
                 {h.cycleLen!=null && (
                   <span className="hist-stat hist-stat-cycle">
-                    {t('insights.history.days', { count: toLocaleDigits(h.cycleLen) })} <IcoDrop size={17} style={{color:'var(--signal)'}}/>
+                    {t('insights.history.days', { count: h.cycleLen })} <IcoDrop size={17} style={{color:'var(--signal)'}}/>
                   </span>
                 )}
                 <span className="hist-stat">
-                  {t('insights.history.days', { count: toLocaleDigits(h.len) })} <IcoDrop size={17} fill="var(--signal)" style={{color:'var(--signal)'}}/>
+                  {t('insights.history.days', { count: h.len })} <IcoDrop size={17} fill="var(--signal)" style={{color:'var(--signal)'}}/>
                 </span>
                 {lutealLen!=null && (
                   <span className="hist-stat">
-                    {t('insights.history.days', { count: toLocaleDigits(lutealLen) })} <IcoBolt size={17} style={{color:'var(--pms-color)'}}/>
+                    {t('insights.history.days', { count: lutealLen })} <IcoBolt size={17} style={{color:'var(--pms-color)'}}/>
                   </span>
                 )}
               </div>

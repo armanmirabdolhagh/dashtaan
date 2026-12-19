@@ -14,6 +14,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -178,6 +179,10 @@ data class DaySheetRequest(
     val onNotPeriod: (NotPeriodWrite) -> Unit = {},
     /** The fast log's setup footer: closes the sheet and opens «پروفایل من». */
     val onOpenProfile: () -> Unit = {},
+    /** App.jsx seenTours: retires the fast log's setup footer once she has logged through the fast log. */
+    val seenTours: Set<String> = emptySet(),
+    /** Called after a log made through the fast log while its setup footer shows (FastLog.jsx `onUsed`). */
+    val onFastLogUsed: () -> Unit = {},
 )
 
 @Composable
@@ -191,6 +196,11 @@ fun DaySheet(r: DaySheetRequest) {
         ForecastAndProfile.orderDayTabs(profile = r.profile, hasContraception = analysis.contraceptionActive, forecast = forecast)
     }
     var active by rememberSaveable(r.iso) { mutableStateOf<String?>(null) }
+    // DRSP item to land on when a DRSP-lit symptom chip's sheet sends her to the rating (PWA 072111db).
+    // Cleared by every other way of opening a row, so opening the energy row by hand starts the form at
+    // its first screen as it always has.
+    var drspFocusN by rememberSaveable(r.iso) { mutableStateOf<Int?>(null) }
+    val openDrspFor: (String) -> Unit = { sid -> drspFocusN = catalog.symptoms.drspIdToN[sid]; active = "energy" }
     // Every row is shown (2026-11-18, as the PWA): the profile orders the rows and no longer hides any behind «بیشتر».
     val shown = order.order
     val pool = remember(entry, catalog) { DayLog.poolSymptoms(entry, catalog) }
@@ -202,7 +212,7 @@ fun DaySheet(r: DaySheetRequest) {
     // `.day-rows` stacks its rows with no gap: each `.day-row` is 54dp on its own (2dp a row here added up).
     Column {
         // FastLog.jsx, on TODAY only: the controls ranked for her, above the rows; absent when none rank.
-        if (r.iso == DateCore.todayISO()) FastLogPanel(FastLogPanelRequest(r, pool, catalog, onOpenRow = { active = it }))
+        if (r.iso == DateCore.todayISO()) FastLogPanel(FastLogPanelRequest(r, pool, catalog, onOpenRow = { drspFocusN = null; active = it }))
         // `.day-rows`: one named group of rows (role="group", not a tablist: a panel opens between them).
         val rowsLabel = tr("dayEditor.tablist.ariaLabel")
         Column(Modifier.semantics { contentDescription = rowsLabel }) {
@@ -212,7 +222,7 @@ fun DaySheet(r: DaySheetRequest) {
             val logged = DayLog.sectionLogged(id, entry)
             val loggedAria = tr("dayEditor.rows.loggedAriaLabel")
             Column(Modifier.fillMaxWidth()) {
-                DayRow(onClick = { active = if (open) null else id },
+                DayRow(onClick = { drspFocusN = null; active = if (open) null else id },
                     stateText = if (open) "expanded" else "collapsed", open = open) {
                     if (!open) DIcon(ROW_ICON[id] ?: "dots", 24.dp)
                     Text(tr(labelKey), fontSize = 14.sp, fontWeight = FontWeight.Bold)
@@ -227,8 +237,8 @@ fun DaySheet(r: DaySheetRequest) {
                             "bleed" -> BleedPanel(r, episode, guides)
                             "clinical" -> ClinicalPanel(r, guides)
                             "discharge" -> DischargePanel(r, pool, guides)
-                            "energy" -> EnergyPanel(r)
-                            "symptoms" -> SymptomsPanel(r, pool, guides)
+                            "energy" -> EnergyPanel(r, drspFocusN)
+                            "symptoms" -> SymptomsPanel(r, pool, guides, openDrspFor)
                             "sex" -> SexPanel(r, pool, guides)
                         }
                     }
@@ -428,9 +438,9 @@ internal fun EnergyControl(e: DayEntry, onLog: (DayEntry) -> Unit) {
 }
 
 @Composable
-private fun EnergyPanel(r: DaySheetRequest) {
+private fun EnergyPanel(r: DaySheetRequest, drspFocusN: Int?) {
     EnergyControl(r.entry, r.onLog)
-    if (r.drspEnabled) DrspCard(r.entry, AppContent.catalog(LocalContext.current), r.onLog)
+    if (r.drspEnabled) DrspCard(r.entry, AppContent.catalog(LocalContext.current), r.onLog, drspFocusN)
 }
 
 
@@ -440,10 +450,19 @@ private fun EnergyPanel(r: DaySheetRequest) {
  * Screen 1: the core items, «+ ثبت جزئیات بیشتر» to show screen 2's items in place, «ادامه» to screen 2.
  * Screens 2..last: «قبلی» / «بعدی». Each item asks its full DRSP question and labels every point of the
  * scale; a second tap on the same point clears it. Saves on every tap.
+ * [focusN] (PWA 072111db): opened from a DRSP-lit symptom chip, so start on that item's screen and scroll
+ * to it. The card is composed fresh whenever the energy row opens, so the initial value is enough.
  */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class) // BringIntoViewRequester, as ContentScreens' WikiRows
 @Composable
-private fun DrspCard(e: DayEntry, catalog: Catalog, onLog: (DayEntry) -> Unit) {
-    var screen by rememberSaveable { androidx.compose.runtime.mutableIntStateOf(1) }
+private fun DrspCard(e: DayEntry, catalog: Catalog, onLog: (DayEntry) -> Unit, focusN: Int? = null) {
+    var screen by rememberSaveable { androidx.compose.runtime.mutableIntStateOf(DayLog.drspFocusScreen(catalog, focusN)) }
+    val focusRequester = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
+    // One frame first: until the row is laid out there is nothing to bring into view.
+    if (focusN != null) androidx.compose.runtime.LaunchedEffect(focusN) {
+        androidx.compose.runtime.withFrameNanos { }
+        runCatching { focusRequester.bringIntoView() }
+    }
     var showAll by rememberSaveable { mutableStateOf(false) }
     val last = catalog.drspItems.maxOfOrNull { it.screen } ?: 1
     val c = com.dashtan.nativeapp.ui.theme.DashtanTheme.colors
@@ -455,7 +474,10 @@ private fun DrspCard(e: DayEntry, catalog: Catalog, onLog: (DayEntry) -> Unit) {
     @Composable fun section(titleKey: String, s: Int, first: Boolean) {
         Text(tr(titleKey), fontSize = DashtanDimens.fsSm, fontWeight = FontWeight.SemiBold, color = c.text,
             modifier = Modifier.padding(top = if (first) 0.dp else 16.dp, bottom = 4.dp))
-        catalog.drspItems.filter { it.screen == s }.forEach { item -> DrspItemRow(item, catalog.drspScale, e.drsp[item.n]) { rate(item.n, it) } }
+        catalog.drspItems.filter { it.screen == s }.forEach { item ->
+            val focus = if (item.n == focusN) Modifier.bringIntoViewRequester(focusRequester) else Modifier
+            Box(focus) { DrspItemRow(item, catalog.drspScale, e.drsp[item.n]) { rate(item.n, it) } }
+        }
     }
     Column(Modifier.fillMaxWidth().padding(top = 14.dp)) {
         DrspPlacementNotice()
@@ -546,17 +568,28 @@ private fun DrspItemRow(item: Catalog.DrspItem, scale: List<Catalog.DrspScale>, 
     }
 }
 
+/**
+ * The symptoms row's DRSP awareness (GranularSymptomGrid's `fromDrsp`/`tapped`/`onOpenDrsp`, PWA 072111db).
+ * [onOpen] is null while the DRSP form is switched off: the sheet then says how to turn it on, with no button.
+ */
+internal class DrspChips(val onOpen: ((String) -> Unit)?)
+
 @Composable
 internal fun SymptomPills(blocks: List<List<Catalog.Item>>, e: DayEntry, catalog: Catalog, pool: DayLog.Pool, onLog: (DayEntry) -> Unit,
-                          light: Boolean = false) {
+                          light: Boolean = false, drsp: DrspChips? = null) {
     var editing by remember { mutableStateOf<Catalog.Item?>(null) }
     var lastTapped by remember { mutableStateOf<String?>(null) }
     val items = blocks.flatten()
     // `.symptom-group`: blocks 23dp apart.
     blocks.forEachIndexed { idx, block ->
         // GranularSymptomGrid's pills speak a selected symptom's level («(متوسط)»), unseen; 2 when unrecorded, as there.
-        SheetPillGrid(block.map { Glyph(it.id, tr(it.labelKey), "symptom_${it.id}",
-            state = if (it.id in pool.selected) tr("symptom.severity.${pool.levels[it.id] ?: 2}") else null) },
+        SheetPillGrid(block.map {
+            // A chip lit only by her DRSP rating (PWA 072111db): dashed, and spoken as coming from the form.
+            val drspOnly = drsp != null && it.id in pool.selected && DayLog.drspOnly(pool, it.id)
+            Glyph(it.id, tr(it.labelKey), "symptom_${it.id}",
+                state = if (it.id in pool.selected) tr("symptom.severity.${pool.levels[it.id] ?: 2}") else null,
+                dashed = drspOnly, aria = if (drspOnly) tr("granularSymptomGrid.chip.drspAria", "name" to tr(it.labelKey)) else null)
+        },
             light = light, top = if (idx == 0) 20.dp else 23.dp,
             isOn = { it in pool.selected },
             onTap = { id ->
@@ -571,10 +604,31 @@ internal fun SymptomPills(blocks: List<List<Catalog.Item>>, e: DayEntry, catalog
     }
     // GranularSymptomGrid's level drawer (2026-11-15: was a Material AlertDialog): the title, the hint, the
     // three levels as a .seg-toggle 24dp above the two actions, «حذف» (.btn-danger) and «بستن» (.btn-quiet).
-    editing?.let { item ->
+    // Only the symptoms row knows the DRSP source (as the PWA, where only that grid gets `fromDrsp`).
+    val sheet = editing?.let { if (drsp == null) DayLog.SymptomSheet.LEVELS else DayLog.symptomSheet(pool, it.id, drsp.onOpen != null) }
+    editing?.takeIf { sheet == DayLog.SymptomSheet.DRSP_LINK || sheet == DayLog.SymptomSheet.DRSP_OFF }?.let { item ->
+        // A chip lit only by the DRSP rating: no levels and no delete (it removed nothing, the reported bug).
+        // The sheet names the form and, while the form is on, opens it on this item. Never edits `drsp`.
+        val title = tr("granularSymptomGrid.drawer.drspTitle", "name" to tr(item.labelKey))
+        PwaDrawer(title, onDismiss = { editing = null }) {
+            DrawerTitle(title)
+            DrawerSub(tr(if (sheet == DayLog.SymptomSheet.DRSP_LINK) "granularSymptomGrid.drawer.drspBody" else "granularSymptomGrid.drawer.drspBodyOff"), bottom = 20.dp)
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                drsp?.onOpen?.let { open ->
+                    PwaButton(tr("granularSymptomGrid.drawer.openDrspButton"), null, BtnKind.Signal, modifier = Modifier.weight(1f)) {
+                        editing = null; open(item.id)
+                    }
+                }
+                PwaButton(tr("granularSymptomGrid.drawer.closeButton"), null, BtnKind.Quiet, modifier = Modifier.weight(1f)) { editing = null }
+            }
+        }
+    }
+    editing?.takeIf { sheet == DayLog.SymptomSheet.LEVELS || sheet == DayLog.SymptomSheet.LEVELS_DRSP_NOTE }?.let { item ->
         PwaDrawer(tr("granularSymptomGrid.drawer.title", "name" to tr(item.labelKey)), onDismiss = { editing = null }) {
             DrawerTitle(tr("granularSymptomGrid.drawer.title", "name" to tr(item.labelKey)))
             DrawerSub(tr("granularSymptomGrid.drawer.subtitle"), bottom = 20.dp)
+            // Tapped AND DRSP-rated: deleting here clears her tap and the rating keeps the chip lit. Say so first.
+            if (sheet == DayLog.SymptomSheet.LEVELS_DRSP_NOTE) DrawerSub(tr("granularSymptomGrid.drawer.drspAlsoNote"), bottom = 20.dp)
             val levels = listOf(1 to "granularSymptomGrid.level.mild", 2 to "granularSymptomGrid.level.moderate", 3 to "granularSymptomGrid.level.severe")
             SegToggle(levels.map { (lvl, key) -> Glyph(lvl.toString(), tr(key), null) }, isOn = { it == (pool.levels[item.id] ?: 2).toString() },
                 onTap = { onLog(DayLog.setSymptomLevel(e, item.id, it.toInt(), catalog)); editing = null })
@@ -670,10 +724,11 @@ internal fun PainCard(e: DayEntry, onLog: (DayEntry) -> Unit) {
 
 
 @Composable
-private fun SymptomsPanel(r: DaySheetRequest, pool: DayLog.Pool, guides: DayGuides.Content?) {
+private fun SymptomsPanel(r: DaySheetRequest, pool: DayLog.Pool, guides: DayGuides.Content?, openDrspFor: (String) -> Unit) {
     val catalog = AppContent.catalog(LocalContext.current)
-    // `.symptom-group`: hairline pills.
-    SymptomPills(DayLog.symptomBlocks(catalog, r.enabledSymptoms, pool.selected), r.entry, catalog, pool, r.onLog, light = true)
+    // `.symptom-group`: hairline pills. The link to the rating only while the DRSP form is on (PWA `onOpenDrsp`).
+    SymptomPills(DayLog.symptomBlocks(catalog, r.enabledSymptoms, pool.selected), r.entry, catalog, pool, r.onLog, light = true,
+        drsp = DrspChips(onOpen = if (r.drspEnabled) openDrspFor else null))
     SheetHintLine(tr("dayEditor.symptoms.subtitle"))
     PainCard(r.entry, r.onLog)
     guides?.let {

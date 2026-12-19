@@ -62,7 +62,10 @@ object CalendarMonth {
         fun cellIso(day: Int): String = DateCore.addISO(firstIso, day - 1)
     }
 
-    private fun iso(y: Int, m: Int, d: Int) = "%04d-%02d-%02d".format(y, m, d)
+    // Locale.ROOT, never the phone's: on a Persian-language phone the default formats «۲۰۲۶-۱۱-۲۲», which no
+    // ISO parser accepts. That force-closed the app the moment the month grid first drew (her first logged
+    // day, «امروز پریودمه»; fixed 2026-12-13). test/.../IsoFormatLocaleTest.kt is the guard.
+    private fun iso(y: Int, m: Int, d: Int) = String.format(java.util.Locale.ROOT, "%04d-%02d-%02d", y, m, d)
 
     /** calendarMonth.js monthView. [today] is an input, never read from a clock here. */
     fun monthView(calSystem: String, cursor: Cursor, today: String): View {

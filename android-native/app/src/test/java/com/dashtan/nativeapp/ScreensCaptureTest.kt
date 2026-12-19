@@ -448,21 +448,23 @@ class ScreensCaptureTest {
         } == true
     })
 
-    /** The disguised launcher icon: tapping the option swaps the launcher entry (LauncherIcon.kt). */
+    /** The launcher icon: tapping each picture swaps the launcher entry (LauncherIcon.kt). */
     @org.robolectric.annotation.Config(qualifiers = "w390dp-h3200dp")
     @Test fun settingsLauncherIconFa() {
         appShot("app_calendar_dark_fa_li", "dark")
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val icon = com.dashtan.nativeapp.ui.LauncherIcon
         compose.onNode(androidx.compose.ui.test.hasContentDescription(I18n.t("app.nav.settingsAria"))).performClick()
         compose.waitForIdle()
-        val disguisedName = com.dashtan.nativeapp.ui.LauncherIcon.launcherLabel(ctx, true)
         compose.onNodeWithText(I18n.t("settings.launcherIcon.label")).performScrollTo().assertExists()
-        org.junit.Assert.assertFalse(com.dashtan.nativeapp.ui.LauncherIcon.isDisguised(ctx))
-        compose.onNodeWithText(disguisedName).performScrollTo().performClick()
-        compose.waitForIdle()
-        org.junit.Assert.assertTrue(com.dashtan.nativeapp.ui.LauncherIcon.isDisguised(ctx))
-        compose.onRoot().captureRoboImage("build/screens/settings_launcher_icon_dark_fa.png")
-        com.dashtan.nativeapp.ui.LauncherIcon.setDisguised(ctx, false)
+        org.junit.Assert.assertEquals(icon.MASCOT, icon.current(ctx))
+        for (choice in listOf(icon.LETTER, icon.DISGUISED, icon.MASCOT)) {
+            compose.onNode(androidx.compose.ui.test.hasContentDescription(I18n.t(com.dashtan.nativeapp.ui.launcherIconAriaKey(choice))))
+                .performScrollTo().performClick()
+            compose.waitForIdle()
+            org.junit.Assert.assertEquals(choice, icon.current(ctx))
+            if (choice == icon.DISGUISED) compose.onRoot().captureRoboImage("build/screens/settings_launcher_icon_dark_fa.png")
+        }
     }
 
     /** Notification settings open in place; privacy is a page; rest mode switches in the notification centre. */
