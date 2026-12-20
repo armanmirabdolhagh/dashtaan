@@ -13,6 +13,6 @@
     "@pushforge/builder": "^2.0.5"
   },
   "devDependencies": {
-    "wrangler": "^4.165.0"
+    "wrangler": "^4.175.0"
   }
 }
