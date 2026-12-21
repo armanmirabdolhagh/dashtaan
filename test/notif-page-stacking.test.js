@@ -28,7 +28,7 @@ const PAGES = [...CHILD_PAGES, 'src/ProfileSettings.jsx', 'src/NotificationSetti
 
 function zIndexOf(selector) {
   // Matches `<selector>{ ... z-index:NN ... }` in the one-rule-per-line style this file uses.
-  const rule = new RegExp(selector.replace(/[.]/g, '\\.') + '\\{([^}]*)\\}');
+  const rule = new RegExp(escapeRe(selector) + '\\{([^}]*)\\}');
   const m = CSS.match(rule);
   assert.ok(m, `no CSS rule found for ${selector} — if it was renamed, this guard is dead`);
   const z = m[1].match(/z-index:\s*(\d+)/);
@@ -115,3 +115,6 @@ test('notif-page intro: every page uses the one shared, justified intro class', 
       `${f} should open with the shared intro paragraph class`);
   }
 });
+
+// Escapes every regex metacharacter, so a key or selector is matched literally.
+function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }

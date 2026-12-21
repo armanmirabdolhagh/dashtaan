@@ -1077,7 +1077,7 @@ test('fast log: leaving the sheet SCROLLS the day editor into view', async () =>
   assertClean(r);
   // Since 2026-10-11 the scroll lands on the section's ROW (the editor is a list of rows).
   assert.ok(Array.isArray(r.probe) && r.probe.some(cls => String(cls).includes('day-row is-open')),
-    `the opened section must be scrolled into view; scrolled: ${JSON.stringify(r.probe)}`);
+    `the opened section must be scrolled into view; scrolled: ${jsLiteral(r.probe)}`);
 });
 
 test('day sheet: tapping a past day PEEKS the day editor (no backdrop), without today\'s fast log; × closes it', async () => {
@@ -1846,7 +1846,7 @@ test('screening: endo reaches the HIGH band on the classic triad, not on a count
       if(!row) return {found:false};
       row.click();
       await new Promise(res=>setTimeout(res,30));
-      const want=${JSON.stringify(yesIdx)};
+      const want=${jsLiteral(yesIdx)};
       for(let i=0;i<20;i++){
         const opts=[...document.querySelectorAll('.qz-option')];
         if(!opts.length) break;
@@ -1898,7 +1898,7 @@ test('screening: cervical honours its override order, and bands only where it me
       if(!row) return {found:false};
       row.click();
       await new Promise(res=>setTimeout(res,30));
-      const want=${JSON.stringify(answers)};
+      const want=${jsLiteral(answers)};
       for(let i=0;i<10;i++){
         const opts=[...document.querySelectorAll('.qz-option')];
         if(!opts.length) break;
@@ -1959,7 +1959,7 @@ test('screening: psst requires all three conditions, at the right severity', asy
       if(!row) return {found:false};
       row.click();
       await waitFor(()=>document.querySelectorAll('.qz-option').length);
-      const want=${JSON.stringify(answers)};
+      const want=${jsLiteral(answers)};
       for(let i=0;i<25;i++){
         const opts=[...document.querySelectorAll('.qz-option')];
         if(!opts.length) break;
@@ -2013,7 +2013,7 @@ test('screening: 3iq separates the two outcomes that share a band colour', async
       if(!row) return {found:false};
       row.click();
       await new Promise(res=>setTimeout(res,30));
-      const want=${JSON.stringify(picks)};
+      const want=${jsLiteral(picks)};
       for(let i=0;i<6;i++){
         const opts=[...document.querySelectorAll('.qz-option')];
         if(!opts.length) break;
@@ -2065,7 +2065,7 @@ test('screening: findrisc scores by option POINTS, not by option position', asyn
         const opts=[...document.querySelectorAll('.qz-option')];
         if(!opts.length) break;
         const firstOpt=opts[0];
-        opts[${JSON.stringify(pick)} === 'last' ? opts.length-1 : 0].click();
+        opts[${jsLiteral(pick)} === 'last' ? opts.length-1 : 0].click();
         // Wait for the quiz to ADVANCE (the old question's options leave the DOM) instead of a fixed
         // delay: under a loaded full-suite run 140ms was sometimes not enough, the next click landed on
         // the same question, every later answer shifted by one, and the band came out wrong (2026-09-25).
@@ -2120,7 +2120,7 @@ test('screening: isi bands on its published cutoff, and shows no flagged list', 
       if(!row) return {found:false};
       row.click();
       await new Promise(res=>setTimeout(res,30));
-      const want=${JSON.stringify(perQuestion)};
+      const want=${jsLiteral(perQuestion)};
       for(let i=0;i<10;i++){
         const opts=[...document.querySelectorAll('.qz-option')];
         if(!opts.length) break;
@@ -2171,7 +2171,7 @@ test('screening: hmb needs heavy flow AND anaemia symptoms for the high band', a
       if(!row) return {found:false};
       row.click();
       await new Promise(res=>setTimeout(res,30));
-      const want=${JSON.stringify(yesIdx)};
+      const want=${jsLiteral(yesIdx)};
       for(let i=0;i<20;i++){
         const opts=[...document.querySelectorAll('.qz-option')];
         if(!opts.length) break;
@@ -2523,7 +2523,7 @@ for (const mode of ['real', 'decoy']) {
         await unlock('${mode === 'decoy' ? DECOY_PIN : REAL_PIN}');
         await openData();
         const wipeRow=!!document.querySelector('.data-row-wipe');
-        await loadFile(${JSON.stringify(BACKUP_WITH_BBT)});
+        await loadFile(${jsLiteral(BACKUP_WITH_BBT)});
         const buttons=drawerButtons();
         click(document.querySelector('.drawer-inner > button'));   // the first one is always «merge»
         await wait(250);
@@ -2554,10 +2554,10 @@ test('data tab: an encrypted backup restores through the PLAIN restore button, w
   const text = Buffer.from([...salt, ...iv, ...ct]).toString('base64');
   const r = await runScenario(['داده'], {
     probe: `(async()=>{ ${DATA_PROBE_HELPERS}
-      await loadFile(${JSON.stringify(text)});
+      await loadFile(${jsLiteral(text)});
       const field=document.querySelector('.drawer-inner input[type=password]');
       if(!field) return {dialog:false};
-      setVal(field, ${JSON.stringify(passphrase)}); await wait(10);
+      setVal(field, ${jsLiteral(passphrase)}); await wait(10);
       click(document.querySelector('.drawer-inner > button'));
       await answerYes();
       for(let i=0;i<60;i++){ const d=await store.get(); if(d.days['2026-02-02']) break; await wait(100); }
@@ -2735,7 +2735,7 @@ for (const mode of ['real', 'decoy']) {
         for(let i=0;i<80&&!document.querySelector('.bc-steps');i++) await wait(50);   // lazy page + lazy guide
         const before = { status: document.querySelector('.bc-status-line')?.textContent || '',
           hasGuide: !!document.querySelector('.bc-steps'), svgs: document.querySelectorAll('.bc-illustration svg').length,
-          noteShown: document.body.textContent.includes(${JSON.stringify(BREAST_NOTE)}),
+          noteShown: document.body.textContent.includes(${jsLiteral(BREAST_NOTE)}),
           deleteButtons: document.querySelectorAll('.bc-history .alert-dismiss').length,
           reminder: !!document.querySelector('.bc-reminder input[type=checkbox]') };
         click(document.querySelector('.bc-reminder input[type=checkbox]'));
@@ -2745,7 +2745,7 @@ for (const mode of ['real', 'decoy']) {
         const d = await store.get();
         return { rowSubtitle, before, after: document.querySelector('.bc-status-line')?.textContent || '',
           stored: (d.breastChecks||[]).map(c => ({ id: c.id === 'hers' ? 'hers' : 'new', result: c.result, date: c.date })),
-          reminderOn: d.notifSettings.breastCheck === true, since: d.notifSettings.breastCheckSince, todayIso: ${JSON.stringify(todayIso)} };
+          reminderOn: d.notifSettings.breastCheck === true, since: d.notifSettings.breastCheckSince, todayIso: ${jsLiteral(todayIso)} };
       })()`,
     });
     assertClean(r);
@@ -2835,7 +2835,7 @@ test('breast self-check: a REPLACE restore brings the reminder back on, not just
   const r = await runScenario([], {
     probe: `(async()=>{ ${DATA_PROBE_HELPERS}
       await openData();
-      await loadFile(${JSON.stringify(backup)});
+      await loadFile(${jsLiteral(backup)});
       const replace=[...document.querySelectorAll('.drawer-inner > button')][1];
       click(replace); await answerYes(); await wait(300);
       const d=await store.get();
@@ -3608,7 +3608,7 @@ for (const mode of ['real', 'decoy']) {
       probe: `(async()=>{ ${DATA_PROBE_HELPERS} ${SCREENING_PROBE_HELPERS}
         await unlock('${mode === 'decoy' ? DECOY_PIN : REAL_PIN}');
         await openData();
-        await loadFile(${JSON.stringify(backup)});
+        await loadFile(${jsLiteral(backup)});
         click(document.querySelector('.drawer-inner > button'));   // «merge»
         await wait(250);
         return { stored: await savedRecords() };
@@ -3661,3 +3661,7 @@ for (const mode of ['real', 'decoy']) {
     assert.deepEqual(p.stored, [hers], 'and the decoy session destroyed nothing in real storage');
   });
 }
+
+// JSON for embedding in probe code that runs through new Function: also escapes < > / and the two
+// line separators, which JSON.stringify leaves as they are.
+function jsLiteral(v) { return JSON.stringify(v).replace(/[<>/\u2028\u2029]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')); }

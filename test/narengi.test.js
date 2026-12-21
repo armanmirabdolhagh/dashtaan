@@ -267,7 +267,7 @@ test('press feedback is on the button and the motion on the svg; reduced motion 
 test('dark mode outlines her silhouette; light mode does not (CSS source; jsdom loads no CSS)', () => {
   const css = require('node:fs').readFileSync(require('node:path').join(__dirname, '../src/index.css'), 'utf8');
   assert.match(css, /\.narengi-fill\{[^}]*stroke:var\(--narengi-outline\)[^}]*paint-order:stroke/);
-  const blocks = sel => [...css.matchAll(new RegExp(`^${sel.replace(/[[\]"]/g, '\\$&')}\\{([^}]*)\\}`, 'gm'))].map(b => b[1]).join('\n');
+  const blocks = sel => [...css.matchAll(new RegExp(`^${escapeRe(sel)}\\{([^}]*)\\}`, 'gm'))].map(b => b[1]).join('\n');
   assert.match(blocks(':root'), /--narengi-outline:var\(--bg\)/, 'light: the page colour, so invisible');
   assert.match(blocks('[data-theme="dark"]'), /--narengi-outline:var\(--text-dim\)/, 'dark: visible, and soft');
 });
@@ -489,3 +489,6 @@ test('a log at night wakes her for a peek; a hard-day log gets a nod', async () 
   assert.equal(second.svg().getAttribute('data-burst'), 'nod');
   await second.unmount();
 });
+
+// Escapes every regex metacharacter, so a key or selector is matched literally.
+function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }

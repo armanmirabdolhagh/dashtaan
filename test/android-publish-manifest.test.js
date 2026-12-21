@@ -18,7 +18,7 @@ const path = require('node:path');
 const ROOT = path.join(__dirname, '..');
 const APP_DIR = 'android-native/app/src/main';
 const read = rel => fs.readFileSync(path.join(ROOT, rel), 'utf8');
-const manifest = () => read(`${APP_DIR}/AndroidManifest.xml`).replace(/<!--[\s\S]*?-->/g, '');
+const manifest = () => stripAll(read(`${APP_DIR}/AndroidManifest.xml`), /<!--[\s\S]*?-->/g);
 
 test('AP1 android-native: the app has a launcher icon, and its adaptive files exist', () => {
   const app = manifest().match(/<application\b([^>]*)>/);
@@ -53,3 +53,7 @@ test('AP3 android-native: the store identity is app.dashtaan, with a plain X.Y.Z
   assert.ok(code, 'versionCode is set');
   assert.ok(Number(code[1]) >= 1, `versionCode ${code[1]} must be a positive integer`);
 });
+
+// Removes every match, repeating until none is left: one pass can leave a new match behind
+// ("<<b>b>" -> "<b>"), so a single replace is not a complete strip.
+function stripAll(s, re) { let prev; do { prev = s; s = s.replace(re, ''); } while (s !== prev); return s; }

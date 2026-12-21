@@ -56,8 +56,8 @@ const fnBody = name => {
   return stripComments(src.slice(i, j < 0 ? undefined : j));
 };
 
-const clean = x => x.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&')
-  .replace(/&laquo;/g, '“').replace(/&raquo;/g, '”').replace(/\s+/g, ' ').trim();
+const clean = x => stripAll(x, /<[^>]+>/g).replace(/&nbsp;/g, ' ')
+  .replace(/&laquo;/g, '“').replace(/&raquo;/g, '”').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 const longStrings = body => [...body.matchAll(/'((?:[^'\\]|\\.)*)'/g)]
   .map(m => clean(m[1])).filter(x => x.length > 40);
 
@@ -169,7 +169,7 @@ if (fs.existsSync(pageFile)) {
   for (const m of page.matchAll(/<button class="tool-card"([^>]*)>([\s\S]*?)<\/button>/g)) {
     const id = /data-tool="([^"]+)"/.exec(m[1]);
     if (!id) continue;
-    const strip = x => x.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+    const strip = x => stripAll(x, /<[^>]+>/g).replace(/\s+/g, ' ').trim();
     const h3 = /<h3>([\s\S]*?)<\/h3>/.exec(m[2]);
     const p = /<p>([\s\S]*?)<\/p>/.exec(m[2]);
     cards[id[1]] = { title: h3 ? strip(h3[1]) : '', desc: p ? strip(p[1]) : '' };
@@ -193,3 +193,7 @@ const body = `export const SELF_HARM_NOTE = ${JSON.stringify(selfHarmNote)};\n`
 
 fs.writeFileSync(path.join(ROOT, 'src', 'screening', 'screening.en.js'), banner + body);
 console.log(`en: ${ids.length} tools, ${questions} questions -> src/screening/screening.en.js`);
+
+// Removes every match, repeating until none is left: one pass can leave a new match behind
+// ("<<b>b>" -> "<b>"), so a single replace is not a complete strip.
+function stripAll(s, re) { let prev; do { prev = s; s = s.replace(re, ''); } while (s !== prev); return s; }

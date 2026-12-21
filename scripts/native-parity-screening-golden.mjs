@@ -39,11 +39,10 @@ async function loadPwa() {
 
 /** Visible text of rendered markup, one entry per block (div/p/li), buttons dropped. */
 export function textBlocks(html) {
-  return html
-    .replace(/<button[\s\S]*?<\/button>/g, '')
+  const blocks = stripAll(html, /<button[\s\S]*?<\/button>/g)
     .replace(/<\/(div|p|li|ul)>|<(div|p|li|ul)[^>]*>/g, '\n')
-    .replace(/<br\s*\/?>/g, '\n')
-    .replace(/<[^>]+>/g, '')
+    .replace(/<br\s*\/?>/g, '\n');
+  return stripAll(blocks, /<[^>]+>/g)
     .replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
     .split('\n').map(s => s.replace(/\s+/g, ' ').trim()).filter(Boolean);
 }
@@ -102,3 +101,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   writeFileSync(OUT, await buildScreeningGolden());
   console.log(`wrote ${OUT.pathname}`);
 }
+
+// Removes every match, repeating until none is left: one pass can leave a new match behind
+// ("<<b>b>" -> "<b>"), so a single replace is not a complete strip.
+function stripAll(s, re) { let prev; do { prev = s; s = s.replace(re, ''); } while (s !== prev); return s; }

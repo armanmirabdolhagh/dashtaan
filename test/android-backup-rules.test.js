@@ -16,7 +16,7 @@ const APP_DIR = 'android-native/app/src/main';
 const DOMAINS = ['root', 'file', 'database', 'sharedpref', 'external'];
 
 const read = rel => fs.readFileSync(path.join(ROOT, rel), 'utf8');
-const stripComments = xml => xml.replace(/<!--[\s\S]*?-->/g, '');
+const stripComments = xml => stripAll(xml, /<!--[\s\S]*?-->/g);
 
 // The application element's attributes, comments removed so a commented-out attribute cannot pass.
 function applicationAttrs(manifest) {
@@ -47,3 +47,7 @@ test('AB2 android-native: the rules exclude every domain from cloud backup AND d
       assert.deepEqual(missing, [], `${section} must exclude ${missing.join(', ')}`);
     }
 });
+
+// Removes every match, repeating until none is left: one pass can leave a new match behind
+// ("<<b>b>" -> "<b>"), so a single replace is not a complete strip.
+function stripAll(s, re) { let prev; do { prev = s; s = s.replace(re, ''); } while (s !== prev); return s; }

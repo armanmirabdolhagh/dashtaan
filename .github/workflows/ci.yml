@@ -6,6 +6,10 @@ on:
   push:
   pull_request:
 
+# The workflow only reads the code; its token gets no write access.
+permissions:
+  contents: read
+
 jobs:
   verify:
     runs-on: ubuntu-latest

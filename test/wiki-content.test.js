@@ -182,10 +182,10 @@ test('corrected clinical claims stay corrected in every locale', () => {
     const arts = load(loc);
     const byId = id => arts.find(a => a.id === id);
     const meno = byId('menopause');
-    const menoSrc = meno.items.flatMap(it => it.sources.map(s => s.href));
+    const menoSrc = new Set(meno.items.flatMap(it => it.sources.map(s => s.href)));
     // Bleeding after menopause must be answered, and cited to the cancer-referral guideline.
-    assert.ok(menoSrc.includes('https://www.nice.org.uk/guidance/ng12'), `${loc}: no postmenopausal-bleeding item`);
-    assert.ok(menoSrc.includes('https://pubmed.ncbi.nlm.nih.gov/35797481/'), `${loc}: no hormone-therapy item`);
+    assert.ok(menoSrc.has('https://www.nice.org.uk/guidance/ng12'), `${loc}: no postmenopausal-bleeding item`);
+    assert.ok(menoSrc.has('https://pubmed.ncbi.nlm.nih.gov/35797481/'), `${loc}: no hormone-therapy item`);
     const bv = flat(byId('bleeding-volume'));
     // The provincial ranking (Mazandaran 1.6% vs East Azerbaijan 58.9%) was study-method spread,
     // not a regional difference; the digits may stay, the province framing may not.

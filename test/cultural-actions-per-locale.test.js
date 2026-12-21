@@ -59,8 +59,11 @@ test('the Persian cultural copy was not flattened into the generic version', () 
   const en = load('en');
   const fa = fs.readFileSync(path.join(SRC, 'messages.fa.js'), 'utf8');
   for (const key of CULTURAL_KEYS) {
-    const m = fa.match(new RegExp(`'${key.replace(/\./g, '\\.')}':\\s*'([^']*)'`));
+    const m = fa.match(new RegExp(`'${escapeRe(key)}':\\s*'([^']*)'`));
     assert.ok(m, `${key} is missing from messages.fa.js`);
     assert.notEqual(m[1], en[key], `fa and en share ${key} — the Persian cultural copy has been flattened`);
   }
 });
+
+// Escapes every regex metacharacter, so a key or selector is matched literally.
+function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }

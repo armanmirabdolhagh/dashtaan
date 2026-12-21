@@ -12,7 +12,7 @@ const IDS = ['lng', 'upa'];
 
 function faValue(key) {
   const src = fs.readFileSync(path.join(ROOT, 'src/messages.fa.js'), 'utf8');
-  const m = src.match(new RegExp(`'${key.replace(/\./g, '\\.')}': '([^']*)'`));
+  const m = src.match(new RegExp(`'${escapeRe(key)}': '([^']*)'`));
   return m && m[1];
 }
 
@@ -42,3 +42,6 @@ test('the PWA renders the dose key, and the native catalog carries it as subKey'
   const cat = JSON.parse(fs.readFileSync(path.join(ROOT, 'android-native/app/src/main/assets/catalogs.json'), 'utf8'));
   assert.deepEqual(cat.emergencyContraceptionTypes.map(t => t.subKey), IDS.map(id => `dayEditor.ec.dose.${id}`));
 });
+
+// Escapes every regex metacharacter, so a key or selector is matched literally.
+function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }

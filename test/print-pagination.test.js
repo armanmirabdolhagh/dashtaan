@@ -102,7 +102,7 @@ test('P3: the report carries no inline overflow style', () => {
 test('P4: the print root is unwound — height and overflow both', () => {
   const body = printBlocks(CSS).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
   for (const sel of ['html', 'body', '#root', '.print-only']) {
-    const re = new RegExp(`(^|[,{\\s])${sel.replace('.', '\\.').replace('#', '#')}\\s*[,{]`, 'm');
+    const re = new RegExp(`(^|[,{\\s])${escapeRe(sel)}\\s*[,{]`, 'm');
     assert.ok(re.test(body), `${sel} must be reset for print`);
   }
   assert.ok(/overflow\s*:\s*visible\s*!important/.test(body),
@@ -116,3 +116,6 @@ test('P5: multi-page tables repeat their column headers', () => {
     'Reachable only now that tables may span pages: a clinician-facing table of dates and ' +
     'numbers whose header appears once is unreadable.');
 });
+
+// Escapes every regex metacharacter, so a key or selector is matched literally.
+function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }

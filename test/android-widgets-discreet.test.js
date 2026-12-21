@@ -71,7 +71,7 @@ test('no widget state is kept, or drawn, from whether a flow was logged today', 
   for (const [name, src] of [['NativeAndroidCapabilities.kt', read(KT)], ['NotificationsAndWidgets.kt', read(NW)]]) {
     assert.doesNotMatch(strip(src), /loggedToday|KEY_LOGGED|fun loggedOn\(|widget_logged/, name);
   }
-  assert.doesNotMatch(read(path.join(RES, 'values', 'strings.xml')).replace(/<!--[\s\S]*?-->/g, ''), /widget_logged/);
+  assert.doesNotMatch(stripAll(read(path.join(RES, 'values', 'strings.xml')), /<!--[\s\S]*?-->/g), /widget_logged/);
 });
 
 test('every widget text is in Vazirmatn', () => {
@@ -82,3 +82,7 @@ test('every widget text is in Vazirmatn', () => {
     for (const v of views) assert.match(v, /android:fontFamily="@font\/vazirmatn_\w+"/, `${f}: ${v.slice(0, 80)}`);
   }
 });
+
+// Removes every match, repeating until none is left: one pass can leave a new match behind
+// ("<<b>b>" -> "<b>"), so a single replace is not a complete strip.
+function stripAll(s, re) { let prev; do { prev = s; s = s.replace(re, ''); } while (s !== prev); return s; }

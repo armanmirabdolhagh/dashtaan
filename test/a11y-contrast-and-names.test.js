@@ -22,7 +22,7 @@ function contrast(a, b) {
   return (hi + 0.05) / (lo + 0.05);
 }
 function rule(selector) {
-  const m = CSS.match(new RegExp(`(?:^|\\n|})${selector.replace(/[.[\]"=]/g, '\\$&')}\\{([^}]*)\\}`));
+  const m = CSS.match(new RegExp(`(?:^|\\n|})${escapeRe(selector)}\\{([^}]*)\\}`));
   assert.ok(m, `rule ${selector} not found in index.css — update this guard`);
   return m[1];
 }
@@ -142,3 +142,6 @@ test('the doctor form fields keep a name after the placeholder disappears', () =
     assert.match(src, new RegExp(`aria-label=\\{t\\('doctorPage\\.doctors\\.form\\.${key}'\\)\\}`), key);
   }
 });
+
+// Escapes every regex metacharacter, so a key or selector is matched literally.
+function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }

@@ -156,7 +156,7 @@ test('Arabic agreement: every call that names a pluralized key passes a `count`'
   for (const f of files) {
     const src = fs.readFileSync(f, 'utf8');
     for (const key of bases) {
-      const esc = key.replace(/\./g, '\\.');
+      const esc = escapeRe(key);
       const re = new RegExp(`t\\(\\s*'${esc}'\\s*,\\s*\\{|id="${esc}"\\s+values=\\{\\{`, 'g');
       for (const m of src.matchAll(re)) {
         let i = m.index + m[0].length, depth = 1;
@@ -245,7 +245,7 @@ test('agreement: the native apps pass `count` wherever they name a pluralized ke
       // Kotlin: t("key", "a" to x, …) / tr(…) / mapOf(…)   Swift: t("key", ["a": x, …])
       // The key is followed by its values: a Swift dictionary literal (`["name": …`) or Kotlin pairs
       // (`"name" to …`). A tuple such as `("key", [from, to])` is not a call and is not matched.
-      const re = new RegExp(`"${key.replace(/\./g, '\\.')}"\\s*,\\s*(\\[\\s*"\\w+"\\s*:|"\\w+"\\s+to\\b)`, 'g');
+      const re = new RegExp(`"${escapeRe(key)}"\\s*,\\s*(\\[\\s*"\\w+"\\s*:|"\\w+"\\s+to\\b)`, 'g');
       for (const m of src.matchAll(re)) {
         // Scan forward to the close of the call the key sits in (depth starts inside it), so a
         // runtime choice like `t(if (c) "a" else "b", …)` reads the same arguments.
@@ -277,3 +277,6 @@ test('agreement: the reworded multi-number sentences read right whatever the sec
     assert.ok(!ANY_COUNTED.test(basis.replace(/[٠-٩]+/g, '{n}')), basis);
   });
 });
+
+// Escapes every regex metacharacter, so a key or selector is matched literally.
+function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
