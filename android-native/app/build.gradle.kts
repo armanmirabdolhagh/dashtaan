@@ -69,6 +69,15 @@ android {
         compose = true
     }
 
+    // No dependency-metadata block in the APK or bundle. AGP otherwise adds one, encrypted with
+    // Google's public key, to the APK signing block: nobody else can read it, and it makes the signed
+    // APK differ from an unsigned rebuild of the same source, so F-Droid could not verify our signed
+    // release as a reproducible build and publish it with our signature.
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
+
     testOptions {
         unitTests.isReturnDefaultValues = true
         unitTests.isIncludeAndroidResources = true
