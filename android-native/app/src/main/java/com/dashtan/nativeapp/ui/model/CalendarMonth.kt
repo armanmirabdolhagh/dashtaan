@@ -44,15 +44,20 @@ object CalendarMonth {
     }
 
     /**
-     * The seven column labels, SATURDAY first, because every grid here is laid out Saturday-first
-     * (monthView's firstDow). format.js's Gregorian/Hijri lists are Sunday-first, so they are rotated,
-     * as the PWA's calendarMonth.js toGridWeekdays does (fixed there 2026-10-31).
+     * calendarMonth.js weekStart: the grid's first weekday as a JS getDay() number (0 = Sunday,
+     * 6 = Saturday). Gregorian is Sunday-first (a maintainers' decision, 2026-12-22); Jalali and Hijri Saturday-first.
+     */
+    fun weekStart(kind: String): Int = if (kind == "gregorian") 0 else 6
+
+    /**
+     * The seven column labels in grid order (weekStart first), as calendarMonth.js toGridWeekdays.
+     * format.js's Gregorian/Hijri lists are Sunday-first, so only Hijri (Saturday-first grid) is rotated.
      */
     fun weekdayLabels(kind: String): List<String> {
         if (kind == "jalali") return (0..6).map { I18n.t("weekday.jalali.$it") }
         val sundayFirst = (if (kind == "hijri") namesFor()?.hijriWeekdays else namesFor()?.gregorianWeekdays)
             ?: (0..6).map { I18n.t("weekday.gregorian.$it") }
-        return listOf(sundayFirst[6]) + sundayFirst.take(6)
+        return if (kind == "hijri") listOf(sundayFirst[6]) + sundayFirst.take(6) else sundayFirst
     }
 
     data class Native(val cal: String, val y: Int, val m: Int)
@@ -89,7 +94,8 @@ object CalendarMonth {
             total = LocalDate.of(gy, gm, 1).lengthOfMonth()
         }
         val firstIso = iso(first.year, first.month, first.day)
-        val firstDow = (LocalDate.of(first.year, first.month, first.day).dayOfWeek.value % 7 + 1) % 7
+        // dayOfWeek.value % 7 is JS getDay() (Sunday 0); counted from the grid's first weekday.
+        val firstDow = (LocalDate.of(first.year, first.month, first.day).dayOfWeek.value % 7 - weekStart(kind) + 7) % 7
         return View(kind, year, month, total, firstDow, firstIso)
     }
 

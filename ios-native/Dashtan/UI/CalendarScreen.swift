@@ -359,7 +359,7 @@ private struct LegendView: View {
 }
 
 private struct WeekdayRowView: View {
-    /// Saturday first, like every grid (calendarMonth.js firstDow).
+    /// In grid order: Sunday-first for Gregorian, Saturday-first otherwise (CalendarMonth.weekStart).
     let labels: [String]
     @Environment(\.dashtanColors) private var c
 

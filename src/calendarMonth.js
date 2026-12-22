@@ -21,7 +21,8 @@ import * as hijri from './hijri.js';
  * @param {{calSystem:string, vy:number, vm:number, vNative:({cal:string,y:number,m:number}|null), today:string}} opts
  * @returns {{kind:'jalali'|'gregorian'|'hijri', year:number, month:number, total:number,
  *   firstDow:number, firstIso:string, cellIso:(d:number)=>string}}
- *   `year`/`month` are in the calendar shown. `firstDow` is the Saturday-first column (0..6) of day 1.
+ *   `year`/`month` are in the calendar shown. `firstDow` is the column (0..6) of day 1, counted from the
+ *   grid's first weekday: `weekStart(kind)`.
  */
 export function monthView({ calSystem, vy, vm, vNative, today }) {
   const todayParts = today.split('-').map(Number);
@@ -43,7 +44,7 @@ export function monthView({ calSystem, vy, vm, vNative, today }) {
     kind = 'gregorian'; year = gy; month = gm; first = [gy, gm, 1]; total = new Date(gy, gm, 0).getDate();
   }
   const firstIso = `${first[0]}-${pad(first[1])}-${pad(first[2])}`;
-  const firstDow = (new Date(first[0], first[1] - 1, first[2]).getDay() + 1) % 7;
+  const firstDow = (new Date(first[0], first[1] - 1, first[2]).getDay() - weekStart(kind) + 7) % 7;
   // Every month is a run of consecutive days, so ONE mapping serves every calendar — the per-branch
   // mapping this replaced had no Hijri case and wired Hijri cells to Jalali dates.
   const cellIso = d => addISO(firstIso, d - 1);
@@ -51,13 +52,23 @@ export function monthView({ calSystem, vy, vm, vNative, today }) {
 }
 
 /**
- * The seven column labels in grid order. Every grid here is Saturday-first (`firstDow`), but
- * format.js's weekdayNames() lists Gregorian and Hijri names Sunday-first (ICU's order), so those
- * two are rotated; unrotated, every Saturday column was labelled Sunday (2026-10-31). Jalali names
- * are already Saturday-first. Twin of the native apps' CalendarMonth.weekdayLabels.
+ * The grid's first weekday, as a JS getDay() number (0 = Sunday, 6 = Saturday). Gregorian is
+ * Sunday-first (a maintainers' decision, 2026-12-22: an English Gregorian month read S S M T W T F, which looks wrong
+ * to anyone who uses that calendar). Jalali and Hijri stay Saturday-first. Twin of the native apps'
+ * CalendarMonth.weekStart.
+ */
+export function weekStart(kind) {
+  return kind === 'gregorian' ? 0 : 6;
+}
+
+/**
+ * The seven column labels in grid order (`weekStart(kind)` first). format.js's weekdayNames() lists
+ * Jalali names Saturday-first and Gregorian/Hijri names Sunday-first (ICU's order), so only Hijri,
+ * a Sunday-ordered list on a Saturday-first grid, is rotated; unrotated, every Saturday column was
+ * labelled Sunday (2026-10-31). Twin of the native apps' CalendarMonth.weekdayLabels.
  */
 export function toGridWeekdays(kind, names) {
-  return kind === 'jalali' ? names : [names[6], ...names.slice(0, 6)];
+  return kind === 'hijri' ? [names[6], ...names.slice(0, 6)] : names;
 }
 
 /**

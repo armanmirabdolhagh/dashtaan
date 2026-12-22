@@ -50,14 +50,17 @@ public enum CalendarMonth {
         }
     }
 
-    /// Saturday first, because every grid here is laid out Saturday-first (firstDow). format.js's
-    /// Gregorian/Hijri lists are Sunday-first, so they are rotated, as the PWA's calendarMonth.js
-    /// toGridWeekdays does (fixed there 2026-10-31).
+    /// calendarMonth.js weekStart: the grid's first weekday as a JS getDay() number (0 = Sunday,
+    /// 6 = Saturday). Gregorian is Sunday-first (a maintainers' decision, 2026-12-22); Jalali and Hijri Saturday-first.
+    public static func weekStart(_ kind: String) -> Int { kind == "gregorian" ? 0 : 6 }
+
+    /// The seven column labels in grid order (weekStart first), as calendarMonth.js toGridWeekdays.
+    /// format.js's Gregorian/Hijri lists are Sunday-first, so only Hijri (Saturday-first grid) is rotated.
     public static func weekdayLabels(_ kind: String) -> [String] {
         if kind == "jalali" { return (0..<7).map { I18n.t("weekday.jalali.\($0)") } }
         let sundayFirst = (kind == "hijri" ? namesFor()?.hijriWeekdays : namesFor()?.gregorianWeekdays)
             ?? (0..<7).map { I18n.t("weekday.gregorian.\($0)") }
-        return [sundayFirst[6]] + sundayFirst.prefix(6)
+        return kind == "hijri" ? [sundayFirst[6]] + sundayFirst.prefix(6) : sundayFirst
     }
 
     public struct Native: Equatable, Sendable { public let cal: String; public let y: Int; public let m: Int }
@@ -72,12 +75,12 @@ public enum CalendarMonth {
 
     private static func iso(_ y: Int, _ m: Int, _ d: Int) -> String { "\(y)-\(DateCore.pad(m))-\(DateCore.pad(d))" }
 
-    /// Saturday-first column (0..6) of a Gregorian date.
-    private static func satFirstDow(_ g: GregorianDate) -> Int {
+    /// Column (0..6) of a Gregorian date in a grid whose first weekday is `weekStart(kind)`.
+    private static func gridDow(_ g: GregorianDate, _ kind: String) -> Int {
         // 1970-01-01 was a Thursday (JS getDay 4).
         let days = DateCore.diff("1970-01-01", iso(g.year, g.month, g.day))
         let jsDow = ((days % 7) + 7 + 4) % 7
-        return (jsDow + 1) % 7
+        return (jsDow - weekStart(kind) + 7) % 7
     }
 
     private static func gregorianLength(_ y: Int, _ m: Int) -> Int {
@@ -105,7 +108,7 @@ public enum CalendarMonth {
             let (gy, gm) = nativeOf("gregorian") ?? (sample.year, sample.month)
             kind = "gregorian"; year = gy; month = gm; first = GregorianDate(year: gy, month: gm, day: 1); total = gregorianLength(gy, gm)
         }
-        return View(kind: kind, year: year, month: month, total: total, firstDow: satFirstDow(first), firstIso: iso(first.year, first.month, first.day))
+        return View(kind: kind, year: year, month: month, total: total, firstDow: gridDow(first, kind), firstIso: iso(first.year, first.month, first.day))
     }
 
     /// calendarMonth.js stepMonth: the cursor one month away, in the calendar on screen.

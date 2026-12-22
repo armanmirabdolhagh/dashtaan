@@ -110,10 +110,12 @@ class CalendarMonthGoldenTest {
         assertEquals(listOf("jalali", "gregorian", "hijri"), SettingsModel.CAL_SYSTEMS)
     }
 
-    @Test fun weekdayLabelsAreSaturdayFirstLikeTheGrid() {
+    @Test fun weekdayLabelsStartOnTheGridsFirstWeekday() {
+        // Gregorian Sunday-first, Hijri Saturday-first (calendarMonth.js weekStart, 2026-12-22).
         I18n.setLocale("en")
         val names = CalendarMonth.namesFor()!!
-        assertEquals(names.gregorianWeekdays[6], CalendarMonth.weekdayLabels("gregorian")[0]) // Saturday
-        assertEquals(names.gregorianWeekdays[0], CalendarMonth.weekdayLabels("gregorian")[1]) // Sunday
+        assertEquals(names.gregorianWeekdays, CalendarMonth.weekdayLabels("gregorian"))
+        assertEquals(names.hijriWeekdays[6], CalendarMonth.weekdayLabels("hijri")[0]) // Saturday
+        assertEquals(names.hijriWeekdays[0], CalendarMonth.weekdayLabels("hijri")[1]) // Sunday
     }
 }

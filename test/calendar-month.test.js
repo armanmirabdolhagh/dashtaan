@@ -49,6 +49,23 @@ test('every column label names the weekday of the dates in that column, in all t
   assert.deepEqual(bad.slice(0, 5), [], `${bad.length} columns carry another weekday's label`);
 });
 
+test('the Gregorian grid starts on Sunday, Jalali and Hijri on Saturday', async () => {
+  // 2026-12-22. Negative control (run): weekStart() returning 6 for every kind fails the
+  // Gregorian half on every month; the label test above cannot see this, it only checks that labels
+  // and columns agree.
+  const { monthView, weekStart } = await load();
+  const { jalali } = await import('../src/format.js');
+  const dowOfColumn0 = v => (new Date(v.firstIso + 'T00:00:00Z').getUTCDay() - v.firstDow + 7) % 7;
+  for (const today of ['2026-09-24', '2026-12-21', '2027-03-21', '2028-02-29']) {
+    const [vy, vm] = jalali.g2j(...today.split('-').map(Number));
+    for (const [calSystem, want] of [['gregorian', 0], ['jalali', 6], ['hijri', 6]]) {
+      const v = monthView({ calSystem, vy, vm, vNative: null, today });
+      assert.equal(weekStart(v.kind), want, `${calSystem} weekStart`);
+      assert.equal(dowOfColumn0(v), want, `${calSystem} ${today} column 0`);
+    }
+  }
+});
+
 test('every cell is the date its number says, in all three calendars', async () => {
   // Negative control: the old per-loop `jalali.j2g(vy,vm,d)` mapping fails every Hijri cell.
   const { monthView } = await load();
@@ -61,7 +78,8 @@ test('every cell is the date its number says, in all three calendars', async () 
     for (let d = 1; d <= g.total; d++) assert.equal(g.cellIso(d), `${g.year}-${String(g.month).padStart(2, '0')}-${String(d).padStart(2, '0')}`);
     const j = monthView({ calSystem: 'jalali', vy, vm, vNative: null, today });
     for (let d = 1; d <= j.total; d++) assert.deepEqual(jalali.g2j(...j.cellIso(d).split('-').map(Number)), [vy, vm, d]);
-    assert.equal(g.firstDow, (new Date(g.year, g.month - 1, 1).getDay() + 1) % 7, 'Saturday-first column of day 1');
+    assert.equal(g.firstDow, new Date(g.year, g.month - 1, 1).getDay(), 'Sunday-first column of day 1');
+    assert.equal(j.firstDow, (new Date(...j.firstIso.split('-').map((n, i) => i === 1 ? n - 1 : +n)).getDay() + 1) % 7, 'Saturday-first column of day 1');
   }
 });
 

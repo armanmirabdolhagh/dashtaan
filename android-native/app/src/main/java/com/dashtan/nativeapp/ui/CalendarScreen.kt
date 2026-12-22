@@ -395,7 +395,7 @@ private fun LegendItem(label: String, color: Color, mark: LegendMark) {
 private fun WeekdayRow(kind: String) {
     val labels = com.dashtan.nativeapp.ui.model.CalendarMonth.weekdayLabels(kind)
     Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(CellGap)) {
-        // Every grid is Saturday-first (calendarMonth.js firstDow), so the labels are too.
+        // Labels in grid order: Sunday-first for Gregorian, Saturday-first otherwise (CalendarMonth.weekStart).
         for (i in 0..6) {
             // .cal-weekdays div: --fs-xs on the body's line, 4px above and below.
             Text(
