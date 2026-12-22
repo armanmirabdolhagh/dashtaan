@@ -353,6 +353,7 @@ private fun Guide(item: Item.Guide) {
         }
         if (open) Column(Modifier.padding(bottom = 12.dp)) {
             Text(g.title, fontSize = DashtanDimens.fsBase, fontWeight = FontWeight.Bold, color = c.text, modifier = Modifier.padding(bottom = 10.dp))
+            TranslationBadge() // Urdu/Pashto: «آزمایشی» (translationReview.js)
             GuideText(g.intro, dim = true, bottom = 10)
             GuideText(if (teen) g.adolescentNote else g.adultRange, dim = teen, bottom = if (teen) 10 else 6)
             Text(tr("irregularCycleGuide.flagPoints.heading"), fontSize = 13.sp, fontWeight = FontWeight.Medium, color = c.text, modifier = Modifier.padding(bottom = 6.dp))

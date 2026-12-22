@@ -332,6 +332,7 @@ struct CycleAnalysisScreen: View {
             if s.guideOpen {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(g.title).font(.dashtan(DashtanDimens.fsBase, .bold)).foregroundStyle(c.text).padding(.bottom, 10)
+                    TranslationBadge() // Urdu/Pashto: «آزمایشی» (translationReview.js)
                     guideText(g.intro, dim: true).padding(.bottom, 10)
                     guideText(adolescent ? g.adolescentNote : g.adultRange, dim: adolescent).padding(.bottom, adolescent ? 10 : 6)
                     Text(tr("irregularCycleGuide.flagPoints.heading")).font(.dashtan(13, .medium)).foregroundStyle(c.text).padding(.bottom, 6)

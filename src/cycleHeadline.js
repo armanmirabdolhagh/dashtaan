@@ -41,6 +41,33 @@ import { t } from './i18n.js';
 // `daysUntil`/`daysUntilApprox`. Note also that day counts are passed as NUMBERS — i18n.js
 // converts numeric values to the active locale's digits, so the explicit toLocaleDigits() calls
 // that used to be here are gone on purpose, not by omission.
+// 5. «ممکنه همین روزها شروع بشه» HAS LIMITS (2026-12-21, prereview K2 Finding A). Rule 3 bounded the
+//    soft state only through unusuallyLongCycle, which needs three logged starts and is off on any
+//    hormonal method, so the line could run for 200 days, and say "any day now" beside the feed's
+//    "a long time without a period, see a doctor". Three display rules, no new copy:
+//    - Not on a working hormonal IUD/implant ('larc') or pill/patch/ring ('shortActing'): bleeding
+//      there is set by the method (rare/absent on LARC, withdrawal bleeds on the pack), so a
+//      countdown from her pre-method cycles predicts nothing. Injectable already never reaches here
+//      (periodDateApplies). The first headline line, «روزِ N سیکل», stays.
+//    - Not beside noPeriodNote / perimenopausePregnancyNote / possiblePregnancy: those notes say
+//      something more specific and the two must not contradict each other.
+//    - Otherwise only up to her longest logged cycle + LONG_CYCLE_BUFFER_DAYS (5, engine.js; the
+//      SAME anchor and buffer unusuallyLongCycle uses: a.cycleIntervals is the IQR-filtered list
+//      whose max is engine's longCycleAnchor), or a.cycleLength + 5 with no completed cycle.
+//      Past that there is no second line unless unusuallyLongCycle escalates, as before.
+//    Ported to ForecastAndProfile.kt / .swift (mayStartSoonApplies), with tests on all three.
+const MAY_START_SOON_BUFFER_DAYS = 5;   // = engine.js LONG_CYCLE_BUFFER_DAYS
+const HORMONAL_HEADLINE_METHODS = ['larc', 'shortActing'];
+export function mayStartSoonApplies(a, today) {
+  if (a.contraceptionActive && HORMONAL_HEADLINE_METHODS.includes(a.contraceptionMethod)) return false;
+  if (a.noPeriodNote || a.perimenopausePregnancyNote || a.possiblePregnancy) return false;
+  const intervals = Array.isArray(a.cycleIntervals) ? a.cycleIntervals.filter(Number.isFinite) : [];
+  const anchor = intervals.length ? Math.max(...intervals) : a.cycleLength;
+  if (!a.lastStart || !Number.isFinite(anchor)) return false;
+  const cycleDay = diff(a.lastStart, today) + 1;   // engine.js cycleDay
+  return cycleDay <= anchor + MAY_START_SOON_BUFFER_DAYS;
+}
+
 export function nextPeriodHeadline(a, today) {
   if (!a || !a.hasData || !periodDateApplies(a)) return { label: null, overdue: false, soft: false };
 
@@ -49,13 +76,9 @@ export function nextPeriodHeadline(a, today) {
   const daysPast = daysPastExpectedDate(a, today);
   const soft = daysPast != null && daysPast >= -1;
   if (soft) {
-    return {
-      label: t(a.unusuallyLongCycle
-        ? 'calendar.headline.cycleLongerThanUsual'
-        : 'calendar.headline.mayStartSoon'),
-      overdue: false,
-      soft: true,
-    };
+    if (a.unusuallyLongCycle) return { label: t('calendar.headline.cycleLongerThanUsual'), overdue: false, soft: true };
+    // No second line at all is still SOFT: nothing below may restate a date this branch withholds.
+    return { label: mayStartSoonApplies(a, today) ? t('calendar.headline.mayStartSoon') : null, overdue: false, soft: true };
   }
   if (!a.predictionPending && a.daysToNext < 0) {
     return { label: t('calendar.headline.daysOverdue', { count: Math.abs(a.daysToNext) }), overdue: true, soft: false };

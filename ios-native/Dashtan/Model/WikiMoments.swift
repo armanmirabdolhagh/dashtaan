@@ -130,4 +130,11 @@ public enum WikiMoments {
 
     /// DangerCheck.jsx `resultKind`: watch splits into "a sign worth a visit" and "nothing ticked".
     public static func resultKind(_ o: Outcome) -> String { o.level == "watch" ? (o.anySign ? "watchSign" : "none") : o.level }
+
+    /// DangerCheck.jsx: «آزمایشی» on the chooser, the signs and the today/watch/none results, never above the
+    /// emergency result ("experimental" there invites her to discount "go now").
+    public static func showsBadge(_ result: Outcome?) -> Bool {
+        guard let result else { return true }
+        return resultKind(result) != "emergency"
+    }
 }

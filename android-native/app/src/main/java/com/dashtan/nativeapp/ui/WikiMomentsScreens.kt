@@ -91,6 +91,18 @@ fun ExperimentalBadge() {
 }
 
 /**
+ * The «آزمایشی» badge on Urdu and Pashto reference content (translationReview.js): at the top of an opened
+ * wiki article ([articleId]) and of each guide built from CONTENT. Renders nothing in any other locale, or for
+ * an article on the reviewed list. Never placed on the danger check, the pregnancy/postpartum warning cards or the fever/TSS guide.
+ */
+@Composable
+fun TranslationBadge(articleId: String? = null) {
+    val ctx = LocalContext.current
+    val review = remember { com.dashtan.nativeapp.ui.model.WikiModel.parseTranslationReview(AppContent.readAsset(ctx, "content/translationReview.json")) }
+    if (com.dashtan.nativeapp.ui.model.WikiModel.showsTranslationBadge(review, LocalLocale.current, articleId)) ExperimentalBadge()
+}
+
+/**
  * PersonalCard (.card.personal-answer): 24px padding, 14px under it; the head row is the .eyebrow title and the
  * pill 8px apart, 6px over the disclaimer (.experimental-note: --fs-xs, line-height 1.7, 12px under it), then
  * the answers. Tinted inside an opened article (.wiki-row-body .personal-answer).
@@ -275,7 +287,7 @@ fun DangerCheckCard(table: WikiMoments.DangerTable, initialPath: String?) {
     fun choose(p: String?) { path = p; ticked = emptyList(); result = null }
     val shape = RoundedCornerShape(DashtanDimens.rCard)
     Column(Modifier.fillMaxWidth().clip(shape).background(c.surface).border(1.dp, c.line, shape).padding(25.dp)) { // .card 24 + the 1px border
-        ExperimentalBadge()
+        if (WikiMoments.showsBadge(result.takeIf { path != null })) ExperimentalBadge()
         val current = path?.let { p -> table.paths.firstOrNull { it.id == p } }
         when {
             current == null -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

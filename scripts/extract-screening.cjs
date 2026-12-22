@@ -52,7 +52,35 @@ function sliceLiteral(src, name) {
   throw new Error(`unterminated ${name}`);
 }
 
-function extract(file) {
+// ---- HAND-SUPPLIED RESULT COPY (non-Persian locales) -------------------------------------------
+// The seven tools below are mapped from the PERSIAN builder only (`fa only` in extract()): their
+// result copy is a sequence of literals whose structure differs between locales, so the Arabic
+// builder cannot be mapped by machine (see "WHY THE CUSTOM TOOLS..." below). Their Arabic result
+// copy was supplied by the owner on 2026-09-13 (commit f27ae32b) and exists ONLY in the generated
+// file, src/screening/screening.ar.js — not on the website.
+//
+// Before 2026-12-21 this script wrote that file from scratch, so any re-run (say, after editing a
+// Persian question) silently deleted 248 lines of Arabic results, postpartum included, and the
+// seven tools dropped out of the Arabic picker again — readyToolsFor() has no fallback. So, for a
+// non-Persian locale ONLY, a tool the extractor cannot map keeps the block already in the generated
+// file. Never for Persian: there a missing block means a website anchor stopped matching, and the
+// designed outcome is that the tool is WITHHELD, not that stale copy is quietly reused.
+//
+// The carried copy is not re-checked against the website here. test/screening-hand-supplied.test.js
+// holds it to the Persian block's SHAPE (same branches, same classes, same chain), so a Persian
+// change that adds or removes a branch fails the suite until the Arabic is updated by hand.
+const HAND_SUPPLIED_TOOLS = ['perinatal', 'endo', 'hmb', 'isi', 'threeiq', 'psst', 'cervical'];
+
+function existingPerTool(locale) {
+  const f = path.join(ROOT, 'src', 'screening', `screening.${locale}.js`);
+  if (!fs.existsSync(f)) return {};
+  const src = fs.readFileSync(f, 'utf8');
+  const m = /export const PER_TOOL_RESULT = ([\s\S]*?);\nexport const /.exec(src);
+  if (!m) throw new Error(`${f}: PER_TOOL_RESULT not found — refusing to guess, nothing written`);
+  return JSON.parse(m[1]);
+}
+
+function extract(file, carried = {}) {
   const src = fs.readFileSync(file, 'utf8');
   // The shared option scales TOOLS references by identifier.
   const sandbox = {};
@@ -153,6 +181,13 @@ function extract(file) {
   const uterineBody = fnBody('buildUterineResult');
   const uStr = allStrings(uterineBody);
   const uLong = uStr.filter(x => x.length > 40);
+  // Extracted copy wins; otherwise the hand-supplied block already in the generated file (empty
+  // for Persian — see HAND_SUPPLIED_TOOLS). Placing at the same point keeps the key order, so an
+  // unchanged re-run is byte-identical.
+  const place = (id, value) => {
+    if (value) perTool[id] = value;
+    else if (carried[id]) perTool[id] = carried[id];
+  };
   const perTool = {
     thyroid: {
       // The two band-label fragments, taken POSITIONALLY from the source's own concatenation
@@ -215,7 +250,7 @@ function extract(file) {
     // trustworthy, so the tool is withheld rather than rendered with a blank branch.
     return Object.values(out).every(v => v && v.trim()) ? out : null;
   })();
-  if (perinatalFa) perTool.perinatal = perinatalFa;
+  place('perinatal', perinatalFa);
 
   // ---- branched tools: endo (4Ds), hmb, isi (fa only) -----------------------------------------
   // These share ONE output shape — a set of branches, each a band title + lead + next-steps list,
@@ -277,15 +312,15 @@ function extract(file) {
     return { branches, flaggedHeading: heads[0], stepsHeading: heads[1] };
   };
   const endoFa = branchedTool('buildEndoResult');
-  if (endoFa) perTool.endo = endoFa;
+  place('endo', endoFa);
   const hmbFa = branchedTool('buildHmbResult');
-  if (hmbFa) perTool.hmb = hmbFa;
+  place('hmb', hmbFa);
   const isiFa = branchedTool('buildIsiResult');
-  if (isiFa) perTool.isi = isiFa;
+  place('isi', isiFa);
   const threeIqFa = branchedTool('buildThreeIqResult');
-  if (threeIqFa) perTool.threeiq = threeIqFa;
+  place('threeiq', threeIqFa);
   const psstFa = branchedTool('buildPsstResult');
-  if (psstFa) perTool.psst = psstFa;
+  place('psst', psstFa);
 
   // ---- cervical: a PRIORITY OVERRIDE CHAIN, not a band ladder (fa only) ------------------------
   // Nine branches evaluated in order, each a hard override on everything beneath it — the website's
@@ -313,7 +348,7 @@ function extract(file) {
     if (!branches.every(b => b.msg && b.msg.length > 20)) return null;
     return { chain: branches, bandLabel: clean(label[1]) };
   })();
-  if (cervicalFa) perTool.cervical = cervicalFa;
+  place('cervical', cervicalFa);
 
   // ---- WHY THE CUSTOM TOOLS ARE STILL NOT EXTRACTED -------------------------------------------
   // Tried and deliberately backed out (2026-09-01). Their copy is a sequence of literals with no
@@ -336,7 +371,17 @@ function extract(file) {
 for (const [locale, file] of [['fa', 'screening-tools.js'], ['ar', 'screening-tools-ar.js']]) {
   const full = path.join(ASSETS, file);
   if (!fs.existsSync(full)) { console.log(`${locale}: ${file} missing — skipped`); continue; }
-  const { tools, selfHarmNote, likert4, yesno, yesnoScale, perTool } = extract(full);
+  // Persian carries nothing over: its blocks come from the website or are withheld.
+  const carried = locale === 'fa' ? {} : existingPerTool(locale);
+  const { tools, selfHarmNote, likert4, yesno, yesnoScale, perTool } = extract(full, carried);
+  if (locale !== 'fa') {
+    const lost = HAND_SUPPLIED_TOOLS.filter(id => carried[id] && !perTool[id]);
+    if (lost.length) {
+      console.error(`${locale}: would drop hand-supplied results for ${lost.join(', ')} — NOT written`);
+      process.exitCode = 1;
+      continue;
+    }
+  }
   // The PICKER copy comes from screening.html's own tool cards — the title and one-line
   // description a user sees before opening anything. Deliberately not cfg.title, which is the
   // instrument's formal name shown INSIDE the tool; the website distinguishes the two and so does

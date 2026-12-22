@@ -100,6 +100,15 @@ class PersonalAnswersGoldenTest {
         assertTrue(failures.joinToString("\n"), failures.isEmpty())
     }
 
+    // DangerCheck.jsx (2026-12-21): «آزمایشی» everywhere in the check except above the emergency result.
+    @Test fun experimentalBadgeIsAbsentOnlyOnTheEmergencyResult() {
+        assertTrue("chooser / signs", WikiMoments.showsBadge(null))
+        assertFalse("emergency", WikiMoments.showsBadge(WikiMoments.outcome(table, "afterBirth", listOf("postpartumWarning.card.signs.bleeding"))))
+        assertTrue("today", WikiMoments.showsBadge(WikiMoments.outcome(table, "afterBirth", listOf("postpartumWarning.card.signs.fever"))))
+        assertTrue("watch, a sign", WikiMoments.showsBadge(WikiMoments.Outcome("watch", true)))
+        assertTrue("none", WikiMoments.showsBadge(WikiMoments.outcome(table, "afterBirth", emptyList())))
+    }
+
     @Test fun dangerOutcomesMatchThePwa() {
         val failures = mutableListOf<String>()
         for (v in fixture("personal-golden.json")["danger"]!!.jsonArray) {

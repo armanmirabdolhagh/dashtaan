@@ -833,5 +833,43 @@ struct CycleEngineExtendedTests {
         #expect(stereo.right.count == 4_000)
         #expect(abs(stereo.rmsDb - (-21.0)) < 0.5)
     }
+
+    // cycleHeadline.js rule 5 (2026-12-21, prereview K2 Finding A); the same vectors as
+    // test/next-period-headline.test.js MSS-1..5. Pending, lastStart 2026-08-01, cycleLength 28.
+    @Test("mayStartSoon has limits: hormonal method, safety notes, longest cycle + 5")
+    func mayStartSoonLimits() {
+        let may = "calendar.headline.mayStartSoon"
+        let pend = AnalyzeResult(hasData: true, cycleLength: 28, periodLength: 5, lastStart: "2026-08-01",
+                                 daysToNext: 0, predictionPending: true)
+        func key(_ a: AnalyzeResult, _ dayIndex: Int) -> ForecastAndProfile.NextPeriodHeadline {
+            ForecastAndProfile.nextPeriodHeadline(a, today: DateCore.addISO("2026-08-01", dayIndex))
+        }
+        func with(_ f: (inout AnalyzeResult) -> Void) -> AnalyzeResult { var a = pend; f(&a); return a }
+        #expect(key(pend, 28).key == may)
+        // MSS-1
+        for m in ["larc", "shortActing"] {
+            let h = key(with { $0.contraceptionActive = true; $0.contraceptionMethod = m; $0.contraception = true }, 28)
+            #expect(h.key == nil, "\(m)"); #expect(h.soft, "\(m)")
+        }
+        #expect(key(with { $0.contraceptionActive = true; $0.contraceptionMethod = "copperIud" }, 28).key == may)
+        #expect(key(with { $0.contraceptionActive = false; $0.contraceptionMethod = "larc" }, 28).key == may)
+        // MSS-2
+        #expect(key(with { $0.noPeriodNote = NoPeriodNote(daysSince: 70, threshold: 60) }, 28).key == nil)
+        #expect(key(with { $0.perimenopausePregnancyNote = PerimenopausePregnancyNote(daysSince: 62) }, 28).key == nil)
+        #expect(key(with { $0.possiblePregnancy = true }, 28).key == nil)
+        // MSS-3
+        let history = with { $0.cycleIntervals = [27, 28, 34] }
+        #expect(key(history, 38).key == may)
+        #expect(key(history, 39).key == nil)
+        // MSS-4
+        let fresh = with { $0.cycleLength = 30 }
+        #expect(key(fresh, 34).key == may)
+        #expect(key(fresh, 35).key == nil)
+        // MSS-5
+        var escalated = history; escalated.unusuallyLongCycle = true
+        escalated.noPeriodNote = NoPeriodNote(daysSince: 70, threshold: 60)
+        #expect(key(escalated, 80).key == "calendar.headline.cycleLongerThanUsual")
+        #expect(ForecastAndProfile.MAY_START_SOON_BUFFER_DAYS == 5)
+    }
 }
 }

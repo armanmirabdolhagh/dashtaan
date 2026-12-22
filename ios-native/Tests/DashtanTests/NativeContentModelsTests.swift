@@ -198,6 +198,19 @@ struct NativeContentModelsTests {
         #expect(WikiModel.forReader(fa, audience: WikiModel.parseAudience(nil), lifeStage: "menarche").isEmpty, "fails closed")
     }
 
+    // translationReview.js (2026-12-21): Urdu and Pashto articles and guides carry «آزمایشی»; nothing else does.
+    @Test("the ur/ps badge shows for Urdu and Pashto only, and an allowlisted article drops it")
+    func translationBadge() {
+        let review = WikiModel.parseTranslationReview(try? Data(contentsOf: Self.resources.appendingPathComponent("content/translationReview.json")))
+        for l in ["ur", "ps", "ur-PK"] { #expect(WikiModel.showsTranslationBadge(review, locale: l, articleId: "cycle-fundamentals"), "\(l)") }
+        for l in ["fa", "en", "ar", "es", "fr"] { #expect(!WikiModel.showsTranslationBadge(review, locale: l, articleId: "cycle-fundamentals"), "\(l)") }
+        #expect(WikiModel.showsTranslationBadge(review, locale: "ps"), "a guide has no article id")
+        let reviewed = WikiModel.TranslationReview(locales: review.locales, reviewedArticles: ["cycle-fundamentals"])
+        #expect(!WikiModel.showsTranslationBadge(reviewed, locale: "ur", articleId: "cycle-fundamentals"))
+        #expect(WikiModel.showsTranslationBadge(reviewed, locale: "ur", articleId: "pcos"))
+        #expect(WikiModel.showsTranslationBadge(WikiModel.parseTranslationReview(nil), locale: "ur", articleId: "cycle-fundamentals"), "fails closed")
+    }
+
     @Test("wiki search folds ZWNJ, Arabic letters and diacritics the way the PWA does")
     func wikiSearchNormalize() {
         #expect(WikiSearch.normalize("لکه بینی") == WikiSearch.normalize("لکه\u{200C}بینی"))

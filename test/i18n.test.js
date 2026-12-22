@@ -457,6 +457,28 @@ test('plurals: Urdu selects one and other categories, with the right grammar in 
   } finally { setLocale(original); await restoreUrdu(registerBundle); }
 });
 
+// Prereview K2 Finding C (2026-12-21): `daysOverdue` is a plain COUNT and the suffix carries the
+// meaning, as in fa/ar/en (the clinical-copy review of 2026-09-27: "a count of days, never a judgement").
+// es and fr used to put "de retraso"/"de retard" in the count itself. ur/ps still do: they wait for a
+// native speaker.
+test('daysOverdue: es and fr render a plain count; the suffix says "after the expected date"', async () => {
+  const { t, registerBundle, setLocale, getLocale } = await load();
+  const original = getLocale();
+  try {
+    for (const [l, restore, one, three, suffix, late] of [
+      ['es', restoreSpanish, '1 día', '3 días', 'después de la fecha prevista', /retraso/],
+      ['fr', restoreFrench, '1 jour', '3 jours', 'après la date prévue', /retard/],
+    ]) {
+      await restore(registerBundle);
+      setLocale(l);
+      assert.equal(t('calendar.headline.daysOverdue', { count: 1 }), one, l);
+      assert.equal(t('calendar.headline.daysOverdue', { count: 3 }), three, l);
+      assert.equal(t('calendar.headline.overdueSuffix'), suffix, l);
+      assert.doesNotMatch(t('calendar.headline.daysOverdue', { count: 3 }), late, `${l}: the count must not say late`);
+    }
+  } finally { setLocale(original); }
+});
+
 test('plurals: the Urdu bundle defines both categories for each pluralized key', async () => {
   const ur = (await import('../src/messages.ur.js')).MESSAGES_UR;
   const cats = ['one', 'other'];

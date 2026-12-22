@@ -8649,7 +8649,7 @@ export const WIKI_ARTICLES = [
        ],
        [
         {
-         "t": "In the first year or two, ovulation doesn't happen every month yet, so the gap between periods moves around a lot: 21 to 45 days from the first day of one period to the first day of the next is normal in these years, and sometimes a few months pass after the first one or two periods. But if you go more than 3 months (90 days) without a period, even once, talk to a doctor. "
+         "t": "In the first year or two, ovulation doesn't happen every month yet, so the gap between periods moves around a lot: 21 to 45 days from the first day of one period to the first day of the next is normal in these years, and sometimes a month or two pass after the first one or two periods. But if you go more than 3 months (90 days) without a period, even once, talk to a doctor. "
         }
        ]
       ]

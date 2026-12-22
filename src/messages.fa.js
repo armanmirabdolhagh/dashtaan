@@ -1135,7 +1135,7 @@ export const MESSAGES_FA = {
   'pregnancyEnd.card.title': 'بعد از تمام شدن بارداری',
   'pregnancyEnd.card.header': 'بعد از تمام شدن بارداری: چه انتظاری داشته باشی و کِی کمک بگیری',
   'painReliefGuide.trigger.suffix': '— دوز و زمان‌بندی',
-  'painReliefGuide.adolescent.doseLine': 'دوز برای زیرِ ۱۶ سال به سن و وزن بستگی دارد؛ از داروساز بپرس',
+  'painReliefGuide.adolescent.doseLine': 'دوز برای زیرِ ۱۶ سال به سن و وزن بستگی داره؛ از داروساز بپرس',
   'emergencyContraceptionGuide.trigger.suffix': '— مصرف و نکته‌ها',
   'emergencyContraceptionGuide.panel.dosLabel': 'باید‌ها:',
   'emergencyContraceptionGuide.panel.dontsLabel': 'نباید‌ها:',
@@ -1952,10 +1952,10 @@ export const MESSAGES_FA = {
   // the PWA shows it under decoy, where there is no save button. SHIPPING WITH REVIEW OUTSTANDING:
   // the clinical copy review list, 2026-12-16 entry. Constraint: every one of these must keep saying
   // that her ANSWERS are never stored and that nothing is saved without her tap.
-  'screening.page.savedOnTapNote': 'پاسخ‌هایت هیچ‌وقت ذخیره نمی‌شود. نتیجه هم ذخیره نمی‌شود، مگر خودت زیرش «ذخیره» را بزنی — آن هم فقط تاریخ و امتیاز، فقط روی همین گوشی.',
+  'screening.page.savedOnTapNote': 'پاسخ‌هایت هیچ‌وقت ذخیره نمی‌شود. نتیجه هم ذخیره نمی‌شود، مگر خودت زیرش «ذخیره» را بزنی — آن هم فقط تاریخ و امتیاز، روی همین گوشی و در فایلِ پشتیبانت.',
   'screening.save.button': 'ذخیره برای مقایسهٔ دفعهٔ بعد',
-  'screening.save.explain': 'فقط تاریخ و امتیاز روی همین گوشی می‌ماند — نه پاسخ‌هایت. اگر نزنی، چیزی ذخیره نمی‌شود.',
-  'screening.save.done': 'ذخیره شد، فقط روی همین گوشی.',
+  'screening.save.explain': 'فقط تاریخ و امتیاز روی همین گوشی می‌ماند — نه پاسخ‌هایت — و اگر پشتیبان بگیری، توی فایلِ پشتیبان هم هست. اگر نزنی، چیزی ذخیره نمی‌شود.',
+  'screening.save.done': 'ذخیره شد، روی همین گوشی.',
   'screening.save.undo': 'برگرداندن',
   'screening.saved.last.scoreBand': 'آخرین نتیجهٔ ذخیره‌شده: {date} — امتیاز {score} از {max}، {band}',
   'screening.saved.last.score': 'آخرین نتیجهٔ ذخیره‌شده: {date} — امتیاز {score} از {max}',
@@ -1965,7 +1965,7 @@ export const MESSAGES_FA = {
   'screening.saved.item.score': 'امتیاز {score} از {max}',
   'screening.history.open': 'نتیجه‌های ذخیره‌شده ({n})',
   'screening.history.title': 'نتیجه‌های ذخیره‌شده',
-  'screening.history.note': 'فقط چیزهایی که خودت ذخیره کردی، فقط روی همین گوشی. پاسخ‌هایت هیچ‌وقت ذخیره نشده‌اند. «حذف همه داده‌هام» این‌ها را هم پاک می‌کند.',
+  'screening.history.note': 'فقط چیزهایی که خودت ذخیره کردی، روی همین گوشی و در پشتیبان‌هایت. پاسخ‌هایت هیچ‌وقت ذخیره نشده‌اند. «حذف همه داده‌هام» این‌ها را از گوشی پاک می‌کند، نه از فایل‌های پشتیبانی که جای دیگری گذاشته‌ای.',
   'screening.history.empty': 'برای این ابزار نتیجهٔ ذخیره‌شده‌ای نمانده.',
   'screening.history.deleteAria': 'حذف نتیجهٔ {date}',
   'screening.history.deleted': 'حذف شد.',

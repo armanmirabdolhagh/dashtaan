@@ -274,6 +274,9 @@ struct WikiScreen: View {
     private func articleBody(_ a: WikiModel.Article) -> some View {
         let pics = pictures
         return VStack(alignment: .leading, spacing: 0) {
+            // Urdu/Pashto: «آزمایشی» until this article is reviewed (translationReview.js). `locale` is the
+            // language these articles were loaded in.
+            if WikiModel.showsTranslationBadge(Self.translationReview, locale: locale, articleId: a.id) { ExperimentalBadge() }
             if let lead = a.lead, !lead.isEmpty {
                 Text(lead).font(.dashtan(13)).foregroundStyle(c.textDim).cssLine(13, 1.75).fixedSize(horizontal: false, vertical: true).padding(.bottom, 16)
             }
@@ -301,6 +304,7 @@ struct WikiScreen: View {
     }
 
     private var pictures: WikiModel.Illustrations? { WikiModel.shippedData("wikiIllustrations").flatMap(WikiModel.parseIllustrations) }
+    private static let translationReview = WikiModel.parseTranslationReview(WikiModel.shippedData("translationReview"))
 
     /// .wiki-illustration-wrap, drawn by the PWA's component (Resources/wiki); spoken as its caption.
     @ViewBuilder private func illustration(_ pic: WikiModel.Picture) -> some View {

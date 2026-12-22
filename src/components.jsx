@@ -35,6 +35,8 @@ import { bbtFieldState, bbtNextStored, bbtNormalize } from './bbtEntry.js';
 import { CRISIS_LINES, CRISIS_LINE_SYMPTOMS, crisisLinesShown } from './crisisLines.js';
 import { isAdolescent } from './wiki/wikiAudience.js';
 import { T } from './T.jsx';
+import { ExperimentalBadge } from './ExperimentalBadge.jsx';
+import { showsTranslationBadge } from './translationReview.js';
 // JalaliPicker and SelectableCard live in pickers.jsx since 2026-11-17 (the first-run onboarding
 // screen needs them without this file); still exported from here, so no importer had to change.
 import { JalaliPicker, SelectableCard } from './pickers.jsx';
@@ -1652,6 +1654,7 @@ function BBTGuideCard() {
   return (
     <div className="editor-section" style={{ marginTop: 12, padding: '14px', background: 'var(--surface-2)', border: '1px solid var(--line)', borderRadius: '8px' }}>
       <ExplainCardHead title={g.title} onClose={() => setOpen(false)} />
+      {showsTranslationBadge() && <ExperimentalBadge/>}
       <div style={{ fontSize: '12px', color: 'var(--text-dim)', marginBottom: 12, lineHeight: 1.7 }}>{g.why}</div>
       <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--text)', marginBottom: 6 }}>{t('bbtGuideCard.panel.howToLabel')}</div>
       <ol style={{ margin: '0 0 12px', paddingRight: 18, display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -1671,7 +1674,12 @@ function BBTGuideCard() {
 // collapsed-button / header-with-close-button / padded-body chrome. Content-specific consumers
 // pass their own `header` (the collapsed-state label) and `children` (the expanded body) —
 // content stays in content.jsx, this only owns the show/hide chrome.
-function GuideCard({header, title, children, defaultOpen = false}){
+// `experimental`: set ONLY by the reference guides built from CONTENT (BBT, irregular cycle, pain
+// relief, EC, birth-control comparison). In Urdu and Pashto those show the «آزمایشی» badge at their top
+// (translationReview.js). Never set it on the pregnancy / postpartum / pregnancy-end warning cards or the
+// fever/TSS guide (red flags plus "seek care"; removed 2026-12-21): "experimental" above a list of signs
+// to act on invites her to discount them.
+function GuideCard({header, title, children, defaultOpen = false, experimental = false}){
   const [open, setOpen] = useState(defaultOpen);
   if (!open) {
     return (
@@ -1681,6 +1689,7 @@ function GuideCard({header, title, children, defaultOpen = false}){
   return (
     <div className="editor-section" style={{ marginTop: 12, padding: '14px', background: 'var(--surface-2)', border: '1px solid var(--line)', borderRadius: '8px' }}>
       <ExplainCardHead title={title} onClose={() => setOpen(false)} />
+      {experimental && showsTranslationBadge() && <ExperimentalBadge/>}
       {children}
     </div>
   );
@@ -1793,7 +1802,7 @@ function FeverTSSGuide(){
 function PainReliefGuide({adolescent=false}={}){
   const g = painReliefGuide();
   return (
-    <GuideCard header={`${g.title} ${t('painReliefGuide.trigger.suffix')}`} title={g.title}>
+    <GuideCard header={`${g.title} ${t('painReliefGuide.trigger.suffix')}`} title={g.title} experimental>
       <div style={{ fontSize: 12, color: 'var(--text)', background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 6, padding: '8px 10px', lineHeight: 1.7, marginBottom: 12 }}>{g.disclaimer}</div>
       {adolescent && <div className="pain-relief-adolescent-dose" style={{ fontSize: 12, color: 'var(--warning)', lineHeight: 1.7, marginBottom: 12, fontWeight: 500 }}>{t('painReliefGuide.adolescent.doseLine')}</div>}
       {g.options.map((o, i) => (
@@ -1813,7 +1822,7 @@ function PainReliefGuide({adolescent=false}={}){
 function EmergencyContraceptionGuide(){
   const g = emergencyContraceptionGuide();
   return (
-    <GuideCard header={`${g.title} ${t('emergencyContraceptionGuide.trigger.suffix')}`} title={g.title}>
+    <GuideCard header={`${g.title} ${t('emergencyContraceptionGuide.trigger.suffix')}`} title={g.title} experimental>
       <div style={{ fontSize: 12, color: 'var(--text)', background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 6, padding: '8px 10px', lineHeight: 1.7, marginBottom: 12 }}>{g.disclaimer}</div>
       {g.options.map((o, i) => (
         <div key={i} style={{ marginBottom: 10, paddingRight: 12, borderRight: '2px solid var(--line-strong)' }}>
@@ -1843,7 +1852,7 @@ function EmergencyContraceptionGuide(){
 function BirthControlComparisonGuide(){
   const g = birthControlComparisonGuide();
   return (
-    <GuideCard header={`${g.title} ${t('birthControlComparisonGuide.trigger.suffix')}`} title={g.title}>
+    <GuideCard header={`${g.title} ${t('birthControlComparisonGuide.trigger.suffix')}`} title={g.title} experimental>
       <div style={{ fontSize: 12, color: 'var(--text-dim)', lineHeight: 1.7, marginBottom: 10 }}>{g.intro}</div>
       <div style={{ fontSize: 12, color: 'var(--text)', background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 6, padding: '8px 10px', lineHeight: 1.7, marginBottom: 14 }}>{g.dashtanDisclaimer}</div>
       {g.tiers.map((tier, ti) => (

@@ -74,10 +74,75 @@ test('ESC-2: pending, long past the date, unusuallyLongCycle set → ESCALATES',
 test('ESC-3 regression: escalation keys on the engine flag, never on elapsed days', async () => {
   const h = await load();
   // 50+ days past the projected date, but the engine has NOT set unusuallyLongCycle. The UI must
-  // not invent a judgement the engine declined to make.
+  // not invent a judgement the engine declined to make — and since 2026-12-21 (rule 5, prereview K2)
+  // it no longer says "any day now" this far out either: no second line at all.
   const r = h({ ...base, predictionPending: true, daysToNext: 2, unusuallyLongCycle: false }, '2026-10-20');
-  assert.equal(r.label, 'ممکنه همین روزها شروع بشه');
+  assert.equal(r.label, null);
+  assert.equal(r.soft, true, 'withholding the line is still the soft state: nothing may restate a date');
 });
+
+// ---------------------------------------------------------------------------------------------
+// RULE 5 (2026-12-21, clinical pre-review K2 Finding A): mayStartSoon has
+// limits. `pend` is pending and on the projected date (lastStart 2026-08-01 + 28 = 2026-08-29).
+const MAY = 'ممکنه همین روزها شروع بشه';
+const pend = { ...base, predictionPending: true, daysToNext: 0 };
+
+test('MSS-1: no mayStartSoon on a working hormonal IUD/implant or pill/patch/ring', async () => {
+  const h = await load();
+  for (const m of ['larc', 'shortActing']) {
+    const r = h({ ...pend, contraceptionActive: true, contraceptionMethod: m, contraception: true }, '2026-08-29');
+    assert.equal(r.label, null, m);
+    assert.equal(r.soft, true, m);
+  }
+  // Controls: a copper IUD (ovulation intact) and a method she has stopped keep the line.
+  assert.equal(h({ ...pend, contraceptionActive: true, contraceptionMethod: 'copperIud' }, '2026-08-29').label, MAY);
+  assert.equal(h({ ...pend, contraceptionActive: false, contraceptionMethod: 'larc' }, '2026-08-29').label, MAY);
+});
+
+test('MSS-2: no mayStartSoon beside noPeriodNote, perimenopausePregnancyNote or possiblePregnancy', async () => {
+  const h = await load();
+  for (const extra of [{ noPeriodNote: { daysSince: 70, threshold: 60 } },
+                       { perimenopausePregnancyNote: { daysSince: 62 } },
+                       { possiblePregnancy: true }]) {
+    assert.equal(h({ ...pend, ...extra }, '2026-08-29').label, null, JSON.stringify(extra));
+  }
+  assert.equal(h(pend, '2026-08-29').label, MAY, 'control: none of the three set');
+});
+
+test('MSS-3: capped at her longest logged cycle + 5 (the unusuallyLongCycle anchor and buffer)', async () => {
+  const h = await load();
+  const a = { ...pend, cycleIntervals: [27, 28, 34] };   // longest 34 -> last day shown is cycle day 39
+  assert.equal(h(a, addDays('2026-08-01', 38)).label, MAY, 'cycle day 39 = 34 + 5: still shown');
+  assert.equal(h(a, addDays('2026-08-01', 39)).label, null, 'cycle day 40: gone');
+  // The longest cycle, not the mean: 28 + 5 = 33 would already have dropped it at day 39.
+  assert.equal(h({ ...a, cycleLength: 28 }, addDays('2026-08-01', 38)).label, MAY);
+});
+
+test('MSS-4: with no completed cycle the cap is cycleLength + 5', async () => {
+  const h = await load();
+  const a = { ...pend, cycleIntervals: [], cycleLength: 30 };
+  assert.equal(h(a, addDays('2026-08-01', 34)).label, MAY, 'cycle day 35 = 30 + 5');
+  assert.equal(h(a, addDays('2026-08-01', 35)).label, null, 'cycle day 36');
+});
+
+test('MSS-5: unusuallyLongCycle still escalates past the cap, and wins over every rule-5 gate', async () => {
+  const h = await load();
+  const r = h({ ...pend, cycleIntervals: [28, 28, 28], unusuallyLongCycle: true, noPeriodNote: { daysSince: 70, threshold: 60 } },
+    addDays('2026-08-01', 80));
+  assert.equal(r.label, 'این سیکل از حالت معمولِ خودت طولانی‌تر شده');
+});
+
+test('MSS-6: the headline buffer is engine.js LONG_CYCLE_BUFFER_DAYS', () => {
+  const fs = require('node:fs');
+  const eng = fs.readFileSync(__dirname + '/../src/engine.js', 'utf8').match(/LONG_CYCLE_BUFFER_DAYS\s*=\s*(\d+)/);
+  const hl = fs.readFileSync(__dirname + '/../src/cycleHeadline.js', 'utf8').match(/MAY_START_SOON_BUFFER_DAYS\s*=\s*(\d+)/);
+  assert.ok(eng && hl, 'both anchors must match');
+  assert.equal(hl[1], eng[1]);
+});
+
+function addDays(iso, n) {
+  const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10);
+}
 
 test('before the projected date the countdown is used, hedged only while pending', async () => {
   const h = await load();

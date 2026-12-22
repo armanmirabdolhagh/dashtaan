@@ -230,6 +230,18 @@ class NativeContentModelsTest {
         assertTrue("fails closed", WikiModel.forReader(fa, WikiModel.parseAudience(null), "menarche").isEmpty())
     }
 
+    // translationReview.js (2026-12-21): Urdu and Pashto articles and guides carry «آزمایشی»; nothing else does.
+    @Test fun `the ur-ps badge shows for Urdu and Pashto only, and an allowlisted article drops it`() {
+        val review = WikiModel.parseTranslationReview(File(assets, "content/translationReview.json").readText())
+        for (l in listOf("ur", "ps", "ur-PK")) assertTrue(l, WikiModel.showsTranslationBadge(review, l, "cycle-fundamentals"))
+        for (l in listOf("fa", "en", "ar", "es", "fr")) assertFalse(l, WikiModel.showsTranslationBadge(review, l, "cycle-fundamentals"))
+        assertTrue("a guide has no article id", WikiModel.showsTranslationBadge(review, "ps"))
+        val reviewed = review.copy(reviewedArticles = listOf("cycle-fundamentals"))
+        assertFalse(WikiModel.showsTranslationBadge(reviewed, "ur", "cycle-fundamentals"))
+        assertTrue(WikiModel.showsTranslationBadge(reviewed, "ur", "pcos"))
+        assertTrue("fails closed", WikiModel.showsTranslationBadge(WikiModel.parseTranslationReview(null), "ur", "cycle-fundamentals"))
+    }
+
     @Test fun `wiki search folds ZWNJ, Arabic letters and diacritics the way the PWA does`() {
         assertEquals(WikiSearch.normalize("لکه بینی"), WikiSearch.normalize("لکه\u200cبینی"))
         assertEquals(WikiSearch.normalize("چرخه پریود"), WikiSearch.normalize("چرخهٔ پريود"))

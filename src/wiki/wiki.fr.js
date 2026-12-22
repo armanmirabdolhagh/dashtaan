@@ -5848,7 +5848,7 @@ export const WIKI_ARTICLES = [
               ],
               [
                 {
-                  "t": " La vraie contraception d'urgence : la pilule d'urgence au lévonorgestrel jusqu'à 3 jours (72 heures) après le rapport, le plus tôt possible ; ou un DIU au cuivre jusqu'à 5 jours après, la méthode la plus efficace. En Iran, le DIU est généralement posé au cabinet d'un gynécologue ou d'une sage-femme, pas dans les centres de santé publics. "
+                  "t": " La vraie contraception d'urgence : la pilule au lévonorgestrel jusqu'à 3 jours (72 heures) après le rapport, le plus tôt possible ; la pilule à l'ulipristal, là où elle est vendue, jusqu'à 5 jours ; ou un DIU au cuivre jusqu'à 5 jours après, la méthode la plus efficace. "
                 }
               ]
             ]

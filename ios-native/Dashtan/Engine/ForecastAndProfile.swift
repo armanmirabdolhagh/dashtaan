@@ -449,6 +449,21 @@ public enum ForecastAndProfile: Sendable {
         }
     }
 
+    /// cycleHeadline.js `mayStartSoonApplies` (2026-12-21, prereview K2 Finding A): never on a working
+    /// hormonal IUD/implant or pill/patch/ring; never beside noPeriodNote, perimenopausePregnancyNote or
+    /// possiblePregnancy; otherwise only up to her longest logged cycle (the IQR-filtered cycleIntervals,
+    /// engine's longCycleAnchor) + 5, or cycleLength + 5 with no completed cycle.
+    public static let MAY_START_SOON_BUFFER_DAYS = 5   // = engine.js LONG_CYCLE_BUFFER_DAYS
+    static let HORMONAL_HEADLINE_METHODS: Set<String> = ["larc", "shortActing"]
+
+    public static func mayStartSoonApplies(_ a: AnalyzeResult, today: String) -> Bool {
+        if a.contraceptionActive, let m = a.contraceptionMethod, HORMONAL_HEADLINE_METHODS.contains(m) { return false }
+        if a.noPeriodNote != nil || a.perimenopausePregnancyNote != nil || a.possiblePregnancy { return false }
+        guard let lastStart = a.lastStart else { return false }
+        let anchor = a.cycleIntervals.max() ?? a.cycleLength
+        return DateCore.diff(lastStart, today) + 1 <= anchor + MAY_START_SOON_BUFFER_DAYS
+    }
+
     public static func nextPeriodHeadline(_ a: AnalyzeResult?, today: String) -> NextPeriodHeadline {
         guard let a = a,
               a.hasData,
@@ -459,11 +474,13 @@ public enum ForecastAndProfile: Sendable {
         }
         let soft = (daysPastExpectedDate(a, today: today) ?? Int.min) >= -1
         if soft {
-            return NextPeriodHeadline(
-                key: a.unusuallyLongCycle ? "calendar.headline.cycleLongerThanUsual" : "calendar.headline.mayStartSoon",
-                overdue: false,
-                soft: true
-            )
+            // cycleHeadline.js rule 5 (2026-12-21): with no escalation, «ممکنه همین روزها شروع بشه» only
+            // where mayStartSoonApplies; otherwise no second line, still soft.
+            let key: String?
+            if a.unusuallyLongCycle { key = "calendar.headline.cycleLongerThanUsual" }
+            else if mayStartSoonApplies(a, today: today) { key = "calendar.headline.mayStartSoon" }
+            else { key = nil }
+            return NextPeriodHeadline(key: key, overdue: false, soft: true)
         }
         if !a.predictionPending && daysToNext < 0 {
             return NextPeriodHeadline(

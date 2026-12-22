@@ -57,6 +57,17 @@ struct PersonalAnswersGoldenTests {
         #expect(failures.isEmpty, "\(failures.joined(separator: "\n"))")
     }
 
+    // DangerCheck.jsx (2026-12-21): «آزمایشی» everywhere in the check except above the emergency result.
+    @Test("the experimental badge is absent only on the emergency result")
+    func dangerBadge() {
+        let table = Self.table()
+        #expect(WikiMoments.showsBadge(nil), "chooser / signs")
+        #expect(!WikiMoments.showsBadge(WikiMoments.outcome(table, path: "afterBirth", ticked: ["postpartumWarning.card.signs.bleeding"])), "emergency")
+        #expect(WikiMoments.showsBadge(WikiMoments.outcome(table, path: "afterBirth", ticked: ["postpartumWarning.card.signs.fever"])), "today")
+        #expect(WikiMoments.showsBadge(WikiMoments.Outcome(level: "watch", anySign: true)), "watch, a sign")
+        #expect(WikiMoments.showsBadge(WikiMoments.outcome(table, path: "afterBirth", ticked: [])), "none")
+    }
+
     @Test("the danger-sign outcome rule matches dangerCheck.js")
     func danger() throws {
         let table = Self.table()

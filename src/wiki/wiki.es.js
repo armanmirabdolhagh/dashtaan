@@ -5848,7 +5848,7 @@ export const WIKI_ARTICLES = [
               ],
               [
                 {
-                  "t": " Anticoncepción de emergencia real: la pastilla de emergencia de levonorgestrel hasta 3 días (72 horas) después de la relación, cuanto antes mejor; o un DIU de cobre hasta 5 días después, que es el método más eficaz. En Irán, el DIU suele colocarse en la consulta de un ginecólogo o una matrona, no en los centros de salud públicos. "
+                  "t": " Anticoncepción de emergencia real: la pastilla de levonorgestrel hasta 3 días (72 horas) después de la relación, cuanto antes mejor; la de ulipristal, donde se venda, hasta 5 días; o un DIU de cobre hasta 5 días después, que es el método más eficaz. "
                 }
               ]
             ]

@@ -3399,17 +3399,21 @@ test('danger-sign check: from the pregnancy card, ticking heavy bleeding says «
     probe: `(async()=>{ ${WIKI_PROBE_HELPERS}
       click(btn('الان یکی از این‌ها رو داری؟'));
       const boxes=await until(()=>document.querySelectorAll('.wiki-page .danger-check-sign input').length && document.querySelectorAll('.wiki-page .danger-check-sign input'));
+      const badgeOnSigns=!!document.querySelector('.danger-check .experimental-badge');
       const first=boxes[0];
       first.click(); await wait(20);
       click(btn('نتیجه')); await wait(30);
       const res=document.querySelector('.danger-check-result');
-      return { signs: boxes.length, kind: res && res.className, badge: !!document.querySelector('.danger-check .experimental-badge') };
+      return { signs: boxes.length, kind: res && res.className, badgeOnSigns, badge: !!document.querySelector('.danger-check .experimental-badge') };
     })()`,
   });
   assertClean(r);
   assert.ok(r.probe.signs >= 9, 'every sign the card lists, plus light spotting');
   assert.match(r.probe.kind || '', /danger-check-result-emergency/);
-  assert.equal(r.probe.badge, true, 'marked «آزمایشی»');
+  // 2026-12-21: «آزمایشی» on the signs, but not above "get help now" (DangerCheck.jsx; the per-outcome
+  // vectors are in test/locale-emergency-safety.test.js).
+  assert.equal(r.probe.badgeOnSigns, true, 'the signs step is marked «آزمایشی»');
+  assert.equal(r.probe.badge, false, 'no «آزمایشی» above the emergency result');
 });
 
 test('adolescent: the wiki hides the adult articles and keeps the protective ones', async () => {

@@ -15,22 +15,11 @@ import { latenessContext, opkStartDay, OPK_DAYS_BEFORE_PERIOD } from './engine.j
 import { periodDateApplies } from './forecast.js';
 import { isAdolescent } from './wiki/wikiAudience.js';
 import { DangerCheckLauncher } from './components.jsx';
+import { ExperimentalPill, ExperimentalBadge } from './ExperimentalBadge.jsx';
 
-/** The «آزمایشی» pill: the app's neutral status badge (the Insights confidence pill's low tier),
- *  so it reads as a label, not as a new kind of control. */
-export function ExperimentalPill() {
-  return <span className="conf-badge conf-low experimental-badge">{t('experimental.badge.label')}</span>;
-}
-
-/** The pill plus its one-line meaning. Shared by every experimental surface. */
-export function ExperimentalBadge() {
-  return (
-    <div className="experimental-flag">
-      <ExperimentalPill/>
-      <span className="experimental-note">{t('experimental.badge.note')}</span>
-    </div>
-  );
-}
+// The «آزمایشی» pill and badge live in ExperimentalBadge.jsx (a leaf, so components.jsx can use them
+// for the ur/ps guides without an import cycle); re-exported here for existing importers.
+export { ExperimentalPill, ExperimentalBadge };
 
 function PersonalCard({ title, children, className = '' }) {
   return (

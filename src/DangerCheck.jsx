@@ -47,9 +47,15 @@ export function DangerCheck({ initialPath = null }) {
   const choose = p => { setPath(p); setTicked([]); setResult(null); };
   const toggle = key => setTicked(cur => (cur.includes(key) ? cur.filter(k => k !== key) : [...cur, key]));
 
+  // «آزمایشی» stays on the path chooser, the signs and the today/watch/none results, but never above
+  // "go to the emergency department now": there it invites her to discount the one instruction that
+  // must not be discounted (follow-up to clinical pre-review K/L, 2026-12-21). Mirrored as
+  // WikiMoments.showsBadge on Android and iOS.
+  const emergency = !!(path && result && resultKind(result) === 'emergency');
+
   return (
     <section className="card danger-check" aria-label={t('dangerCheck.page.title')}>
-      <ExperimentalBadge/>
+      {!emergency && <ExperimentalBadge/>}
       {!path && (
         <>
           <div className="danger-check-paths">

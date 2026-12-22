@@ -250,6 +250,7 @@ private fun WikiRow(a: WikiModel.Article, open: Boolean, personal: (@Composable 
             Box(Modifier.padding(top = 3.dp).graphicsLayer(rotationZ = if (open) 180f else 0f)) { DIcon("chevron_down", 18.dp, c.textDim) }
         }
         if (open) Column(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 16.dp)) {
+            TranslationBadge(a.id) // Urdu/Pashto: «آزمایشی» until this article is reviewed (translationReview.js)
             if (a.lead.isNotEmpty()) Text(a.lead, fontSize = 13.sp, color = c.textDim, lineHeight = 23.sp, modifier = Modifier.padding(bottom = 16.dp))
             // "For you" (PersonalAnswers.jsx), computed from her own logs and marked «آزمایشی»; absent under decoy.
             personal?.invoke(a.id)

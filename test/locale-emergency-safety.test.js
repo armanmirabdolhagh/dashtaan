@@ -109,3 +109,33 @@ test('the privacy page lists the Iranian lines in Persian, and only a generic li
   }
   setLocale('fa');
 });
+
+// 2026-12-21 (follow-up to pre-review K/L): «آزمایشی» stays on the chooser, the signs and the
+// today/watch/none results, but is not rendered above the emergency result, where "experimental" can
+// make her discount "go now". Negative control (run 2026-12-21): rendering <ExperimentalBadge/>
+// unconditionally again fails the emergency half; hiding it on every result fails the today/none half.
+test('the danger check: the experimental badge is shown everywhere except above the emergency result', async () => {
+  const { React, act, createRoot, DangerCheck, setLocale } = await mount();
+  const { dangerSigns } = await import(path.join(ROOT, 'src', 'dangerCheck.js'));
+  const order = dangerSigns('afterBirth');
+  for (const locale of ['fa', 'en']) {
+    setLocale(locale);
+    const badges = () => document.querySelectorAll('.danger-check .experimental-flag').length;
+    const root = createRoot(document.getElementById('root'));
+    await act(async () => { root.render(React.createElement(DangerCheck, {})); });
+    assert.equal(badges(), 1, `${locale}: the path chooser carries it`);
+    await act(async () => { root.unmount(); });
+    for (const [kind, ticked, want] of [['emergency', ['postpartumWarning.card.signs.bleeding'], 0], ['today', ['postpartumWarning.card.signs.fever'], 1], ['none', [], 1]]) {
+      const r = createRoot(document.getElementById('root'));
+      await act(async () => { r.render(React.createElement(DangerCheck, { initialPath: 'afterBirth' })); });
+      assert.equal(badges(), 1, `${locale}: the signs step carries it`);
+      const boxes = [...document.querySelectorAll('.danger-check-sign input')];
+      for (const k of ticked) await act(async () => { boxes[order.indexOf(k)].click(); });
+      await act(async () => { document.querySelector('.danger-check-actions .btn-signal').click(); });
+      assert.ok(document.querySelector('.danger-check-result-' + kind), `${locale}: reached ${kind}`);
+      assert.equal(badges(), want, `${locale} ${kind}`);
+      await act(async () => { r.unmount(); });
+    }
+  }
+  setLocale('fa');
+});

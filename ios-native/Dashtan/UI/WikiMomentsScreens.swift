@@ -58,6 +58,17 @@ struct ExperimentalBadge: View {
     }
 }
 
+/// The «آزمایشی» badge on Urdu and Pashto reference content (translationReview.js): at the top of an opened wiki
+/// article (`articleId`) and of each guide built from CONTENT. Nothing in any other locale, or for an article on the
+/// reviewed list. Never placed on the danger check, the pregnancy/postpartum warning cards or the fever/TSS guide.
+struct TranslationBadge: View {
+    var articleId: String? = nil
+    private static let review = WikiModel.parseTranslationReview(WikiModel.shippedData("translationReview"))
+    var body: some View {
+        if WikiModel.showsTranslationBadge(Self.review, locale: I18n.locale, articleId: articleId) { ExperimentalBadge() }
+    }
+}
+
 /// PersonalCard: a .card whose title row carries the pill; tinted inside an opened article.
 private struct PersonalCard<Content: View>: View {
     let title: String
@@ -350,7 +361,7 @@ struct DangerCheckCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            ExperimentalBadge()
+            if WikiMoments.showsBadge(s.path == nil ? nil : s.result) { ExperimentalBadge() }
             if let current = s.path.flatMap({ p in table.paths.first { $0.id == p } }) {
                 if let result = s.result { resultBox(current, result) } else { signs(current) }
             } else {

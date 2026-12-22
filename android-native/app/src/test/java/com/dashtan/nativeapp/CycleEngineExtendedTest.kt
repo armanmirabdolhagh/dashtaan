@@ -857,4 +857,44 @@ class CycleEngineExtendedTest {
         assertNull(note(listOf(38, 45), 100))
     }
 
+
+    // cycleHeadline.js rule 5 (2026-12-21, prereview K2 Finding A); the same vectors as
+    // test/next-period-headline.test.js MSS-1..5. Pending, lastStart 2026-08-01, cycleLength 28.
+    @Test fun `mayStartSoon has limits - hormonal method, safety notes, longest cycle plus 5`() {
+        val may = "calendar.headline.mayStartSoon"
+        // A real analyze() result, with every field the headline reads pinned by copy().
+        val days = (0 until 4).associate { addISO("2026-08-01", it) to DayEntry(flow = "medium") }
+        val pend = CycleEngine.analyze(CycleEngine.AnalyzeRequest(days = days)).copy(
+            hasData = true, cycleLength = 28, lastStart = "2026-08-01", daysToNext = 0,
+            predictionPending = true, cycleIntervals = emptyList(), unusuallyLongCycle = false,
+            contraception = false, contraceptionActive = false, contraceptionMethod = null, injectableLate = null,
+            noPeriodNote = null, perimenopausePregnancyNote = null, possiblePregnancy = false)
+        fun key(a: CycleEngine.AnalyzeResult, dayIndex: Int) =
+            ForecastAndProfile.nextPeriodHeadline(a, addISO("2026-08-01", dayIndex))
+        assertEquals(may, key(pend, 28).key)
+        // MSS-1: no line on a working hormonal IUD/implant or pill/patch/ring; still soft.
+        for (m in listOf("larc", "shortActing")) {
+            val h = key(pend.copy(contraceptionActive = true, contraceptionMethod = m, contraception = true), 28)
+            assertNull(m, h.key); assertTrue(m, h.soft)
+        }
+        assertEquals(may, key(pend.copy(contraceptionActive = true, contraceptionMethod = "copperIud"), 28).key)
+        assertEquals(may, key(pend.copy(contraceptionActive = false, contraceptionMethod = "larc"), 28).key)
+        // MSS-2: none beside the three notes.
+        assertNull(key(pend.copy(noPeriodNote = DrspAndMrsEngine.NoPeriodNote(70, 60)), 28).key)
+        assertNull(key(pend.copy(perimenopausePregnancyNote = DrspAndMrsEngine.PerimenopausePregnancyNote(62)), 28).key)
+        assertNull(key(pend.copy(possiblePregnancy = true), 28).key)
+        // MSS-3: longest logged cycle + 5 (cycle day 39 shown, 40 not).
+        val withHistory = pend.copy(cycleIntervals = listOf(27, 28, 34))
+        assertEquals(may, key(withHistory, 38).key)
+        assertNull(key(withHistory, 39).key)
+        // MSS-4: no completed cycle -> cycleLength + 5.
+        val fresh = pend.copy(cycleLength = 30)
+        assertEquals(may, key(fresh, 34).key)
+        assertNull(key(fresh, 35).key)
+        // MSS-5: escalation still wins past the cap.
+        assertEquals("calendar.headline.cycleLongerThanUsual",
+            key(withHistory.copy(unusuallyLongCycle = true, noPeriodNote = DrspAndMrsEngine.NoPeriodNote(70, 60)), 80).key)
+        assertEquals(5, ForecastAndProfile.MAY_START_SOON_BUFFER_DAYS)
+    }
+
 }

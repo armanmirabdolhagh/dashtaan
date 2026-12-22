@@ -383,7 +383,7 @@ function IrregularCycleGuide({developmentallyNormal}){
   const flagPoints = developmentallyNormal ? g.adolescentFlagPoints : g.flagPoints;
   const closing = developmentallyNormal ? g.adolescentClosing : g.closing;
   return (
-    <GuideCard header={`${g.title} ${t('irregularCycleGuide.trigger.suffix')}`} title={g.title}>
+    <GuideCard header={`${g.title} ${t('irregularCycleGuide.trigger.suffix')}`} title={g.title} experimental>
       <div style={{ fontSize: 12, color: 'var(--text-dim)', lineHeight: 1.7, marginBottom: 10 }}>{g.intro}</div>
       {developmentallyNormal
         ? <div style={{ fontSize: 12, color: 'var(--text-dim)', lineHeight: 1.7, marginBottom: 10 }}>{g.adolescentNote}</div>

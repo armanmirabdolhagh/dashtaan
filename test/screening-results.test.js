@@ -297,6 +297,36 @@ test('privacy text: the in-app policy, PRIVACY.fa.md, PRIVACY.md and the banner 
   assert.match(read('test/ui-smoke.test.js'), /reaching a result must save NOTHING on its own/);
 });
 
+// Prereview K3 (2026-12-21): "only on this phone" was false. An exported or auto backup carries the
+// saved scores too (a saved PHQ-9 score is depression data). No locale may say "only" about the phone,
+// and every locale must mention the backup in the four save strings.
+test('save copy: no locale says the saved score is ONLY on this phone, and each names the backup', () => {
+  const { MESSAGES_FA } = require(path.join(ROOT, 'src', 'messages.fa.js'));
+  const KEYS = ['screening.save.explain', 'screening.save.done', 'screening.page.savedOnTapNote', 'screening.history.note'];
+  const ONLY = { fa: /فقط روی همین گوشی/, en: /only on this phone/i, ar: /الهاتف فقط/, es: /solo en este teléfono/i,
+    fr: /(seulement|uniquement) sur ce téléphone/i, ur: /صرف اسی فون/, ps: /یوازې په همدې موبایل/ };
+  const BACKUP = { fa: /پشتیبان/, en: /backup/i, ar: /احتياطي/, es: /copia de seguridad/i, fr: /sauvegarde/i, ur: /بیک اپ/, ps: /بیک اپ/ };
+  const bundles = { fa: MESSAGES_FA };
+  for (const l of ['en', 'ar', 'es', 'fr', 'ur', 'ps']) bundles[l] = JSON.parse(read(`src/messages/${l}.json`));
+  for (const [l, b] of Object.entries(bundles)) {
+    for (const k of KEYS) {
+      assert.ok(Object.hasOwn(b, k), `${l} ${k} missing`);
+      assert.doesNotMatch(b[k], ONLY[l], `${l} ${k} still says "only on this phone"`);
+    }
+    for (const k of ['screening.save.explain', 'screening.page.savedOnTapNote', 'screening.history.note']) {
+      assert.match(b[k], BACKUP[l], `${l} ${k} must mention the backup`);
+    }
+  }
+  // The wipe clause: every locale says the wipe clears the PHONE, not backup files kept elsewhere
+  // (es/fr/ur/ps added 2026-12-21; before that they said the wipe erases these, full stop).
+  const NOT_BACKUPS = { fa: /نه از فایل‌های پشتیبانی/, en: /not from backup files/, ar: /لا من ملفات النسخ الاحتياطية/,
+    es: /no de las copias de seguridad/, fr: /pas des fichiers de sauvegarde/, ur: /ان بیک اپ فائلوں سے نہیں/,
+    ps: /نه له هغو بیک اپ فایلونو/ };
+  for (const [l, b] of Object.entries(bundles)) {
+    assert.match(b['screening.history.note'], NOT_BACKUPS[l], `${l} history note must not promise the wipe reaches backups`);
+  }
+});
+
 test('wipeAll resets screeningResults in BOTH the fresh object and the React setter run', () => {
   // save-all-wiring.test.js checks `fresh` for every field but not the setter run, so without the
   // setter a wipe would empty storage while the list stayed on screen until reload. Negative control

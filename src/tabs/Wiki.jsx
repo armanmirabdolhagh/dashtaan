@@ -46,6 +46,8 @@ import { buildSearchIndex, searchWiki } from '../wiki/wikiSearch.js';
 import { WIKI_SYNONYMS as FA_SYNONYMS } from '../wiki/wiki.synonyms.fa.js';
 import { articlesForReader } from '../wiki/wikiAudience.js';
 import { scrollIntoViewSafe } from '../lib.js';
+import { ExperimentalBadge } from '../ExperimentalBadge.jsx';
+import { showsTranslationBadge } from '../translationReview.js';
 
 // Synonym groups exist for Persian only: that is where the real-question evidence came from.
 const SYNONYMS_BY_LANG = { fa: FA_SYNONYMS };
@@ -129,6 +131,10 @@ function ArticleRow({ article, open, onToggle, lang, isDecoy, personal }) {
       </button>
       {open && (
         <div className="wiki-row-body">
+          {/* Urdu and Pashto articles are unreviewed translations: «آزمایشی» at the top until the
+              article id is on UR_PS_REVIEWED_ARTICLES (translationReview.js). `lang` is this tab's
+              loaded locale, so the badge follows the text actually on screen. */}
+          {showsTranslationBadge(article.id, lang) && <ExperimentalBadge/>}
           {article.lead && <p className="wiki-lead">{article.lead}</p>}
           {/* "For you" (2026-11-01, plan step 7): computed from her own logs, marked «آزمایشی».
               Only ever passed outside decoy — see PersonalAnswers.jsx. */}

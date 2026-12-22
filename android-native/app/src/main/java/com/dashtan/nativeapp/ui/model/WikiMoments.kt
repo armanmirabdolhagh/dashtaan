@@ -123,4 +123,10 @@ object WikiMoments {
 
     /** DangerCheck.jsx `resultKind`: watch splits into "a sign worth a visit" and "nothing ticked". */
     fun resultKind(o: Outcome) = if (o.level == "watch") (if (o.anySign) "watchSign" else "none") else o.level
+
+    /**
+     * DangerCheck.jsx: «آزمایشی» on the chooser, the signs and the today/watch/none results, never above the
+     * emergency result ("experimental" there invites her to discount "go now").
+     */
+    fun showsBadge(result: Outcome?) = result == null || resultKind(result) != "emergency"
 }

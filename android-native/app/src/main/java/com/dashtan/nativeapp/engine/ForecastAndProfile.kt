@@ -352,14 +352,37 @@ object ForecastAndProfile {
     /**
      * Exact port of `nextPeriodHeadline(a, today)` from `src/cycleHeadline.js`.
      */
+    /**
+     * cycleHeadline.js `mayStartSoonApplies` (2026-12-21, prereview K2 Finding A): never on a working
+     * hormonal IUD/implant or pill/patch/ring; never beside noPeriodNote, perimenopausePregnancyNote or
+     * possiblePregnancy; otherwise only up to her longest logged cycle (the IQR-filtered cycleIntervals,
+     * engine's longCycleAnchor) + 5, or cycleLength + 5 with no completed cycle.
+     */
+    const val MAY_START_SOON_BUFFER_DAYS = 5   // = engine.js LONG_CYCLE_BUFFER_DAYS
+    private val HORMONAL_HEADLINE_METHODS = setOf("larc", "shortActing")
+
+    fun mayStartSoonApplies(a: AnalyzeResult, today: String): Boolean {
+        if (a.contraceptionActive && a.contraceptionMethod in HORMONAL_HEADLINE_METHODS) return false
+        if (a.noPeriodNote != null || a.perimenopausePregnancyNote != null || a.possiblePregnancy) return false
+        val lastStart = a.lastStart ?: return false
+        val anchor = a.cycleIntervals.maxOrNull() ?: a.cycleLength
+        return diff(lastStart, today) + 1 <= anchor + MAY_START_SOON_BUFFER_DAYS
+    }
+
     fun nextPeriodHeadline(a: AnalyzeResult?, today: String): NextPeriodHeadline {
         if (a == null || !a.hasData || !periodDateApplies(a) || a.lastStart == null || a.daysToNext == null) {
             return NextPeriodHeadline(key = null)
         }
         val soft = (daysPastExpectedDate(a, today) ?: Int.MIN_VALUE) >= -1
         if (soft) {
+            // cycleHeadline.js rule 5 (2026-12-21): with no escalation, «ممکنه همین روزها شروع بشه» only
+            // where mayStartSoonApplies; otherwise no second line, still soft.
             return NextPeriodHeadline(
-                key = if (a.unusuallyLongCycle) "calendar.headline.cycleLongerThanUsual" else "calendar.headline.mayStartSoon",
+                key = when {
+                    a.unusuallyLongCycle -> "calendar.headline.cycleLongerThanUsual"
+                    mayStartSoonApplies(a, today) -> "calendar.headline.mayStartSoon"
+                    else -> null
+                },
                 overdue = false,
                 soft = true
             )

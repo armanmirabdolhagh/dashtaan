@@ -54,3 +54,38 @@ test('A1, A2, A5, B3, H1.3 in fa, en and ar', async () => {
   }
   assert.ok(answer(await load('fa'), 'missed-pill', t => t.includes('استفراغ')).includes('لینسترنول'));
 });
+
+// 2026-12-21, prereview J1 gap 2. The A4 sentence in es/fr/ur/ps was translated from the English, so it
+// carried an Iran-only sentence (where an IUD is fitted in Iran) and es/fr lost ulipristal, which is sold
+// in Spain and France. These four files have no website source; they are edited directly.
+// Negative control (run 2026-12-21): putting the old fr sentence back in src/wiki/wiki.fr.js fails this
+// vector (it stops at the first assertion, the Iran sentence). The ulipristal check was controlled on its
+// own the same day: removing only the ulipristal clause, Iran sentence still absent, fails it with
+// "es: ulipristal … is missing", and the same in fr alone with "fr: …".
+test('J1 gap 2 (myths): no Iran-only IUD sentence in es/fr/ur/ps; es and fr keep ulipristal', async () => {
+  const IRAN = { es: 'En Irán, el DIU', fr: 'En Iran, le DIU', ur: 'ایران میں آئی یو ڈی', ps: 'په ایران کې IUD' };
+  const ULI = { es: 'la de ulipristal, donde se venda, hasta 5 días', fr: "la pilule à l'ulipristal, là où elle est vendue, jusqu'à 5 jours" };
+  const IUD = { es: 'DIU de cobre hasta 5 días', fr: "DIU au cuivre jusqu'à 5 jours", ur: '5 دن تک تانبے والا آئی یو ڈی', ps: 'تر ۵ ورځو پورې مسي IUD' };
+  for (const l of Object.keys(IRAN)) {
+    const myths = (await load(l)).find(a => a.id === 'myths').items.map(it => flat(it.a)).join('\n');
+    assert.ok(!myths.includes(IRAN[l]), `${l}: the Iran-only IUD sentence is back`);
+    assert.ok(myths.includes(IUD[l]), `${l}: the copper IUD's 5 days is missing`);
+    if (ULI[l]) assert.ok(myths.includes(ULI[l]), `${l}: ulipristal (where sold, up to 5 days) is missing`);
+  }
+});
+
+// 2026-12-21, prereview J1 gap 3. The puberty first-years answer said "a few months" can pass with no
+// period right before the 90-day rule, which reads as a contradiction; now "a month or two". And the
+// adolescent pain-guide dose line uses the guide's spoken register («بستگی داره»).
+// Negative control (run 2026-12-21): restoring «چند ماه» in src/wiki/wiki.fa.js fails this vector.
+test('J1 gap 3: "a month or two" before the 90-day rule (fa/en/ar); spoken dose line (fa)', async () => {
+  const OLD = { fa: 'یکی دو پریودِ اول چند ماه خبری', en: 'sometimes a few months pass', ar: 'تمرّ بضعة أشهر' };
+  const NEW = { fa: 'یکی دو پریودِ اول یکی دو ماه خبری نمی‌شود', en: 'sometimes a month or two pass', ar: 'يمرّ شهر أو شهران من دون دورة' };
+  for (const l of Object.keys(OLD)) {
+    const text = (await load(l)).find(a => a.id === 'puberty-menarche').items.map(it => flat(it.a)).join('\n');
+    assert.ok(!text.includes(OLD[l]), `${l}: "a few months" is back`);
+    assert.ok(text.includes(NEW[l]), `${l}: "a month or two" is missing`);
+  }
+  const fa = (await import(path.join(__dirname, '..', 'src', 'messages.fa.js'))).MESSAGES_FA;
+  assert.equal(fa['painReliefGuide.adolescent.doseLine'], 'دوز برای زیرِ ۱۶ سال به سن و وزن بستگی داره؛ از داروساز بپرس');
+});

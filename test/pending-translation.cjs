@@ -66,6 +66,9 @@
 // 2026-11-15 — the Iranian help lines (src/crisisLines.js). Held back on purpose, not by oversight:
 // they are Iranian numbers, the copy is unreviewed crisis copy, and every locale shows the Persian.
 // Translate only after the clinical-copy review list clears the Persian.
+// 2026-12-21 — `pregnancyEnd.card.redFlags.shoulder` CLEARED: es/fr/ur/ps written from the en/ar text.
+// An emergency-level danger sign shown in Persian script is worse than an
+// unreviewed translation; danger-check.test.js now fails on any danger sign missing in any locale.
 module.exports = Object.freeze([
   'crisisLines.header.title',
   'crisisLines.desc.social',
@@ -102,5 +105,4 @@ module.exports = Object.freeze([
   // the report gives no draft in another language, and the rule is to translate clinical copy only
   // from reviewed Persian. Every other locale shows the Persian until then.
   'painReliefGuide.adolescent.doseLine', // H1.1: the adolescent pain guide's one line in place of the adult doses
-  'pregnancyEnd.card.redFlags.shoulder', // B1: fa + en + ar (G3); es/fr/ur/ps show the Persian until translated (F1)
 ]);

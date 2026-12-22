@@ -111,7 +111,8 @@ internal fun GuideShell(header: String, title: String, closeLabel: String = tr("
     if (!open) { CollapsedCardRow(header) { open = true }; return }
     val shape = RoundedCornerShape(8.dp)
     Column(Modifier.fillMaxWidth().padding(top = 12.dp).clip(shape).background(c.surface2).border(1.dp, c.line, shape)) {
-        Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable { open = false }.padding(horizontal = 14.dp)
+        // vertical 6dp: a title that wraps (ur/ps) keeps a gap above the body, as .explain-card-head does.
+        Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable { open = false }.padding(horizontal = 14.dp, vertical = 6.dp)
             .semantics { contentDescription = closeLabel; stateDescription = "expanded" }, verticalAlignment = Alignment.CenterVertically) {
             Text(title, fontSize = 13.sp, fontWeight = FontWeight.Medium, color = c.text, modifier = Modifier.weight(1f))
             DisclosureChevron(open = true, size = 18.dp, tint = c.textDim)
@@ -178,6 +179,7 @@ enum class SelfCheck(val triggerKey: String, val titleKey: String, val introKey:
 @Composable
 fun BbtGuideCard(g: DayGuides.Bbt) {
     GuideShell(header = "${g.title} ${tr("bbtGuideCard.trigger.suffix")}", title = g.title) {
+        TranslationBadge()
         GuideText(g.why, bottom = 12)
         GuideHeading(tr("bbtGuideCard.panel.howToLabel"))
         g.howTo.forEachIndexed { i, step -> GuideText("${LocaleDigits.toLocaleDigits(i + 1)}. $step", bottom = 6) }
@@ -189,6 +191,7 @@ fun BbtGuideCard(g: DayGuides.Bbt) {
 /** FeverTSSGuide. */
 @Composable
 fun FeverGuideCard(g: DayGuides.Fever) {
+    // No «آزمایشی» here, even in ur/ps: red flags plus "seek care" (translationReview.js).
     GuideShell(header = g.title, title = g.title) {
         GuideText(g.reassurance)
         GuideHeading(tr("feverTssGuide.panel.redFlagsLabel"))
@@ -203,6 +206,7 @@ fun FeverGuideCard(g: DayGuides.Fever) {
 fun MedicineGuideCard(g: DayGuides.Medicine, triggerSuffix: String, doseLine: String? = null) {
     val c = DashtanTheme.colors
     GuideShell(header = "${g.title} $triggerSuffix", title = g.title) {
+        TranslationBadge()
         GuideDisclaimer(g.disclaimer)
         // [doseLine]: an adolescent's pain guide shows this one line instead of the adult doses (pre-review H1.1).
         doseLine?.let { GuideText(it, c.signalText) }
@@ -230,6 +234,7 @@ fun MedicineGuideCard(g: DayGuides.Medicine, triggerSuffix: String, doseLine: St
 fun BirthControlGuideCard(g: DayGuides.BirthControl) {
     val c = DashtanTheme.colors
     GuideShell(header = "${g.title} ${tr("birthControlComparisonGuide.trigger.suffix")}", title = g.title) {
+        TranslationBadge()
         GuideText(g.intro)
         GuideDisclaimer(g.dashtanDisclaimer)
         val typical = tr("birthControlComparisonGuide.method.typicalLabel")

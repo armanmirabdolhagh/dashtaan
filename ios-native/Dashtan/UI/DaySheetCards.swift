@@ -87,7 +87,7 @@ struct GuideShell<Inner: View>: View {
                         Text(title).font(.dashtan(13, .medium)).foregroundStyle(c.text)
                         Spacer()
                         DisclosureChevron(open: true, tint: c.textDim)
-                    }.frame(minHeight: 44).contentShape(Rectangle())
+                    }.padding(.vertical, 6).frame(minHeight: 44).contentShape(Rectangle())  // a wrapped title keeps a gap (.explain-card-head)
                 }.buttonStyle(.plain).accessibilityLabel(closeLabel).padding(.horizontal, 14)
                 // The guide's prose: her whole text size, past the app's ceiling (ReadingText.swift).
                 VStack(alignment: .leading, spacing: 0, content: content).readingText().padding(.horizontal, 14).padding(.bottom, 14)
@@ -185,6 +185,7 @@ struct BbtGuideCard: View {
     @Environment(\.dashtanColors) private var c
     var body: some View {
         GuideShell(header: "\(g.title) \(tr("bbtGuideCard.trigger.suffix"))", title: g.title) {
+            TranslationBadge()
             GuideText(text: g.why, bottom: 12)
             GuideHeading(text: tr("bbtGuideCard.panel.howToLabel"))
             ForEach(Array(g.howTo.enumerated()), id: \.offset) { i, step in GuideText(text: "\(LocaleDigits.toLocaleDigits(i + 1)). \(step)", bottom: 6) }
@@ -199,6 +200,7 @@ struct FeverGuideCard: View {
     let g: DayGuides.Fever
     @Environment(\.dashtanColors) private var c
     var body: some View {
+        // No «آزمایشی» here, even in ur/ps: red flags plus "seek care" (translationReview.js).
         GuideShell(header: g.title, title: g.title) {
             GuideText(text: g.reassurance)
             GuideHeading(text: tr("feverTssGuide.panel.redFlagsLabel"))
@@ -218,6 +220,7 @@ struct MedicineGuideCard: View {
     @Environment(\.dashtanColors) private var c
     var body: some View {
         GuideShell(header: "\(g.title) \(triggerSuffix)", title: g.title) {
+            TranslationBadge()
             GuideDisclaimer(text: g.disclaimer)
             if let doseLine { GuideText(text: doseLine, color: c.signalText) }
             ForEach(Array(g.options.enumerated()), id: \.offset) { _, o in
@@ -246,6 +249,7 @@ struct BirthControlGuideCard: View {
     @Environment(\.dashtanColors) private var c
     var body: some View {
         GuideShell(header: "\(g.title) \(tr("birthControlComparisonGuide.trigger.suffix"))", title: g.title) {
+            TranslationBadge()
             GuideText(text: g.intro)
             GuideDisclaimer(text: g.dashtanDisclaimer)
             ForEach(Array(g.tiers.enumerated()), id: \.offset) { _, tier in

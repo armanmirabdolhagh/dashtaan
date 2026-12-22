@@ -29,6 +29,26 @@ public enum WikiModel {
         guard let data, let a = try? JSONDecoder().decode(Audience.self, from: data) else { return Audience() }
         return a
     }
+    /// translationReview.js, as `Resources/content/translationReview.json`: the locales whose wiki articles and
+    /// clinical guides carry the «آزمایشی» badge, and the articles reviewed out of it. Fails closed: an unreadable
+    /// file keeps the badge on Urdu and Pashto rather than dropping it.
+    public struct TranslationReview: Decodable, Sendable {
+        public var locales: [String] = ["ur", "ps"]
+        public var reviewedArticles: [String] = []
+        public init() {}
+        public init(locales: [String], reviewedArticles: [String]) { self.locales = locales; self.reviewedArticles = reviewedArticles }
+    }
+    public static func parseTranslationReview(_ data: Data?) -> TranslationReview {
+        guard let data, let r = try? JSONDecoder().decode(TranslationReview.self, from: data) else { return TranslationReview() }
+        return r
+    }
+    /// translationReview.js `showsTranslationBadge`: never on the danger check or the warning cards (not called there).
+    public static func showsTranslationBadge(_ r: TranslationReview, locale: String, articleId: String? = nil) -> Bool {
+        guard r.locales.contains(I18n.baseLanguage(locale)) else { return false }
+        guard let articleId else { return true }
+        return !r.reviewedArticles.contains(articleId)
+    }
+
     /// wikiAudience.js `articlesForReader`: an adolescent sees only the allowlist, everyone else sees
     /// everything. Fails closed: an unreadable list hides everything from her rather than nothing.
     public static func forReader(_ articles: [Article], audience: Audience, lifeStage: String?) -> [Article] {

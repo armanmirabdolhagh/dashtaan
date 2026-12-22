@@ -92,6 +92,10 @@ export async function buildFiles() {
   // allowlist): one list for all three apps.
   const audience = await import('../src/wiki/wikiAudience.js');
   per['wiki.audience.json'] = stable({ adolescentLifeStages: audience.ADOLESCENT_LIFE_STAGES, teenVisible: audience.TEEN_VISIBLE_ARTICLES });
+  // Which translations carry the «آزمایشی» badge on wiki articles and clinical guides, and which
+  // articles have been reviewed out of it (src/translationReview.js): one list for all three apps.
+  const review = await import('../src/translationReview.js');
+  per['translationReview.json'] = stable({ locales: review.UNREVIEWED_TRANSLATION_LOCALES, reviewedArticles: review.UR_PS_REVIEWED_ARTICLES });
   // The danger-sign check (src/dangerCheck.js): each path's signs in the order shown, each with its
   // level (read back through dangerOutcome, so the table cannot drift from the rule) and the values
   // its sentence names; and the Calendar warning cards' own lists, which the cards read from the same

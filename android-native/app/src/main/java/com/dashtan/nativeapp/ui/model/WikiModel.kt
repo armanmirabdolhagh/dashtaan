@@ -56,6 +56,21 @@ object WikiModel {
     fun parseAudience(text: String?): Audience = text?.let { runCatching { json.decodeFromString<Audience>(it) }.getOrNull() } ?: Audience()
 
     /**
+     * translationReview.js, as `assets/content/translationReview.json`: the locales whose wiki articles and
+     * clinical guides carry the «آزمایشی» badge, and the articles reviewed out of it. Fails closed: an
+     * unreadable file keeps the badge on Urdu and Pashto rather than dropping it.
+     */
+    @Serializable data class TranslationReview(val locales: List<String> = listOf("ur", "ps"), val reviewedArticles: List<String> = emptyList())
+    fun parseTranslationReview(text: String?): TranslationReview =
+        text?.let { runCatching { json.decodeFromString<TranslationReview>(it) }.getOrNull() } ?: TranslationReview()
+
+    /** translationReview.js `showsTranslationBadge`: never on the danger check or the warning cards (not called there). */
+    fun showsTranslationBadge(r: TranslationReview, locale: String, articleId: String? = null): Boolean {
+        if (com.dashtan.nativeapp.i18n.I18n.baseLanguage(locale) !in r.locales) return false
+        return articleId == null || articleId !in r.reviewedArticles
+    }
+
+    /**
      * wikiAudience.js `articlesForReader`: an adolescent sees only the allowlist, everyone else sees
      * everything. Fails closed: an unreadable list hides everything from her rather than nothing.
      */
