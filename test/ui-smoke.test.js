@@ -3249,8 +3249,13 @@ test('ui: answering the skipped-cycle question saves noMissedPeriod and the ques
 // The wiki TAB is off by default, so these drive what a woman with DEFAULT settings actually has:
 // the «past your usual date» card on Calendar, the «سؤال داری؟» box on Insights, the danger-sign
 // check behind the pregnancy card. Days are seeded relative to the real today, because the engine
-// reads the real clock.
-const isoDaysAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); return d.toISOString().slice(0, 10); };
+// reads the real clock. The date must be the LOCAL one, as date-core.js's dISO/todayISO are:
+// toISOString() gives UTC's date, which on any machine east of UTC before UTC midnight (or west of
+// it after) is a different day from the app's «today», so isoDaysAgo(0) seeded yesterday or
+// tomorrow. That made the spotting vector below fail every evening on a Mac in UTC−6 and in
+// TZ=Pacific/Kiritimati at any hour (2026-12-22; the app was right all along).
+const isoDaysAgo = n => { const d = new Date(); d.setDate(d.getDate() - n);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 function cyclesEndingDaysAgo(lastStartAgo, count = 4, len = 28) {
   const days = {};
   for (let c = 0; c < count; c++) for (let i = 0; i < 4; i++) days[isoDaysAgo(lastStartAgo + c * len - i)] = { flow: 'medium', symptoms: [], _m: 1 };
