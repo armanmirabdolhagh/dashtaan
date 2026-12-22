@@ -75,7 +75,8 @@ public enum AnalysisModel {
     /// The locale's guide, falling back to Persian as the PWA's content loader does.
     public static func guide(for locale: String) -> IrregularGuide? {
         (WikiModel.shippedData("irregularGuide.\(I18n.baseLanguage(locale))") ?? WikiModel.shippedData("irregularGuide.fa"))
-            .flatMap { try? JSONDecoder().decode(IrregularGuide.self, from: $0) }
+            // The copy drawn: Latin runs isolated in RTL (Bidi.swift, the twin of src/bidi.js).
+            .flatMap { try? JSONDecoder().decode(IrregularGuide.self, from: Bidi.isolateJSON($0, rtl: isRtlLocale(locale))) }
     }
 
     public struct Request {

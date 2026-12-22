@@ -234,8 +234,11 @@ private fun WikiRows(list: List<WikiModel.Article>, openId: String?, onOpen: (St
 
 /** .wiki-row: title, a one-line lead and two badges; open, it turns into a soft card with the article. */
 @Composable
-private fun WikiRow(a: WikiModel.Article, open: Boolean, personal: (@Composable (String) -> Unit)?, picture: (String, Int) -> WikiModel.Picture?, onToggle: () -> Unit) {
+private fun WikiRow(raw: WikiModel.Article, open: Boolean, personal: (@Composable (String) -> Unit)?, picture: (String, Int) -> WikiModel.Picture?, onToggle: () -> Unit) {
     val c = DashtanTheme.colors
+    // The copy drawn: Latin runs isolated in RTL (Bidi.kt, the twin of src/bidi.js); `raw` stays the data.
+    val rtl = isRtlLocale(LocalLocale.current)
+    val a = remember(raw, rtl) { com.dashtan.nativeapp.ui.model.Bidi.isolate(raw, WikiModel.Article.serializer(), rtl) }
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(DashtanDimens.rSm)).background(if (open) c.surface2 else Color.Transparent)) {
         Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable(onClick = onToggle).semantics { selected = open }.padding(horizontal = 12.dp, vertical = 13.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -244,7 +247,7 @@ private fun WikiRow(a: WikiModel.Article, open: Boolean, personal: (@Composable 
                 if (!open && a.lead.isNotEmpty()) Text(a.lead, fontSize = DashtanDimens.fsSm, color = c.textDim, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Row(Modifier.padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     MetaBadge(tr("wiki.article.itemCount", "count" to a.items.size))
-                    MetaBadge(tr("wiki.article.readTime", "minutes" to WikiModel.readMinutes(a)))
+                    MetaBadge(tr("wiki.article.readTime", "minutes" to WikiModel.readMinutes(raw)))
                 }
             }
             Box(Modifier.padding(top = 3.dp).graphicsLayer(rotationZ = if (open) 180f else 0f)) { DIcon("chevron_down", 18.dp, c.textDim) }

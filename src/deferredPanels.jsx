@@ -5,6 +5,7 @@ import { t } from './i18n.js';
 import { T } from './T.jsx';
 import { haptic, useFocusTrap } from './lib.js';
 import { PHASE_EXPLANATIONS, irregularCycleGuide } from './content.jsx';
+import { isolateLatinDeep } from './bidi.js';
 import { GuideCard, buildDoctorQuestions } from './components.jsx';
 
 // deferredPanels — UI that ONLY the lazy tabs render (Insights, DataTab, Settings).
@@ -379,7 +380,7 @@ function PhaseChip({phase,usualSymptoms=[]}){
 // dismissal, never a diagnosis. Non-adolescent readers (`developmentallyNormal` false/undefined) are
 // byte-identical to before this change.
 function IrregularCycleGuide({developmentallyNormal}){
-  const g = irregularCycleGuide();
+  const g = isolateLatinDeep(irregularCycleGuide());
   const flagPoints = developmentallyNormal ? g.adolescentFlagPoints : g.flagPoints;
   const closing = developmentallyNormal ? g.adolescentClosing : g.closing;
   return (

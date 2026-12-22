@@ -31,7 +31,9 @@ public enum DayGuides {
 
     /// The locale's shipped file, Persian when the locale has none (the PWA's loader does the same).
     public static func shipped(_ locale: String) -> Content? {
-        (WikiModel.shippedData("dayGuides.\(I18n.baseLanguage(locale))") ?? WikiModel.shippedData("dayGuides.fa")).flatMap { try? parse($0) }
+        // The copy drawn: Latin runs isolated in RTL (Bidi.swift, the twin of src/bidi.js).
+        (WikiModel.shippedData("dayGuides.\(I18n.baseLanguage(locale))") ?? WikiModel.shippedData("dayGuides.fa"))
+            .flatMap { try? parse(Bidi.isolateJSON($0, rtl: isRtlLocale(locale))) }
     }
 }
 

@@ -37,6 +37,7 @@ import { isAdolescent } from './wiki/wikiAudience.js';
 import { T } from './T.jsx';
 import { ExperimentalBadge } from './ExperimentalBadge.jsx';
 import { showsTranslationBadge } from './translationReview.js';
+import { isolateLatinDeep } from './bidi.js';
 // JalaliPicker and SelectableCard live in pickers.jsx since 2026-11-17 (the first-run onboarding
 // screen needs them without this file); still exported from here, so no importer had to change.
 import { JalaliPicker, SelectableCard } from './pickers.jsx';
@@ -1263,7 +1264,7 @@ function DischargeSelfCheck() {
       <div style={{ fontSize: '12px', color: 'var(--text-dim)', marginBottom: 12, lineHeight: 1.7 }}>
         {t('dischargeSelfCheck.panel.intro')}
       </div>
-      {dischargeSelfCheck().map(tier => (
+      {isolateLatinDeep(dischargeSelfCheck()).map(tier => (
         <div key={tier.key} style={{ marginBottom: 10, paddingRight: 12, borderRight: `2px solid ${tier.color}` }}>
           <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--text)', marginBottom: 2 }}>{tier.label}</div>
           <div style={{ fontSize: 12, color: 'var(--text-dim)', lineHeight: 1.7 }}>{tier.text}</div>
@@ -1303,7 +1304,7 @@ function PainSelfCheck() {
       <div style={{ fontSize: '12px', color: 'var(--text-dim)', marginBottom: 12, lineHeight: 1.7 }}>
         {t('painSelfCheck.panel.intro')}
       </div>
-      <SelfCheckTiers tiers={painSelfCheck()}/>
+      <SelfCheckTiers tiers={isolateLatinDeep(painSelfCheck())}/>
     </div>
   );
 }
@@ -1635,7 +1636,7 @@ function BleedSelfCheck() {
       <div style={{ fontSize: '12px', color: 'var(--text-dim)', marginBottom: 12, lineHeight: 1.7 }}>
         {t('bleedSelfCheck.panel.intro')}
       </div>
-      <SelfCheckTiers tiers={bleedSelfCheck()}/>
+      <SelfCheckTiers tiers={isolateLatinDeep(bleedSelfCheck())}/>
     </div>
   );
 }
@@ -1645,7 +1646,7 @@ function BleedSelfCheck() {
 // (numbered steps) rather than reusing SelfCheckTiers.
 function BBTGuideCard() {
   const [open, setOpen] = useState(false);
-  const g = bbtGuide();
+  const g = isolateLatinDeep(bbtGuide());   // Latin runs drawn as one LTR unit in RTL (bidi.js)
   if (!open) {
     return (
       <CollapsedCardRow onOpen={() => setOpen(true)}>{g.title} {t('bbtGuideCard.trigger.suffix')}</CollapsedCardRow>
@@ -1778,7 +1779,7 @@ function PregnancyWarningCard({ open = false, onStartCheck }) {
 }
 
 function FeverTSSGuide(){
-  const g = feverTssGuide();
+  const g = isolateLatinDeep(feverTssGuide());
   return (
     <GuideCard header={g.title} title={g.title}>
       <div style={{ fontSize: 12, color: 'var(--text-dim)', lineHeight: 1.7, marginBottom: 10 }}>{g.reassurance}</div>
@@ -1800,7 +1801,7 @@ function FeverTSSGuide(){
 // her guide drops every dose line for one "depends on age and weight; ask a pharmacist" line.
 // The caller hides the whole guide while she is pregnant (NSAIDs are avoided in pregnancy).
 function PainReliefGuide({adolescent=false}={}){
-  const g = painReliefGuide();
+  const g = isolateLatinDeep(painReliefGuide());
   return (
     <GuideCard header={`${g.title} ${t('painReliefGuide.trigger.suffix')}`} title={g.title} experimental>
       <div style={{ fontSize: 12, color: 'var(--text)', background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 6, padding: '8px 10px', lineHeight: 1.7, marginBottom: 12 }}>{g.disclaimer}</div>
@@ -1820,7 +1821,7 @@ function PainReliefGuide({adolescent=false}={}){
 // Emergency contraception guide — see content.jsx EMERGENCY_CONTRACEPTION_GUIDE for sourcing/
 // rationale. `disclaimer` is load-bearing, not decorative, same reasoning as PainReliefGuide's own.
 function EmergencyContraceptionGuide(){
-  const g = emergencyContraceptionGuide();
+  const g = isolateLatinDeep(emergencyContraceptionGuide());
   return (
     <GuideCard header={`${g.title} ${t('emergencyContraceptionGuide.trigger.suffix')}`} title={g.title} experimental>
       <div style={{ fontSize: 12, color: 'var(--text)', background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 6, padding: '8px 10px', lineHeight: 1.7, marginBottom: 12 }}>{g.disclaimer}</div>
@@ -1850,7 +1851,7 @@ function EmergencyContraceptionGuide(){
 // figures) rather than PainReliefGuide's dose-card layout, since a comparison table reads better as
 // a table than as stacked cards.
 function BirthControlComparisonGuide(){
-  const g = birthControlComparisonGuide();
+  const g = isolateLatinDeep(birthControlComparisonGuide());
   return (
     <GuideCard header={`${g.title} ${t('birthControlComparisonGuide.trigger.suffix')}`} title={g.title} experimental>
       <div style={{ fontSize: 12, color: 'var(--text-dim)', lineHeight: 1.7, marginBottom: 10 }}>{g.intro}</div>

@@ -62,6 +62,8 @@ fun rememberDayGuides(): DayGuides.Content? {
     val lang = I18n.baseLanguage(LocalLocale.current)
     return androidx.compose.runtime.remember(lang) {
         DayGuides.parse(AppContent.readAsset(ctx, "content/dayGuides.$lang.json") ?: AppContent.readAsset(ctx, "content/dayGuides.fa.json"))
+            // The copy drawn: Latin runs isolated in RTL (Bidi.kt, the twin of src/bidi.js).
+            ?.let { com.dashtan.nativeapp.ui.model.Bidi.isolate(it, DayGuides.Content.serializer(), isRtlLocale(lang)) }
     }
 }
 

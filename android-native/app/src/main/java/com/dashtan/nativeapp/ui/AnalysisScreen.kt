@@ -342,13 +342,16 @@ private fun MeterRow(m: AnalysisModel.Meter) {
 private fun Guide(item: Item.Guide) {
     val c = DashtanTheme.colors
     var open by remember { mutableStateOf(false) }
-    val g = item.body
+    // The copy drawn: Latin runs isolated in RTL (Bidi.kt, the twin of src/bidi.js).
+    val rtl = isRtlLocale(LocalLocale.current)
+    val g = remember(item.body, rtl) { com.dashtan.nativeapp.ui.model.Bidi.isolate(item.body, com.dashtan.nativeapp.ui.model.AnalysisModel.IrregularGuide.serializer(), rtl) }
+    val header = remember(item.header, rtl) { com.dashtan.nativeapp.ui.model.Bidi.isolateLatin(item.header, rtl) }
     val teen = item.adolescent
     Column(Modifier.fillMaxWidth().background(c.surface2, RoundedCornerShape(12.dp)).padding(horizontal = 14.dp)) {
         Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable { open = !open }.semantics { selected = open },
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             DIcon("info_mark", 16.dp, tint = c.text)
-            Text(item.header, fontSize = DashtanDimens.fsSm, color = c.textDim, modifier = Modifier.weight(1f))
+            Text(header, fontSize = DashtanDimens.fsSm, color = c.textDim, modifier = Modifier.weight(1f))
             DisclosureChevron(open, 18.dp, c.textDim)
         }
         if (open) Column(Modifier.padding(bottom = 12.dp)) {

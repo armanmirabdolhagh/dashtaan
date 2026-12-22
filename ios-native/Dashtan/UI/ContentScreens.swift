@@ -154,7 +154,8 @@ struct WikiScreen: View {
         let lang = I18n.baseLanguage(locale)
         let audience = WikiModel.parseAudience(WikiModel.shippedData("wiki.audience"))
         // Filtered before anything else reads it (search, groups, counts), as Wiki.jsx does.
-        let articles = WikiModel.forReader(WikiModel.shippedData("wiki.\(lang)").flatMap { try? WikiModel.parseArticles($0) } ?? [],
+        // The copy drawn: Latin runs isolated in RTL (Bidi.swift, the twin of src/bidi.js); ids and links keep their bytes.
+        let articles = WikiModel.forReader(WikiModel.shippedData("wiki.\(lang)").flatMap { try? WikiModel.parseArticles(Bidi.isolateJSON($0, rtl: isRtlLocale(lang))) } ?? [],
                                            audience: audience, lifeStage: lifeStage)
         let groups = WikiModel.shippedData("wiki.groups").flatMap { try? WikiModel.parseGroups($0) } ?? []
         let byId = Dictionary(uniqueKeysWithValues: articles.map { ($0.id, $0) })

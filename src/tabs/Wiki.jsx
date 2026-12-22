@@ -48,6 +48,7 @@ import { articlesForReader } from '../wiki/wikiAudience.js';
 import { scrollIntoViewSafe } from '../lib.js';
 import { ExperimentalBadge } from '../ExperimentalBadge.jsx';
 import { showsTranslationBadge } from '../translationReview.js';
+import { isolateLatinDeep } from '../bidi.js';
 
 // Synonym groups exist for Persian only: that is where the real-question evidence came from.
 const SYNONYMS_BY_LANG = { fa: FA_SYNONYMS };
@@ -112,7 +113,9 @@ function Faq({ item, articleId, itemIndex, lang, isDecoy }) {
   );
 }
 
-function ArticleRow({ article, open, onToggle, lang, isDecoy, personal }) {
+function ArticleRow({ article: raw, open, onToggle, lang, isDecoy, personal }) {
+  // Drawn text with its Latin runs isolated in RTL (bidi.js); `raw` stays the data (ids, word count).
+  const article = useMemo(() => isolateLatinDeep(raw, lang), [raw, lang]);
   return (
     <div className={'wiki-row' + (open ? ' open' : '')} id={'wiki-article-' + article.id}>
       <button type="button" className="wiki-row-head" onClick={onToggle} aria-expanded={open}>
@@ -124,7 +127,7 @@ function ArticleRow({ article, open, onToggle, lang, isDecoy, personal }) {
               figure — same "derived, not fabricated" discipline Screening's meta badges hold to. */}
           <span className="wiki-row-meta">
             <span className="wiki-row-badge">{t('wiki.article.itemCount', { count: article.items.length })}</span>
-            <span className="wiki-row-badge">{t('wiki.article.readTime', { minutes: estimateReadMinutes(article) })}</span>
+            <span className="wiki-row-badge">{t('wiki.article.readTime', { minutes: estimateReadMinutes(raw) })}</span>
           </span>
         </span>
         <IcoChevronDown size={18} aria-hidden="true" className="wiki-row-chev" />
