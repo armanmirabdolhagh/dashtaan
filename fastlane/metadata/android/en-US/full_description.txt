@@ -1,0 +1,27 @@
+A period tracker only your phone knows about. No account, no internet: your data stays on your phone, and we never see any of it.
+
+Dashtaan's for you if…
+• Your cycle's irregular or you have PCOS, and most apps' predictions miss
+• You don't want your body's data on some company's server
+• Your phone isn't always only yours
+• Your phone's basic or your internet's slow
+
+What it does
+• Period, fertile window and PMS predictions; confirms ovulation from basal temperature, with mucus as a cross-check
+• A summary for your doctor; you choose what goes in
+• Symptom patterns and a bleeding-volume estimate
+• PIN lock, decoy mode with a second PIN, optional disguised icon, encrypted backup
+
+Persian, Gregorian and Hijri calendars. Always free, no ads.
+Dashtaan doesn't diagnose and doesn't replace a doctor.
+
+Privacy, in detail
+• The app has no internet permission, so it cannot send your data anywhere. No ads, no trackers, no analytics.
+• A backup leaves the phone only when you make one: an encrypted file you export, or the optional monthly backup to a folder you choose.
+• Optional: read basal body temperature from Health Connect (read-only).
+
+Fertility awareness has a failure rate and is not a substitute for clinical contraception.
+
+In Persian, Arabic, Urdu, Pashto, English, Spanish and French.
+
+Dashtaan is free software under the GNU AGPL v3 or later.

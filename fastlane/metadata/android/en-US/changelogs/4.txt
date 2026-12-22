@@ -1,0 +1,1 @@
+First release on F-Droid. The F-Droid and Cafe Bazaar versions are signed with the same key, so you can switch between them without uninstalling or losing your data.
