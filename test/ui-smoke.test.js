@@ -28,6 +28,11 @@ after(closeEsbuildSockets);
 //     that have no stable text, e.g. '.hist-row-btn', '.disclosure-header')
 //   • '@cell'     → first selectable calendar day cell (skips blank/future cells) so we can open
 //                   DayEditor without hardcoding a Persian-digit date label
+//   • '@pastCell' → like '@cell', but never TODAY: the first selectable day that is not today, and on
+//                   a month whose only selectable day is today (day 1 of the month on screen), the
+//                   first selectable day of the previous month. For a vector about a past day's
+//                   sheet: '@cell' is day 1 of the month on screen, which on day 1 is today's sheet
+//                   (fast log and all), so those vectors failed one day a month (1 Dey 2026-12-22).
 // Returns {crash, log, finalLen}. Never throws for an in-app crash (that's what's under test) —
 // only for a harness/setup problem.
 // opts.seedExtra — extra fields merged into the seeded profile (e.g. a PIN lock, doctor visits).
@@ -95,8 +100,16 @@ function loadHarness() {
                 catch(e){ return {crash:true, at:t, message:e.message}; }
                 continue;
               }
+              if(t==='@pastCell' && !document.querySelector('.cell:not(.blank):not(.future):not(.today)')){
+                const prevBtn=document.querySelector('.cal-nav-prev');
+                if(!prevBtn){ log.push({click:t, found:false}); continue; }
+                act(()=>{prevBtn.dispatchEvent(new window.MouseEvent('click',{bubbles:true}));});
+                await act(async()=>{await new Promise(r=>setTimeout(r,10));});
+              }
               const b = t==='@cell'
                 ? document.querySelector('.cell:not(.blank):not(.future)')
+                : t==='@pastCell'
+                ? document.querySelector('.cell:not(.blank):not(.future):not(.today)')
                 : t.startsWith('.')
                 ? document.querySelector(t)
                 : [...document.querySelectorAll('button')].find(x=>x.textContent.includes(t)||(x.getAttribute('aria-label')||'').includes(t));
@@ -1086,7 +1099,7 @@ test('day sheet: tapping a past day PEEKS the day editor (no backdrop), without 
   // date in her head even though onLog is pinned to today. Same profile as the pill test, so the
   // panel's absence here is the date gate and not an empty control list.
   const seedExtra = { profile: { lifeStage: 'reproductive', intents: ['avoid'], effort: 'full', version: 1 }, trackingGoal: 'prevent' };
-  const opened = await runScenario(['@cell'], { seedExtra });
+  const opened = await runScenario(['@pastCell'], { seedExtra });
   assertClean(opened);
   // the design frame: a tapped date PEEKS — a short sheet, no backdrop, the month above still usable.
   assert.ok(opened.html.includes('day-sheet is-peek'), 'tapping a day peeks the sheet');
@@ -1095,22 +1108,22 @@ test('day sheet: tapping a past day PEEKS the day editor (no backdrop), without 
   assert.ok(!opened.html.includes('quicklog-panel'), 'and no fast-log panel on a day that is not today');
   // the design frame shows the sections as a list with none open; only an explicit request opens one.
   assert.ok(!opened.html.includes('id="day-panel-'), 'every section starts closed');
-  const row = await runScenario(['@cell', 'خونریزی'], { seedExtra });
+  const row = await runScenario(['@pastCell', 'خونریزی'], { seedExtra });
   assertClean(row);
   assert.ok(row.html.includes('id="day-panel-bleed"'), 'tapping a row opens its section under it');
   // Choosing a section is a request to work in the sheet, so a row tapped in the PEEK opens it full.
   assert.ok(row.html.includes('day-sheet is-full'), 'a row tapped in the peek opens the sheet full');
 
-  const shut = await runScenario(['@cell', '.day-sheet-close'], { seedExtra });
+  const shut = await runScenario(['@pastCell', '.day-sheet-close'], { seedExtra });
   assertClean(shut);
   assert.ok(!shut.html.includes('day-sheet'), 'the × closes it');
   assert.ok(!shut.html.includes('day-rows'), 'and the editor goes with it');
 
   // The handle takes the peek to FULL, and a tap on the backdrop brings it back to the peek.
-  const up = await runScenario(['@cell', '.day-sheet-handle'], { seedExtra });
+  const up = await runScenario(['@pastCell', '.day-sheet-handle'], { seedExtra });
   assertClean(up);
   assert.ok(up.html.includes('day-sheet is-full') && up.html.includes('day-sheet-backdrop'), 'the handle opens it full');
-  const down = await runScenario(['@cell', '.day-sheet-handle', '.day-sheet-backdrop'], { seedExtra });
+  const down = await runScenario(['@pastCell', '.day-sheet-handle', '.day-sheet-backdrop'], { seedExtra });
   assertClean(down);
   assert.ok(down.html.includes('day-sheet is-peek') && !down.html.includes('day-sheet-backdrop'), 'the backdrop returns it to the peek');
 });
@@ -1279,7 +1292,7 @@ test('discharge-tab vaginal mirror is HIDDEN for a cycle-tracking user with no m
 });
 
 test('discharge-tab vaginal mirror is SHOWN for a prevent-goal user', async () => {
-  const r = await runScenario(['@cell', 'ترشحات'], { seedExtra: { trackingGoal: 'prevent' } });
+  const r = await runScenario(['@pastCell', 'ترشحات'], { seedExtra: { trackingGoal: 'prevent' } });
   assertClean(r);
   assert.ok(r.html.includes(MIRROR_HEADING), 'a fertility-goal user lives in this tab and gets the mirror');
   assert.ok(r.html.includes('سوزش واژن'), 'all three mirror chips render un-collapsed (disclosureIds override)');
@@ -1297,7 +1310,7 @@ test('the same chips stay reachable on «علائم و درد» for a user the m
 });
 
 test('logging a vaginal chip from the mirror does not crash (same label-lookup path as the cramps guard above)', async () => {
-  assertClean(await runScenario(['@cell', 'ترشحات', 'سوزش واژن', 'سوزش واژن'], { seedExtra: { trackingGoal: 'conceive' } }));
+  assertClean(await runScenario(['@pastCell', 'ترشحات', 'سوزش واژن', 'سوزش واژن'], { seedExtra: { trackingGoal: 'conceive' } }));
 });
 
 test('mirror appears for a cycle-tracking user the moment she logs mucus — the gate follows behaviour, not just the stated goal', async () => {
