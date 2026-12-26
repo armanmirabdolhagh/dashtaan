@@ -2,11 +2,10 @@ import React from 'react';
 import { monthNames, weekdayNames, diff, fmtDayHeading, fmtDayNum, toLocaleDigits } from '../format.js';
 import { DayEditor, MicroInsight, ShareMessage, chev, PregnancyEndCard, PregnancyWarningCard, PostpartumWarningCard } from '../components.jsx';
 import { DailyHabitCard } from '../DailyHabit.jsx';
-import { LatenessNote, lateCardOnCalendar } from '../PersonalAnswers.jsx';
 import { FastLogPanel } from '../FastLog.jsx';
 import { DaySheet } from '../DaySheet.jsx';
 import { nextPeriodHeadline } from '../cycleHeadline.js';
-import { calendarFertileWindow, claimablePhase, fertileTintApplies, forecastWindows } from '../forecast.js';
+import { calendarFertileWindow, claimablePhase, fertileCountdownDates, fertileTintApplies, forecastWindows, phaseCardKey } from '../forecast.js';
 import { adjacentDays, monthView, stepMonth, toGridWeekdays } from '../calendarMonth.js';
 import { t } from '../i18n.js';
 import { shortName, greetingKey } from '../nameCopy.js';
@@ -57,7 +56,19 @@ function snapCalendarRowHeight(wrap){
   return ()=>ro.disconnect();
 }
 
-function Calendar({a,profileName,fertileNoteDismissedFor,onDismissFertileNote,days,today,calSystem,profile,vy,vm,vNative,setV,sel,setSel,onLog,onSymptom,ping,trackingGoal,enabledSymptoms,drspEnabled,contraception,onEmergencyContraceptionLog,onMissedDoseToggle,isDecoy,openTab,onTabOpened,onRequestDayTab,onOpenProfile,fastLogSetupSeen=false,onFastLogUsed=null,sheetFull=false,setSheetFull=()=>{},onOpenWikiArticle=null,onStartDangerCheck=null}){
+// The legend entries that describe one day, in reading order. fertileOpen is a kind of fertile day, so it replaces it.
+function dayStateKeys(day){
+  return [
+    day.today&&'insights.legend.today',
+    day.period&&'calendar.legend.period',
+    day.spotting&&'calendar.legend.spotting',
+    day.predicted&&'calendar.legend.predicted',
+    day.pms&&'calendar.legend.pms',
+    day.fertileOpen?'calendar.legend.fertileOpen':day.fertile&&'calendar.legend.fertile',
+  ].filter(Boolean);
+}
+
+function Calendar({a,profileName,fertileNoteDismissedFor,onDismissFertileNote,days,today,calSystem,profile,vy,vm,vNative,setV,sel,setSel,onLog,onSymptom,ping,trackingGoal,enabledSymptoms,drspEnabled,contraception,onEmergencyContraceptionLog,onMissedDoseToggle,isDecoy,openTab,onTabOpened,onRequestDayTab,onOpenProfile,fastLogSetupSeen=false,onFastLogUsed=null,sheetFull=false,setSheetFull=()=>{},onOpenBell=null,onStartDangerCheck=null}){
 
 
   // First-run empty state — moved here from Today.jsx (2026-07-11, Today tab removed).
@@ -151,15 +162,14 @@ function Calendar({a,profileName,fertileNoteDismissedFor,onDismissFertileNote,da
     dayMeta.push({iso,st:stateOf(iso),col:idx%7,row:(idx/7)|0});
   }
 
-  // Build one span per contiguous same-state run WITHIN a row (runs never cross a week or
-  // month edge — that's just "don't merge across a row boundary", no per-cell edge-guard
-  // math needed since we're scanning row-by-row already). Spans of length 1 are skipped —
-  // an isolated day keeps its own normal circular cell styling; the overlay pill only
-  // exists to visually fuse 2+ consecutive same-state days. Pulled out to a standalone
+  // Build one span per contiguous same-state run WITHIN a row. A run that carries on in the next
+  // week is cut there: `cutStart`/`cutEnd` square off and open that end, so 11 | 12–18 reads as one
+  // range over two rows, not as two (2026-12-25). An isolated day keeps its own circular cell; a
+  // single day that is one end of a longer run is drawn as a pill, so its cut end can show. Pulled out to a standalone
   // function (2026-08-12, UI-audit follow-up) so the fertile-window overlay below can
   // reuse the exact same scan instead of a second near-identical loop.
   const buildRunSpans=(entries,keyFn)=>{
-    const runIdx=new Set(); // dayMeta indices that belong to a length>=2 run — used to
+    const runIdx=new Set(); // dayMeta indices that belong to a drawn run — used to
     // suppress the individual cell's own fill/border below, since the overlay pill paints it.
     const spans=[];
     for(let i=0;i<entries.length;){
@@ -167,8 +177,10 @@ function Calendar({a,profileName,fertileNoteDismissedFor,onDismissFertileNote,da
       if(!key){i++;continue;}
       let j=i;
       while(j+1<entries.length&&keyFn(entries[j+1])===key&&entries[j+1].row===entries[i].row)j++;
-      if(j>i){
-        spans.push({key,row:entries[i].row,colStart:entries[i].col,colEnd:entries[j].col});
+      const cutStart=i>0&&keyFn(entries[i-1])===key;
+      const cutEnd=j+1<entries.length&&keyFn(entries[j+1])===key;
+      if(j>i||cutStart||cutEnd){
+        spans.push({key,row:entries[i].row,colStart:entries[i].col,colEnd:entries[j].col,cutStart,cutEnd});
         for(let k=i;k<=j;k++)runIdx.add(k);
       }
       i=j+1;
@@ -177,7 +189,8 @@ function Calendar({a,profileName,fertileNoteDismissedFor,onDismissFertileNote,da
   };
   const{spans:statePills,runIdx:stateRunsInRow}=buildRunSpans(dayMeta,e=>e.st);
   const monthHasSpotting=dayMeta.some(e=>e.st==='spotting');
-  const pillSpans=statePills.map(p=>({st:p.key,row:p.row,colStart:p.colStart,colEnd:p.colEnd}));
+  const pillSpans=statePills.map(({key,...span})=>({st:key,...span}));
+  const cutClass=p=>(p.cutStart?' cut-start':'')+(p.cutEnd?' cut-end':'');
 
   // Fertile-window overlay (added 2026-08-12, UI-audit follow-up): the audit correctly
   // flagged that a 7-day fertile window used to render as 7 individual bordered circles in a
@@ -231,11 +244,18 @@ function Calendar({a,profileName,fertileNoteDismissedFor,onDismissFertileNote,da
     // open the day editor and let someone log a period/symptom on a day that hasn't happened.
     const isFuture=iso>today;
     if(isFuture)cls.push('future');
+    // What the colours say, for a screen reader (2026-12-23, P16): the legend's own words. Without it a day was read as
+    // a bare number, so a blind user could not tell a period day from any other.
+    const stateKeys=dayStateKeys({
+      period:isPeriodDay, spotting:isSpottingDay, predicted:cls.includes('predicted'), pms:cls.includes('pms-predicted'),
+      fertileOpen:cls.includes('fertile-open'), fertile:cls.includes('fertile'), today:iso===today,
+    });
     // `d` is 1-based within the rendered month, so it IS the day-of-month in every calendar — the
     // grid starts at the 1st of the Jalali, Gregorian or Hijri month. No per-cell conversion.
     cells.push(<button key={iso} className={cls.join(' ')} disabled={isFuture} aria-disabled={isFuture}
       onClick={()=>{ if(isFuture)return; setSheetFull(false); setSel(iso===sel?null:iso); }}>
       <span className="num">{fmtDayNum(d,d,useHijri?'hijri':calSystem,d)}</span>
+      {stateKeys.length>0&&<span className="sr-only">{stateKeys.map(key=>t(key)).join(', ')}</span>}
       {d0&&d0.sex&&d0.sex.happened && <span className="cell-heart" aria-hidden="true">♥</span>}</button>);
   }
   adj.trail.forEach((n,i)=>cells.push(<div key={'t'+i} className="cell blank adj" aria-hidden="true"><span className="num">{toLocaleDigits(n)}</span></div>));
@@ -258,11 +278,11 @@ function Calendar({a,profileName,fertileNoteDismissedFor,onDismissFertileNote,da
   // shared auto-placement cursor with the cells' grid, so there is nothing left to collide.
   const pills=[
     ...pillSpans.map((p,i)=>(
-      <div key={'pill'+i} aria-hidden="true" className={`range-pill range-pill-${p.st}`}
+      <div key={'pill'+i} aria-hidden="true" className={`range-pill range-pill-${p.st}${cutClass(p)}`}
         style={{gridRow:p.row+1,gridColumnStart:p.colStart+1,gridColumnEnd:p.colEnd+2}}/>
     )),
     ...fertilePills.map((p,i)=>(
-      <div key={'fpill'+i} aria-hidden="true" className={`range-pill range-pill-${p.key}`}
+      <div key={'fpill'+i} aria-hidden="true" className={`range-pill range-pill-${p.key}${cutClass(p)}`}
         style={{gridRow:p.row+1,gridColumnStart:p.colStart+1,gridColumnEnd:p.colEnd+2}}/>
     )),
   ];
@@ -294,12 +314,8 @@ function Calendar({a,profileName,fertileNoteDismissedFor,onDismissFertileNote,da
       return left<=0?t('calendar.phaseRemaining.menstrual.done'):t('calendar.phaseRemaining.menstrual.daysLeft',{days:left, count:left});
     }
     if(phase==='follicular'){
-      const left=diff(today,a.fertileStart);
+      const left=diff(today,fertileCountdownDates(a).start);
       return left>0?t('calendar.phaseRemaining.follicular.startsIn',{days:left, count:left}):null;
-    }
-    if(phase==='ovulation'){
-      const left=diff(today,a.fertileEnd);
-      return left>0?t('calendar.phaseRemaining.ovulation.endsIn',{days:left, count:left}):t('calendar.phaseRemaining.ovulation.almostDone');
     }
     if(phase==='luteal'){
       const left=diff(today,a.pmsStart);
@@ -333,15 +349,11 @@ function Calendar({a,profileName,fertileNoteDismissedFor,onDismissFertileNote,da
         this headline unfiltered even in decoy mode. Since this headline is the very first thing
         rendered on the default tab, showing "بارداری"/"دوران پس از زایمان" here defeated decoy
         mode's whole purpose. Under decoy, show the same boring, generic explanation regardless of
-        which real state is active — the specific reason is exactly what must not surface. the maintainers'
-        exact wording, not yet native-speaker/clinician reviewed per AGENTS.md's copy bar, but it's
-        deliberately generic (matches what any low-data new user might see) rather than
-        health-specific, so the review bar here is lower than for the copy it's replacing. */}
-    {a.hasData && isDecoy && (a.pregnantActive || a.postpartumActive) ? (
-      <section className="cycle-headline-block">
-        <p className="cycle-headline-sub">{t('calendar.decoyHeadline.sub')}</p>
-      </section>
-    ) : a.hasData && a.pregnantActive ? (
+        which real state is active — the specific reason is exactly what must not surface.
+        2026-12-23 (fix list P3): and that «generic» sentence was itself the tell. It appeared ONLY while she was
+        pregnant or had recently given birth, so anyone who knew the app could read it. Under decoy: no headline. */}
+    {a.hasData && isDecoy && (a.pregnantActive || a.postpartumActive) ? null
+    : a.hasData && a.pregnantActive ? (
       <section className="card" style={{marginBottom:14}}>
         <div className="eyebrow" role="heading" aria-level="2">{t('calendar.pregnantActive.eyebrow')}</div>
         <p className="note" style={{marginTop:0,marginBottom:0,lineHeight:1.9}}>
@@ -378,7 +390,10 @@ function Calendar({a,profileName,fertileNoteDismissedFor,onDismissFertileNote,da
             {shortName(profileName) && <p className="cycle-headline-greeting">{t(greetingKey(new Date().getHours()), {name: shortName(profileName)})}</p>}
             <OneLineHeadline className="cycle-headline"><T id="calendar.headline.cycleDay" values={{day: <span className="num cycle-headline-num">{toLocaleDigits(a.cycleDay)}</span>}}/></OneLineHeadline>
             {nextLabel && <p className="cycle-headline-sub">{softDue
-              ? <span>{nextLabel}</span>
+              ? (a.unusuallyLongCycle && onOpenBell
+                // The bell holds the advice for a long cycle, so this line leads there (2026-12-23).
+                ? <button type="button" className="cycle-headline-link" onClick={onOpenBell}>{nextLabel}</button>
+                : <span>{nextLabel}</span>)
               : <><span className="num">{nextLabel}</span> {overdue?t('calendar.headline.overdueSuffix'):t('calendar.headline.dueSuffix')}</>}</p>}
             {phaseRemaining && <p className="cycle-headline-phase-remaining">{phaseRemaining}</p>}
           </div>
@@ -387,11 +402,6 @@ function Calendar({a,profileName,fertileNoteDismissedFor,onDismissFertileNote,da
         </div>
       </section>
     )}
-    {/* "Am I late?" against her own variation (2026-11-01, plan steps 3 and 7): the moment the
-        pregnancy-test question comes up, with the article one tap away. Never under decoy — her own
-        lateness is exactly what must not be on screen then; App.jsx also passes no opener there.
-        2026-12-05: only once the headline itself escalates (lateCardOnCalendar's comment). */}
-    {!isDecoy && lateCardOnCalendar(a) && <LatenessNote a={a} today={today} lifeStage={profile?.lifeStage ?? null} onOpenArticle={onOpenWikiArticle}/>}
     <section className="card cal-section">
       {/* The swipe area opens HERE, not at the grid. The 7xN grid is well under half of what
           reads as "the calendar" — the month title, the nav row, the legend and the weekday
@@ -455,7 +465,7 @@ function Calendar({a,profileName,fertileNoteDismissedFor,onDismissFertileNote,da
         BELOW the calendar grid, under a hairline divider — not a card above it. Moved
         2026-07-12; styling lives in .micro-section (index.css design-system layer). */}
     <section className="micro-section">
-      <MicroInsight phase={phase}/>
+      <MicroInsight phase={phaseCardKey(a,today)}/>
     </section>
     {/* Today's micro-habits, moved here 2026-09-22 when the Twin tab was retired. Under the phase
         note and above the share block: it is a suggestion, so it belongs below the facts. Renders

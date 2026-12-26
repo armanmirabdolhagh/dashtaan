@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { addISO, diff, fmtDate, getLocale, toLocaleDigits } from './format.js';
+import { addISO, diff, fmtDate, isRtl, toLocaleDigits } from './format.js';
 import { IcoChevronDown } from './icons.jsx';
 import { t } from './i18n.js';
 import { T } from './T.jsx';
@@ -295,7 +295,7 @@ function generateYearMedicalBrief(a, days, year, yearOf, calSystem, today){
 // usualSymptoms: display labels of her own usual premenstrual symptoms (Insights computes them
 // through notifications.js's usualPmsSymptomIds, the one gate). Shown only under the PMS explanation.
 function PhaseChip({phase,usualSymptoms=[]}){
-  const labelKeys={menstrual:'phaseChip.label.menstrual',follicular:'phaseChip.label.follicular',ovulation:'phaseChip.label.ovulation',pms:'phaseChip.label.pms',luteal:'phaseChip.label.luteal'};
+  const labelKeys={menstrual:'phaseChip.label.menstrual',follicular:'phaseChip.label.follicular',pms:'phaseChip.label.pms',luteal:'phaseChip.label.luteal'};
   const [open,setOpen]=useState(false);
   const [pos,setPos]=useState({top:0});
   const btnRef=useRef();
@@ -319,7 +319,7 @@ function PhaseChip({phase,usualSymptoms=[]}){
   return (
     <div className="phase-wrap" ref={wrapRef}>
       <span className={`phase-chip phase-${phase}`}>{labelKeys[phase]?t(labelKeys[phase]):phase}</span>
-      <button ref={btnRef} className="phase-info-btn" aria-label={t('phaseChip.info.ariaLabel')} onClick={toggle}>{getLocale()==='en'?'?':'\u061F'}</button>
+      <button ref={btnRef} className="phase-info-btn" aria-label={t('phaseChip.info.ariaLabel')} onClick={toggle}>{isRtl()?'\u061F':'?'}</button>
       {open&&PHASE_EXPLANATIONS[phase]&&(
         <div className="phase-tooltip" style={{top:pos.top}}>
           <b>{t(PHASE_EXPLANATIONS[phase].titleKey)}</b> — {t(PHASE_EXPLANATIONS[phase].textKey)}

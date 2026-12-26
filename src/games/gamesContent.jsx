@@ -17,6 +17,7 @@ import { GAMES_CONTENT_PS } from './gamesContent.ps.js';
 import { GAMES_CONTENT_EN } from './gamesContent.en.js';
 import { GAMES_CONTENT_ES } from './gamesContent.es.js';
 import { GAMES_CONTENT_FR } from './gamesContent.fr.js';
+import { GAMES_CONTENT_HY } from './gamesContent.hy.js';
 
 function localGames() {
   const lang = baseLanguage(getLocale());
@@ -26,6 +27,7 @@ function localGames() {
   if (lang === 'en') return GAMES_CONTENT_EN;
   if (lang === 'es') return GAMES_CONTENT_ES;
   if (lang === 'fr') return GAMES_CONTENT_FR;
+  if (lang === 'hy') return GAMES_CONTENT_HY;
   return GAMES_CONTENT_FA;
 }
 

@@ -40,9 +40,9 @@ async function mountShareMessage(phase) {
 
 test('ShareMessage: renders the card chrome and both audience pills', async () => {
   const { root, act } = await mountShareMessage('menstrual');
-  assert.ok(document.body.textContent.includes('به اشتراک گذاشتن'), 'card title should render');
-  assert.ok(document.body.textContent.includes('پارتنر'), 'partner pill should render');
-  assert.ok(document.body.textContent.includes('دوستان'), 'friend pill should render');
+  assert.ok(document.body.textContent.includes('به بقیه بگو'), 'card title should render');
+  assert.ok(document.body.textContent.includes('پارتنرم'), 'partner pill should render');
+  assert.ok(document.body.textContent.includes('دوستام'), 'friend pill should render');
   // The send button is icon-only since the 2026-10-11 redesign, so its name is the aria-label.
   const send = document.querySelector('button.share-send');
   assert.ok(send, 'send button should render');
@@ -55,7 +55,7 @@ test('ShareMessage: switching audience swaps the previewed message', async () =>
   const { root, act } = await mountShareMessage('menstrual');
   const preview = () => document.querySelector('.share-msgbox').textContent;
   const partnerText = preview();
-  const friendPill = [...document.querySelectorAll('button')].find(b => b.textContent === 'دوستان');
+  const friendPill = [...document.querySelectorAll('button')].find(b => b.textContent === 'دوستام');
   await act(async () => { friendPill.click(); });
   assert.notEqual(preview(), partnerText, 'preview text should change when switching audience');
   await act(async () => { root.unmount(); });

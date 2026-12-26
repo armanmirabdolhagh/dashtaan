@@ -14,12 +14,16 @@ this file as new claims get researched; don't let it go stale.
 ## Normal bleeding parameters (the actual clinical standard)
 
 FIGO System 1 (the gynecological standard for describing menstrual bleeding, 2018 revision):
-normal cycle frequency 24–38 days, normal bleeding duration **2–7 days**, normal volume 5–80mL.
-Abnormal: cycle <24 or >38 days, bleeding ≥8 days, or self-reported "intense" volume.
+normal cycle frequency 24–38 days, normal bleeding duration **≤8 days, with no lower limit stated**,
+and normal volume is what **she** describes as normal (shortest-to-longest variation ≤7–9 days by age).
+Abnormal: cycle <24 or >38 days, bleeding >8 days, or a volume she reports as heavy.
+**Corrected 2026-12-22:** this entry said "2–7 days" and "5–80mL". Those are older figures, not the 2018
+revision's ([Merck Manual's table of it](https://www.merckmanuals.com/professional/multimedia/table/normal-menstrual-parameters),
+which still lists <80 mL as a reference value but judges volume clinically by her description).
 
 **Why this matters for Dashtaan:** any duration-based spotting/period cutoff we hardcode should be
-checked against this range — a flat "≤2 days = spotting" rule sits exactly on FIGO's own lower
-bound for a *normal* period, not spotting. Confirmed by testing: this misclassifies real short
+checked against this range — FIGO sets no minimum length, so a flat "≤2 days = spotting" rule has
+no FIGO support. Confirmed by testing: this misclassifies real short
 periods (common in teens, on hormonal contraception, some PCOS presentations).
 
 - [FIGO Systems 1 and 2 — PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC10952771/)
@@ -28,8 +32,8 @@ periods (common in teens, on hormonal contraception, some PCOS presentations).
 
 ## Period "intensity"/heaviness — a cumulative/rate property, never the single heaviest day
 
-Clinically, menstrual heaviness is defined over the WHOLE period, not one day: FIGO volume
-(5–80mL normal) is a total summed across the period, and the validated self-report instrument,
+Clinically, menstrual heaviness is defined over the WHOLE period, not one day: measured blood
+loss (>80mL, the older research threshold for heavy) is a total summed across the period, and the validated self-report instrument,
 the Pictorial Blood Loss Assessment Chart (PBAC), scores every product on every day and **adds
 them up** (period total ≥100 ≈ >80mL / HMB). No clinical method characterizes a period by its
 worst single day. Flow also naturally peaks in the first ~3 days then tapers, so a period heavy
@@ -104,7 +108,20 @@ own rule for distinguishing real menstruation from other bleeding: true menstrua
 confirmed ovulation, not a flat calendar gap from the last period. This is the basis for the
 "ovulation-anchored classification" design in the bleed-classifier redesign spec.
 
-- [Rules of the Sympto-thermal Method — Groove](https://www.readytogroove.com/the-cycle/chapter-7-the-rules-of-the-sympto-thermal-method)
+**The rule and its two exceptions, re-checked 2026-12-22:**
+- **Standard:** three readings above the highest of the previous six, the third ≥0.2 °C above it.
+- **Exception 1 (slow rise):** the third is above the line but <0.2 °C, so wait for a fourth. It only has to be above
+  the line.
+- **Exception 2 (dip):** the **2nd or 3rd** reading falls to or below the line. Ignore it and wait for a fourth, which
+  **must be ≥0.2 °C** above the line. A dip on the 4th reading is not covered by any exception.
+- The two exceptions may not be combined.
+
+`detectThermalShift` follows Exception 2 exactly since 2026-12-22 (`ENGINE_SCIENCE_EXPLAINER.md` §1).
+⚠️ The full official manual was not read. These sources agree with each other and with a search extract of the
+Sensiplan workbook.
+
+- [How trackle evaluates (page read 2026-12-22)](https://trackle.info/blogs/about-trackle/symptothermal-evaluation/)
+- [Tempdrop: where to place a cover line (search extract)](https://help.tempdrop.com/article/135-place-a-cover-line)
 - [Sensiplan official FAQ](https://www.sensiplan.de/en/faqs)
 
 ## Industry benchmarking (how major apps handle the "onboarding label vs. observed data" problem)
@@ -215,6 +232,10 @@ went deeper than the
   k shrinks harder toward the population default for the same n, so the generic 4 would have
   under-personalized relative to what the variance structure actually supports. `engine.js`'s
   `MIN_LUTEAL_OBS_FOR_PERSONALIZATION=3` and `LUTEAL_SHRINKAGE_K=(3.0*3.0)/(2.8*2.8)` implement this;
+  🔴 **Correction 2026-12-23: that derivation misreads both inputs.** Henry 2024's 3.0 is the median
+  within-woman **variance** (SD ≈1.7 days), not an SD, and Najmabadi's 2.8 is the SD over all cycles, so
+  it already contains within-woman variation. The code's value is unchanged until a statistician sets
+  one; see the constants provenance record (§AK).
   `shrunkPersonalLuteal()` applies `median(obs)` (not mean — the report's own recommendation, and
   more robust to the occasional false-shift outlier) at weight `n/(n+k)` once the gate is cleared,
   else falls back to `POP_LUTEAL_DEFAULT` (12) untouched. `personalLutealRaw` (new return field)
@@ -1520,3 +1541,65 @@ read in the guideline itself, not taken from the books in the blood-book follow-
   the cervical crypts (fertility-specialist answer, HealthTap) — background only, not claimed in copy.
 - **Deliberately not claimed:** any rule for telling the two apart (e.g. "arousal fluid dries within an hour") —
   no method source found. Semen and lubricant up to a day after sex: Sensiplan / Billings teaching.
+
+## Bleeding after ≥12 months without a period, ferritin, progestin-only pill windows, wearables — checked 2026-12-22
+
+**How each source was read is stated.** "Extract" means a search result's text of that page, not the whole page.
+Only the first item is built (its card copy is unreviewed: the clinical-copy review list). Any other copy based on this needs
+clinical review first.
+
+### Bleeding after ≥12 months without a period (built 2026-12-22: `bleedAfterLongGapFor`)
+
+- NICE defines postmenopausal bleeding as unexplained bleeding more than 12 months after periods stopped because of
+  menopause. Aged 55 and over: urgent suspected-cancer referral. Under 55: consider it.
+  [GPnotebook's summary of NICE](https://gpnotebook.com/en-GB/pages/gynaecology/unscheduled-bleeding-whilst-on-hrt)
+  (page read; NG12 itself was not).
+- Pooled endometrial cancer risk among women with postmenopausal bleeding: **9% (95% CI 8–11%)**, 129 studies, 40,790
+  women; 7% with hormone therapy, 12% without.
+  [Clarke 2018, JAMA Intern Med](https://pubmed.ncbi.nlm.nih.gov/30083701/) (abstract). Use it to justify a prompt;
+  **never show the number to her.**
+- 🔴 **Hormone therapy must not silence such a prompt.** More than six months after starting, bleeding on continuous
+  combined HRT after a bleed-free spell should lead to an ultrasound referral.
+  [British Menopause Society FAQ, June 2026](https://thebms.org.uk/wp-content/uploads/2026/06/02-NEW-BMS-GUIDELINE-FAQs-Management-of-unscheduled-bleeding-HRT-JUNE2026-B.pdf)
+  (page read).
+- ⚠️ These sources are about women after menopause. Dashtaan stores no age, so a 12-month gap can also be PCOS,
+  another cause of absent periods, contraception, or a user who stopped logging.
+
+### Ferritin with heavy bleeding (the HMB tool already recommends it)
+
+- NICE removed its 2007 advice against routine serum ferritin testing in **July 2026**, citing the risk of iron
+  deficiency. A full blood count is still advised for every woman with heavy bleeding.
+  [NG88, updated 7 July 2026](https://www.nice.org.uk/guidance/ng88/resources/heavy-menstrualbleeding-assessment-and-management-pdf-1837701412549)
+  (page read). It removed the advice against; it did not add a recommendation for.
+
+### Progestin-only pill windows (the wiki already covers this)
+
+- Still protected if taken within **3 hours** (traditional), **12 hours** (desogestrel) or **24 hours** (drospirenone) of the
+  usual time. [NHS](https://www.nhs.uk/contraception/methods-of-contraception/progestogen-only-pill/how-to-take-it) (page
+  read). `shortActing` holds these together with the combined pill, patch and ring.
+
+### Wearable temperature (decided against, 2026-12-22)
+
+- Oura's own validation: 1,155 cycles, 96.4% of ovulations detected, mean error 1.26 days; 1.7 days in cycles of ≥36 days.
+  Every cycle had a positive LH test, so **cycles without ovulation were never tested**, and the authors say it is not
+  intended for people who often do not ovulate. All three authors are Oura employees.
+  [Thigpen 2025, JMIR](https://www.jmir.org/2025//e60667/) (page read).
+
+### Not confirmed — do not quote as fact
+
+- **Iran's cervical screening programme.** Papers mostly say Pap tests at 30–59 every 3–5 years
+  ([PMC10719694](https://pmc.ncbi.nlm.nih.gov/articles/PMC10719694/), extract); one says it ends at 65
+  ([Frontiers 2023](https://www.frontiersin.org/journals/oncology/articles/10.3389/fonc.2023.1132369/xml), extract). No current
+  Ministry document was found.
+- **Ulipristal in Iran.** One pharmacy article says it is not sold. No official register was checked.
+- **A desogestrel-only pill in Iran.** Only combined pills containing desogestrel were found.
+- **Final US (USPSTF) cervical guidance.** Only the December 2024 draft was found.
+- **WHO's 2025 text on late injections.** The 4th edition exists; that section was not read.
+
+## Iron testing without heavy bleeding — checked 2026-12-26
+
+- FIGO, September 2023: regular iron testing for all girls and women of reproductive age from menarche, ferritin preferred; anaemia is a LATE sign of low iron; food insecurity, malabsorption and parasites are causes too.
+  No ferritin cut-off given. [FIGO statement](https://www.figo.org/resources/figo-statements/iron-deficiency-and-anaemia-women-and-girls) (page read through a summariser).
+- Tiredness, shortness of breath and paler skin are listed symptoms of iron deficiency anaemia; a full blood count is the usual first test.
+  [NHS](https://www.nhs.uk/conditions/iron-deficiency-anaemia/) (extract).
+- ⚠️ Neither says how to score a questionnaire where these symptoms are the only yes. The emergency signs in our result are general advice, not from these pages.

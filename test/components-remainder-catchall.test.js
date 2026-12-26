@@ -80,13 +80,13 @@ test('SymptomContextCard: renders the question and toggles between کمتر/بی
   assert.equal(toggle.textContent, 'بیشتر', 'starts collapsed, showing بیشتر');
   await act(async () => { toggle.click(); });
   assert.equal(toggle.textContent, 'کمتر', 'expanding flips the label to کمتر');
-  assert.ok(document.body.textContent.includes('کی با پزشک صحبت کنی؟'), 'see-doctor label should render once expanded');
+  assert.ok(document.body.textContent.includes('کِی با پزشک صحبت کنی؟'), 'see-doctor label should render once expanded');
   await act(async () => { root.unmount(); });
 });
 
 test('SymptomContextCard: a passed name replaces the generic question with a named one', async () => {
-  const { root, act } = await mountComponent('SymptomContextCard', { sid: 'cramps', name: 'گرفتگی عضلانی' });
-  assert.ok(document.body.textContent.includes('گرفتگی عضلانی طبیعیه؟'), 'named question should render');
+  const { root, act } = await mountComponent('SymptomContextCard', { sid: 'cramps', name: 'گرفتگی زیر شکم' });
+  assert.ok(document.body.textContent.includes('گرفتگی زیر شکم طبیعیه؟'), 'named question should render');
   assert.ok(!document.body.textContent.includes('این علامت طبیعیه؟'), 'generic question should not render alongside it');
   await act(async () => { root.unmount(); });
 });
@@ -101,7 +101,7 @@ test('BBTField: shows the fahrenheit warning for a value >= 45', async () => {
     setter.call(input, '98');
     input.dispatchEvent(new window.Event('input', { bubbles: true }));
   });
-  assert.ok(document.body.textContent.includes('به نظر فارنهایته؛ دما رو به سانتی‌گراد وارد کن.'));
+  assert.ok(document.body.textContent.includes('انگار این دما فارنهایته؛ به سانتی‌گراد واردش کن.'));
   await act(async () => { root.unmount(); });
 });
 
@@ -113,7 +113,7 @@ test('BBTField: shows the out-of-range warning for a plausible-but-unusual value
     setter.call(input, '38.5');
     input.dispatchEvent(new window.Event('input', { bubbles: true }));
   });
-  assert.ok(document.body.textContent.includes('خارج از محدوده‌ی معمول بدن (۳۵ تا ۳۸)؛ مطمئنی؟'));
+  assert.ok(document.body.textContent.includes('از محدودهٔ معمول بدن (۳۵ تا ۳۸) بیرونه؛ مطمئنی؟'));
   await act(async () => { root.unmount(); });
 });
 
@@ -121,8 +121,8 @@ test('BBTField: shows the out-of-range warning for a plausible-but-unusual value
 
 test('BBTGuideCard: collapsed trigger names the guide title and suffix; expands to show the how-to label and shared close button', async () => {
   const { root, act } = await mountComponent('BBTGuideCard', {});
-  assert.ok(document.body.textContent.includes('— چطور اندازه بگیرم؟'), 'trigger suffix should render');
-  const trigBtn = [...document.querySelectorAll('button')].find(b => b.textContent.includes('— چطور اندازه بگیرم؟'));
+  assert.ok(document.body.textContent.includes('(چطور اندازه بگیرم؟)'), 'trigger suffix should render');
+  const trigBtn = [...document.querySelectorAll('button')].find(b => b.textContent.includes('(چطور اندازه بگیرم؟)'));
   await act(async () => { trigBtn.click(); });
   assert.ok(document.body.textContent.includes('چطور اندازه بگیرم؟'), 'how-to section label should render once expanded');
   const closeBtn = document.querySelector('button[aria-label="بستن راهنما"]');
@@ -134,13 +134,13 @@ test('FeverTSSGuide: expands to show the red-flags section label', async () => {
   const { root, act } = await mountComponent('FeverTSSGuide', {});
   const trigBtn = document.querySelector('button');
   await act(async () => { trigBtn.click(); });
-  assert.ok(document.body.textContent.includes('این ترکیب رو جدی بگیر:'));
+  assert.ok(document.body.textContent.includes('اگه این نشونه‌ها رو با هم داری، جدی بگیر:'));
   await act(async () => { root.unmount(); });
 });
 
 test('PainReliefGuide: collapsed trigger includes the dose/timing suffix', async () => {
   const { root, act } = await mountComponent('PainReliefGuide', {});
-  assert.ok(document.body.textContent.includes('دوز و زمان‌بندی'));
+  assert.ok(document.body.textContent.includes('چقدر و هر چند ساعت'));
   await act(async () => { root.unmount(); });
 });
 
@@ -148,8 +148,8 @@ test('EmergencyContraceptionGuide: expands to show the dos/donts labels', async 
   const { root, act } = await mountComponent('EmergencyContraceptionGuide', {});
   const trigBtn = document.querySelector('button');
   await act(async () => { trigBtn.click(); });
-  assert.ok(document.body.textContent.includes('باید‌ها:'));
-  assert.ok(document.body.textContent.includes('نباید‌ها:'));
+  assert.ok(document.body.textContent.includes('این کارها رو بکن:'));
+  assert.ok(document.body.textContent.includes('این کارها رو نکن:'));
   await act(async () => { root.unmount(); });
 });
 
@@ -158,7 +158,7 @@ test('BirthControlComparisonGuide: expands to show typical/perfect-use labels pe
   const trigBtn = document.querySelector('button');
   await act(async () => { trigBtn.click(); });
   assert.ok(document.body.textContent.includes('معمول'));
-  assert.ok(document.body.textContent.includes('ایده‌آل'));
+  assert.ok(document.body.textContent.includes('استفادهٔ بی‌نقص'));
   await act(async () => { root.unmount(); });
 });
 
@@ -194,7 +194,7 @@ test('DayEditor: the pain-relief guide is hidden while pregnant and shown otherw
   const base = { iso: '2026-12-10', data: {}, entry: {}, profile: null, onLog: () => {}, onSymptom: () => {}, trackingGoal: 'track', openTab: 'symptoms', onTabOpened: () => {} };
   for (const [pregnantActive, shown] of [[true, false], [false, true]]) {
     const { root, act } = await mountComponent('DayEditor', { ...base, a: { hasData: false, pregnantActive } });
-    const has = document.body.textContent.includes('دوز و زمان‌بندی');
+    const has = document.body.textContent.includes('چقدر و هر چند ساعت');
     assert.equal(has, shown, `pregnantActive=${pregnantActive}`);
     await act(async () => { root.unmount(); });
   }

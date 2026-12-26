@@ -5,10 +5,10 @@
 // the DailyFeed *rendering* component stays in components.jsx since it's a real React component;
 // this file only computes the feed item list.
 import { addISO, diff, fmtDate } from './format.js';
-import { dailyQuotes } from './content.jsx';
+import { dailyQuotes } from './content-core.js';
 import { seededDailyHash, backupNudgeBody, personalizedPhaseSymptom, PHASE_SYMPTOM_COPY, reminderHours, dailyQuoteHour } from './notifications.js';
 import { hasLoggedDay } from './engine.js';
-import { claimablePhase, currentFertileWindow, fertileAlertTextKey, fertileDayKind, fertilityClaimApplies, measuredIrregularity, periodDateApplies } from './forecast.js';
+import { claimablePhase, currentFertileWindow, fertileAlertTextKey, fertileDayKind, fertilityPromptApplies, longGapHoldsPrediction, measuredIrregularity, reminderDaysToNext } from './forecast.js';
 
 // The irregular-cycle alert names what is actually out of range (2026-10-04, survey cases 23-24):
 // a.cycleLengthBand is 'short' or 'long' only when the cycles are steady, otherwise variability.
@@ -45,7 +45,6 @@ function generateDailyFeed(a, days, today, settings) {
   const PHASE_TIP_KEYS = {
     menstrual: ['feed.phaseTip.menstrual.0', 'feed.phaseTip.menstrual.1', 'feed.phaseTip.menstrual.2'],
     follicular: ['feed.phaseTip.follicular.0', 'feed.phaseTip.follicular.1', 'feed.phaseTip.follicular.2'],
-    ovulation: ['feed.phaseTip.ovulation.0', 'feed.phaseTip.ovulation.1'],
     luteal: ['feed.phaseTip.luteal.0', 'feed.phaseTip.luteal.1', 'feed.phaseTip.luteal.2'],
     pms: ['feed.phaseTip.pms.0', 'feed.phaseTip.pms.1', 'feed.phaseTip.pms.2'],
   };
@@ -53,7 +52,6 @@ function generateDailyFeed(a, days, today, settings) {
   const phaseTitleKeys = {
     menstrual: 'feed.phaseTitle.menstrual',
     follicular: 'feed.phaseTitle.follicular',
-    ovulation: 'feed.phaseTitle.ovulation',
     luteal: 'feed.phaseTitle.luteal',
     pms: 'feed.phaseTitle.pms',
   };
@@ -82,7 +80,8 @@ function generateDailyFeed(a, days, today, settings) {
   if (ySymptoms.includes('anxiety') || ySymptoms.includes('mood_swings')) {
     feed.push({ id: 'cognitive_load', icon: 'note', title: t('feed.nudge.cognitiveLoad.title'), text: t('feed.nudge.cognitiveLoad.text') });
   }
-  if (ySymptoms.includes('cramps') || ySymptoms.includes('backache')) {
+  // Cramps only: the studies behind heat and exercise are about period pain, not back pain (W1, 2026-12-23).
+  if (ySymptoms.includes('cramps')) {
     feed.push({ id: 'physical_friction', icon: 'sun', title: t('feed.nudge.physicalFriction.title'), text: t('feed.nudge.physicalFriction.text') });
   }
 
@@ -168,6 +167,38 @@ function personalizedPhaseSuffix(suffixKey, a) {
   return t(suffixKey, { symptom: t(copy.labelKey), tip: t(copy.tipKey) });
 }
 
+// ONE card for a cycle that has run long, never two (2026-12-23, the maintainers): a woman three months without a period got
+// «مدتیه پریودی ثبت نشده» and «این سیکل غیرمعمول طولانی شده» together, with nearly the same advice. The most specific
+// reason wins, in this order. Every one keeps the danger-sign sentence, the IUD sentence and the pregnancy button, so
+// folding the general card into another loses none of them. Its push names nothing (bellPush.js): "your periods have
+// stopped" on a lock screen is both alarming and a disclosure. missedDoseNoBleed is separate: it is about a method.
+//   noPeriodLong / noPeriodAsk — three months (six if irregular); the second asks, because she logged little meanwhile.
+//   emergencyPillLate — over a week late after an emergency pill.
+//   periPregnancyTest — perimenopause with fewer than three periods logged.
+//   unusuallyLongCycle — the calendar-only counterpart of possiblePregnancy, for a woman with no temperatures.
+function longCycleReason(a) {
+  if (a.noPeriodNote) {
+    const days = a.noPeriodNote.daysSince;
+    return { id: 'noPeriodLong', tone: 'warn', title: t('feed.alert.noPeriodLong.title'), text: t('feed.alert.noPeriodLong.text', { days, count: days }) };
+  }
+  if (a.noPeriodAskNote) return { id: 'noPeriodAsk', title: t('feed.alert.noPeriodAsk.title'), text: t('feed.alert.noPeriodAsk.text') };
+  if (a.emergencyPillLateNote) return { id: 'emergencyPillLate', title: t('feed.alert.emergencyPillLate.title'), text: t('feed.alert.emergencyPillLate.text') };
+  if (a.perimenopausePregnancyNote) return { id: 'periPregnancyTest', title: t('feed.alert.periPregnancyTest.title'), text: t('feed.alert.periPregnancyTest.text') };
+  if (a.unusuallyLongCycle) return { id: 'unusuallyLongCycle', title: t('feed.alert.unusuallyLongCycle.title'), text: t('feed.alert.unusuallyLongCycle.text') };
+  return null;
+}
+function longCycleCardFor(a) {
+  const reason = longCycleReason(a);
+  if (!reason) return null;
+  const iudSentence = a.pregnancySignalWithIud ? [t('feed.alert.iudPregnancy.suffix')] : [];
+  return {
+    icon: 'insight', tone: a.pregnancySignalWithIud ? 'warn' : 'info', ...reason,
+    text: [reason.text, ...iudSentence, t('feed.alert.possiblePregnancy.warningSuffix')].join(' '),
+    lateArticle: true, // NotifCenter adds the link that stood on Calendar's late card until 2026-12-23
+    action: 'openPregnancySettings', actionLabel: t('feed.alert.unusuallyLongCycle.actionLabel'),
+  };
+}
+
 // `hours`: reminderHours(notifSettings), so the daily-log and backup cards appear when her pushes
 // would. Quiet hours do not apply here: an in-app card is only seen by someone already in the app.
 function generateAlertItems(a, days, today, visitDue, calSystem, lastExport, hours = reminderHours(null)) {
@@ -179,9 +210,10 @@ function generateAlertItems(a, days, today, visitDue, calSystem, lastExport, hou
   // items could show a confident-looking period/PMS/fertile-window date to a currently pregnant or
   // postpartum-recovering user.
   // !a.noPeriodNote (2026-10-02): same reasoning as the phase tip in generateDailyFeed.
-  const showPeriodAlert = !a.predictionsSuspended && !a.noPeriodNote && !a.predictionPending && periodDateApplies(a) && a.daysToNext >= 0 && a.daysToNext <= 3;
+  const toNext = reminderDaysToNext(a, today); // the pushes' own rule (notifications.js; 2026-12-23, E2)
+  const showPeriodAlert = !a.predictionsSuspended && !a.noPeriodNote && toNext != null && toNext >= 0 && toNext <= 3;
   // claimablePhase (2026-10-03) also covers predictionsSuspended/noPeriodNote; kept explicit above.
-  const showPmsAlert = !a.predictionPending && !showPeriodAlert && claimablePhase(a) === 'pms';
+  const showPmsAlert = toNext != null && !showPeriodAlert && claimablePhase(a) === 'pms';
 
   // Pregnancy danger signs she logged (engine.js pregnancyDangerSignFor; 2026-10-04, survey case 21).
   // First in the list. The spotting level reuses the card's own reviewed "tell your doctor" line.
@@ -199,14 +231,14 @@ function generateAlertItems(a, days, today, visitDue, calSystem, lastExport, hou
   }
   if (showPeriodAlert) {
     items.push({ id: 'periodAlert', tone: 'signal', icon: 'bell',
-      title: a.daysToNext === 0 ? t('feed.alert.periodAlert.title.today')
-        : a.daysToNext === 1 ? t('feed.alert.periodAlert.title.tomorrow')
-        : t('feed.alert.periodAlert.title.inDays', { days: a.daysToNext, count: a.daysToNext }),
+      title: toNext === 0 ? t('feed.alert.periodAlert.title.today')
+        : toNext === 1 ? t('feed.alert.periodAlert.title.tomorrow')
+        : t('feed.alert.periodAlert.title.inDays', { days: toNext, count: toNext }),
       text: t('feed.alert.periodAlert.text') + personalizedPhaseSuffix('feed.alert.periodAlert.text.personalizedSuffix', a) });
   }
   if (showPmsAlert) {
     items.push({ id: 'pmsAlert', tone: 'info', icon: 'bell', title: t('feed.alert.pmsAlert.title'),
-      text: t('feed.alert.pmsAlert.text', { days: a.daysToNext, count: a.daysToNext }) + personalizedPhaseSuffix('feed.alert.pmsAlert.text.personalizedSuffix', a) });
+      text: t('feed.alert.pmsAlert.text', { days: toNext, count: toNext }) + personalizedPhaseSuffix('feed.alert.pmsAlert.text.personalizedSuffix', a) });
   }
   if (a.trackingGoal === 'prevent') {
     items.push({ id: 'preventWarning', tone: 'signal', icon: 'insight', title: t('feed.alert.preventWarning.title'),
@@ -222,25 +254,19 @@ function generateAlertItems(a, days, today, visitDue, calSystem, lastExport, hou
     // tone is deliberate and is the only tone change in this function driven by contraception.
     items.push({ id: 'possiblePregnancy', tone: a.pregnancySignalWithIud ? 'warn' : 'info', icon: 'insight', title: t('feed.alert.possiblePregnancy.title'), text: t('feed.alert.possiblePregnancy.text', { days: a.daysSinceShift, count: a.daysSinceShift }) + (a.pregnancySignalWithIud ? ' ' + t('feed.alert.iudPregnancy.suffix') : '') + ' ' + t('feed.alert.possiblePregnancy.warningSuffix'), action: 'openPregnancySettings', actionLabel: t('feed.alert.possiblePregnancy.actionLabel') });
   }
-  // Unusually long running cycle (option 3): the calendar-only equivalent of possiblePregnancy above
-  // — for users with no BBT signal, `a.possiblePregnancy` can never fire, so this is their only
-  // proactive nudge that something about the current cycle is worth a second look. Same action link.
-  // No period for 3 months (added 2026-09-24; engine.js's noPeriodNoteFor). In-app only — no push:
-  // "your periods have stopped" on a lock screen is both alarming and a disclosure.
-  if (a.noPeriodNote) {
-    items.push({ id: 'noPeriodLong', tone: 'warn', icon: 'insight', title: t('feed.alert.noPeriodLong.title'),
-      text: t('feed.alert.noPeriodLong.text', { days: a.noPeriodNote.daysSince, count: a.noPeriodNote.daysSince }) });
-  }
-  // Perimenopause with fewer than three periods logged and a late period (engine.js's
-  // perimenopausePregnancyNoteFor, 2026-11-15): the calm pregnancy-test prompt. In-app only, like
-  // noPeriodLong. Same action and danger-sign suffix as unusuallyLongCycle.
-  if (a.perimenopausePregnancyNote) {
-    items.push({ id: 'periPregnancyTest', tone: 'info', icon: 'insight', title: t('feed.alert.periPregnancyTest.title'),
-      text: t('feed.alert.periPregnancyTest.text') + ' ' + t('feed.alert.possiblePregnancy.warningSuffix'),
+  const longCycleCard = longCycleCardFor(a);
+  if (longCycleCard) items.push(longCycleCard);
+  // A pregnancy-test prompt the other notes cannot give (2026-12-23, E9). Its push names nothing (bellPush.js).
+  if (a.missedDoseNoBleedNote) {
+    items.push({ id: 'missedDoseNoBleed', tone: 'info', icon: 'insight', title: t('feed.alert.missedDoseNoBleed.title'),
+      text: t('feed.alert.missedDoseNoBleed.text') + ' ' + t('feed.alert.possiblePregnancy.warningSuffix'),
       action: 'openPregnancySettings', actionLabel: t('feed.alert.unusuallyLongCycle.actionLabel') });
   }
-  if (a.unusuallyLongCycle) {
-    items.push({ id: 'unusuallyLongCycle', tone: a.pregnancySignalWithIud ? 'warn' : 'info', icon: 'insight', title: t('feed.alert.unusuallyLongCycle.title'), text: t('feed.alert.unusuallyLongCycle.text') + (a.pregnancySignalWithIud ? ' ' + t('feed.alert.iudPregnancy.suffix') : '') + ' ' + t('feed.alert.possiblePregnancy.warningSuffix'), action: 'openPregnancySettings', actionLabel: t('feed.alert.unusuallyLongCycle.actionLabel') });
+  // A bleed after a year or more without one (engine.js's bleedAfterLongGapFor, 2026-12-22). Its push
+  // names nothing, like noPeriodLong's. When she did not log through the gap the card asks before it advises.
+  if (a.bleedAfterLongGap) {
+    items.push({ id: 'bleedAfterLongGap', tone: 'info', icon: 'insight', title: t('feed.alert.bleedAfterLongGap.title'),
+      text: a.bleedAfterLongGap.loggedThroughout ? t('feed.alert.bleedAfterLongGap.text') : t('feed.alert.bleedAfterLongGap.textAsk') });
   }
   if (a.lowAdherence && a.trackingGoal !== 'track') {
     items.push({ id: 'lowAdherence', tone: 'info', icon: 'insight', title: t('feed.alert.lowAdherence.title'), text: t('feed.alert.lowAdherence.text', { days: a.bbtLoggedThisCycle, count: a.bbtLoggedThisCycle }) });
@@ -251,7 +277,7 @@ function generateAlertItems(a, days, today, visitDue, calSystem, lastExport, hou
   // Its text tells her to take her temperature every morning. 2026-10-02: only for the goals that
   // use it (conceive/prevent — the same gate as the bbt_action nudge and lowAdherence), and never
   // once her period has been absent ~3 months, where it promised a period "from about <date>".
-  if (!a.contraception && !a.predictionsSuspended && !a.noPeriodNote && (a.trackingGoal || 'track') !== 'track'
+  if (!a.contraception && !a.predictionsSuspended && !a.noPeriodNote && !longGapHoldsPrediction(a) && (a.trackingGoal || 'track') !== 'track'
       && a.predictionPending && a.cycleDay > a.periodLength) {
     items.push({ id: 'predictionPending', tone: 'signal', icon: 'insight', title: t('feed.alert.predictionPending.title'), text: t('feed.alert.predictionPending.text', { date: fmtJ(a.predictionEarliest) }) });
   }
@@ -299,7 +325,7 @@ function generateAlertItems(a, days, today, visitDue, calSystem, lastExport, hou
   // while her logged signs say fertile and no shift has confirmed it) and leaves `phase` alone:
   // the 'ovulation' phase copy says the egg HAS been released, which is not known in these days.
   //
-  // Two gates the old condition never needed, because it never fired:
+  // Two gates the old condition never needed, because it never fired (now forecast.js fertilityPromptApplies):
   //  · hormonal contraception — "the chance of pregnancy is at its highest" is false for her,
   //    unless a missed dose or emergency contraception re-opened the risk (fertilityClaimApplies);
   //  · a developmentally-normal adolescent with goal «شناخت بدن» — an unprompted fertility claim,
@@ -313,9 +339,7 @@ function generateAlertItems(a, days, today, visitDue, calSystem, lastExport, hou
   // unconfirmed, she is avoiding pregnancy — forecast.js currentFertileWindow) that claim is false on
   // day 28, so the tail gets its own card: the days are still treated as high-risk because nothing has
   // confirmed ovulation, and a morning temperature is what confirms it. Same gates for both cards.
-  const fertileAlertAllowed = fertilityClaimApplies(a) && !a.injectableLate
-    && !(a.developmentallyNormal && (a.trackingGoal || 'track') === 'track');
-  const fertileKind = (!a.predictionsSuspended && !a.noPeriodNote && fertileAlertAllowed) ? fertileDayKind(a, today) : null;
+  const fertileKind = (!a.predictionsSuspended && !a.noPeriodNote && fertilityPromptApplies(a)) ? fertileDayKind(a, today) : null;
   if (fertileKind === 'likely') {
     // On a short cycle's period day the window can open while she bleeds (2026-12-05): say so that day.
     const text = t(fertileAlertTextKey(a, today));
@@ -323,9 +347,9 @@ function generateAlertItems(a, days, today, visitDue, calSystem, lastExport, hou
   } else if (fertileKind === 'unconfirmed') {
     // A window held open for a temperature shift (2026-11-15) has no logged signs behind it, so the
     // card must not say she logged them.
-    const held = currentFertileWindow(a)?.heldForShift;
+    const signsLogged = currentFertileWindow(a)?.basis === 'signs';
     items.push({ id: 'fertileUnconfirmed', tone: 'info', icon: 'bell', title: t('feed.alert.fertileUnconfirmed.title'),
-      text: held ? t('feed.alert.fertileUnconfirmed.textNoSigns') : t('feed.alert.fertileUnconfirmed.text') });
+      text: signsLogged ? t('feed.alert.fertileUnconfirmed.text') : t('feed.alert.fertileUnconfirmed.textNoSigns') });
   }
   // Daily-log reminder — mirrors notifEngine.check's 'daily_log' push condition exactly
   // (not logged yet today + past her dailyLog hour), so the in-app copy agrees with what the push would say.
@@ -397,11 +421,14 @@ function breastCheckFeedItem(schedule, { enabled, adolescent, isDecoy }) {
 // Standing alerts (2026-10-14). Read state is keyed per DAY, so an alert whose condition lasts for
 // months came back as a new, unread card every morning: a pill user ticked «تشخیص تخمک‌گذاری متوقف
 // شده» daily, and someone who had stopped temping ticked the same low-adherence card for weeks. These
-// four are informational, so once she has read one, the same card (same id AND same title, so a
+// are informational, so once she has read one, the same card (same id AND same title, so a
 // different irregularity band still counts as new) stays read for STANDING_REARM_DAYS. Deliberately
 // NOT on the list: preventWarning, missingData, injectableLate, possiblePregnancy and every
 // pregnancy item — safety reminders keep their daily cadence.
-const STANDING_NOTIF_IDS = Object.freeze(['contraception', 'highlyIrregular', 'lowAdherence', 'backupNudgeAlert']);
+// The last two (2026-12-23) can stay true for weeks or months: a conservative window now covers every day not known
+// to be infertile, and missedDoseNoBleed lasts until she bleeds. The long-cycle cards carry danger signs: daily.
+const STANDING_NOTIF_IDS = Object.freeze(['contraception', 'highlyIrregular', 'lowAdherence', 'backupNudgeAlert',
+  'fertileUnconfirmed', 'missedDoseNoBleed']);
 const STANDING_REARM_DAYS = 7;
 function isNotifRead(item, notifRead) {
   const read = notifRead || {};

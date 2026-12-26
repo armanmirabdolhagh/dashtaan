@@ -105,7 +105,7 @@ only through the masked `PassphraseDialog`:
   `analyze()`) so a restored device doesn't re-treat an old, already-excluded transition gap as a raw
   cycle-length data point. Optional; absent in backups from before 2026-08-06.
 - `emergencyContraception` — `{takenOn: 'YYYY-MM-DD', type: 'lng'|'upa'}`. Sanitized by
-  `sanitizeEmergencyContraception`. Ages out in the engine after `EC_EFFECT_WINDOW_DAYS` (7) —
+  `sanitizeEmergencyContraception`. In the engine it stays active for at least `EC_EFFECT_WINDOW_DAYS` (7) and until her next period starts (2026-12-23) —
   exported regardless of age; the engine, not the export, decides whether it's still active.
   Optional.
 - `missedContraceptionDose` — `{loggedOn: 'YYYY-MM-DD'}`. Sanitized by
@@ -264,6 +264,7 @@ opened by an older build degrades instead of erroring.
 | Field | Type | Validation | Notes |
 |---|---|---|---|
 | `flow` | string | one of `spotting`, `light`, `medium`, `heavy` (`_FLOW_SET`) | |
+| `isPeriod` | boolean | only `true` is kept | she said this bleed is her period (2026-12-23). Additive and optional; an older build drops it and classifies the bleed itself. Kept under decoy: it is period data |
 | `energy` | number | `1`–`5` inclusive | |
 | `symptoms` | string[] | strings only; **truncated** to 60 | period-phase symptom ids |
 | `pmsSymptoms` | string[] | same as `symptoms` | PMS-phase symptom ids (legacy; canonical writes go to `symptoms`) |
@@ -347,6 +348,10 @@ doesn't understand, but imports the ones it does.
 **Backward compatibility:** an older file (lower `schemaVersion`, or none) is run through
 `migrateBackup()` before `sanitizeDays()` on **every** import path — plaintext import, encrypted
 restore, and the app's own load effect against the live stored profile.
+**A newer file (2026-12-23):** when `schemaVersion` is higher than this build's `SCHEMA_VERSION`, all three platforms warn in the
+import preview (`dataTab.importDrawer.newerVersion`), for plain and encrypted files. The import is still allowed. It cannot see an
+additive field that never bumped the version, so it is a warning, not a guarantee.
+
 `migrateBackup` is pure: `{app, schemaVersion?, v?, days, deleted} → {days, deleted, schemaVersion}`.
 
 > **Encrypted restore must call `migrateBackup` + `sanitizeDeleted` too.** It's a separate code

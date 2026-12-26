@@ -135,9 +135,10 @@ async function finishOnboarding() {
 test('detectLocale: base language against the shipped bundles, in the phone\'s order, Persian otherwise', async () => {
   await loadHarness();
   const { detectLocale, browserLanguages } = globalThis.__fl;
-  const shipped = ['fa', 'ar', 'ur', 'ps', 'en', 'es', 'fr'];
+  const shipped = ['fa', 'ar', 'ur', 'ps', 'en', 'es', 'fr', 'hy'];
   assert.equal(detectLocale(['ar-SY'], shipped), 'ar', 'a region subtag must match its base language');
   assert.equal(detectLocale(['en-GB', 'fa-IR'], shipped), 'en');
+  assert.equal(detectLocale(['hy-AM', 'ru-RU'], shipped), 'hy');
   assert.equal(detectLocale(['FR_ca'], shipped), 'fr', 'case and underscore forms seen in older WebViews');
   assert.equal(detectLocale(['de-DE', 'es-MX'], shipped), 'es', 'an unshipped first choice must not end the walk');
   assert.equal(detectLocale(['de-DE', 'zh'], shipped), 'fa', 'nothing shipped → Persian');

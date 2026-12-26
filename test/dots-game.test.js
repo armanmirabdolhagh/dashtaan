@@ -108,7 +108,7 @@ test('DotsGame: tapping a line draws it, hands the turn to Dashtan, and Dashtan 
 
   assert.equal(document.querySelector('.dots-board').getAttribute('aria-label'), 'بازی نقطه‌ها');
   assert.equal(document.querySelectorAll('.dots-dot').length, 80);
-  assert.equal(document.querySelector('.dots-status').textContent, 'نوبت توست — یک خط بکش');
+  assert.equal(document.querySelector('.dots-status').textContent, 'نوبت توئه؛ یه خط بکش');
   assert.equal(document.querySelectorAll('.dots-score dd')[0].textContent, '۰');
 
   await act(async () => { document.querySelector('.dots-hit').dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true })); });
@@ -117,6 +117,6 @@ test('DotsGame: tapping a line draws it, hands the turn to Dashtan, and Dashtan 
 
   await act(async () => { t.mock.timers.tick(500); });
   assert.equal(document.querySelectorAll('.dots-line.dashtan').length, 1, 'Dashtan drew one line');
-  assert.equal(document.querySelector('.dots-status').textContent, 'نوبت توست — یک خط بکش');
+  assert.equal(document.querySelector('.dots-status').textContent, 'نوبت توئه؛ یه خط بکش');
   await act(async () => { root.unmount(); });
 });

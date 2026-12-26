@@ -6,6 +6,7 @@
 //   2. fa/en/ar (and es/fr): none of them does. Without this the badge could be on for everyone.
 //   3. Never on the danger check (signs or outcomes) or the pregnancy/postpartum/pregnancy-end warning
 //      cards: in Urdu they show exactly what they show in Persian.
+//      Nor on a questionnaire's result; its first question has it (2026-12-23).
 //   4. An article id on UR_PS_REVIEWED_ARTICLES drops the badge.
 //
 // Negative controls (run 2026-12-21): adding 'fa' to UNREVIEWED_TRANSLATION_LOCALES fails the rule
@@ -25,7 +26,7 @@ const { closeEsbuildSockets } = require('./test-harness-leak-fixes.cjs');
 
 after(closeEsbuildSockets);
 const ROOT = path.join(__dirname, '..');
-const BUNDLED = ['ar', 'en', 'es', 'fr', 'ur', 'ps'];
+const BUNDLED = ['ar', 'en', 'es', 'fr', 'ur', 'ps', 'hy'];
 const ARTICLE = 'cycle-fundamentals';
 
 async function mount() {
@@ -38,15 +39,16 @@ async function mount() {
     const out = await esbuild.build({
       stdin: { contents: `import React, { act } from 'react'; import { createRoot } from 'react-dom/client';
         import { Wiki } from '../src/tabs/Wiki.jsx';
+        import { Screening } from '../src/tabs/Screening.jsx';
         import { DangerCheck } from '../src/DangerCheck.jsx';
         import { PainReliefGuide, EmergencyContraceptionGuide, BirthControlComparisonGuide, BBTGuideCard, FeverTSSGuide, PregnancyWarningCard, PostpartumWarningCard } from '../src/components.jsx';
         import { registerBundle } from '../src/i18n.js';
         import { setLocale } from '../src/format.js';
         import * as review from '../src/translationReview.js';
-        globalThis.__trb = { React, act, createRoot, Wiki, DangerCheck, PainReliefGuide, EmergencyContraceptionGuide, BirthControlComparisonGuide, BBTGuideCard,
+        globalThis.__trb = { React, act, createRoot, Wiki, Screening, DangerCheck, PainReliefGuide, EmergencyContraceptionGuide, BirthControlComparisonGuide, BBTGuideCard,
           FeverTSSGuide, PregnancyWarningCard, PostpartumWarningCard, registerBundle, setLocale, review };`, resolveDir: ROOT + '/test', loader: 'jsx' },
       bundle: true, write: false, format: 'esm', platform: 'node', jsx: 'automatic',
-      loader: { '.jsx': 'jsx', '.png': 'dataurl', '.webp': 'dataurl' },
+      loader: { '.jsx': 'jsx', '.png': 'dataurl', '.webp': 'dataurl', '.svg': 'dataurl' },
     });
     await import('data:text/javascript;base64,' + Buffer.from(out.outputFiles[0].text).toString('base64'));
     for (const l of BUNDLED) globalThis.__trb.registerBundle(l, JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'messages', l + '.json'), 'utf8')));
@@ -99,7 +101,7 @@ async function openedGuideBadges(locale, comp, props = {}) {
 
 test('the rule: ur and ps carry the badge, every other locale does not', async () => {
   const { review } = await mount();
-  for (const l of ['ur', 'ps', 'ur-PK', 'ps-AF']) assert.equal(review.showsTranslationBadge(null, l), true, l);
+  for (const l of ['ur', 'ps', 'hy', 'ur-PK', 'ps-AF', 'hy-AM']) assert.equal(review.showsTranslationBadge(null, l), true, l);
   for (const l of ['fa', 'en', 'ar', 'es', 'fr', 'ar-SY', 'xx', '']) assert.equal(review.showsTranslationBadge(null, l), false, l);
   assert.deepEqual(review.UR_PS_REVIEWED_ARTICLES, [], 'nothing has been reviewed yet; an addition is a recorded decision');
 });
@@ -120,6 +122,35 @@ test('a clinical guide (pain relief, emergency contraception, birth-control comp
   }
 });
 
+// Answers a whole questionnaire with its first option and counts the badges on question 1, question 2 and the result.
+async function questionnaireBadges(locale, row) {
+  const seen = {};
+  await render(locale, m => m.React.createElement(m.Screening, { locale, results: [] }), async m => {
+    const settle = ms => m.act(async () => { await new Promise(r => setTimeout(r, ms)); });
+    const click = el => m.act(async () => { el.click(); });
+    const badges = () => document.querySelectorAll('.experimental-flag').length;
+    for (let i = 0; i < 50 && !document.querySelector('.screen-row'); i++) await settle(10);
+    await click(document.querySelectorAll('.screen-row')[row]);
+    seen.first = badges();
+    for (let step = 0; step < 25 && !document.querySelector('.qz-result'); step++) {
+      await click(document.querySelector('.qz-option'));
+      await settle(140);
+      if (step === 0) seen.second = badges();
+    }
+    assert.ok(document.querySelector('.qz-result'), `${locale}: no result`);
+    seen.result = badges();
+  });
+  await cleanup();
+  return seen;
+}
+
+test('a questionnaire: badge on its first question in ur/ps, never on the result, absent in the other languages', async () => {
+  for (const row of [0, 2]) {
+    for (const l of ['ur', 'ps']) assert.deepEqual(await questionnaireBadges(l, row), { first: 1, second: 0, result: 0 }, l);
+    for (const l of ['fa', 'en', 'ar', 'es', 'fr']) assert.deepEqual(await questionnaireBadges(l, row), { first: 0, second: 0, result: 0 }, l);
+  }
+});
+
 // The fever/TSS guide is red flags plus "seek care", so it is treated like the warning cards (2026-12-21).
 test('never on the warning cards or the fever/TSS guide: in Urdu and Pashto they carry no badge', async () => {
   for (const comp of ['PregnancyWarningCard', 'PostpartumWarningCard', 'FeverTSSGuide']) {
@@ -128,9 +159,9 @@ test('never on the warning cards or the fever/TSS guide: in Urdu and Pashto they
 });
 
 test('never added to the danger check: every outcome shows in Urdu exactly the badges it shows in Persian', async () => {
-  // One sign per outcome on the afterBirth path: the fever sign is "today", bleeding "emergency",
+  // One sign per outcome on the afterBirth path: the discharge sign is "today", bleeding "emergency",
   // nothing ticked "none".
-  const cases = { none: [], today: ['postpartumWarning.card.signs.fever'], emergency: ['postpartumWarning.card.signs.bleeding'] };
+  const cases = { none: [], today: ['postpartumWarning.card.signs.discharge'], emergency: ['postpartumWarning.card.signs.bleeding'] };
   const count = async (locale, keys) => {
     const el = await render(locale, m => m.React.createElement(m.DangerCheck, { initialPath: 'afterBirth' }), async m => {
       // Labels are translated, so tick by position in the path's own order.

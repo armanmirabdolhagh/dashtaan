@@ -35,16 +35,15 @@ const MIN_CONTENT_WORDS = 3;
 // reworded must be removed rather than left here to rot. That is the lesson from the MRS
 // exemption in engine-locale-free.test.js, which was written as temporary and lasted 13 months.
 //
-// All three are the same shape: short strings whose Persian source is mostly Arabic-derived
+// Both are the same shape: short strings whose Persian source is mostly Arabic-derived
 // vocabulary that Urdu and Pashto share, so a correct translation legitimately reuses most of it.
 const ALLOWED = new Map([
   ['ur:testsPage.form.labelPlaceholder',     'Urdu. «اختیاری» and «مثلاً» are shared; «ٹیسٹ کا نام» is Urdu.'],
   ['ps:dataTab.encrypted.pingNotDashtan',    'Pashto. «فایل» is a loanword and «دشتان» is the brand; «دا د … نه دی» is Pashto.'],
-  ['ps:notifSettings.toggles.doctorVisit.label', 'Pashto. «دوره‌يي» and «معاینه» are shared; «د ډاکټر» is Pashto.'],
 ]);
 
 const BUNDLES = [['ar', 'MESSAGES_AR'], ['ur', 'MESSAGES_UR'], ['ps', 'MESSAGES_PS'],
-                 ['en', 'MESSAGES_EN'], ['es', 'MESSAGES_ES'], ['fr', 'MESSAGES_FR']];
+                 ['en', 'MESSAGES_EN'], ['es', 'MESSAGES_ES'], ['fr', 'MESSAGES_FR'], ['hy', 'MESSAGES_HY']];
 
 // Arabic-script content words only. Placeholders are stripped first — {count} is identical in every
 // language and would inflate the overlap. Short words are dropped: particles and prepositions are

@@ -14,7 +14,7 @@ const CYCLE_PHASES_LABELS = {
     progesterone: 'پروژسترون',
     endometrium: 'دیوارهٔ رحم (اندومتر)',
     day: 'روز',
-    caption: 'همبستگی چهار فاز چرخهٔ قاعدگی با نوسان هورمون‌ها و ضخامت دیوارهٔ رحم',
+    caption: 'چهار فاز چرخهٔ قاعدگی، کنار بالا و پایین شدن هورمون‌ها و ضخامت دیوارهٔ رحم',
   },
   en: {
     menses: 'Menses',
@@ -34,9 +34,9 @@ const CYCLE_PHASES_LABELS = {
     luteal: 'Lutéale',
     estrogen: 'Œstrogène',
     progesterone: 'Progestérone',
-    endometrium: 'Muqueuse utérine (endomètre)',
+    endometrium: 'Muqueuse de l’utérus (endomètre)',
     day: 'Jour',
-    caption: 'Corrélation des 4 phases du cycle avec les variations hormonales et la muqueuse utérine',
+    caption: 'Les 4 phases du cycle, les hormones et la muqueuse de l’utérus',
   },
   es: {
     menses: 'Regla',
@@ -45,9 +45,9 @@ const CYCLE_PHASES_LABELS = {
     luteal: 'Lútea',
     estrogen: 'Estrógeno',
     progesterone: 'Progesterona',
-    endometrium: 'Revestimiento endometrial',
+    endometrium: 'Revestimiento del útero',
     day: 'Día',
-    caption: 'Correlación de las 4 fases del ciclo con los cambios hormonales y el endometrio',
+    caption: 'Las 4 fases del ciclo, las hormonas y el revestimiento del útero',
   },
   ar: {
     menses: 'الحيض',
@@ -81,6 +81,17 @@ const CYCLE_PHASES_LABELS = {
     endometrium: 'د رحم استر',
     day: 'ورځ',
     caption: 'د میاشتني دورې د څلورو پړاوونو تړاو له هورموني بدلونونو او د رحم له استر سره',
+  },
+  hy: {
+    menses: 'Դաշտան',
+    follicular: 'Ֆոլիկուլային',
+    ovulation: 'Ձվազատ.',
+    luteal: 'Լյուտեինային',
+    estrogen: 'Էստրոգեն',
+    progesterone: 'Պրոգեստերոն',
+    endometrium: 'Արգանդի լորձաթաղանթ',
+    day: 'Օր',
+    caption: 'Ցիկլի 4 փուլը, հորմոններն ու արգանդի լորձաթաղանթը',
   },
 };
 
@@ -206,20 +217,20 @@ const BLEEDING_VOLUME_LABELS = {
   fr: {
     light: 'Léger (< 5)',
     normal: 'Normal (5–80)',
-    average: 'Moyenne typique (30–60)',
+    average: 'Moyenne (30–60)',
     heavy: 'Abondant (> 80)',
-    anemiaRisk: 'Risque d\'anémie',
+    anemiaRisk: 'Risque d’anémie',
     unit: 'mL',
-    caption: 'Volumes de règles utilisés en recherche et seuil de 80 ml pour les règles abondantes',
+    caption: 'Volume des règles : les repères de la recherche, avec le seuil de 80 ml pour les règles abondantes',
   },
   es: {
     light: 'Ligero (< 5)',
     normal: 'Normal (5–80)',
-    average: 'Promedio habitual (30–60)',
+    average: 'Lo más común (30–60)',
     heavy: 'Abundante (> 80)',
     anemiaRisk: 'Riesgo de anemia',
     unit: 'mL',
-    caption: 'Rangos de volumen menstrual usados en investigación y umbral de 80 ml de sangrado abundante',
+    caption: 'Cantidad de sangrado: rangos usados en investigación y límite de 80 ml de sangrado abundante',
   },
   ar: {
     light: 'خفيف (< ٥)',
@@ -247,6 +258,15 @@ const BLEEDING_VOLUME_LABELS = {
     anemiaRisk: 'د انیمیا د خطر حد',
     unit: 'ملي لیتر',
     caption: 'په څېړنو کې د میاشتني وینې د حجم واټنونه او د درنې وینې ۸۰ ملي لیټره حد',
+  },
+  hy: {
+    light: 'Քիչ (< 5)',
+    normal: 'Նորմալ (5–80)',
+    average: 'Միջին (30–60)',
+    heavy: 'Առատ (> 80)',
+    anemiaRisk: 'Սակավարյունության ռիսկ',
+    unit: 'մլ',
+    caption: 'Դաշտանի արյան ծավալը հետազոտություններում և առատ արյունահոսության 80 մլ սահմանը',
   },
 };
 
@@ -356,11 +376,11 @@ const FERTILE_WINDOW_LABELS = {
     caption: 'Fertile window: conception probability from 5 days prior (sperm survival) to 1 day post-ovulation',
   },
   fr: {
-    window: 'Fenêtre de fertilité (6 jours)',
+    window: 'Fenêtre fertile (6 jours)',
     sperm: 'Survie des spermatozoïdes (jusqu’à 5 j)',
     ovum: 'Survie de l’ovule (12–24 h)',
-    spermSpan: 'Survie des spermatozoïdes : jusqu’à 5 j',
-    ovumSpan: 'Survie de l’ovocyte : 1 j',
+    spermSpan: 'Survie des spermatozoïdes : jusqu’à 5 j',
+    ovumSpan: 'Survie de l’ovule : 1 j',
     ovulation: 'Ovulation',
     peak: 'Pic de fertilité (2 jours avant)',
     day: 'Jour',
@@ -368,14 +388,14 @@ const FERTILE_WINDOW_LABELS = {
     moderate: 'Moyen',
     peakBadge: 'Pic',
     closed: 'Fermé',
-    caption: 'Fenêtre de fertilité : probabilité de conception de 5 jours avant l’ovulation à 1 jour après',
+    caption: 'Fenêtre fertile : la probabilité de grossesse, de 5 jours avant l’ovulation à 1 jour après',
   },
   es: {
     window: 'Ventana fértil (6 días)',
-    sperm: 'Supervivencia de esperma (hasta 5 días)',
-    ovum: 'Supervivencia del óvulo (12–24 h)',
-    spermSpan: 'Supervivencia del esperma: hasta 5 días',
-    ovumSpan: 'Supervivencia del óvulo: 1 día',
+    sperm: 'Esperma: hasta 5 días',
+    ovum: 'Óvulo: 12–24 h',
+    spermSpan: 'Espermatozoides: hasta 5 días',
+    ovumSpan: 'Óvulo: 1 día',
     ovulation: 'Ovulación',
     peak: 'Máxima fertilidad (2 días antes)',
     day: 'Día',
@@ -429,6 +449,21 @@ const FERTILE_WINDOW_LABELS = {
     peakBadge: 'لوړ',
     closed: 'پای',
     caption: 'د بارورۍ کړکۍ: د تخمک‌ګذارۍ له ۵ ورځې مخکې تر ۱ ورځې وروسته د امیندوارۍ چانس',
+  },
+  hy: {
+    window: '6 բեղմնավոր օր',
+    sperm: 'Սերմնաբջիջն ապրում է մինչև 5 օր',
+    ovum: 'Ձվաբջիջն ապրում է 12–24 ժամ',
+    spermSpan: 'Սերմնաբջիջ. սպասում է մինչև 5 օր',
+    ovumSpan: 'Ձվաբջիջ՝ 1 օր',
+    ovulation: 'Ձվազատ.',
+    peak: 'Գագաթնակետ (2 օր առաջ)',
+    day: 'Օր',
+    low: 'Ցածր',
+    moderate: 'Միջին',
+    peakBadge: 'Բարձր',
+    closed: 'Փակ',
+    caption: 'Բեղմնավոր օրերը. հղիանալու հավանականությունը ձվազատումից 5 օր առաջից մինչև 1 օր հետո',
   },
 };
 
@@ -611,10 +646,10 @@ const OVULATION_VARIABILITY_LABELS = {
     cycleA: 'چرخهٔ ۲۶ روزه (تخمک‌گذاری روز ۱۲)',
     cycleB: 'چرخهٔ ۳۴ روزه (تخمک‌گذاری روز ۲۰)',
     follicular: 'فاز فولیکولی (متغیر: ۱۰ تا ۲۲ روز)',
-    luteal: 'فاز لوتئال (ثابت: تقریباً ۱۴ روز)',
+    luteal: 'فاز لوتئال (ثابت‌تر: حدود ۱۴ روز)',
     ovulation: 'تخمک‌گذاری',
     nextPeriod: 'پریود بعدی',
-    caption: 'تغییرپذیری تخمک‌گذاری: تغییر طول چرخه ناشی از فاز فولیکولی است، در حالی که فاز لوتئال تقریباً همیشه ۱۴ روز ثابت می‌ماند',
+    caption: 'چرا روز تخمک‌گذاری جابه‌جا می‌شود: طول چرخه بیشتر به‌خاطر فاز فولیکولی تغییر می‌کند و فاز لوتئال معمولاً ثابت‌تر است',
   },
   en: {
     cycleA: '26-day cycle (Ovulation Day 12)',
@@ -628,20 +663,20 @@ const OVULATION_VARIABILITY_LABELS = {
   fr: {
     cycleA: 'Cycle de 26 jours (ovulation J12)',
     cycleB: 'Cycle de 34 jours (ovulation J20)',
-    follicular: 'Phase folliculaire (variable : 10–22 j)',
-    luteal: 'Phase lutéale (fixe : ~14 j)',
+    follicular: 'Phase folliculaire (variable : 10–22 j)',
+    luteal: 'Phase lutéale (fixe : ~14 j)',
     ovulation: 'Ovulation',
     nextPeriod: 'Règles suivantes',
-    caption: 'Variabilité de l’ovulation : la durée du cycle varie en phase folliculaire ; la phase lutéale reste stable (~14 j)',
+    caption: 'Pourquoi la date d’ovulation varie : la phase folliculaire change d’un cycle à l’autre, la phase lutéale reste stable (~14 j)',
   },
   es: {
-    cycleA: 'Ciclo de 26 días (ovulación día 12)',
-    cycleB: 'Ciclo de 34 días (ovulación día 20)',
+    cycleA: 'Ciclo de 26 días (ovulación: día 12)',
+    cycleB: 'Ciclo de 34 días (ovulación: día 20)',
     follicular: 'Fase folicular (variable: 10–22 d)',
     luteal: 'Fase lútea (fija: ~14 días)',
     ovulation: 'Ovulación',
-    nextPeriod: 'Siguiente menstruación',
-    caption: 'Variabilidad de la ovulación: la duración varía en la fase folicular; la fase lútea permanece fija (~14 días)',
+    nextPeriod: 'Siguiente regla',
+    caption: 'Por qué cambia el día de la ovulación: la fase folicular varía; la lútea se mantiene fija (~14 días)',
   },
   ar: {
     cycleA: 'دورة ٢٦ يوماً (التبويض اليوم ١٢)',
@@ -669,6 +704,15 @@ const OVULATION_VARIABILITY_LABELS = {
     ovulation: 'تخمک‌ګذاري',
     nextPeriod: 'راتلونکی پړاو',
     caption: 'د تخمک‌ګذارۍ بدلون: د دورې اوږدوالی په فولیکولر پړاو پورې اړه لري، په داسې حال کې چې لوټیال پړاو شاوخوا ۱۴ ورځې ثابت وي',
+  },
+  hy: {
+    cycleA: '26 օրյա ցիկլ (ձվազատում՝ 12-րդ օր)',
+    cycleB: '34 օրյա ցիկլ (ձվազատում՝ 20-րդ օր)',
+    follicular: 'Ֆոլիկուլային (փոփոխվող՝ 10–22 օր)',
+    luteal: 'Լյուտեինային (կայուն՝ ~14 օր)',
+    ovulation: 'Ձվազատում',
+    nextPeriod: 'Հաջորդ դաշտան',
+    caption: 'Ե՞րբ է ձվազատումը. ֆոլիկուլային փուլի տևողությունը փոխվում է, լյուտեինայինը մնում է մոտ 14 օր',
   },
 };
 
@@ -747,7 +791,7 @@ const VAGINAL_PH_LABELS = {
     risk: 'مستعد اختلال و عفونت (> ۴.۵)',
     lacto: 'سپر اسید لاکتیک (لاکتوباسیل‌ها)',
     neutral: 'خنثی (آب / خون)',
-    caption: 'طیف اسیدیتهٔ واژن (pH): نقش باکتری‌های مفید در ایجاد سد دفاعی اسیدی',
+    caption: 'اسیدیتهٔ واژن (pH): باکتری‌های مفید محیط را اسیدی و محافظ نگه می‌دارند',
   },
   en: {
     optimal: 'Protective acidic (3.8–4.5)',
@@ -758,17 +802,17 @@ const VAGINAL_PH_LABELS = {
   },
   fr: {
     optimal: 'Acidité protectrice (3,8–4,5)',
-    risk: 'Risque de dysbiose (> 4,5)',
-    lacto: 'Barrière d\'acide lactique (Lactobacilles)',
-    neutral: 'Neutre (Eau / Sang)',
-    caption: 'Spectre du pH vaginal : barrière acide protectrice maintenue par les lactobacilles',
+    risk: 'Risque de déséquilibre (> 4,5)',
+    lacto: 'Acide lactique (lactobacilles)',
+    neutral: 'Neutre (eau, sang)',
+    caption: 'Le pH du vagin : les lactobacilles entretiennent une acidité protectrice',
   },
   es: {
     optimal: 'Acidez protectora (3.8–4.5)',
-    risk: 'Riesgo de disbiosis (> 4.5)',
-    lacto: 'Barrera de ácido láctico (Lactobacilos)',
+    risk: 'Riesgo de desequilibrio (> 4.5)',
+    lacto: 'Ácido láctico (lactobacilos)',
     neutral: 'Neutro (Agua / Sangre)',
-    caption: 'Espectro del pH vaginal: barrera ácida protectora mantenida por la flora beneficiosa',
+    caption: 'El pH de la vagina: una barrera ácida que mantienen las bacterias buenas',
   },
   ar: {
     optimal: 'حموضة واقية (٣.٨ إلى ٤.٥)',
@@ -790,6 +834,13 @@ const VAGINAL_PH_LABELS = {
     lacto: 'د لاکټیک اسید ډال',
     neutral: 'بې‌پرې / خنثی (اوبه / وینه)',
     caption: 'د اندام نهاني د pH پیمانه: د ګټورو باکتریاوو لخوا ساتل شوی تېزابي دفاعي سیستم',
+  },
+  hy: {
+    optimal: 'Պաշտպանող թթվային (3.8–4.5)',
+    risk: 'Վարակի ռիսկ (> 4.5)',
+    lacto: 'Կաթնաթթվի պաշտպանություն',
+    neutral: 'Չեզոք (ջուր / արյուն)',
+    caption: 'Հեշտոցի pH-ը. օգտակար մանրէները պահպանում են թթվային միջավայրը, որը պաշտպանում է վարակներից',
   },
 };
 
@@ -868,7 +919,7 @@ const CONTRACEPTION_EFFICACY_LABELS = {
     pill: 'قرص هورمونی (سطح ۲)',
     condom: 'کاندوم مردانه (سطح ۳)',
     failureRate: 'درصد بارداری ناخواسته در سال اول',
-    caption: 'شکاف بین استفادهٔ بی‌نقص و استفادهٔ واقعی در روش‌های مختلف پیشگیری (داده‌های WHO)',
+    caption: 'فرق استفادهٔ بی‌نقص و استفادهٔ معمول در روش‌های مختلف پیشگیری (داده‌های WHO)',
   },
   en: {
     perfect: 'Perfect use (clinical)',
@@ -882,20 +933,20 @@ const CONTRACEPTION_EFFICACY_LABELS = {
   fr: {
     perfect: 'Utilisation parfaite',
     typical: 'Utilisation courante',
-    larc: 'DIU / Implant (Niveau 1)',
-    pill: 'Pilule (Niveau 2)',
-    condom: 'Préservatif (Niveau 3)',
-    failureRate: 'Taux d\'échec en 1re année',
-    caption: 'Écart entre efficacité théorique et pratique selon les méthodes (données OMS)',
+    larc: 'DIU / implant (niveau 1)',
+    pill: 'Pilule (niveau 2)',
+    condom: 'Préservatif (niveau 3)',
+    failureRate: 'Taux d’échec la 1re année',
+    caption: 'Entre la théorie et la vraie vie : l’efficacité de chaque méthode (données OMS)',
   },
   es: {
     perfect: 'Uso perfecto',
-    typical: 'Uso típico',
+    typical: 'Uso habitual',
     larc: 'DIU / Implante (Nivel 1)',
     pill: 'Píldora (Nivel 2)',
     condom: 'Preservativo (Nivel 3)',
-    failureRate: 'Tasa de embarazo en 1er año',
-    caption: 'Brecha entre el uso perfecto y el uso habitual de los anticonceptivos (datos de la OMS)',
+    failureRate: 'Embarazos en el primer año',
+    caption: 'Diferencia entre el uso perfecto y el uso habitual de los anticonceptivos (datos de la OMS)',
   },
   ar: {
     perfect: 'الاستخدام المثالي',
@@ -923,6 +974,15 @@ const CONTRACEPTION_EFFICACY_LABELS = {
     condom: 'کاندوم (درېیمه کچه)',
     failureRate: 'په لومړي کال کې د حمل کچه',
     caption: 'د بشپړ او عادي کارونې ترمنځ توپیر او د ناکامۍ کچه (د روغتیا نړیوال سازمان ډاټا)',
+  },
+  hy: {
+    perfect: 'Անթերի օգտագործում',
+    typical: 'Սովորական օգտագործում',
+    larc: 'Պարույր / իմպլանտ',
+    pill: 'Հաբ',
+    condom: 'Պահպանակ',
+    failureRate: 'Չպլանավորված հղիություն (1-ին տարի)',
+    caption: 'Որքան հաճախ է լինում չպլանավորված հղիություն՝ անթերի և սովորական օգտագործման դեպքում (ԱՀԿ տվյալներ)',
   },
 };
 
@@ -1010,11 +1070,11 @@ const POLYVAGAL_LADDER_LABELS = {
   fa: {
     ventral: '۱. عصب واگ قدامی (امنیت و آرامش)',
     sympathetic: '۲. سمپاتیک (آماده‌باش و اضطراب)',
-    dorsal: '۳. واگ خلفی (فریز و کرختی غیرارادی)',
+    dorsal: '۳. واگ خلفی (خشک‌زدن و بی‌حسی)',
     safe: 'امنیت (واگ قدامی)',
     alert: 'آماده‌باش (سمپاتیک)',
     freeze: 'فریز (واگ خلفی)',
-    caption: 'نردبان واکنش‌های سیستم عصبی خودمختار: از امنیت تا فریز و مسیر بازیابی با زمین‌گیرشدن',
+    caption: 'واکنش‌های سیستم عصبی: از احساس امنیت تا خشک‌زدن (فریز)، و راه برگشتن به امنیت',
   },
   en: {
     ventral: '1. Ventral Vagal (Safety & calm)',
@@ -1026,13 +1086,13 @@ const POLYVAGAL_LADDER_LABELS = {
     caption: 'The autonomic nervous system ladder: from safety to freeze response and regulation',
   },
   fr: {
-    ventral: '1. Vagal ventral (Sécurité et calme)',
-    sympathetic: '2. Sympathique (Mobilisation et anxiété)',
-    dorsal: '3. Vagal dorsal (Figeance et retrait)',
-    safe: 'Sécurité (Vagal ventral)',
-    alert: 'Alerte (Sympathique)',
-    freeze: 'Figeance (Vagal dorsal)',
-    caption: 'L\'échelle du système nerveux autonome : de la sécurité au figement et rétablissement',
+    ventral: '1. Vagal ventral (sécurité et calme)',
+    sympathetic: '2. Sympathique (alerte et anxiété)',
+    dorsal: '3. Vagal dorsal (sidération et retrait)',
+    safe: 'Sécurité (vagal ventral)',
+    alert: 'Alerte (sympathique)',
+    freeze: 'Sidération (vagal dorsal)',
+    caption: 'Le système nerveux autonome : de la sécurité à la sidération, et retour',
   },
   es: {
     ventral: '1. Vagal ventral (Seguridad y calma)',
@@ -1069,6 +1129,15 @@ const POLYVAGAL_LADDER_LABELS = {
     alert: 'چمتووالی (سمپاټیک)',
     freeze: 'کنګل / فریز (شاته واګل)',
     caption: 'د خپلواک عصبي سیستم غبرګونونه: له امنیت څخه تر فریز او بېرته رغېدو پورې',
+  },
+  hy: {
+    ventral: '1. Վենտրալ վագուս (ապահով և հանգիստ)',
+    sympathetic: '2. Սիմպաթիկ (լարվածություն և տագնապ)',
+    dorsal: '3. Դորսալ վագուս (քարացում և ակամա անջատում)',
+    safe: 'Ապահով (վենտրալ վագուս)',
+    alert: 'Տագնապ (սիմպաթիկ)',
+    freeze: 'Քարացում (դորսալ վագուս)',
+    caption: 'Նյարդային համակարգի «սանդուղքը»՝ ապահովության զգացումից մինչև քարացում և հետ',
   },
 };
 
@@ -1126,7 +1195,7 @@ const HYMEN_VARIANTS_LABELS = {
     septate: 'تیغه‌دار (سپتوم)',
     cribriform: 'غربالی (ریزسوراخ)',
     imperforate: 'مسدود (نیاز به پزشک)',
-    caption: 'تنوع طبیعی و کشسان ساختار پردهٔ بکارت (غشای دور ورودی واژن)',
+    caption: 'شکل‌های مختلف پردهٔ بکارت (لایهٔ کشسان دور ورودی واژن)',
   },
   en: {
     annular: 'Annular (Common)',
@@ -1136,18 +1205,18 @@ const HYMEN_VARIANTS_LABELS = {
     caption: 'Natural anatomical variations of the elastic hymenal ring',
   },
   fr: {
-    annular: 'Annulaire (Fréquent)',
-    septate: 'Septé',
+    annular: 'Annulaire (fréquent)',
+    septate: 'Cloisonné',
     cribriform: 'Cribriforme',
-    imperforate: 'Imperforé (Consultation)',
-    caption: 'Variations anatomiques naturelles de la membrane hyménéale',
+    imperforate: 'Imperforé (consulter)',
+    caption: 'Les formes naturelles de l’hymen',
   },
   es: {
     annular: 'Anular (Común)',
     septate: 'Tabicado',
     cribriform: 'Cribiforme',
     imperforate: 'Imperforado (Consulta)',
-    caption: 'Variaciones anatómicas naturales del tejido himeneal elástico',
+    caption: 'Formas naturales del himen',
   },
   ar: {
     annular: 'حلقي (شائع)',
@@ -1169,6 +1238,13 @@ const HYMEN_VARIANTS_LABELS = {
     cribriform: 'چڼاڼه ډوله',
     imperforate: 'بند (طبي مرستې ته اړتیا)',
     caption: 'د پردې په طبیعي بڼو کې اناتوميکي توپیرونه',
+  },
+  hy: {
+    annular: 'Օղակաձև (տարածված)',
+    septate: 'Միջնապատով',
+    cribriform: 'Մաղանման',
+    imperforate: 'Փակ (բժիշկ է պետք)',
+    caption: 'Կուսաթաղանթի բնական տեսակները',
   },
 };
 
@@ -1222,7 +1298,7 @@ export function HymenVariantsIllustration({ lang = 'fa' }) {
 const CYCLE_ENERGY_LABELS = {
   fa: {
     peakPower: 'اوج قدرت و توان عضلانی',
-    caption: 'منحنی نوسان انرژی و توان ورزشی در طول فازهای چرخهٔ قاعدگی',
+    caption: 'بالا و پایین شدن انرژی و توان ورزشی در فازهای چرخه',
   },
   en: {
     peakPower: 'Peak muscular power',
@@ -1230,11 +1306,11 @@ const CYCLE_ENERGY_LABELS = {
   },
   fr: {
     peakPower: 'Pic de puissance musculaire',
-    caption: 'Courbe d\'énergie et de performance physique au long du cycle menstruel',
+    caption: 'Énergie et forme physique au fil du cycle',
   },
   es: {
     peakPower: 'Pico de fuerza muscular',
-    caption: 'Curva de energía y rendimiento deportivo a lo largo del ciclo',
+    caption: 'Energía y rendimiento deportivo a lo largo del ciclo',
   },
   ar: {
     peakPower: 'ذروة القوة العضلية',
@@ -1247,6 +1323,10 @@ const CYCLE_ENERGY_LABELS = {
   ps: {
     peakPower: 'د عضلاتي ځواک لوړه کچه',
     caption: 'د دورې د پړاوونو په اوږدو کې د انرژۍ او فزیکي وړتیا بدلونونه',
+  },
+  hy: {
+    peakPower: 'Ամենաուժեղ օրերը',
+    caption: 'Ինչպես են փոխվում էներգիան և մարզական ուժը ցիկլի ընթացքում',
   },
 };
 
@@ -1319,7 +1399,7 @@ const DUAL_CONTROL_LABELS = {
   fa: {
     accelerator: 'گاز: محرک‌های برانگیختگی (SES)',
     brake: 'ترمز: مهار و اضطراب (SIS)',
-    caption: 'مدل کنترل دوگانه: توازن بین سیستم تحریک (گاز) و سیستم مهار اضطرابی (ترمز)',
+    caption: 'گاز و ترمز میل جنسی: تعادل بین تحریک (گاز) و اضطراب (ترمز)',
   },
   en: {
     accelerator: 'Accelerator: Excitation (SES)',
@@ -1327,14 +1407,14 @@ const DUAL_CONTROL_LABELS = {
     caption: 'The Dual Control Model: balance between excitation (accelerator) and inhibition (brake)',
   },
   fr: {
-    accelerator: 'Accélérateur : Excitation (SES)',
-    brake: 'Frein : Inhibition et stress (SIS)',
-    caption: 'Modèle du double contrôle : équilibre entre excitation et inhibition',
+    accelerator: 'Accélérateur : excitation (SES)',
+    brake: 'Frein : inhibition et stress (SIS)',
+    caption: 'Le double contrôle : l’équilibre entre excitation et inhibition',
   },
   es: {
     accelerator: 'Acelerador: Excitación (SES)',
     brake: 'Freno: Inhibición y estrés (SIS)',
-    caption: 'Modelo de control dual: equilibrio entre excitación e inhibición',
+    caption: 'El acelerador y el freno del deseo (modelo de control dual)',
   },
   ar: {
     accelerator: 'الدواسة: الإثارة والتحفيز (SES)',
@@ -1350,6 +1430,11 @@ const DUAL_CONTROL_LABELS = {
     accelerator: 'ګاز: پاروونکي لاملونه (SES)',
     brake: 'بریک: فشار او وېره (SIS)',
     caption: 'د دوه‌ګوني کنټرول ماډل: د پارېدنې او مخنیوي سیستمونو انډول',
+  },
+  hy: {
+    accelerator: 'Գազ՝ գրգռում (SES)',
+    brake: 'Արգելակ՝ զսպում և տագնապ (SIS)',
+    caption: 'Գազի և արգելակի մոդելը. ցանկությունը գրգռող և զսպող ազդակների հավասարակշռությունն է',
   },
 };
 
@@ -1398,9 +1483,9 @@ const TOY_MATERIALS_LABELS = {
     safeSub: 'سیلیکون پزشکی، شیشه، استیل',
     unsafeTitle: 'مواد پرخطر (متخلخل)',
     unsafeSub: 'PVC، ژله‌ای، TPE / TPR',
-    safeDesc: 'سطح صیقلی؛ شست‌وشوی ۱۰۰٪',
-    unsafeDesc: 'روزنه‌های جاذب آلودگی',
-    caption: 'مقایسهٔ سطح میکروسکوپی مواد ایمن با سطوح متخلخل جاذب باکتری',
+    safeDesc: 'سطح صاف؛ بهتر تمیز می‌شود',
+    unsafeDesc: 'سوراخ‌های ریز؛ میکروب می‌ماند',
+    caption: 'سطح جنس‌های ایمن کنار سطح جنس‌هایی که سوراخ‌های ریز دارند و باکتری را نگه می‌دارند',
   },
   en: {
     safeTitle: 'Body-Safe (Non-porous)',
@@ -1412,13 +1497,13 @@ const TOY_MATERIALS_LABELS = {
     caption: 'Microscopic surface comparison: body-safe non-porous vs porous materials',
   },
   fr: {
-    safeTitle: 'Matériaux sûrs (Non poreux)',
+    safeTitle: 'Matériaux sûrs (non poreux)',
     safeSub: 'Silicone médical, verre, acier',
-    unsafeTitle: 'À risque (Poreux)',
-    unsafeSub: 'PVC, gelée, TPE/TPR',
+    unsafeTitle: 'À risque (poreux)',
+    unsafeSub: 'PVC, « jelly », TPE/TPR',
     safeDesc: 'Surface étanche et hygiénique',
-    unsafeDesc: 'Micropores retenant les bactéries',
-    caption: 'Comparaison microscopique : matériaux non poreux sûrs vs matériaux poreux',
+    unsafeDesc: 'Des pores qui gardent les bactéries',
+    caption: 'Au microscope : matériaux sûrs, non poreux, et matériaux poreux',
   },
   es: {
     safeTitle: 'Materiales seguros (No porosos)',
@@ -1455,6 +1540,15 @@ const TOY_MATERIALS_LABELS = {
     safeDesc: 'بشپړه هواره سطحه',
     unsafeDesc: 'مایکروسکوپي سوري باکتریا ساتي',
     caption: 'د سطحې مایکروسکوپي پرتله: بې‌سوري خوندي توکي د مسام لرونکو پر وړاندې',
+  },
+  hy: {
+    safeTitle: 'Անվտանգ (անծակոտկեն)',
+    safeSub: 'Բժշկական սիլիկոն, ապակի, պողպատ',
+    unsafeTitle: 'Ռիսկային (ծակոտկեն)',
+    unsafeSub: 'PVC, «ժելե», TPE/TPR',
+    safeDesc: 'Հարթ մակերես. լավ է մաքրվում',
+    unsafeDesc: 'Ծակոտիներում մանրէներ են մնում',
+    caption: 'Ինչպես են երևում մանրադիտակի տակ՝ անծակոտկեն և ծակոտկեն նյութեր',
   },
 };
 
@@ -1522,7 +1616,7 @@ const LABIA_VARIANTS_LABELS = {
     outer: 'پوشیده با بیرونی',
     asymmetric: 'نامتقارن (طبیعی)',
     curved: 'هلالی و باز',
-    caption: 'تنوع کاملاً طبیعی در اندازه، تقارن و فرم لابیای بیرونی و داخلی',
+    caption: 'تفاوت‌های کاملاً طبیعی در اندازه، تقارن و شکل لابیای بیرونی و داخلی',
   },
   en: {
     inner: 'Inner prominent',
@@ -1536,14 +1630,14 @@ const LABIA_VARIANTS_LABELS = {
     outer: 'Externes couvrantes',
     asymmetric: 'Asymétrique (naturel)',
     curved: 'Évasées / ouvertes',
-    caption: 'Diversité tout à fait naturelle de forme, symétrie et taille des lèvres',
+    caption: 'Forme, symétrie, taille : les lèvres sont naturellement toutes différentes',
   },
   es: {
     inner: 'Internos prominentes',
-    outer: 'Externos cubrientes',
+    outer: 'Externos que cubren',
     asymmetric: 'Asimétricos (normal)',
     curved: 'Curvados / abiertos',
-    caption: 'Diversidad totalmente natural en tamaño, simetría y forma de los labios',
+    caption: 'Es natural que los labios tengan distinto tamaño, simetría y forma',
   },
   ar: {
     inner: 'الشفران الداخليان أبرز',
@@ -1565,6 +1659,13 @@ const LABIA_VARIANTS_LABELS = {
     asymmetric: 'ناانډوله (طبیعي)',
     curved: 'خلاص او لیندۍ ډوله',
     caption: 'د اندام د شونډو په بڼه، اندازې او تقارن کې بشپړ طبیعي توپیرونه',
+  },
+  hy: {
+    inner: 'Ներքինն ավելի մեծ',
+    outer: 'Ծածկված',
+    asymmetric: 'Անհամաչափ (նորմալ)',
+    curved: 'Կորացած / բաց',
+    caption: 'Սեռական շրթերը տարբեր չափի ու ձևի են լինում, և բոլորն էլ բնական են',
   },
 };
 
@@ -1628,7 +1729,7 @@ const CLITORAL_ANATOMY_LABELS = {
     crura: 'بازوهای داخلی (کرورا)',
     bulbs: 'پیازهای دهلیزی',
     vagina: 'ورودی واژن',
-    caption: 'ساختار کامل کلیتوریس: نوک بیرونی کوچک در برابر شبکهٔ جناغی و عروقی درونی',
+    caption: 'کلیتوریس کامل: نوک کوچک بیرونی و بخش بزرگ‌تری که داخل بدن است',
   },
   en: {
     external: 'External glans (~20%)',
@@ -1640,22 +1741,22 @@ const CLITORAL_ANATOMY_LABELS = {
     caption: 'Full clitoral anatomy: the small external glans vs the extensive internal wishbone network',
   },
   fr: {
-    external: 'Gland externe (~20%)',
-    internal: 'Structure interne (~80%)',
+    external: 'Gland externe (~20 %)',
+    internal: 'Structure interne (~80 %)',
     glans: 'Gland externe',
     crura: 'Piliers internes (crura)',
     bulbs: 'Bulbes vestibulaires',
     vagina: 'Entrée du vagin',
-    caption: 'Anatomie complète du clitoris : partie visible vs vaste structure interne',
+    caption: 'Le clitoris en entier : une petite partie visible, une grande structure interne',
   },
   es: {
-    external: 'Glande externa (~20%)',
+    external: 'Glande externo (~20%)',
     internal: 'Estructura interna (~80%)',
-    glans: 'Glande externa',
-    crura: 'Brazos internos (cruras)',
+    glans: 'Glande externo',
+    crura: 'Brazos internos (crura)',
     bulbs: 'Bulbos vestibulares',
     vagina: 'Entrada vaginal',
-    caption: 'Anatomía clitoriana completa: glande visible frente a la amplia estructura interna',
+    caption: 'El clítoris completo: el glande, que se ve, y su gran parte interna',
   },
   ar: {
     external: 'الحشفة الخارجية (~٢٠٪)',
@@ -1683,6 +1784,15 @@ const CLITORAL_ANATOMY_LABELS = {
     bulbs: 'د کڅوړې راوتلې برخې',
     vagina: 'د واژین خوله',
     caption: 'د کلیټورس بشپړ جوړښت: کوچنۍ بهرنۍ برخه د پراخ دنني اناتوميک جوړښت په پرتله',
+  },
+  hy: {
+    external: 'Արտաքին գլխիկ (~20%)',
+    internal: 'Ներքին մաս (~80%)',
+    glans: 'Արտաքին գլխիկ',
+    crura: 'Ներքին ոտիկներ',
+    bulbs: 'Նախադռան կոճղեզներ',
+    vagina: 'Հեշտոցի մուտք',
+    caption: 'Ծլիկի ամբողջ կառուցվածքը. փոքր արտաքին գլխիկը և մեծ ներքին մասը',
   },
 };
 
@@ -1760,11 +1870,11 @@ const CERVICAL_MUCUS_LABELS = {
     creamy: 'کرمی / مات',
     watery: 'آبکی / شفاف',
     eggWhite: 'سفیدهٔ تخم‌مرغ',
-    infertile: 'غیربارور',
+    infertile: 'کمترین باروری',
     low: 'باروری کم',
     fertile: 'بارور',
     peak: 'اوج باروری',
-    caption: 'الگوی تغییر بافت ترشحات دهانهٔ رحم (موکوس سرویکال) در مراحل مختلف چرخه',
+    caption: 'تغییر ترشحات دهانهٔ رحم در مرحله‌های مختلف چرخه',
   },
   en: {
     dry: 'Dry / Sticky',
@@ -1778,15 +1888,15 @@ const CERVICAL_MUCUS_LABELS = {
     caption: 'Cervical fluid textural changes and fertility indicators across cycle phases',
   },
   fr: {
-    dry: 'Sec / Collant',
-    creamy: 'Crémeux',
-    watery: 'Aqueux / Fluide',
-    eggWhite: 'Blanc d\'œuf',
+    dry: 'Sèche / collante',
+    creamy: 'Crémeuse',
+    watery: 'Aqueuse / fluide',
+    eggWhite: 'Blanc d’œuf',
     infertile: 'Non fertile',
     low: 'Faible fertilité',
     fertile: 'Fertile',
     peak: 'Pic de fertilité',
-    caption: 'Évolution de la texture de la glaire cervicale au fil des phases de fertilité',
+    caption: 'La glaire cervicale change de texture à l’approche de l’ovulation',
   },
   es: {
     dry: 'Seco / Pegajoso',
@@ -1797,7 +1907,7 @@ const CERVICAL_MUCUS_LABELS = {
     low: 'Baja fertilidad',
     fertile: 'Fértil',
     peak: 'Fertilidad máxima',
-    caption: 'Evolución de la textura del moco cervical e indicadores de fertilidad',
+    caption: 'Cómo cambia el moco cervical y qué dice de tu fertilidad',
   },
   ar: {
     dry: 'جاف / دبق',
@@ -1831,6 +1941,17 @@ const CERVICAL_MUCUS_LABELS = {
     fertile: 'بارور',
     peak: 'د بارورۍ اوج',
     caption: 'د رحم د رطوبت د بدلونونو څلور پړاوونه او د بارورۍ نښې',
+  },
+  hy: {
+    dry: 'Չոր / կպչուն',
+    creamy: 'Կրեմանման',
+    watery: 'Ջրանման / թափանցիկ',
+    eggWhite: 'Ձվի սպիտակուց',
+    infertile: 'Ոչ բեղմնավոր',
+    low: 'Ցածր',
+    fertile: 'Բեղմնավոր',
+    peak: 'Գագաթնակետ',
+    caption: 'Ինչպես է փոխվում արգանդի վզիկի լորձը և որ օրերն են ամենաբեղմնավորը',
   },
 };
 
@@ -1903,14 +2024,14 @@ export function CervicalMucusIllustration({ lang = 'fa' }) {
 const CONCEPTION_JOURNEY_LABELS = {
   fa: {
     ovulation: '۱. تخمک‌گذاری',
-    ovulationDesc: 'آزادسازی تخمک در لوله',
+    ovulationDesc: 'آزاد شدن تخمک',
     capacitation: '۲. فعال‌سازی اسپرم',
     capacitationDesc: 'آمادگی برای نفوذ',
     fertilization: '۳. لقاح و سد محافظ',
-    fertilizationDesc: 'ادغام تک‌اسپرم و قفل غشا',
+    fertilizationDesc: 'یک اسپرم وارد می‌شود',
     implantation: '۴. لانه‌گزینی',
-    implantationDesc: 'اتصال به دیوارهٔ رحم',
-    caption: 'مراحل لقاح و بارداری: از آزادسازی تخمک و فعال‌سازی اسپرم تا لقاح در لولهٔ فالوپ و لانه‌گزینی در دیوارهٔ رحم',
+    implantationDesc: 'چسبیدن به دیوارهٔ رحم',
+    caption: 'از آزاد شدن تخمک تا لقاح در لولهٔ رحم و لانه‌گزینی در دیوارهٔ رحم',
   },
   en: {
     ovulation: '1. Ovulation',
@@ -1925,14 +2046,14 @@ const CONCEPTION_JOURNEY_LABELS = {
   },
   fr: {
     ovulation: '1. Ovulation',
-    ovulationDesc: 'Ovocyte libéré dans la trompe',
+    ovulationDesc: 'Ovule libéré dans la trompe',
     capacitation: '2. Capacitation',
     capacitationDesc: 'Spermatozoïdes préparés',
     fertilization: '3. Fécondation',
     fertilizationDesc: 'Fusion et verrouillage',
     implantation: '4. Nidation',
-    implantationDesc: 'Implantation utérine',
-    caption: 'Étapes de la conception : de l’ovulation et la capacitation à la fécondation dans la trompe et la nidation utérine',
+    implantationDesc: 'Installation dans l’utérus',
+    caption: 'De l’ovulation à la nidation : les étapes de la conception',
   },
   es: {
     ovulation: '1. Ovulación',
@@ -1940,10 +2061,10 @@ const CONCEPTION_JOURNEY_LABELS = {
     capacitation: '2. Capacitación',
     capacitationDesc: 'Espermatozoides listos',
     fertilization: '3. Fecundación',
-    fertilizationDesc: 'Fusión y bloqueo seguro',
+    fertilizationDesc: 'Un solo espermatozoide',
     implantation: '4. Implantación',
     implantationDesc: 'Fijación al endometrio',
-    caption: 'Etapas de la concepción: desde la ovulación y capacitación hasta la fecundación en la trompa y la implantación uterina',
+    caption: 'Cómo ocurre un embarazo: ovulación, capacitación, fecundación en la trompa e implantación en el útero',
   },
   ar: {
     ovulation: '١. التبويض',
@@ -1977,6 +2098,17 @@ const CONCEPTION_JOURNEY_LABELS = {
     implantation: '۴. ځای پر ځای کېدل',
     implantationDesc: 'د رحم په دیوال کې نښتل',
     caption: 'د امیندوارۍ مرحلې: د هګۍ له وتلو او د سپرم له حرکت څخه تر القاح او په رحم کې د ځای پر ځای کېدو پورې',
+  },
+  hy: {
+    ovulation: '1. Ձվազատում',
+    ovulationDesc: 'Ձվաբջիջը դուրս է գալիս',
+    capacitation: '2. Կապացիտացիա',
+    capacitationDesc: 'Սերմնաբջիջը պատրաստվում է',
+    fertilization: '3. Բեղմնավորում',
+    fertilizationDesc: 'Միաձուլվում է մեկը',
+    implantation: '4. Պատվաստում',
+    implantationDesc: 'Ամրանում է արգանդում',
+    caption: 'Ինչպես է սկսվում հղիությունը՝ ձվազատումից մինչև բեղմնավորում արգանդափողում և պատվաստում արգանդում',
   },
 };
 

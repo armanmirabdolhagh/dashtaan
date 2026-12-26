@@ -14,7 +14,7 @@
 // Every read is from `days` (displayDays) and `a` (analyze() over displayDays), so nothing here
 // can surface a field the decoy view strips. Flow and energy are not stripped under decoy.
 import React, { useState } from 'react';
-import { addISO, diff, fmtDate, isRtl, toLocaleDigits } from '../format.js';
+import { addISO, diff, fmtDate, fmtMonth, isRtl, toLocaleDigits } from '../format.js';
 import { canonSym, detectThermalShift } from '../engine.js';
 import { IcoBattery, IcoBleeding, IcoChevronLeft, IcoDrop, IcoInfo, IcoThermo } from '../icons.jsx';
 import { BBTChart, pickChartCycle } from '../components.jsx';
@@ -41,6 +41,7 @@ const SHIFT_RULE_NOTE_KEYS = {
 };
 
 const CYCLE_BARS_MAX = 12;          // the bar chart's history depth (was the same 12 before)
+const CYCLE_BARS_MONTH_LABELS = 4;  // month names that fit side by side under the bars
 const INTENSITY_PERIODS = 6;        // periods averaged into the intensity area
 const INTENSITY_MAX_DAYS = 10;      // a longer bleed is drawn to day 10; the tail adds no shape
 const TOP_SYMPTOMS_COUNT = 6;       // chips in «بیشترین علائم» (two rows in the frame)
@@ -166,6 +167,9 @@ function CycleBars({ rows, avgLen, calSystem, days, onLogDay }) {
   const maxLen = Math.max(avgLen, ...rows.map(r => r.cycleLen));
   const heightPct = len => (len / maxLen) * 100;
   const active = activeIdx != null ? rows[activeIdx] : null;
+  // Every bar names its month while they fit, then every second or third, always the newest one.
+  const monthStep = Math.ceil(rows.length / CYCLE_BARS_MONTH_LABELS);
+  const showsMonth = i => (rows.length - 1 - i) % monthStep === 0;
   return (
     <>
       <div className="cycle-bars" role="group" aria-label={t('cycleHistoryChart.svg.ariaLabel', { avg: avgLen, count: avgLen })}>
@@ -182,6 +186,9 @@ function CycleBars({ rows, avgLen, calSystem, days, onLogDay }) {
         </div>
         <div className="cycle-bars-labels" aria-hidden="true">
           {rows.map(r => <span key={r.start} className="num">{toLocaleDigits(r.cycleLen)}</span>)}
+        </div>
+        <div className="cycle-bars-months" aria-hidden="true">
+          {rows.map((r, i) => <span key={r.start}>{showsMonth(i) ? fmtMonth(r.start, calSystem) : ''}</span>)}
         </div>
       </div>
       {active && (

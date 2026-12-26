@@ -11,7 +11,7 @@ test('every shipped article is classified in exactly one list, in every locale',
   const teen = new Set(TEEN_VISIBLE_ARTICLES);
   const adult = new Set(ADULT_ONLY_ARTICLES);
   for (const id of teen) assert.ok(!adult.has(id), `${id} is in both lists`);
-  for (const loc of ['fa', 'en', 'ar', 'ur', 'ps', 'es', 'fr']) {
+  for (const loc of ['fa', 'en', 'ar', 'ur', 'ps', 'es', 'fr', 'hy']) {
     const { WIKI_ARTICLES } = await import(path.join(SRC, `wiki.${loc}.js`));
     for (const a of WIKI_ARTICLES) {
       assert.ok(teen.has(a.id) || adult.has(a.id),

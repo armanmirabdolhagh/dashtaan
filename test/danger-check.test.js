@@ -33,9 +33,15 @@ test('the heavy-bleeding path reuses the PBAC card red flags at their own "act n
 
 test('outcomes only go up: one emergency sign makes the result an emergency', async () => {
   const { dangerOutcome } = await load();
-  assert.equal(dangerOutcome('afterBirth', ['postpartumWarning.card.signs.fever']).level, 'today');
-  assert.equal(dangerOutcome('afterBirth', ['postpartumWarning.card.signs.fever', 'postpartumWarning.card.signs.bleeding']).level, 'emergency');
+  assert.equal(dangerOutcome('afterBirth', ['postpartumWarning.card.signs.discharge']).level, 'today');
+  assert.equal(dangerOutcome('afterBirth', ['postpartumWarning.card.signs.discharge', 'postpartumWarning.card.signs.bleeding']).level, 'emergency');
   assert.equal(dangerOutcome('pregnancy', ['dangerCheck.pregnancy.signs.spotting', 'pregnancyWarning.card.signs.faint']).level, 'emergency');
+});
+
+// 2026-12-26, guideline check: the after-birth article calls both an emergency (CDC, urgent maternal warning signs).
+test('after a birth, fever or pain and swelling in one leg is an emergency on its own', async () => {
+  const { dangerOutcome } = await load();
+  for (const k of ['fever', 'leg']) assert.equal(dangerOutcome('afterBirth', [`postpartumWarning.card.signs.${k}`]).level, 'emergency', k);
 });
 
 test('nothing ticked is "watch" without a sign; an unknown sign never lowers or raises anything', async () => {

@@ -99,10 +99,10 @@ test('G: the alert list leads with the urgent pregnancy alert; the spotting leve
   const items = M.generateAlertItems({ pregnancyDangerSign: { level: 'urgent' }, predictionsSuspended: true }, {}, TODAY, false, 'jalali', Date.now());
   assert.equal(items[0].id, 'pregnancyDanger');
   assert.equal(items[0].tone, 'warn');
-  assert.ok(items[0].text.includes('همین امروز'));
+  assert.ok(items[0].text.includes('همین حالا'), 'urgent means now, not today (2026-12-26)');
   const tell = M.generateAlertItems({ pregnancyDangerSign: { level: 'spotting' }, predictionsSuspended: true }, {}, TODAY, false, 'jalali', Date.now())[0];
   // The card's footnote, verbatim; since 2026-12-10 (pre-review B2) it asks for a call TODAY.
-  assert.ok(tell.text.startsWith('هر لکه‌بینی یا خونریزیِ خفیف'), tell.text);
+  assert.ok(tell.text.startsWith('هر لکه‌بینی یا خونریزی خفیف'), tell.text);
   assert.ok(tell.text.includes('همین امروز'), tell.text);
   assert.ok(!alertIds({ predictionsSuspended: true }).includes('pregnancyDanger'), 'control');
 });
@@ -222,7 +222,7 @@ const frequent = analyze(regularHistory('2026-09-24', [24, 22, 21, 20, 22, 19, 2
 test('F: short steady cycles are frequent, and every surface says so', async () => {
   assert.equal(frequent.cycleLengthBand, 'short');
   const alert = M.generateAlertItems(frequent, {}, TODAY, false, 'jalali', Date.now()).find(x => x.id === 'highlyIrregular');
-  assert.equal(alert.title, 'پریودهای پرتکرار');
+  assert.equal(alert.title, 'پریودهای نزدیک به هم');
   const intervals = frequent.cycleHistory.map(c => c.cycleLen).filter(Boolean);
   const q = M.buildDoctorQuestions({ days: {}, cycleHistory: [], intervals, bleedEpisodes: [], ovulatoryCycles: 0, isHighlyIrregular: true, cycleLengthBand: 'short' })[0].q;
   assert.ok(q.includes('کمتر از ۲۴ روز'), q);
@@ -287,9 +287,9 @@ test('onboarding-prior: no "very irregular" feed alert', () => {
 test('onboarding-prior: the medical report claims no variance', async () => {
   const text = a => render(M.MedicalReport, reportFor(a), doc => doc.body.textContent);
   const told = await text(toldIrregular);
-  assert.ok(!told.includes('نوسان شدید (Irregular)') && !told.includes('واریانس بالایی'), 'no irregular stat or alert');
+  assert.ok(!told.includes('نوسان زیاد (Irregular)') && !told.includes('نوسان زیادی'), 'no irregular stat or alert');
   const measured = await text(measuredIrregular);
-  assert.ok(measured.includes('نوسان شدید (Irregular)') && measured.includes('واریانس بالایی'), 'control');
+  assert.ok(measured.includes('نوسان زیاد (Irregular)') && measured.includes('نوسان زیادی'), 'control');
 });
 test('onboarding-prior: the Insights confidence reason does not say her cycles fluctuated', async () => {
   const reason = async a => {
@@ -299,7 +299,7 @@ test('onboarding-prior: the Insights confidence reason does not say her cycles f
     const badge = document.querySelector('.conf-badge-btn');
     assert.ok(badge, 'the confidence badge renders');
     await M.act(async () => { badge.click(); }); // the reason is behind the badge
-    const says = document.body.textContent.includes('طول چرخه‌های اخیرت نوسان زیادی داشته');
+    const says = document.body.textContent.includes('طول سیکل‌های اخیرت خیلی با هم فرق داشته');
     await M.act(async () => { root.unmount(); });
     return says;
   };

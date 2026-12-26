@@ -42,7 +42,7 @@ async function load() {
   return mods;
 }
 
-const PHASES = ['menstrual', 'follicular', 'ovulation', 'luteal', 'pms'];
+const PHASES = ['menstrual', 'follicular', 'luteal', 'pms'];
 
 // Walks any nested structure and collects every value of a field whose name ends in "Key".
 function collectKeys(node, path, out) {
@@ -97,9 +97,13 @@ test('SHARE_MESSAGES keeps the partnerKey/friendKey shape ShareMessage indexes b
   }
 });
 
+// The card under the calendar: every phase the engine can report, plus the likely fertile days (forecast.js phaseCardKey).
+const CARD_KEYS = ['menstrual', 'follicular', 'fertile', 'luteal', 'pms'];
+
 test('MICRO_INSIGHTS keeps an ordered lineKeys array — the rotation depends on its length', async () => {
   const { C, I } = await load();
-  for (const phase of PHASES) {
+  assert.deepEqual(Object.keys(C.MICRO_INSIGHTS).sort(), [...CARD_KEYS].sort());
+  for (const phase of CARD_KEYS) {
     const m = C.MICRO_INSIGHTS[phase];
     assert.ok(Array.isArray(m.lineKeys) && m.lineKeys.length === 3,
       `${phase} must keep exactly 3 lines — microInsight() indexes dayOfMonth % lineKeys.length`);
@@ -110,7 +114,7 @@ test('MICRO_INSIGHTS keeps an ordered lineKeys array — the rotation depends on
 
 test('microInsight() returns resolved strings for every phase and rotates through the lines', async () => {
   const { C } = await load();
-  for (const phase of PHASES) {
+  for (const phase of CARD_KEYS) {
     const mi = C.microInsight(phase);
     assert.ok(mi && mi.title && mi.text, `microInsight('${phase}') returned nothing usable`);
     // The whole point of resolving inside content.jsx is that <MicroInsight> stays a plain
@@ -135,10 +139,10 @@ test('a few strings read as the exact Persian they always did', async () => {
   // Spot checks against literals that were in content.jsx before the move. The extraction was
   // scripted and every value diffed against the original, but hard-coded expectations here mean a
   // later careless bundle edit shows up as a failure rather than as changed clinical wording.
-  assert.equal(I.t('phase.explain.menstrual.title'), 'قاعدگی (فاز خونریزی)');
+  assert.equal(I.t('phase.explain.menstrual.title'), 'پریود (روزهای خونریزی)');
   assert.equal(I.t('insight.micro.luteal.title'), 'فاز لوتئال');
-  assert.equal(I.t('disturbance.label.illness'), 'بیماری/تب');   // shortened on purpose 2026-10-14 (day-sheet pills)
-  assert.equal(I.t('phase.label.ovulation'), 'تخمک‌گذاری');
+  assert.equal(I.t('disturbance.label.illness'), 'بیماری یا تب');   // shortened on purpose 2026-10-14 (day-sheet pills)
+  assert.equal(I.t('phase.label.follicular'), 'فولیکولی');
 });
 
 test('the prose getters return real text (not keys) in both locales', async () => {
@@ -167,7 +171,7 @@ test('the prose getters return real text (not keys) in both locales', async () =
   assert.ok(C.safetyNote().title, 'safetyNote().title must exist');
 });
 
-test('content.fa.js, content.ar.js, content.ur.js, content.ps.js, content.en.js, content.es.js and content.fr.js export the same shape', async () => {
+test('content.fa.js, content.ar.js, content.ur.js, content.ps.js, content.en.js, content.es.js, content.fr.js and content.hy.js export the same shape', async () => {
   const fa = await import('../src/content.fa.js');
   const ar = await import('../src/content.ar.js');
   const ur = await import('../src/content.ur.js');
@@ -175,6 +179,7 @@ test('content.fa.js, content.ar.js, content.ur.js, content.ps.js, content.en.js,
   const en = await import('../src/content.en.js');
   const es = await import('../src/content.es.js');
   const fr = await import('../src/content.fr.js');
+  const hy = await import('../src/content.hy.js');
   const faKeys = Object.keys(fa.CONTENT_FA).sort();
   const arKeys = Object.keys(ar.CONTENT_AR).sort();
   const urKeys = Object.keys(ur.CONTENT_UR).sort();
@@ -188,6 +193,7 @@ test('content.fa.js, content.ar.js, content.ur.js, content.ps.js, content.en.js,
   assert.deepEqual(faKeys, enKeys, 'FA and EN must have the same top-level keys');
   assert.deepEqual(faKeys, esKeys, 'FA and ES must have the same top-level keys');
   assert.deepEqual(faKeys, frKeys, 'FA and FR must have the same top-level keys');
+  assert.deepEqual(faKeys, Object.keys(hy.CONTENT_HY).sort(), 'FA and HY must have the same top-level keys');
 
   // DAILY_QUOTES: two different rules, because the bundles are two different kinds of thing.
   //
@@ -280,6 +286,6 @@ test('the pelvic-floor guidance says these are treatable, not merely common — 
   // reassures without the treatable clause would reinforce exactly that, which is why the wording
   // is pinned rather than left to review.
   const seeDoctor = I.t(C.SYMPTOM_CONTEXT.exertion_leakage.seeDoctorKey);
-  assert.ok(seeDoctor.includes('کنار بیایی'), 'must explicitly reject "just live with it"');
+  assert.ok(seeDoctor.includes('کنار بیای'), 'must explicitly reject "just live with it"');
   assert.ok(seeDoctor.includes('کف لگن'), 'and must name pelvic-floor therapy as the actionable route');
 });

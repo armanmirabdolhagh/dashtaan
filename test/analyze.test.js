@@ -42,8 +42,10 @@ test('analyze V7: no data', () => {
     // recentPregnancyEnd added 2026-09-24 — computed before the no-data return on purpose: a woman
     // whose pregnancy just ended may have logged no flow yet, and she is who the card is for.
     recentPregnancyEnd: null,
+    // bleedAfterLongGap added 2026-12-22 — no bleed, so no gap before one.
+    bleedAfterLongGap: null,
     // noPeriodNote / postcoitalBleedNote added 2026-09-24 — no data, so neither can fire.
-    noPeriodNote: null, perimenopausePregnancyNote: null, postcoitalBleedNote: null, offPeriodPainNote: null,
+    noPeriodAskNote: null, emergencyPillLateNote: null, missedDoseNoBleedNote: null, betweenPeriodsBleedNote: null, noPeriodNote: null, perimenopausePregnancyNote: null, postcoitalBleedNote: null, offPeriodPainNote: null,
     heavyFlowNote: null, // added 2026-09-30
     contraception: false, contraceptionMethod: null, contraceptionActive: false,
     contraceptionSince: null, contraceptionStoppedAt: null, justStoppedContraception: false,
@@ -1409,13 +1411,18 @@ test('analyze V75: emergencyContraceptionActive caps confidence like contracepti
   assert.equal(r.confidence, 50, 'capped the same way contraception is, while no shift is confirmed');
 });
 
-test('analyze V76: emergencyContraceptionActive ages out after 7 days, with no stop action needed', () => {
+// 2026-12-23 (fix list E8): it used to age out after 7 days, and confidence jumped back while a pill-delayed ovulation was
+// still likely. Negative control: put the fixed 7-day window back and the first two lines fail.
+test('analyze V76: emergencyContraceptionActive lasts until the next period starts, with no stop action needed', () => {
   const starts = ['2026-01-01', '2026-01-29', '2026-02-26', '2026-03-26', '2026-04-23'];
   const d = pwStarts(starts);
   api.setToday('2026-05-03');
   const r = api.analyze(d, 'track', null, false, null, null, null, { emergencyContraception: { takenOn: '2026-04-23', type: 'upa' } }); // 10 days before today
-  assert.equal(r.emergencyContraceptionActive, false, 'outside the 7-day window');
-  assert.equal(r.confidence, 70, 'reverts to the un-capped baseline once the window has passed — no stop button, it just ages out');
+  assert.equal(r.emergencyContraceptionActive, true, 'ten days on, no period since');
+  assert.equal(r.confidence, 50, 'still capped');
+  api.setToday('2026-05-24');
+  const after = api.analyze({ ...d, ...pwStarts(['2026-05-20']) }, 'track', null, false, null, null, null, { emergencyContraception: { takenOn: '2026-04-30', type: 'upa' } });
+  assert.equal(after.emergencyContraceptionActive, false, 'her next period ended it');
 });
 
 test('analyze V77: emergencyContraceptionActive suppresses the isHighlyIrregular length/variability triggers, the same way contraceptionActive/justStoppedContraception already do', () => {
@@ -4451,14 +4458,19 @@ test('analyze V-ongoing-3: an in-progress light run sooner than her shortest cyc
   assert.equal(ep.reason, 'personal-baseline');
 });
 
-test('analyze V-ongoing-4: once the short light run has ended, it is re-judged as spotting', () => {
+// 2026-12-23 (fix list E3): this vector used to assert 'spotting' and so protected the rule that erased a short, light
+// period arriving exactly when it was due. FIGO sets no lower limit for length.
+test('analyze V-ongoing-4: a short light run on schedule stays her period once it has ended; off schedule it is spotting', () => {
   api.setToday('2026-11-05');
   const days = lightBleeder();
   days['2026-10-29'] = { flow: 'light' };
   days['2026-10-30'] = { flow: 'light' }; // ended 6 days ago, 2 < baseline 4
   const ep = api.analyze(days, 'track', null).bleedEpisodes.at(-1);
-  assert.equal(ep.classification, 'spotting');
-  assert.equal(ep.reason, 'personal-baseline');
+  assert.equal(ep.classification, 'period');
+  const early = lightBleeder();
+  early['2026-10-14'] = { flow: 'light' };
+  early['2026-10-15'] = { flow: 'light' }; // 19 days after 2026-09-25: not due
+  assert.equal(api.analyze(early, 'track', null).bleedEpisodes.at(-1).reason, 'personal-baseline');
 });
 
 

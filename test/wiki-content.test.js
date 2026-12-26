@@ -53,7 +53,12 @@ const flat = a => [a.title, a.lead, ...a.items.flatMap(it => [
 // website/ar copy), a deliberate product decision to ship them unreviewed; the clinical-copy review list 2026-12-09.
 // Same day: ar 302 -> 325, the 23 newer questions in nine existing articles translated, and 6 that only
 // `ar copy` had copied into website/ar. Arabic now matches Persian question for question.
-const EXPECTED = { fa: { articles: 47, items: 325 }, ar: { articles: 47, items: 325 }, ur: { articles: 39, items: 253 }, ps: { articles: 39, items: 253 }, en: { articles: 47, items: 325 }, es: { articles: 39, items: 253 }, fr: { articles: 39, items: 253 } };
+// 2026-12-24: hy joins with all 47 articles, translated from the English (a maintainer request, unreviewed).
+// 2026-12-23: every locale +1, «I said no and it happened anyway» in boundaries-neuroscience (fix list S9).
+// 2026-12-24: fr 39/254 -> 47/326, the eight pending articles and the newer questions in seven existing ones: French now matches Persian.
+// 2026-12-25: es 39/254 -> 40/262, missed-pill (a maintainer request, unreviewed), then the other
+// seven and the newer questions in seven existing ones: 47/326. Spanish now matches Persian question for question.
+const EXPECTED = { fa: { articles: 47, items: 326 }, ar: { articles: 47, items: 326 }, ur: { articles: 39, items: 254 }, ps: { articles: 39, items: 254 }, en: { articles: 47, items: 326 }, es: { articles: 47, items: 326 }, fr: { articles: 47, items: 326 }, hy: { articles: 47, items: 326 } };
 
 // Articles that ship in fa and en only, by a deliberate product decision (2026-10-31): clinical copy is not machine-
 // translated into a locale nobody has reviewed. The app hides an article a locale lacks, and hides a
@@ -62,7 +67,10 @@ const EXPECTED = { fa: { articles: 47, items: 325 }, ar: { articles: 47, items: 
 const PENDING_TRANSLATION = {
   ids: ['puberty-menarche', 'parents-puberty-guide', 'irregular-periods-spotting', 'menstrual-hygiene-materials', 'first-gynecologist-visit', 'pregnancy-bleeding-postpartum-cycle', 'pregnancy-tests', 'missed-pill'],
   // ar left this list 2026-12-09 (translated, unreviewed: the clinical-copy review list).
-  locales: ['ur', 'ps', 'es', 'fr'],
+  // fr left it 2026-12-24 (a maintainer request, unreviewed); its screening, missed-pill and rights text follows French rules.
+  locales: ['ur', 'ps'],
+  // es left it 2026-12-25 (a maintainer request, unreviewed). Pending elsewhere, already in this locale, article by article:
+  landed: {},
 };
 
 test('the shipped library has not silently shrunk', () => {
@@ -75,7 +83,7 @@ test('the shipped library has not silently shrunk', () => {
 });
 
 test('every article has a title, a lead and at least one Q&A', () => {
-  for (const loc of ['fa', 'ar', 'ur', 'ps', 'en', 'es']) {
+  for (const loc of ['fa', 'ar', 'ur', 'ps', 'en', 'es', 'fr', 'hy']) {
     for (const a of load(loc)) {
       assert.ok(a.title && a.title.length > 3, `${loc}/${a.id}: no title`);
       assert.ok(a.lead && a.lead.length > 10, `${loc}/${a.id}: no lead`);
@@ -91,7 +99,7 @@ test('every article has a title, a lead and at least one Q&A', () => {
 test('no article carries raw HTML or an undecoded entity into the app', () => {
   // The app renders this as React nodes, never dangerouslySetInnerHTML, so a stray tag would show
   // up as literal angle brackets on screen.
-  for (const loc of ['fa', 'ar', 'ur', 'ps', 'en', 'es']) {
+  for (const loc of ['fa', 'ar', 'ur', 'ps', 'en', 'es', 'fr', 'hy']) {
     for (const a of load(loc)) {
       assert.ok(!/<[a-z/][^>]*>/i.test(flat(a)), `${loc}/${a.id} contains markup`);
       assert.ok(!/&[a-z]+;/i.test(flat(a)), `${loc}/${a.id} contains an undecoded entity`);
@@ -111,7 +119,7 @@ test('no answer ends with a leaked "</div"-shaped tag fragment (2026-09-02 regre
   // text, and this bug's whole signature is that the "<" is gone. This is a narrower, purpose-built
   // guard for exactly that missing-angle-bracket shape.
   const leaked = /\/(div|details|summary|p|span)\s*>/i;
-  for (const loc of ['fa', 'ar', 'ur', 'ps', 'en', 'es']) {
+  for (const loc of ['fa', 'ar', 'ur', 'ps', 'en', 'es', 'fr', 'hy']) {
     for (const a of load(loc)) {
       assert.ok(!leaked.test(flat(a)), `${loc}/${a.id}: answer text contains a leaked closing-tag fragment`);
     }
@@ -119,7 +127,7 @@ test('no answer ends with a leaked "</div"-shaped tag fragment (2026-09-02 regre
 });
 
 test('every citation has both a label and a URL', () => {
-  for (const loc of ['fa', 'ar', 'ur', 'ps', 'en', 'es']) {
+  for (const loc of ['fa', 'ar', 'ur', 'ps', 'en', 'es', 'fr', 'hy']) {
     for (const a of load(loc)) {
       for (const s of [...a.items.flatMap(it => it.sources), ...(a.sources || [])]) {
         assert.ok(s.t && s.t.trim(), `${loc}/${a.id}: a citation has no label`);
@@ -131,13 +139,13 @@ test('every citation has both a label and a URL', () => {
 
 test('grouping covers every article, and each group is named in both locales', () => {
   const grouped = new Set(GROUPS.flatMap(g => g.ids));
-  for (const loc of ['fa', 'ar', 'ur', 'ps', 'en', 'es']) {
+  for (const loc of ['fa', 'ar', 'ur', 'ps', 'en', 'es', 'fr', 'hy']) {
     for (const a of load(loc)) {
       assert.ok(grouped.has(a.id), `${loc}/${a.id} is in no group — it would never render`);
     }
   }
   for (const g of GROUPS) {
-    assert.ok(g.title.fa && g.title.ar && g.title.ur && g.title.ps && g.title.en && g.title.es && g.title.fr, 'each group needs a heading in all locales');
+    assert.ok(g.title.fa && g.title.ar && g.title.ur && g.title.ps && g.title.en && g.title.es && g.title.fr && g.title.hy, 'each group needs a heading in all locales');
   }
 });
 
@@ -145,9 +153,10 @@ test('every locale carries the Persian set, minus only the named pending transla
   // Arabic reached parity once its prose moved to `website/ar copy`. If this fails, a translation
   // was added or lost — expected to arrive as a heads-up, not as a surprise.
   const fa = load('fa').map(a => a.id).sort();
-  assert.deepEqual(load('en').map(a => a.id).sort(), fa, 'en must match fa exactly');
+  for (const loc of ['en', 'es', 'fr', 'hy']) assert.deepEqual(load(loc).map(a => a.id).sort(), fa, `${loc} must match fa exactly`);
   for (const loc of PENDING_TRANSLATION.locales) {
-    const pending = new Set(PENDING_TRANSLATION.ids);
+    const landed = new Set(PENDING_TRANSLATION.landed[loc] || []);
+    const pending = new Set(PENDING_TRANSLATION.ids.filter(id => !landed.has(id)));
     const expected = fa.filter(id => !pending.has(id));
     assert.deepEqual(load(loc).map(a => a.id).sort(), expected, `${loc}: drifted from fa beyond the pending list`);
   }
@@ -194,5 +203,21 @@ test('corrected clinical claims stay corrected in every locale', () => {
     assert.ok(bvSrc.some(h => h.includes('PMC6350848')), `${loc}: Iran prevalence figure lost its source`);
     const cyc = flat(byId('cycle-fundamentals'));
     assert.ok(/24/.test(cyc) || /۲۴/.test(cyc), `${loc}: FIGO 24-38 day norm missing`);
+  }
+});
+
+// 2026-12-24 (the maintainers): the desogestrel pill warning stands beside the injection's in every language: over
+// 5 years, over 45, about 1 extra case in 67,000, and not to stop it alone.
+test('every locale warns about meningioma with the desogestrel-only pill, and says how small the risk is', () => {
+  const latinDigits = text => text.replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+  const EMA = 'https://www.ema.europa.eu/en/documents/dhpc/';
+  for (const loc of Object.keys(EXPECTED)) {
+    const item = load(loc).find(a => a.id === 'contraception-side-effects').items
+      .find(it => it.sources.some(s => s.href.startsWith(EMA)));
+    assert.ok(item, `${loc}: the warning or its source is missing`);
+    const paragraphs = item.a.flatMap(block => block.lines.map(line => latinDigits(line.map(run => run.t).join(''))));
+    const warning = paragraphs.find(text => /67/.test(text));
+    assert.ok(warning, `${loc}: the size of the risk is missing`);
+    for (const limit of [/45/, /(^|\D)5(\D|$)/]) assert.match(warning, limit, `${loc}: a limit is missing`);
   }
 });

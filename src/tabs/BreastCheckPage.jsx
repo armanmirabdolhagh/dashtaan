@@ -40,6 +40,7 @@ function loadGuide(lang) {
     case 'ps': return import('../breastCheck/breastGuide.ps.js');
     case 'es': return import('../breastCheck/breastGuide.es.js');
     case 'fr': return import('../breastCheck/breastGuide.fr.js');
+    case 'hy': return import('../breastCheck/breastGuide.hy.js');
     default: return import('../breastCheck/breastGuide.fa.js');
   }
 }

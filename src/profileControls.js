@@ -27,7 +27,7 @@ export const DAY_TAB_IDS = ['clinical', 'bleed', 'discharge', 'energy', 'symptom
 // the two match, so a new section cannot ship without saying which fields it owns.
 export const DAY_SECTION_FIELDS = {
   clinical: ['bbt', 'lh', 'disturbances'],
-  bleed: ['flow', 'pbac', 'notPeriod'],
+  bleed: ['flow', 'pbac', 'notPeriod', 'isPeriod'],
   discharge: ['mucus', 'discharge'],
   energy: ['energy', 'drsp'],
   symptoms: ['symptoms', 'pmsSymptoms', 'postSymptoms', 'sympLevels', 'pain'],

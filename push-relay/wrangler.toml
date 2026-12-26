@@ -8,6 +8,13 @@ kv_namespaces = [
   { binding = "SUBSCRIPTIONS", id = "a6e3e263ca464434ab84c09588008794" }
 ]
 
+# Sign-ups per network address and minute (worker.js isSignUpAllowed). `period` may only be 10 or 60 seconds, and
+# the namespace id is any integer not used elsewhere in the account. Counted per Cloudflare location.
+[[ratelimits]]
+name = "SUBSCRIBE_LIMITER"
+namespace_id = "1001"
+simple = { limit = 30, period = 60 }
+
 # Wake-up broadcast, three times a day. Times are UTC — Iran Standard Time is UTC+3:30, no DST
 # since 2022. Was a SINGLE daily cron (06:30 UTC, ~10:00 Iran) until 2026-08-16: a one-shot daily
 # wake-up can only ever satisfy notification types with no time-of-day gate (period/pms/ovulation/

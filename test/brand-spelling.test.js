@@ -26,7 +26,7 @@ const SOURCES = [
   ...files('ios-native/Dashtan/Resources/content', /\.json$/),
   'test/fixtures/native-parity/screening-golden.json',
   'test/fixtures/native-parity/notif-golden.json',
-  ...['en', 'es', 'fr', 'ar', 'ur', 'ps'].map(l => `android-native/app/src/main/res/values-${l}/strings.xml`),
+  ...['en', 'es', 'fr', 'ar', 'ur', 'ps', 'hy'].map(l => `android-native/app/src/main/res/values-${l}/strings.xml`),
 ];
 const COMMENT = /^\s*(\/\/|\*|\/\*|<!--)/;
 

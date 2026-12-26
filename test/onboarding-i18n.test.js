@@ -51,8 +51,8 @@ function click(el) {
 test('lifeStage screen renders title/sub via t(), including the <br/> split', async () => {
   const { root } = await mount();
   const body = document.body.textContent;
-  assert.ok(body.includes('به دشتان خوش آمدی.'));
-  assert.ok(body.includes('الان در چه مرحله‌ای هستی؟'));
+  assert.ok(body.includes('به دشتان خوش اومدی.'));
+  assert.ok(body.includes('الان توی کدوم مرحله‌ای؟'));
   // the <br/> must be a real element, not a literal "{br}" leaking through
   assert.ok(!body.includes('{br}'));
   assert.ok(document.querySelector('br'));
@@ -138,6 +138,6 @@ test('effort screen precaution box renders the bold lead-in inside a real <b> el
   globalThis.__mountT();
   const b = document.querySelector('b');
   assert.ok(b, 'expected a real <b> element');
-  assert.equal(b.textContent, 'پروتکل احتیاطی:');
+  assert.equal(b.textContent, 'برای احتیاط:');
   assert.ok(document.body.textContent.includes('باروری تأییدنشده')) // the calendar legend's own label (pre-review H1.5);
 });

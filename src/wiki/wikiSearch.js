@@ -31,6 +31,7 @@ export function normalizeForSearch(text) {
     .replace(/ؤ/g, 'و')
     .replace(/[ةۀ]/g, 'ه')
     .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+    .replace(/[\u055A-\u055C\u055E]/g, '') // Armenian ՚ ՛ ՜ ՞ are written inside the word («ինչպե՞ս»)
     .replace(/\u200C|\u200D|\u00A0/g, ' ')
     .toLowerCase()
     .replace(/[^\p{L}\p{N}]+/gu, ' ')

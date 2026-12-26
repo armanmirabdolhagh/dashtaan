@@ -9,7 +9,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const SRC = path.join(__dirname, '..', 'src');
-const POPULATION_MARKER = { fa: 'ناباروری', en: 'infertility', ar: 'العقم', es: 'infertilidad', fr: 'infertilité', ur: 'بانجھ', ps: 'شنډتوب' };
+const POPULATION_MARKER = { fa: 'ناباروری', en: 'infertility', ar: 'العقم', es: 'infertilidad', fr: 'infertilité', ur: 'بانجھ', ps: 'شنډتوب', hy: 'նպտղության' };
 
 function faStrings() {
   const out = {};

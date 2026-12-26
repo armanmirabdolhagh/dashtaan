@@ -2,22 +2,23 @@
 // The website is the source of truth for these instruments.
 //
 // 16 tools, 144 questions.
-export const SELF_HARM_NOTE = "If you are having thoughts of harming yourself or feel that you would be better off dead, please take these feelings seriously. This is not a sign of weakness — speak with a doctor, psychologist, or trusted healthcare professional immediately. Reaching out for support is an essential step.";
+export const SELF_HARM_NOTE = "If you are having thoughts of harming yourself or feel that you would be better off dead, please take these feelings seriously. This is not a sign of weakness. Talk to a doctor, a psychologist or another health professional as soon as you can; telling someone you trust is an important step too. If you think you might hurt yourself right now, call your local emergency number or go to the nearest emergency room.";
 export const LIKERT4_RESULT = {
  "aboveCutoff": "This score indicates significant symptoms that warrant discussing with a physician, psychologist, or healthcare provider.",
+ "nearCutoff": "Your symptoms are mild. Talking to someone may help: a person you trust, a doctor or a therapist.",
  "belowCutoff": "Your score is in the lower range. However, if you feel distressed or overwhelmed, speaking with a healthcare professional is always encouraged."
 };
 export const PER_TOOL_RESULT = {
  "thyroid": {
   "hypoLabel": "Hypothyroid Symptoms,",
   "hyperLabel": "Hyperthyroid Symptoms",
-  "hypoMsg": "Your symptom pattern aligns predominantly with an underactive thyroid (hypothyroidism). Discussing a simple TSH blood test with your physician is recommended.",
-  "hyperMsg": "Your symptom pattern aligns predominantly with an overactive thyroid (hyperthyroidism). Discussing TSH and thyroid hormone evaluation with your doctor is recommended.",
+  "hypoMsg": "These symptoms have many causes. A simple TSH blood test can check whether your thyroid is involved; it is worth asking your doctor about it.",
+  "hyperMsg": "These symptoms have many causes. A simple TSH blood test can check whether your thyroid is involved; it is worth asking your doctor about it.",
   "noneMsg": "No distinct thyroid symptom pattern was identified. If symptoms persist, a routine TSH blood test can rule out subclinical thyroid imbalances."
  },
  "uterine": {
   "menoOverride": "Any vaginal bleeding or spotting occurring after menopause (12+ months without periods) must always be evaluated promptly by a gynecologist. Please do not delay clinical consultation.",
-  "intermenstrualNote": "Occasional intermenstrual spotting around ovulation can be physiological. However, if intermenstrual bleeding is recurrent, heavy, or accompanied by pelvic pain, schedule a clinical gynecological exam.",
+  "intermenstrualNote": "Light spotting around ovulation can be normal. But if bleeding between periods keeps happening, started recently, is heavy or comes with pelvic pain, book a gynecological check-up.",
   "riskMsg": "Mention these risk factors to your gynecologist during your next routine exam.",
   "riskLabel": "Clinical Risk Factors",
   "emptyLabel": "No Abnormal Bleeding or Major Risk Factors",
@@ -27,29 +28,31 @@ export const PER_TOOL_RESULT = {
   "branches": [
    {
     "cls": "high",
-    "title": "High Clinical Suspicion for Endometriosis / Adenomyosis",
+    "title": "Signs Worth Checking for Endometriosis or Adenomyosis",
     "lead": "Severe menstrual pain unresponsive to standard NSAIDs combined with non-menstrual pelvic pain (dyspareunia, painful bowel movements, or urinary pain) is a strong clinical indicator of endometriosis. Diagnosis is often delayed by several years (studies report averages of about 4 to 12 years); targeted evaluation avoids unnecessary suffering.",
     "steps": [
      "Endometriosis Specialist Consultation: Ask to see a gynecologist with specific experience in endometriosis, ideally at a specialist endometriosis centre, rather than a routine check-up only.",
      "Specialized Pelvic Mapping: Standard abdominal ultrasound frequently misses deep infiltrating lesions. Request specialized transvaginal endometriosis ultrasound or pelvic MRI with endometriosis protocol.",
      "Medical Management: Discuss progestin therapy or continuous combined oral contraception to control pain (these treatments ease symptoms; they have not been shown to stop the disease progressing), paired with specialized pelvic floor physical therapy."
-    ]
+    ],
+    "leadNoPeriodPain": "The combination of symptoms you reported is a good reason for a doctor to check for endometriosis. Diagnosis is often delayed by several years (studies report averages of about 4 to 12 years); targeted evaluation avoids unnecessary suffering."
    },
    {
     "cls": "moderate",
-    "title": "Pelvic Pain Red Flags Present",
+    "title": "Symptoms Worth Discussing With a Doctor",
     "lead": "You reported symptoms characteristic of chronic pelvic pain. While not definitive for endometriosis, chronic pelvic pain warrants clinical evaluation.",
     "steps": [
      "Pain Diary: Track pain timing and intensity relative to cycle phases in your Dashtaan calendar.",
      "Clinical Review: Discuss proactive NSAID dosing (initiating naproxen 24–48 hours prior to bleeding onset) and pelvic ultrasound evaluation with your gynecologist."
-    ]
+    ],
+    "leadBloatingOnly": "Bloating, nausea or bowel changes around a period are common and do not point to endometriosis on their own. If they bother you, or pain joins them, mention them at your next visit."
    },
    {
     "cls": "low",
     "title": "No Major Pelvic Pain Warning Signs Reported",
     "lead": "Your responses do not indicate typical clinical patterns of chronic pelvic pain or endometriosis.",
     "steps": [
-     "Routine Monitoring: Re-evaluate if debilitating menstrual pain develops in future cycles."
+     "Keep an Eye on It: Take this questionnaire again if in a future cycle you have sudden pain, pain that stops your normal activities, or pain that painkillers do not relieve."
     ]
    }
   ],
@@ -60,7 +63,7 @@ export const PER_TOOL_RESULT = {
   "branches": [
    {
     "cls": "high",
-    "title": "Heavy Menstrual Bleeding Pattern + Elevated Anemia Risk",
+    "title": "Heavy Menstrual Bleeding and High Risk of Anemia",
     "lead": "Your responses indicate blood loss exceeding normal biological parameters, likely depleting systemic iron stores. Heavy bleeding is medically treatable and should not be endured as normal.",
     "steps": [
      "Essential Lab Work: Request a complete blood count (CBC) and serum ferritin test to assess iron deficiency.",
@@ -71,8 +74,8 @@ export const PER_TOOL_RESULT = {
    },
    {
     "cls": "moderate",
-    "title": "Suspected Menorrhagia / Heavy Flow",
-    "lead": "Your bleeding volume or duration exceeds standard averages and warrants review during your next gynecological visit.",
+    "title": "Your Bleeding May Be Heavier Than Normal",
+    "lead": "You bleed more or for longer than usual, or heavily enough to get in the way of work, exercise or daily life. Either way, it is worth raising at your next gynecology visit.",
     "steps": [
      "Laboratory Testing: Check ferritin and hemoglobin to prevent chronic iron deficiency.",
      "Menstrual Diary: Track the number of fully soaked pads/tampons per cycle to provide accurate clinical data.",
@@ -86,6 +89,16 @@ export const PER_TOOL_RESULT = {
     "steps": [
      "Routine Wellness: Maintain dietary iron and vitamin C intake."
     ]
+   },
+   {
+    "cls": "moderate",
+    "title": "Your Bleeding Does Not Look Heavy, but Your Symptoms Need a Check",
+    "lead": "Severe tiredness, dizziness, weakness, paleness or getting out of breath easily can have many causes. One of them is low iron, which can happen even without heavy periods.",
+    "steps": [
+     "Blood Tests: Ask a doctor for a complete blood count (CBC) and a ferritin test. Ferritin reflects your iron stores and can show low iron before it turns into anemia.",
+     "If the Results Are Normal: Ask the doctor to look for other causes, especially if the symptoms continue.",
+     "Do Not Wait: If you faint, have chest pain, or feel short of breath even at rest, get emergency help right away."
+    ]
    }
   ],
   "flaggedHeading": "Reported Symptoms:",
@@ -95,7 +108,7 @@ export const PER_TOOL_RESULT = {
   "branches": [
    {
     "cls": "low",
-    "title": "No Clinically Significant Insomnia",
+    "title": "No Significant Insomnia",
     "lead": "Your sleep quality and onset latency currently fall within the normal healthy range.",
     "steps": [
      "Maintain Sleep Hygiene: Keep consistent wake and sleep times on weekdays and weekends.",
@@ -104,7 +117,7 @@ export const PER_TOOL_RESULT = {
    },
    {
     "cls": "mild",
-    "title": "Subthreshold / Mild Insomnia",
+    "title": "Mild Insomnia",
     "lead": "You are experiencing mild sleep disruption. Early sleep hygiene adjustments can prevent progression to chronic insomnia.",
     "steps": [
      "Caffeine Curfew: Avoid caffeine (coffee, energy drinks, dark chocolate) after 2:00 PM.",
@@ -114,7 +127,7 @@ export const PER_TOOL_RESULT = {
    },
    {
     "cls": "moderate",
-    "title": "Moderate Clinical Insomnia",
+    "title": "Moderate Insomnia",
     "lead": "Poor sleep quality is noticeably impairing your daytime energy, concentration, and mood. Clinical evaluation is recommended.",
     "steps": [
      "Evaluate Endocrine Links: In women, insomnia frequently correlates with late-luteal progesterone drops, menopausal vasomotor flushes, or anxiety. Consider completing the GAD-7 or MRS questionnaires.",
@@ -124,7 +137,7 @@ export const PER_TOOL_RESULT = {
    },
    {
     "cls": "high",
-    "title": "Severe Clinical Insomnia",
+    "title": "Severe Insomnia",
     "lead": "Severe sleep disruption is placing significant strain on your physiological and mental health, requiring direct medical follow-up.",
     "steps": [
      "Consult a Specialist: Schedule an evaluation with a sleep medicine physician or psychiatrist.",
@@ -145,7 +158,7 @@ export const PER_TOOL_RESULT = {
     "steps": [
      "Daily Tracking: Fill in the daily DRSP form in Dashtaan for at least 2 consecutive cycles. A PMDD diagnosis needs daily, prospective records, and Dashtaan summarises the premenstrual pattern for your doctor from them.",
      "Specialist Consultation: Discuss these findings with a gynecologist or psychiatrist. First-line treatments include SSRIs (taken daily or only in the second half of the cycle) or targeted hormonal suppression.",
-     "Lifestyle Interventions: Reduce caffeine, refined sugars, and sodium during the premenstrual week, paired with magnesium and vitamin B6 under clinical guidance (no more than 100 mg of vitamin B6 a day; long-term high doses can damage nerves)."
+     "Lifestyle Interventions: Reduce caffeine, refined sugars, and sodium during the premenstrual week, paired with magnesium under clinical guidance. Do not take high-dose vitamin B6: without a doctor\\'s advice, stay under 12 mg a day in total, including food. High doses over time can damage nerves."
     ]
    },
    {
@@ -154,7 +167,7 @@ export const PER_TOOL_RESULT = {
     "lead": "Your mood and physical symptoms during the premenstrual phase are pronounced and noticeably interfere with daily activities.",
     "steps": [
      "Nutritional Adjustments: Emphasize complex carbohydrates to stabilize blood glucose in the luteal phase.",
-     "Supplementation: Clinical trials support daily calcium (1000–1200 mg) and vitamin B6 (no more than 100 mg a day) to reduce somatic and mood PMS severity.",
+     "Supplementation: Daily calcium (1000–1200 mg) may ease PMS symptoms. Do not take high-dose vitamin B6: without a doctor\\'s advice, stay under 12 mg a day in total, including food.",
      "Clinical Review: If symptoms escalate or impair work, consult your gynecologist."
     ]
    },
@@ -174,7 +187,7 @@ export const PER_TOOL_RESULT = {
   "chain": [
    {
     "cls": "low",
-    "msg": "Because you have had a total hysterectomy with cervix removal for benign reasons, routine cervical screening is generally no longer required. Discuss any future symptoms with your physician."
+    "msg": "Because your uterus and cervix were completely removed, and not because of cancer or a severe precancerous lesion, you generally no longer need cervical screening. If you have any unexpected bleeding or spotting later, tell your doctor about it separately."
    },
    {
     "cls": null,
@@ -194,11 +207,19 @@ export const PER_TOOL_RESULT = {
    },
    {
     "cls": null,
+    "msg": "Stopping screening only applies after regular tests with normal results. Since you have never been tested, ask a doctor or midwife about having a test."
+   },
+   {
+    "cls": null,
+    "msg": "Keep up routine screening until 65. After 65, if your previous tests have been normal (for example, three negative Pap tests in a row), screening can usually stop; decide this with your doctor. If you did not have regular tests with normal results, ask about having one."
+   },
+   {
+    "cls": null,
     "msg": "Keep up routine screening until 65. After 65, if your previous tests have been normal (for example, three negative Pap tests in a row), screening can usually stop; decide this with your doctor."
    },
    {
     "cls": null,
-    "msg": "Standard guidelines recommend cytology (Pap smear) every 3 years for individuals aged 21 to 29."
+    "msg": "From 21 to 29, guidelines recommend a Pap smear every 3 years. If you bleed after sex or between periods, do not wait for screening: a doctor needs to check that separately."
    },
    {
     "cls": null,
@@ -217,7 +238,8 @@ export const YESNO_RESULT = {
  "iof": {
   "shape": "anyYes",
   "emptyMsg": "You reported no major clinical risk factors for osteoporosis. Continue maintaining bone health through balanced nutrition and weight-bearing exercise.",
-  "flaggedMsg": "According to IOF guidelines, a \"Yes\" answer does not mean you have osteoporosis — it highlights clinical risk factors worth discussing with your doctor to determine if bone mineral density testing (DEXA scan) is appropriate."
+  "flaggedMsg": "According to IOF guidelines, a \"Yes\" answer does not mean you have osteoporosis — it highlights clinical risk factors worth discussing with your doctor to determine if bone mineral density testing (DEXA scan) is appropriate.",
+  "ageOnlyMsg": "Age alone is not a reason to ask for a bone density scan. US guidance recommends it for all women from 65, and earlier after menopause if there are other risk factors."
  },
  "breast": {
   "shape": "anyYes",
@@ -244,6 +266,7 @@ export const YESNO_RESULT = {
     "msg": "Multiple cardiovascular risk factors were identified. Schedule an appointment with your healthcare provider for a comprehensive cardiovascular assessment."
    }
   ],
+  "majorMsg": "This one factor matters for your heart on its own. It is worth having your blood pressure, blood sugar and cholesterol checked, and discussing the results with a doctor.",
   "extra": ""
  }
 };
@@ -468,6 +491,7 @@ export const SCREENING_TOOLS = {
   ],
   "max": 21,
   "cutoff": 10,
+  "nearCutoff": 8,
   "questions": [
    "Feeling nervous, anxious, or on edge",
    "Not being able to stop or control worrying",
@@ -532,7 +556,10 @@ export const SCREENING_TOOLS = {
   "questions": [
    "Have either of your parents been diagnosed with osteoporosis or broken a bone after a minor fall (from standing height or less)?",
    "Did either of your parents have a \"dowager's hump\" (pronounced curvature of the spine)?",
-   "Are you 40 years of age or older?",
+   {
+    "text": "Are you 40 years of age or older?",
+    "group": "age"
+   },
    "Have you ever broken a bone after a minor fall as an adult?",
    "Do you fall frequently (more than once in the past year), or do you fear falling due to physical frailty?",
    "After age 40, have you lost more than 3 cm (1.2 inches) in height?",
@@ -557,9 +584,15 @@ export const SCREENING_TOOLS = {
   "type": "yesno",
   "questions": [
    "Are you 40 years of age or older?",
-   "If you have measured your blood pressure, has systolic pressure exceeded 140 mmHg?",
+   {
+    "text": "If you have measured your blood pressure, has systolic pressure exceeded 140 mmHg?",
+    "group": "major"
+   },
    "Do you currently smoke, or did you quit less than one year ago?",
-   "Do you have diabetes, or has a physician told you your blood sugar is elevated?",
+   {
+    "text": "Do you have diabetes, or has a physician told you your blood sugar is elevated?",
+    "group": "major"
+   },
    "Did a parent or sibling have premature heart disease or stroke (before age 55 for men, before age 65 for women)?",
    "Are you overweight or obese?",
    "Do you engage in less than 30 minutes of physical activity per day?",
@@ -608,7 +641,7 @@ export const SCREENING_TOOLS = {
  "thyroid": {
   "eyebrow": "Thyroid Symptom Patterns",
   "title": "Thyroid Symptom Checklist",
-  "lead": "Identifies whether your reported symptoms align predominantly with clinical hypothyroid or hyperthyroid patterns to guide lab testing discussions with your doctor.",
+  "lead": "This is not an official medical score. It only helps you see whether your symptoms look more like an underactive or an overactive thyroid, so you can ask your doctor about testing.",
   "type": "yesno",
   "sections": [
    {
@@ -765,7 +798,7 @@ export const SCREENING_TOOLS = {
     ]
    },
    {
-    "text": "Have you had a total hysterectomy (cervix completely removed) for a non-cancerous condition?",
+    "text": "Have you had a total hysterectomy (cervix completely removed) for a reason other than cancer or a severe precancerous lesion?",
     "options": [
      "Yes",
      "No"

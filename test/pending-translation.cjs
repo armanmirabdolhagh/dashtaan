@@ -69,40 +69,13 @@
 // 2026-12-21 — `pregnancyEnd.card.redFlags.shoulder` CLEARED: es/fr/ur/ps written from the en/ar text.
 // An emergency-level danger sign shown in Persian script is worse than an
 // unreviewed translation; danger-check.test.js now fails on any danger sign missing in any locale.
+// 2026-12-23 — everything but the crisis lines CLEARED (fix list W7, a maintainer request): the falling-back Persian was
+// itself the harm, because several of these are safety text an Arabic or Urdu reader could not read. All of it is
+// UNREVIEWED on both axes and listed in the clinical-copy review list. What stays: the Iranian help lines, on purpose.
 module.exports = Object.freeze([
   'crisisLines.header.title',
   'crisisLines.desc.social',
   'crisisLines.desc.counsel',
   'crisisLines.desc.medical',
   'crisisLines.desc.police',
-  // 2026-11-15 — the perimenopause pregnancy-test card: unreviewed clinical copy, translated only
-  // after review.
-  'feed.alert.periPregnancyTest.title',
-  'feed.alert.periPregnancyTest.text',
-  // 2026-11-23 — the mid-cycle symptom pattern: unreviewed clinical copy, translated only after
-  // review (English written alongside the Persian; the other five wait).
-  'insights.symptomPattern.midTitle',
-  'insights.symptomPattern.midNote',
-  // 2026-11-24 — the "not enough data yet" line under symptom patterns; same review as the two above.
-  'insights.symptomPattern.notYetNote',
-  // 2026-11-24 — the PMS tooltip's usual-symptoms line and the confidence card's «ثبت پریودهای
-  // قبلی»: new, unreviewed copy written in Persian and English; the other five wait for the same
-  // review as the block above (the clinical-copy review list).
-  'insights.confidence.pastPeriods.hint',
-  'insights.confidence.pastPeriods.action',
-  'phaseChip.usualSymptoms.line',
-  // 2026-12-05 — «حسِ نم», the new moist mucus value (worklist item 9): unreviewed clinical copy, written
-  // in Persian and English; ar/ur/ps/es/fr wait for the review in the clinical-copy review list.
-  'mucus.type.moist',
-  'mucus.desc.moist',
-  // 2026-12-05 — the fertile card/push text for a window that opens on a period day (short cycles):
-  // unreviewed clinical copy, Persian (the maintainers' wording) and English; the other five wait for review.
-  'feed.alert.fertileAlert.textOnPeriod',
-  'feed.alert.fertileAlert.textIrregular', // 2026-12-05: the maintainers' irregular calendar-only fertile text; fa + en only until reviewed
-  'feed.alert.fertileAlert.textIrregularLogging', // 2026-12-05: its keep-logging form (temperature already logged); fa + en only until reviewed
-  'mucusPicker.card.confoundersToggle', // 2026-12-05 worklist item 8: the neutral line the confounders hint folds behind; fa + en only until reviewed
-  // 2026-12-10 — clinical pre-review fixes. Persian only:
-  // the report gives no draft in another language, and the rule is to translate clinical copy only
-  // from reviewed Persian. Every other locale shows the Persian until then.
-  'painReliefGuide.adolescent.doseLine', // H1.1: the adolescent pain guide's one line in place of the adult doses
 ]);

@@ -426,7 +426,8 @@ function DataTab({a, days, rawDays, isDecoy, lock, deleted, onImport, lastExport
     if(!decrypted||decrypted.app!=='dashtan'){ ping(t('dataTab.encrypted.pingNotDashtan'), TOAST_ERROR); return; }
     const src=decrypted.data||decrypted;
     if(!src.days||typeof src.days!=='object'){ ping(t('dataTab.encrypted.pingNotDashtan'), TOAST_ERROR); return; }
-    if(!(await askConfirm(t('dataTab.encrypted.confirmReplace'),{confirmLabel:t('dataTab.importDrawer.replaceButton'), cancelLabel:t('dataTab.passphrase.cancel'), danger:true}))) return;
+    const warning=decrypted.schemaVersion>SCHEMA_VERSION ? t('dataTab.importDrawer.newerVersion')+' ' : '';
+    if(!(await askConfirm(warning+t('dataTab.encrypted.confirmReplace'),{confirmLabel:t('dataTab.importDrawer.replaceButton'), cancelLabel:t('dataTab.passphrase.cancel'), danger:true}))) return;
     await applyImport(src,'replace','dataTab.encrypted.pingRestored');
   };
   const askPassphraseThenRestore=text=>setPassphraseAsk({mode:'restore',onSubmit:passphrase=>{ setPassphraseAsk(null); restoreEncrypted(text,passphrase); }});
@@ -486,6 +487,9 @@ function DataTab({a, days, rawDays, isDecoy, lock, deleted, onImport, lastExport
                   {t('dataTab.importDrawer.fileContains', {count: fileKeys.length})}
                   {t('dataTab.importDrawer.currentlyHave', {count: haveKeys.size})}
                 </div>
+                {pendingImport.schemaVersion>SCHEMA_VERSION && (
+                  <p className="import-newer-version" role="alert" style={{fontSize:12,lineHeight:1.9,color:'var(--oxide)',margin:'0 0 14px'}}>{t('dataTab.importDrawer.newerVersion')}</p>
+                )}
                 {pendingForeignReport && (
                   <div style={{marginBottom:14,padding:'10px 12px',borderRadius:8,background:'var(--surface-2)',border:'1px solid var(--line)',fontSize:12,lineHeight:1.9,color:'var(--text-dim)'}}>
                     <div>{t('dataTab.importDrawer.periodsDetected', {count: pendingForeignReport.periodsCount})}</div>

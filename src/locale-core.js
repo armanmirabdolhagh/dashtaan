@@ -36,10 +36,11 @@ export const DIGIT_SETS=Object.freeze({
   en:Object.freeze(['0','1','2','3','4','5','6','7','8','9']),
   es:Object.freeze(['0','1','2','3','4','5','6','7','8','9']),
   fr:Object.freeze(['0','1','2','3','4','5','6','7','8','9']),
+  hy:Object.freeze(['0','1','2','3','4','5','6','7','8','9']),
   ur:Object.freeze(['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹']),
   ps:Object.freeze(['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹']),
 });
-export const LOCALES=Object.freeze(['fa','ar','en','ur','ps','es','fr']);
+export const LOCALES=Object.freeze(['fa','ar','en','ur','ps','es','fr','hy']);
 
 // ---------------------------------------------------------------------------
 // THE ACTIVE LOCALE — module-level, deliberately, and there is one rule attached to it.

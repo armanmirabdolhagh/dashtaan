@@ -156,7 +156,7 @@ test('MrsSettings under decoy: the real assessment history is hidden from the re
   const html = await mount('../src/MrsSettings.jsx', 'MrsSettings', {
     mrsAssessments, saveAll: () => {}, calSystem: 'jalali', onClose: () => {}, isDecoy: true,
   });
-  assert.ok(!html.includes('سابقهٔ ارزیابی‌ها'), 'the history section heading must not render when the list is empty under decoy');
+  assert.ok(!html.includes('ارزیابی‌های قبلی'), 'the history section heading must not render when the list is empty under decoy');
 });
 
 test('MrsSettings NOT under decoy: the real assessment history renders normally', async () => {
@@ -164,7 +164,7 @@ test('MrsSettings NOT under decoy: the real assessment history renders normally'
   const html = await mount('../src/MrsSettings.jsx', 'MrsSettings', {
     mrsAssessments, saveAll: () => {}, calSystem: 'jalali', onClose: () => {}, isDecoy: false,
   });
-  assert.ok(html.includes('سابقهٔ ارزیابی‌ها'), 'sanity: the page must actually render history when not under decoy');
+  assert.ok(html.includes('ارزیابی‌های قبلی'), 'sanity: the page must actually render history when not under decoy');
 });
 
 // --- applyArchiveDecoy wiring into App.jsx's export payload (unit-level, see decoy-strip.test.js

@@ -79,17 +79,17 @@ const LOW_INTENSITY_FLAGS = { intensity: false, worsening: false, lingering: fal
 
 test('pain card: a cyclic note renders the cyclic sentence, with the cycle count substituted', async () => {
   const text = await renderPain({ timing: 'cyclic-with-menses', laterality: null, side: null, cycles: 3, flags: INTENSITY_FLAGS });
-  assert.ok(text.includes('الگوی زمانیِ درد'), 'the card heading must render');
-  assert.ok(text.includes('بیشتر روی روزهای پریودت متمرکز بوده'), 'the cyclic branch must be the one shown');
-  assert.ok(text.includes('تو ۳ سیکل اخیر'), 'the count must substitute, in Persian digits');
+  assert.ok(text.includes('درد بیشتر چه روزهایی میاد؟'), 'the card heading must render');
+  assert.ok(text.includes('بیشتر توی روزهای پریودت بوده'), 'the cyclic branch must be the one shown');
+  assert.ok(text.includes('توی ۳ سیکل اخیر'), 'the count must substitute, in Persian digits');
   assert.ok(!/\{(cycles|side)\}/.test(text), 'an unsubstituted placeholder is showing');
 });
 
 test('pain card: the cyclic sentence keeps the clause saying period pain is common — without it the card reads as an alarm for most users', async () => {
   const text = await renderPain({ timing: 'cyclic-with-menses', laterality: null, side: null, cycles: 4, flags: INTENSITY_FLAGS });
-  assert.ok(text.includes('درد پریود بسیار شایع است و به‌خودی‌خود نشانهٔ مشکلی نیست'),
+  assert.ok(text.includes('درد پریود خیلی شایعه و به‌خودی‌خود نشونهٔ مشکلی نیست'),
     'this clause is the whole reason the card is safe to show to a near-universal population');
-  assert.ok(text.includes('این یافته تشخیص نیست'), 'the non-diagnostic disclaimer must survive');
+  assert.ok(text.includes('این تشخیص نیست'), 'the non-diagnostic disclaimer must survive');
 });
 
 test('pain card: neither branch ever names a condition', async () => {
@@ -101,26 +101,26 @@ test('pain card: neither branch ever names a condition', async () => {
 
 test('pain card: the non-cyclic branch renders its own sentence, not the cyclic one', async () => {
   const text = await renderPain({ timing: 'non-cyclic', laterality: null, side: null, cycles: 3, flags: INTENSITY_FLAGS });
-  assert.ok(text.includes('به روزهای پریودت محدود نبوده'));
-  assert.ok(!text.includes('بیشتر روی روزهای پریودت متمرکز بوده'),
+  assert.ok(text.includes('فقط توی روزهای پریودت نبوده'));
+  assert.ok(!text.includes('بیشتر توی روزهای پریودت بوده'),
     'the cyclic sentence must not leak into the non-cyclic branch');
 });
 
 test('pain card: laterality appends a side sentence, and resolves the side to a real word rather than the key', async () => {
   const text = await renderPain({ timing: 'cyclic-with-menses', laterality: 'unilateral', side: 'right', cycles: 3, flags: { ...INTENSITY_FLAGS, unilateral: true } });
-  assert.ok(text.includes('در سمت راست ثبت کرده‌ای'), 'the right-side label must resolve');
+  assert.ok(text.includes('سمت راست ثبت کردی'), 'the right-side label must resolve');
   assert.ok(!text.includes('insights.painPattern.side'), 'a key rendering as itself means t() missed');
 });
 
 test('pain card: with no laterality, no side sentence is appended at all', async () => {
   const text = await renderPain({ timing: 'cyclic-with-menses', laterality: null, side: null, cycles: 3, flags: INTENSITY_FLAGS });
-  assert.ok(!text.includes('ثبت کرده‌ای؛ این جزئیات را موقع صحبت با پزشک'),
+  assert.ok(!text.includes('ثبت کردی؛ این رو هم به پزشک بگو'),
     'the laterality sentence must be absent, not empty');
 });
 
 test('pain card: absent note renders no card at all — the note is the trigger, not a placeholder', async () => {
   const text = await renderPain(null);
-  assert.ok(!text.includes('الگوی زمانیِ درد'));
+  assert.ok(!text.includes('درد بیشتر چه روزهایی میاد؟'));
 });
 
 // --- discriminator-based redesign (added 2026-09-06, task 11) ---------------------------------
@@ -133,38 +133,38 @@ test('pain card: absent note renders no card at all — the note is the trigger,
 
 test('pain card: without flags.intensity, the LOW-INTENSITY variant renders — it must not claim moderate-or-worse severity', async () => {
   const text = await renderPain({ timing: 'cyclic-with-menses', laterality: null, side: null, cycles: 3, flags: LOW_INTENSITY_FLAGS });
-  assert.ok(text.includes('حتی اگر معمولاً شدتش را «خفیف» ثبت کرده باشی'),
+  assert.ok(text.includes('حتی اگه معمولاً «خفیف» ثبتش کردی'),
     'the low-intensity variant must name the exact bias this redesign exists to counter');
-  assert.ok(!text.includes('شدتش را «متوسط» یا بیشتر ثبت کرده‌ای'),
+  assert.ok(!text.includes('شدتش رو «متوسط» یا بیشتر ثبت کردی'),
     'the moderate-or-worse claim from the intensity variant must not leak into the low-intensity one');
 });
 
 test('pain card: with flags.intensity true, the ORIGINAL moderate-or-worse sentence renders, not the low-intensity one (negative control for the branch)', async () => {
   const text = await renderPain({ timing: 'cyclic-with-menses', laterality: null, side: null, cycles: 3, flags: INTENSITY_FLAGS });
-  assert.ok(text.includes('شدتش را «متوسط» یا بیشتر ثبت کرده‌ای'));
-  assert.ok(!text.includes('حتی اگر معمولاً شدتش را «خفیف» ثبت کرده باشی'));
+  assert.ok(text.includes('شدتش رو «متوسط» یا بیشتر ثبت کردی'));
+  assert.ok(!text.includes('حتی اگه معمولاً «خفیف» ثبتش کردی'));
 });
 
 test('pain card: non-cyclic + low intensity renders the non-cyclic low-intensity variant', async () => {
   const text = await renderPain({ timing: 'non-cyclic', laterality: null, side: null, cycles: 3, flags: LOW_INTENSITY_FLAGS });
-  assert.ok(text.includes('به روزهای پریودت محدود نبوده'));
-  assert.ok(text.includes('حتی اگر معمولاً شدتش را «خفیف» ثبت کرده باشی'));
+  assert.ok(text.includes('فقط توی روزهای پریودت نبوده'));
+  assert.ok(text.includes('حتی اگه معمولاً «خفیف» ثبتش کردی'));
 });
 
 test('pain card: flags.worsening appends the worsening clause', async () => {
   const text = await renderPain({ timing: 'cyclic-with-menses', laterality: null, side: null, cycles: 4, flags: { ...LOW_INTENSITY_FLAGS, worsening: true } });
-  assert.ok(text.includes('در سیکل‌های اخیرت نسبت به قبل شدیدتر شده'));
+  assert.ok(text.includes('توی سیکل‌های اخیرت شدیدتر از قبل شده'));
 });
 
 test('pain card: flags.lingering appends the lingering clause', async () => {
   const text = await renderPain({ timing: 'cyclic-with-menses', laterality: null, side: null, cycles: 4, flags: { ...LOW_INTENSITY_FLAGS, lingering: true } });
-  assert.ok(text.includes('چند روز بعد از تمام‌شدن پریودت هم ادامه پیدا کرده'));
+  assert.ok(text.includes('تا چند روز بعد از پریودت هم ادامه داشته'));
 });
 
 test('pain card: with neither worsening nor lingering, neither clause appears', async () => {
   const text = await renderPain({ timing: 'cyclic-with-menses', laterality: null, side: null, cycles: 4, flags: { ...LOW_INTENSITY_FLAGS, unilateral: true } });
-  assert.ok(!text.includes('در سیکل‌های اخیرت نسبت به قبل شدیدتر شده'));
-  assert.ok(!text.includes('چند روز بعد از تمام‌شدن پریودت هم ادامه پیدا کرده'));
+  assert.ok(!text.includes('توی سیکل‌های اخیرت شدیدتر از قبل شده'));
+  assert.ok(!text.includes('تا چند روز بعد از پریودت هم ادامه داشته'));
 });
 
 // --- clinicalCoOccurrence card (added 2026-08-30) ----------------------------------------------
@@ -214,17 +214,17 @@ async function renderCo(clinicalCoOccurrence) {
   // assertion tests the wrong thing and fails for an unrelated reason. Same trap pbac-card.test.js
   // documents.
   const card = [...document.querySelectorAll('section.card')]
-    .find(el => el.textContent.includes('چند الگو هم‌زمان تکرار شده‌اند')) || null;
+    .find(el => el.textContent.includes('چند الگو هم‌زمان تکرار شده')) || null;
   return { text, cardText: card ? card.textContent : '', buttons, switched, acks, dom, root, act };
 }
 
 test('co-occurrence card: lists one line per axis, in her own words', async () => {
   const { text, root, act } = await renderCo({ axes: ['pain', 'bleedVolume'], count: 2 });
-  assert.ok(text.includes('چند الگو هم‌زمان تکرار شده‌اند'), 'the card must render');
-  assert.ok(text.includes('دشتان ۲ الگوی جداگانه را دیده'), 'the count must substitute in Persian digits');
-  assert.ok(text.includes('دردی که چند سیکل پشت سر هم ثبت کرده‌ای'), 'the pain axis line');
-  assert.ok(text.includes('خونریزی سنگین بر اساس شمارشی که خودت ثبت کرده‌ای'), 'the bleed-volume axis line');
-  assert.ok(!text.includes('لکه‌بینی تکرارشونده'), 'an axis that is NOT in the list must not render');
+  assert.ok(text.includes('چند الگو هم‌زمان تکرار شده'), 'the card must render');
+  assert.ok(text.includes('دشتان ۲ الگوی جدا دیده'), 'the count must substitute in Persian digits');
+  assert.ok(text.includes('دردی که چند سیکل پشت سر هم ثبت کردی'), 'the pain axis line');
+  assert.ok(text.includes('خونریزی سنگین، بر اساس شمارشی که خودت ثبت کردی'), 'the bleed-volume axis line');
+  assert.ok(!text.includes('لکه‌بینی توی روزهای قبل از پریود'), 'an axis that is NOT in the list must not render');
   await act(async () => { root.unmount(); });
 });
 
@@ -241,9 +241,9 @@ test('co-occurrence card: names no condition and no probability, on any axis com
 
 test('co-occurrence card: keeps the "none of these alone" footer — without it the card is an unexplained alarm', async () => {
   const { text, root, act } = await renderCo({ axes: ['pain', 'ovulation'], count: 2 });
-  assert.ok(text.includes('هیچ‌کدام از این‌ها به‌تنهایی لزوماً نشانهٔ مشکلی نیست'),
+  assert.ok(text.includes('هیچ‌کدوم از این‌ها به‌تنهایی لزوماً نشونهٔ مشکلی نیست'),
     'this sentence is what distinguishes a triage card from an alarm');
-  assert.ok(text.includes('دشتان هم تشخیصی نمی‌دهد'), 'the explicit non-diagnostic clause must survive');
+  assert.ok(text.includes('دشتان هم چیزی رو تشخیص نمی‌ده'), 'the explicit non-diagnostic clause must survive');
   await act(async () => { root.unmount(); });
 });
 
@@ -258,7 +258,7 @@ test('co-occurrence card: routes to the doctor page rather than ending on "see a
 
 test('co-occurrence card: absent when the engine returns null', async () => {
   const { text, root, act } = await renderCo(null);
-  assert.ok(!text.includes('چند الگو هم‌زمان تکرار شده‌اند'));
+  assert.ok(!text.includes('چند الگو هم‌زمان تکرار شده'));
   await act(async () => { root.unmount(); });
 });
 
@@ -269,7 +269,7 @@ test('co-occurrence card: acknowledging it also stops the notification, not just
   await act(async () => { ack.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true })); });
   assert.deepEqual(acks, [1],
     'without this the day-0/3/7 alert keeps pinging someone who has already read and dismissed the card');
-  assert.ok(!document.body.textContent.includes('چند الگو هم‌زمان تکرار شده‌اند'),
+  assert.ok(!document.body.textContent.includes('چند الگو هم‌زمان تکرار شده'),
     'and the card itself closes');
   await act(async () => { root.unmount(); });
 });
@@ -280,13 +280,13 @@ test('co-occurrence card: acknowledging it also stops the notification, not just
 test('pain card: cyclic pain with failed pain relief does not reassure that period pain is normal', async () => {
   const text = await renderPain({ timing: 'cyclic-with-menses', cycles: 5, laterality: 'midline',
     flags: { ...INTENSITY_FLAGS, reliefFailed: true } });
-  assert.ok(text.includes('نباید طبیعی فرض شود'), 'severe-cyclic sentence renders');
-  assert.ok(!text.includes('درد پریود بسیار شایع است'), 'the reassurance must not render');
+  assert.ok(text.includes('نباید طبیعی حساب بشه'), 'severe-cyclic sentence renders');
+  assert.ok(!text.includes('درد پریود خیلی شایعه'), 'the reassurance must not render');
 });
 
 test('pain card: cyclic pain without red-flag discriminators keeps the ordinary sentence', async () => {
   const text = await renderPain({ timing: 'cyclic-with-menses', cycles: 5, laterality: 'midline', flags: INTENSITY_FLAGS });
-  assert.ok(text.includes('درد پریود بسیار شایع است'));
+  assert.ok(text.includes('درد پریود خیلی شایعه'));
 });
 
 // 2026-09-30: the MRS card printed raw keys («mrsSettings.domain.somatic ۸») because the domain labels
@@ -310,7 +310,7 @@ test('MRS card: domain labels render as words, not i18n keys', async () => {
     onTabSwitch: () => {}, calSystem: 'jalali', drspEnabled: false, mrsAssessments })); });
   const text = document.body.textContent;
   await act(async () => { root.unmount(); });
-  assert.ok(text.includes('جسمانی'), 'domain label renders');
+  assert.ok(text.includes('جسمی'), 'domain label renders');
   assert.ok(!text.includes('mrsSettings.domain'), 'no raw key');
 });
 

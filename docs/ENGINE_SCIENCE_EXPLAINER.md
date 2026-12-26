@@ -27,7 +27,13 @@ excluded as *missing*, not as real data points that could suppress a signal.
 (symptothermal method)** "3-over-6" rule, including its own two standard exceptions for a slightly
 low third value and one transient dip.
 
-- ✅ **Validated.** [Rules of the Sympto-thermal Method — Groove](https://www.readytogroove.com/the-cycle/chapter-7-the-rules-of-the-sympto-thermal-method); [Sensiplan official FAQ](https://www.sensiplan.de/en/faqs).
+- ✅ **The rule is validated:** see "Clinical framework to build on: Sensiplan" in `MENSTRUAL_SCIENCE_REFERENCES.md`
+  (re-checked 2026-12-22); [Sensiplan official FAQ](https://www.sensiplan.de/en/faqs).
+- **Fixed 2026-12-22: the dip exception (`rule:'transientDrop'`) follows the published rule, on web, Android and
+  iOS.** Only the 2nd or 3rd high reading may dip, and the 4th must itself be ≥0.2 °C above the coverline. Before, any
+  of readings 2–4 could dip and the +0.2 °C could come from any of them, so `36.4, 36.6, 36.4, 36.2` and
+  `36.4, 36.2, 36.6, 36.4` over a 36.3 line both confirmed. The slow-rise exception is unchanged. Past cycles are
+  recalculated, so a few old confirmations disappear. Measurements: the constants provenance record (§AI).
 
 **Known limitation, also literature-backed:** BBT is a real but imperfect signal.
 
@@ -171,9 +177,9 @@ before/after rationale.
 **Why not a flat "days since last period" rule (the old design):**
 
 - ✅ **FIGO System 1** (the actual gynecological standard, 2018 revision) defines normal bleeding
-  duration as 2–7 days and normal cycle frequency as 24–38 days. A flat "≤2 days = spotting" rule
-  sits exactly on FIGO's own lower bound for a *normal* period — it would misclassify real short
-  periods (common in teens, on hormonal contraception, some PCOS presentations). This is why the
+  duration as ≤8 days with no lower limit (corrected 2026-12-22; this said 2–7) and normal cycle
+  frequency as 24–38 days. A flat "≤2 days = spotting" rule has no FIGO support — it would
+  misclassify real short periods (common in teens, on hormonal contraception, some PCOS presentations). This is why the
   classifier uses proximity/anchoring signals instead of a duration cutoff.
   [FIGO Systems 1&2 — PMC10952771](https://pmc.ncbi.nlm.nih.gov/articles/PMC10952771/); [Wiley/IJGO](https://obgyn.onlinelibrary.wiley.com/doi/10.1002/ijgo.12666); [StatPearls — Abnormal Uterine Bleeding](https://www.ncbi.nlm.nih.gov/books/NBK532913/).
 - ✅ **Ovulation/mid-cycle spotting** is benign, documented in ~8% of cycles, occurring
@@ -389,7 +395,8 @@ flow tier logged on each day of the period, rather than taking the single heavie
 **Why:** this is directly, specifically validated —
 
 - ✅ Clinically, menstrual heaviness is a **whole-period property, not a single-day property**.
-  FIGO volume (normal range 5–80mL) is a *total summed* across the period. The validated
+  FIGO 2018 judges volume by her own description, not a mL range (corrected 2026-12-22); measured
+  loss, where used, is a *total summed* across the period. The validated
   self-report instrument for menstrual blood loss, the **Pictorial Blood Loss Assessment Chart
   (PBAC)**, scores every product on every day and *adds them up* (a period total ≥100 ≈ >80mL /
   heavy menstrual bleeding) — no clinical method characterizes a period by its worst single day.
@@ -717,7 +724,11 @@ countermeasure the literature would call for.
 
 [Design and Development of a Suite of IPV Screening and Safety Planning Web Apps — PMC8734925](https://pmc.ncbi.nlm.nih.gov/articles/PMC8734925/); [myPlan App](https://sexualviolenceprevention.asu.edu/gethelp/myPlan-App); [ARCHES trial — PMC4527212](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4527212/).
 
-### 11b. Postcoital-bleeding flag — BUILT, TESTED, AND REVERTED (2026-08-17)
+### 11b. Postcoital-bleeding flag — BUILT, TESTED, AND REVERTED (2026-08-17); REBUILT 2026-09-24
+
+> **Current state:** a different version ships as `postcoitalBleedNote` (`postcoitalBleedNoteFor` in `engine.js`, added
+> 2026-09-24): ≥2 separate episodes ≥14 days apart within 365 days, Insights card and doctor question only, null
+> under decoy. Everything below is about the **first** version and why it was reverted.
 
 Unlike the coercion note above, this one was actually implemented, passed a full 555-test suite, and
 was then reverted the same day on re-examination. Recorded here rather than quietly deleted because
@@ -1157,20 +1168,31 @@ note built on these fields must report recurrence/co-occurrence only and route t
 or a clinician — never to a label. See §11's standing rule on what was deliberately not built.
 
 
+## 17. The 2026-12-23 fix list — what changed in the rules
+
+Constants, sources and the simulation are in the constants provenance record (§AK). In short:
+
+- Irregularity is judged on her cycles before outlier removal, and cycles over 120 days stay in the record.
+- A light bleed on schedule is a period, and she can say «این پریودم بود» (`days[iso].isPeriod`).
+- Without temperatures the app no longer says "follicular" after ovulation could have happened, nor "PMS" past the expected date.
+- For a woman avoiding pregnancy, every day not known to be infertile is marked possibly fertile.
+- After an emergency pill, predictions stay cautious until her next period.
+- New outputs: `noPeriodAskNote`, `emergencyPillLateNote`, `missedDoseNoBleedNote`, `betweenPeriodsBleedNote`.
+
 ## Summary table
 
 | Logic | Validated? | Key citation(s) |
 |---|---|---|
-| 3-over-6 BBT rule | ✅ | Sensiplan official rules |
+| 3-over-6 BBT rule | ✅ rule / 🔴 dip exception | Sensiplan rules; the code's dip exception is too loose (open bug, §1) |
 | "No shift ≠ no ovulation" caution | ✅ | Zhu 2021 (NPV ~11%), Fertility & Sterility BBT accuracy studies |
 | BBT coverage gates | ✅ | `ovulationPatternNote`'s 0.8×span gate matches Frontiers 2025's ~80% floor; `detectThermalShift`'s 6-reading floor is cited-by-construction (coverline = max of 6, Barrett & Marshall/Sensiplan) |
 | `personalLuteal` default = 12 (11.8), firstHigh-anchored | ✅ | Mitake 2023, anchor-matched to confirmed-shift measurement |
 | `POP_LUTEAL_CALENDAR` = 14 for calendar-mode ovulation placement (no shift) | ✅ fixed 2026-07-24 | Crawford 2017 (LH-anchored ovulation→menses ≈14); firstHigh-anchored 12 was mislocating the ovulation marker ~2d late; `analyze.test.js` V41. Period prediction unaffected |
-| Per-user luteal estimate over flat literal | ✅ | Henry 2024 (median within-woman SD 3.0d) |
+| Per-user luteal estimate over flat literal | ✅ | Henry 2024 (median within-woman variance 3.0, i.e. SD ≈1.7 d; corrected 2026-12-23) |
 | `[9,17]`/`[6,17]` clamp bounds split (prediction vs. classification) | ✅ implemented 2026-07-23 | `personalLuteal` (`[9,17]`, prediction) vs. `classificationLuteal()`/`avgLuteal` (`[6,17]`, classification/insight) in `engine.js`; 6-floor unreachable in practice per collection-filter caveat above |
-| Sample-size gate on personalLuteal (`n<3` → population default; `n≥3` → shrunk toward it, `k≈1.15`) | ✅ implemented 2026-07-22 | `MIN_LUTEAL_OBS_FOR_PERSONALIZATION`/`shrunkPersonalLuteal()` in `engine.js` |
+| Sample-size gate on personalLuteal (`n<3` → population default; `n≥3` → shrunk toward it, `k≈1.15`) | ⚠️ gate ✅; the derivation of `k` was wrong (2026-12-23, provenance §AK) | `MIN_LUTEAL_OBS_FOR_PERSONALIZATION`/`shrunkPersonalLuteal()` in `engine.js` |
 | `possible-short-luteal-pattern` note (`avgLuteal<=8`, `n>=3`) | ✅ implemented 2026-07-23 | `engine.js`; UI copy in `components.jsx`/`tabs/Insights.jsx` NOT YET clinician-reviewed |
-| Bleed classifier: no flat duration cutoff | ✅ | FIGO 2–7 day normal range; PCOS breakthrough pattern variability |
+| Bleed classifier: no flat duration cutoff | ✅ | FIGO 2018: ≤8 days, no lower limit; PCOS breakthrough pattern variability |
 | Ovulation-anchored spotting path | ✅ | ~8% of cycles, mid-cycle timing (Cleveland Clinic, Helloclue) |
 | Luteal-anchored period path | ✅ | Sensiplan's own menstruation-timing rule |
 | `±3d` / `±2d` tolerances (mensesTol tightened from ±4d 2026-07-29) | ⚠️ | Plausible range, not directly literature-pinned as an exact tolerance number, but mensesTol now has converging support: the 2026-07-26 oracle sweep (±3 avoids all false positives on synthetic cohort, ±4 didn't) plus Sensiplan's 3-over-6 confirmation-lag reasoning (≤3d). An earlier pass also cited "the ASRM LPD framework" here; checked against the actual 2021 ASRM committee opinion and removed 2026-07-29 same day — it defines LPD by whole luteal-phase length (≤10d), not spotting duration, and is itself skeptical LPD is a valid diagnostic entity. ovulTol=2 unchanged, confirmed above the minimum needed (±1 breaks detection entirely). See §3. |
@@ -1189,7 +1211,7 @@ or a clinician — never to a label. See §11's standing rule on what was delibe
 | `INJECTABLE_LAPSE_DAYS`=112 | ⚠️ | Reasoned buffer past a real 91-day re-dosing interval, not itself literature-derived; see §14 |
 | `rawIntervals` post-stop history exclusion — shortActing/larc (1 interval) | ✅ | Natural Cycles n=14,000+ real-data analysis: cycle length/ovulation normalize by cycle 2 for these methods; see §14 |
 | `rawIntervals` post-stop history exclusion — injectable (reuses `CONTRACEPTION_RECAL.injectable`) | ⚠️ | No equivalent cohort study for DMPA; inference from the general 18-month irregularity literature, see §14 |
-| `EC_EFFECT_WINDOW_DAYS`=7 | ❌ | One conservative window covering two different mechanisms, neither individually pinned to 7; see §14 |
+| `EC_EFFECT_WINDOW_DAYS`=7 | ❌ (since 2026-12-23 only a floor: confidence stays low until her next period, provenance §AK) | One conservative window covering two different mechanisms, neither individually pinned to 7; see §14 |
 | `MISSED_DOSE_WINDOW_DAYS`=7 | ✅ | Direct match to CDC US SPR's 7-day backup-contraception guidance; see §14 |
 | `INJECTABLE_LATE_THRESHOLD_DAYS`=105 (added 2026-08-06) | ✅ | CDC US SPR 2024's exact late-injection grace-period figure, verified against the primary source directly; see §14 |
 | `PERIMENOPAUSE_CONSECUTIVE_DELTA_DAYS`=7 (early-signal threshold) | ✅ | Literal STRAW+10 early-transition criterion (Harlow 2012); see §15 |

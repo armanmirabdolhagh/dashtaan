@@ -52,8 +52,8 @@ test('Settings: page title, calendar toggle, and theme toggle all resolve', asyn
   assert.ok(body.includes('تنظیمات'));
   assert.ok(body.includes('شمسی'));
   assert.ok(body.includes('میلادی'));
-  assert.ok(body.includes('پوسته بصری'));
-  const lightBtn = document.querySelector('[aria-label="پوسته روشن"]');
+  assert.ok(body.includes('ظاهر برنامه'));
+  const lightBtn = document.querySelector('[aria-label="ظاهر روشن"]');
   assert.ok(lightBtn);
   await act(async () => { root.unmount(); });
 });
@@ -84,7 +84,7 @@ test('Settings: each optional tab is a real switch with a description of what it
       `a row has no description: ${r.textContent.slice(0, 40)}`);
   }
   const body = document.body.textContent;
-  assert.ok(body.includes('آرام‌سازی'), 'the games row should describe the relaxation content');
+  assert.ok(body.includes('تمرین‌های تنفس و آرامش'), 'the games row should describe the relaxation content');
   assert.ok(!rows.some(r => r.textContent.includes('دانستنی‌ها')), 'no wiki row: that tab was removed');
   assert.ok(body.includes('هیچ‌جا ذخیره نمی‌شن'),
     'the screening row should state that answers are never stored — that is the reason to try it');
@@ -156,7 +156,7 @@ test('Settings: while the whole pool fits under the cap, there is no count line 
   // does not exist. The capped rendering is kept for any future tab (Settings.jsx capBinds).
   const full = await mount({ ...baseProps, enabledTabs: ['games', 'screening'] });
   assert.equal(document.querySelector('.settings-tabs-count'), null, 'no count line when the cap cannot bind');
-  assert.ok(!document.body.textContent.includes('اول یکی را خاموش کن'));
+  assert.ok(!document.body.textContent.includes('اول یکی رو خاموش کن'));
   const disabled = [...document.querySelectorAll('.settings-tab-row input')].map(i => i.disabled);
   assert.deepEqual(disabled, [false, false], 'both chosen tabs stay switchable');
   await full.act(async () => { full.root.unmount(); });
@@ -168,10 +168,10 @@ test('Settings: bottom cards (profile/notif/lock/privacy/restart) all resolve re
   assert.ok(body.includes('پروفایل من'));
   assert.ok(body.includes('تنظیم اعلان‌ها'));
   assert.ok(body.includes('قفل برنامه'));
-  assert.ok(body.includes('غیرفعاله'));
+  assert.ok(body.includes('خاموشه'));
   assert.ok(body.includes('حریم خصوصی'));
-  assert.ok(body.includes('تکرار سؤال‌های شروع'));
-  assert.ok(body.includes('شروع مجدد'));
+  assert.ok(body.includes('جواب دادن دوباره به سؤال‌های شروع'));
+  assert.ok(body.includes('از نو جواب بده'));
   await act(async () => { root.unmount(); });
 });
 
@@ -184,7 +184,7 @@ test('Settings: «فقط روی این دستگاه» sits under «پروفای�
   assert.equal(text.includes('۲۹ روز'), false, 'collapsed until tapped');
   await act(async () => { card.querySelector('[data-setting="deviceData"] .settings-disclosure-summary').click(); });
   assert.ok(card.textContent.includes('۲۹ روز'));
-  assert.ok(card.textContent.includes('هیچ‌چیزی به هیچ سروری نمی‌ره'));
+  assert.ok(card.textContent.includes('به هیچ سروری نمی‌ره'));
   await act(async () => { root.unmount(); });
 });
 
@@ -199,10 +199,10 @@ test('Settings: redesign — every mockup row carries its glyph, and static desc
     assert.equal(body.includes(gone), false, `static description still rendered: ${gone}`);
   }
   // Live state stays: the lock status and the logged-days count read under their labels.
-  assert.ok(document.querySelector('.settings-row-lock .settings-disclosure-value').textContent.includes('غیرفعاله'));
+  assert.ok(document.querySelector('.settings-row-lock .settings-disclosure-value').textContent.includes('خاموشه'));
   assert.ok(document.querySelector('.settings-row-device-data .settings-disclosure-value').textContent.includes('۴۲'));
   // Colour alone marks the chosen theme/calendar on screen, so the state must be exposed too.
-  assert.equal(document.querySelector('[aria-label="پوسته تاریک"]').getAttribute('aria-pressed'), 'true');
+  assert.equal(document.querySelector('[aria-label="ظاهر تیره"]').getAttribute('aria-pressed'), 'true');
   assert.equal(document.querySelector('.settings-cal-toggle button.on').getAttribute('aria-pressed'), 'true');
   await act(async () => { root.unmount(); });
 });
@@ -230,7 +230,7 @@ test('Settings: the install card disappears once the app is installed, and only 
 test('Settings: lock row reflects enabled status and is hidden under decoy mode', async () => {
   const m1 = await mount({ ...baseProps, lock: { enabled: true } });
   assert.ok(document.body.textContent.includes('قفل برنامه'));
-  assert.ok(document.body.textContent.includes('فعاله'));
+  assert.ok(document.body.textContent.includes('روشنه'));
   await m1.act(async () => { m1.root.unmount(); });
 
   const m2 = await mount({ ...baseProps, lock: { enabled: true }, isDecoy: true });
@@ -240,7 +240,7 @@ test('Settings: lock row reflects enabled status and is hidden under decoy mode'
 
 test('Settings: profileRowDesc falls back to a real sentence with no profile', async () => {
   const { root, act } = await mount({ ...baseProps, profile: null });
-  assert.ok(document.body.textContent.includes('مرحلهٔ زندگی، پیشگیری، و اینکه چی برات مهمه'));
+  assert.ok(document.body.textContent.includes('مرحلهٔ زندگی، پیشگیری و چیزهایی که برات مهمه'));
   await act(async () => { root.unmount(); });
 });
 
@@ -271,7 +271,7 @@ test('Settings: language picker is a collapsed row naming the current language, 
   await act(async () => { summary.dispatchEvent(new window.MouseEvent('click', { bubbles: true })); });
   assert.equal(summary.getAttribute('aria-expanded'), 'true');
   const options = [...document.querySelectorAll('.settings-lang-list .settings-lang-option')];
-  assert.equal(options.length, 7, 'all 7 supported locales must be offered');
+  assert.equal(options.length, 8, 'all 8 supported locales must be offered');
   // Localized second line resolves through t() (not a raw key), and is omitted on the current language.
   const enOpt = options.find(b => b.textContent.includes('English'));
   assert.ok(enOpt.textContent.includes('انگلیسی'), 'English option carries its Persian name');

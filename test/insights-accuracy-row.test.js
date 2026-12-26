@@ -83,10 +83,10 @@ async function renderAccuracy(overrides) {
   return text;
 }
 
-const ANCHORED   = 'این سیکل از تخمک‌گذاری تأییدشده پیش‌بینی می‌شود';
-const UNRELIABLE = 'فعلاً تاریخ دقیقی نشان نمی‌دهم';
-const ACCURATE   = 'پیش‌بینی‌هایم به‌طور میانگین';
-const LEARNING   = 'هنوز دارم سیکلت را یاد می‌گیرم';
+const ANCHORED   = 'این سیکل از روی تخمک‌گذاری تأییدشده پیش‌بینی می‌شه';
+const UNRELIABLE = 'فعلاً تاریخ دقیقی نشون نمی‌دم';
+const ACCURATE   = 'پیش‌بینی‌هام به‌طور میانگین';
+const LEARNING   = 'هنوز دارم سیکلت رو یاد می‌گیرم';
 
 test('AR-1: interval-based prediction, error over the floor -> the app says it is withholding the date', async () => {
   const text = await renderAccuracy({ predictionPending: true, cycleIntervals: WILD });

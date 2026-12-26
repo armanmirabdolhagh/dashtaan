@@ -19,7 +19,7 @@ test('swipeStep: RTL pulls next in from the left (rightward drag), LTR the rever
     assert.equal(swipeStep(80, loc), 'next', `${loc}: rightward`);
     assert.equal(swipeStep(-80, loc), 'prev', `${loc}: leftward`);
   }
-  for (const loc of ['en', 'es', 'fr']) {
+  for (const loc of ['en', 'es', 'fr', 'hy']) {
     assert.equal(swipeStep(-80, loc), 'next', `${loc}: leftward`);
     assert.equal(swipeStep(80, loc), 'prev', `${loc}: rightward`);
   }

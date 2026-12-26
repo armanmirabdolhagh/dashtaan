@@ -8,6 +8,10 @@
 import esbuild from 'esbuild';
 import { MESSAGES_FA } from '../src/messages.fa.js';
 import { iconAssetName } from './native-icons.mjs';
+import { LOCALES as NATIVE_LOCALES } from './native-i18n.mjs';
+
+// The web app can offer a language the native apps do not ship yet (Armenian, 2026-12-23): their pickers list only theirs.
+const onlyNativeLanguages = byLanguage => Object.fromEntries(Object.entries(byLanguage).filter(([language]) => NATIVE_LOCALES.includes(language)));
 
 const ROOT = new URL('..', import.meta.url).pathname;
 export const TARGETS = ['android-native/app/src/main/assets/catalogs.json', 'ios-native/Dashtan/Resources/catalogs.json'];
@@ -104,8 +108,8 @@ export async function buildCatalogs() {
       steps: h.steps.map(st => ({ titleKey: st.titleKey, descKey: st.descKey, tipKey: st.tipKey })) })),
     // tabs/Settings.jsx: each language named in ITSELF (un-keyed on purpose), plus the key that names
     // it in the current interface language (the picker's quiet second line).
-    languageLabels: LANGUAGE_LABELS,
-    languageNameKeys: LANGUAGE_NAME_KEYS,
+    languageLabels: onlyNativeLanguages(LANGUAGE_LABELS),
+    languageNameKeys: onlyNativeLanguages(LANGUAGE_NAME_KEYS),
   };
   // Every key the catalogs name must exist in the source bundle, or a native chip renders a raw key.
   const missing = [];

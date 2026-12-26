@@ -1,5 +1,5 @@
 // A contraception episode stopped on or before the day it started was never used (2026-11-29).
-// Found in a real backup: one tap on the injectable button, then «متوقفش کردم», wrote
+// Found in a real backup: one tap on the injectable button, then «دیگه استفاده نمی‌کنم», wrote
 // {since:X, stoppedAt:X}. Read as real, the engine discarded the period on X as a withdrawal bleed
 // and her next three cycles as post-injection recovery, so her cycle length came from older cycles
 // and the forecast put PMS on top of her mucus-based fertile window. engine.js's

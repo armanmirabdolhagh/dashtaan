@@ -21,7 +21,7 @@
 //     position) to this page's Pregnancy/postpartum card, matching where the mockup's own toggle
 //     sits (directly under the "Pragnency" row) — purely a layout move, same field, same behavior.
 import React from 'react';
-import { IcoBrush, IcoChecklist, IcoGame, IcoLampOff, IcoLampOn, IcoLockCircle, IcoMenuBoard, IcoNotification, IcoPhone, IcoRefreshDashed, IcoShieldTick, IcoSmile, IcoUserCircle } from '../icons.jsx';
+import { IcoBrush, IcoChecklist, IcoGame, IcoLampOff, IcoLampOn, IcoLockCircle, IcoMenuBoard, IcoNotification, IcoPhone, IcoRefreshDashed, IcoShieldTick, IcoSmile, IcoAppTiles } from '../icons.jsx';
 import { APP_ICONS, APP_ICON_LINKS, readAppIcon, setAppIcon } from '../appIcon.js';
 import { DisclosureRow, PageLinkRow, RowHead } from '../settingsRows.jsx';
 import { NotificationSettings } from '../NotificationSettings.jsx';
@@ -31,6 +31,7 @@ import { availableLocales, t } from '../i18n.js';
 import { LANGUAGE_LABELS } from '../languageNames.js';
 import { OPTIONAL_TAB_IDS, MAX_OPTIONAL_TABS } from '../engine.js';
 import { hijri, toLocaleDigits } from '../format.js';
+import { askConfirm } from '../ConfirmDialog.jsx';
 import { regularityLabel } from '../content.jsx';
 
 // Migrated 2026-08-24 (§4B ninth row) — every literal below resolved via t(), EXCEPT
@@ -65,7 +66,7 @@ export { LANGUAGE_LABELS };
 export const LANGUAGE_NAME_KEYS = {
   fa: 'settings.language.name.fa', ar: 'settings.language.name.ar', ur: 'settings.language.name.ur',
   ps: 'settings.language.name.ps', en: 'settings.language.name.en', es: 'settings.language.name.es',
-  fr: 'settings.language.name.fr',
+  fr: 'settings.language.name.fr', hy: 'settings.language.name.hy',
 };
 
 // Language picker (redesigned 2026-09-23, second pass): a DisclosureRow stating the current
@@ -119,7 +120,7 @@ function AppIconRow() {
   const [choice, setChoice] = React.useState(readAppIcon);
   return (
     <div className="notif-row settings-row-app-icon" data-setting="appIcon">
-      <RowHead icon={<IcoUserCircle/>} label={t('settings.launcherIcon.label')} desc={t('settings.launcherIcon.descWeb')} />
+      <RowHead icon={<IcoAppTiles/>} label={t('settings.launcherIcon.label')} desc={t('settings.launcherIcon.descWeb')} />
       <div className="seg-toggle settings-app-icon-toggle">
         {APP_ICONS.map(id => (
           <button key={id} className={choice === id ? 'on' : ''} aria-pressed={choice === id}
@@ -163,6 +164,11 @@ function Settings({
   // her to add a tab that does not exist. The cap stays as the ceiling for any future tab.
   const capBinds = OPTIONAL_TAB_IDS.length > MAX_OPTIONAL_TABS;
   const atTabLimit = capBinds && chosenTabs.length >= MAX_OPTIONAL_TABS;
+  const restartSetup = async () => {
+    if (isDecoy) return;
+    const agreed = await askConfirm(t('settings.restartRow.confirm'), { confirmLabel: t('settings.restartRow.button'), cancelLabel: t('confirmDialog.button.cancel') });
+    if (agreed) saveAll({ onboarded: false });
+  };
   return (
     <div className="settings-page">
       {/* 2026-10-11 redesign (the design mockup): every row is its own outlined card with a glyph
@@ -357,12 +363,16 @@ function Settings({
       {/* Card 5 — restart onboarding. The mockup's black pill is index.css's own .btn-signal
           ("draft START style"); mapped to re-running onboarding, not the destructive full data
           wipe (App.wipeAll, still only in the Data tab — see this file's header comment). */}
-      <div className="card settings-card-restart">
-        <div className="notif-row" style={{ border: 0 }}>
-          <RowHead icon={<IcoRefreshDashed/>} label={t('settings.restartRow.label')} />
-          <button className="btn-sm btn btn-signal" onClick={() => saveAll({ onboarded: false })}>{t('settings.restartRow.button')}</button>
+      {/* Absent under decoy, refused there too, and asked first (2026-12-23, fix list P7): one tap from the decoy view
+          replaced her real profile, goal and method. Android and iPhone already hid it. */}
+      {!isDecoy && (
+        <div className="card settings-card-restart">
+          <div className="notif-row" style={{ border: 0 }}>
+            <RowHead icon={<IcoRefreshDashed/>} label={t('settings.restartRow.label')} />
+            <button className="btn-sm btn btn-signal" onClick={restartSetup}>{t('settings.restartRow.button')}</button>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

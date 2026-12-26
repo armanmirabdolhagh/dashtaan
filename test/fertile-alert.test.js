@@ -108,10 +108,10 @@ test('the fertile card on a short cycle: the bleeding-day text on the first day,
   assert.equal(d1.a.fertileStart, cur, 'fixture: the window opens on cycle day 1');
   assert.equal(d1.a.phase, 'menstrual', 'fixture: she is bleeding');
   assert.ok(d1.card, 'the card shows on the first day');
-  assert.match(d1.card.text, /^بازهٔ باروریت از امروز شروع شده، با اینکه پریودی\./);
+  assert.match(d1.card.text, /^روزهای باروریت از امروز شروع شده، با اینکه پریودی\./);
   const d3 = on(3);
   assert.ok(d3.card, 'the card still shows on day 3');
-  assert.match(d3.card.text, /^بازهٔ باروریت شروع شده؛/, 'not the first day: the usual text');
+  assert.match(d3.card.text, /^روزهای باروریت شروع شده؛/, 'not the first day: the usual text');
 });
 
 // 2026-12-05 (the maintainers, closing worklist item 2b's open copy line): a user avoiding pregnancy whose cycles are
@@ -133,8 +133,8 @@ const cardFor = (days, goal, cur, cd) => {
   return { a, card: generateAlertItems(a, {}, today, false, 'jalali', null).find(i => i.id === 'fertileAlert') };
 };
 const IRREGULAR = [26, 34, 29, 24, 36, 31];
-const IRREGULAR_TEXT = /^سیکل‌هات طولِ خیلی متفاوتی دارن، برای همین تقویم به‌تنهایی نمی‌تونه این بازه رو کوتاه‌تر کنه/;
-const USUAL_TEXT = /^بازهٔ باروریت شروع شده؛/;
+const IRREGULAR_TEXT = /^طول سیکل‌هات خیلی با هم فرق داره، برای همین تقویم به‌تنهایی نمی‌تونه این بازه رو کوتاه‌تر کنه/;
+const USUAL_TEXT = /^روزهای باروریت شروع شده؛/;
 
 test('the fertile card: irregular + avoiding + calendar-only → the irregular text, title unchanged', () => {
   const cur = '2026-08-30', days = fromIntervals(IRREGULAR, cur);
@@ -174,7 +174,7 @@ test('the fertile card: on an irregular short cycle the bleeding-day text keeps 
   assert.equal(d1.a.fertileStart, cur, 'fixture: opens on day 1');
   assert.equal(d1.a.phase, 'menstrual', 'fixture: bleeding');
   assert.ok(d1.card);
-  assert.match(d1.card.text, /^بازهٔ باروریت از امروز شروع شده، با اینکه پریودی\./, 'day 1: the bleeding-day text');
+  assert.match(d1.card.text, /^روزهای باروریت از امروز شروع شده، با اینکه پریودی\./, 'day 1: the bleeding-day text');
   const d6 = cardFor(days, 'prevent', cur, 6);
   assert.ok(d6.card);
   assert.match(d6.card.text, IRREGULAR_TEXT, 'later days: the irregular text');
@@ -191,7 +191,7 @@ test('the fertile card: irregular calendar-only AND temperature logged this cycl
     assert.ok(a.bbtLoggedThisCycle > 0, 'fixture: temperatures logged this cycle');
     assert.equal(a.ovulationStatus, 'early', 'fixture: no shift yet, the window rests on the calendar');
     assert.ok(card, `the card shows on day ${cd}`);
-    assert.match(card.text, /دمای صبحت رو ادامه بده؛ دشتان بعد از تأییدِ تخمک‌گذاری بازه رو می‌بنده\.$/, `day ${cd}: keep logging`);
+    assert.match(card.text, /ثبت دمای صبحت رو ادامه بده؛ دشتان بعد از تأیید تخمک‌گذاری بازه رو می‌بنده\.$/, `day ${cd}: keep logging`);
     assert.doesNotMatch(card.text, /اگه دمای صبحت رو ثبت کنی/, 'never "if you log" to a woman who already does');
   }
 });

@@ -52,10 +52,10 @@ const baseProps = {
 test('Calendar: no-data empty state renders real text with a real <br/>, and the CTA button', async () => {
   const { root, act } = await mount(baseProps);
   const body = document.body.textContent;
-  assert.ok(body.includes('هنوز داده‌ای ثبت نشده.'));
-  assert.ok(body.includes('اولین روز پریودت رو ثبت کن'));
+  assert.ok(body.includes('هنوز چیزی ثبت نشده.'));
+  assert.ok(body.includes('روز اول پریودت رو ثبت کن'));
   assert.ok(document.querySelector('br'));
-  assert.ok(body.includes('امروز پریودمه — ثبت کن'));
+  assert.ok(body.includes('امروز پریودم؛ ثبت کن'));
   await act(async () => { root.unmount(); });
 });
 
@@ -70,7 +70,7 @@ test('Calendar: main headline interpolates cycleDay inside a real <span class="n
   const headline = document.querySelector('.cycle-headline');
   assert.ok(headline);
   assert.ok(headline.querySelector('span.num'));
-  assert.ok(headline.textContent.includes('روزِ'));
+  assert.ok(headline.textContent.includes('روز'));
   assert.ok(headline.textContent.includes('سیکل'));
   assert.ok(headline.textContent.includes('۱۲'));
   await act(async () => { root.unmount(); });
@@ -81,28 +81,28 @@ test('Calendar: pregnantActive headline shows the eyebrow and full paragraph', a
   const { root, act } = await mount({ ...baseProps, a });
   const body = document.body.textContent;
   assert.ok(body.includes('بارداری'));
-  assert.ok(body.includes('پیش‌بینی سیکل موقتاً غیرفعاله'));
+  assert.ok(body.includes('پیش‌بینی سیکل فعلاً متوقفه'));
   await act(async () => { root.unmount(); });
 });
 
 test('Calendar: postpartumActive headline branches on lamLikelyEffective', async () => {
   const aActive = { hasData: true, pregnantActive: false, postpartumActive: true, predictionsSuspended: true, lamLikelyEffective: true };
   const { root: root1, act: act1 } = await mount({ ...baseProps, a: aActive });
-  assert.ok(document.body.textContent.includes('در حال حاضر برقراره'));
+  assert.ok(document.body.textContent.includes('الان برقراره'));
   await act1(async () => { root1.unmount(); });
 
   const aInactive = { hasData: true, pregnantActive: false, postpartumActive: true, predictionsSuspended: true, lamLikelyEffective: false };
   const { root: root2, act: act2 } = await mount({ ...baseProps, a: aInactive });
-  assert.ok(document.body.textContent.includes('در حال حاضر برقرار نیست'));
+  assert.ok(document.body.textContent.includes('الان برقرار نیست'));
   await act2(async () => { root2.unmount(); });
 });
 
-test('Calendar: decoy headline replaces pregnant/postpartum copy with the generic sentence', async () => {
+// Until 2026-12-23 decoy showed one generic sentence here, only while pregnant or after birth, which gave it away
+// (fix list P3; test/decoy-and-lock-regressions.test.js).
+test('Calendar: under decoy the pregnant/postpartum copy never shows', async () => {
   const a = { hasData: true, pregnantActive: true, postpartumActive: false, predictionsSuspended: true };
   const { root, act } = await mount({ ...baseProps, a, isDecoy: true });
-  const body = document.body.textContent;
-  assert.ok(body.includes('به دلیل کمبود اطلاعات پیش‌بینی نمایش داده نمی‌شود.'));
-  assert.ok(!body.includes('چون در تنظیمات ثبت کردی'));
+  assert.ok(!document.body.textContent.includes('چون توی تنظیمات گفتی بارداری'));
   await act(async () => { root.unmount(); });
 });
 
@@ -114,7 +114,7 @@ test('Calendar: phaseRemaining interpolates the day count for the menstrual/foll
     cycleDay: 2, daysToNext: 26, phase: 'menstrual',
   };
   const { root, act } = await mount({ ...baseProps, a: aMenstrual });
-  assert.ok(document.body.textContent.includes('روز دیگه از خونریزی مونده'));
+  assert.ok(document.body.textContent.includes('روز دیگه از پریودت مونده'));
   await act(async () => { root.unmount(); });
 });
 
@@ -149,6 +149,22 @@ test('Calendar: nav aria-labels and legend labels all resolve', async () => {
   assert.equal(document.querySelector('[aria-label="ماه بعد"]').getAttribute('aria-label'), 'ماه بعد');
   const body = document.body.textContent;
   assert.ok(body.includes('پیش‌بینی'));
-  assert.ok(body.includes('بازه باروری'));
+  assert.ok([...document.querySelectorAll('.cal-legend .cal-leg')].some(e => e.textContent === 'باروری'));
+  await act(async () => { root.unmount(); });
+});
+
+test('Calendar: a range that crosses a week edge is cut open there, on both rows, and only there', async () => {
+  // 2026-08-30 is a Sunday and 09-05 a Saturday, so the window fills one row to its end and one day of the next.
+  const a = {
+    hasData: true, predictionsSuspended: false, pregnantActive: false, postpartumActive: false,
+    lastStart: '2026-08-22', nextStart: '2026-09-19', cycleLength: 28, periodLength: 5, pmsDays: 4,
+    calendarFertileOffsets: { from: 8, to: 14 }, cycleDay: 3, daysToNext: 26, phase: 'menstrual',
+    fertileStart: '2026-08-30', fertileEnd: '2026-09-05', ovulationStatus: 'early', fertileWindowMode: 'estimate',
+  };
+  const { root, act } = await mount({ ...baseProps, vm: 6, a });
+  const pills = [...document.querySelectorAll('.range-pill-fertile, .range-pill-fertile-open')]
+    .map(p => ({ start: p.classList.contains('cut-start'), end: p.classList.contains('cut-end') }));
+  assert.equal(pills.length, 2, 'the single day in the second row is drawn as part of the range');
+  assert.deepEqual(pills.map(p => [p.start, p.end]), [[false, true], [true, false]]);
   await act(async () => { root.unmount(); });
 });

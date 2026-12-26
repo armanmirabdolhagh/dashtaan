@@ -122,6 +122,30 @@ test('detectThermalShift V4: exception 2 — transient single-day dip', () => {
   });
 });
 
+// 2026-12-22. Six readings of 36.3, then the four in the vector's name. The published exception lets
+// only the 2nd or 3rd elevated reading dip, and the FOURTH reading must itself be 0.2 above the
+// coverline. The first two used to confirm: one with its last reading below the coverline, one with its
+// fourth only 0.1 above it. NEGATIVE CONTROL RUN: letting any of the three carry the +0.2 brings the
+// second back, and counting the 4th as a possible dip as well brings the first back. Counting it alone
+// changes nothing: a 4th reading that is 0.2 above cannot also be the dip.
+const EXCEPTION_2_CASES = [
+  { highs: [36.4, 36.6, 36.4, 36.2], rule: null, why: 'the 4th reading may not be the dip' },
+  { highs: [36.4, 36.2, 36.6, 36.4], rule: null, why: 'the 4th reading is only 0.1 above' },
+  { highs: [36.4, 36.2, 36.2, 36.6], rule: null, why: 'two dips' },
+  { highs: [36.4, 36.2, 36.4, 36.5], rule: 'transientDrop', why: '2nd dips, 4th is 0.2 above' },
+  { highs: [36.4, 36.4, 36.2, 36.5], rule: 'transientDrop', why: '3rd dips, 4th is 0.2 above' },
+  { highs: [36.4, 36.4, 36.4, 36.4], rule: 'lowThirdValue', why: 'a slow rise still confirms: exception 1 is unchanged' },
+];
+for (const { highs, rule, why } of EXCEPTION_2_CASES) {
+  test(`detectThermalShift exception 2: ${highs.join(' ')} over 36.3 -> ${rule} (${why})`, () => {
+    const base = '2026-05-01';
+    const days = {};
+    [...Array(6).fill(36.3), ...highs].forEach((t, i) => { days[api.addISO(base, i)] = { bbt: t }; });
+    const result = api.detectThermalShift(days, base, api.addISO(base, 15));
+    assert.equal(result && result.rule, rule);
+  });
+}
+
 test('detectThermalShift V5: disturbed reading is excluded as missing, not as data', () => {
   const base = '2026-05-01';
   // Same 6 baseline temps as V1/V3 (-> same coverline 36.32 once recombined with V3's

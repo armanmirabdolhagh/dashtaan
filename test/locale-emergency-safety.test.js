@@ -20,7 +20,7 @@ const { closeEsbuildSockets } = require('./test-harness-leak-fixes.cjs');
 
 after(closeEsbuildSockets);
 const ROOT = path.join(__dirname, '..');
-const OTHER_LOCALES = ['ar', 'en', 'es', 'fr', 'ur', 'ps'];
+const OTHER_LOCALES = ['ar', 'en', 'es', 'fr', 'ur', 'ps', 'hy'];
 
 test('the emergency number belongs to Persian alone; every other locale gets none', async () => {
   const { emergencyNumberFor, EMERGENCY_NUMBER } = await import(path.join(ROOT, 'src', 'dangerCheck.js'));
@@ -125,7 +125,7 @@ test('the danger check: the experimental badge is shown everywhere except above 
     await act(async () => { root.render(React.createElement(DangerCheck, {})); });
     assert.equal(badges(), 1, `${locale}: the path chooser carries it`);
     await act(async () => { root.unmount(); });
-    for (const [kind, ticked, want] of [['emergency', ['postpartumWarning.card.signs.bleeding'], 0], ['today', ['postpartumWarning.card.signs.fever'], 1], ['none', [], 1]]) {
+    for (const [kind, ticked, want] of [['emergency', ['postpartumWarning.card.signs.bleeding'], 0], ['today', ['postpartumWarning.card.signs.discharge'], 1], ['none', [], 1]]) {
       const r = createRoot(document.getElementById('root'));
       await act(async () => { r.render(React.createElement(DangerCheck, { initialPath: 'afterBirth' })); });
       assert.equal(badges(), 1, `${locale}: the signs step carries it`);

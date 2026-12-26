@@ -86,7 +86,7 @@ test('bleed header: spotting-only (no real flow) is not labeled mid-cycle', asyn
 
 test('bleed header: manually-excluded run is labeled as an override, not a mid-cycle claim', async () => {
   const header = await mountBleedCard({ start: '2026-06-01', end: '2026-06-05', len: 5, classification: 'spotting', reason: 'manual', manual: true });
-  assert.equal(header, 'به خواست تو از محاسبه کنار رفت');
+  assert.equal(header, 'خودت گفتی حساب نشه');
   assert.ok(!header.includes('وسط سیکل'), `header must not claim mid-cycle timing, got: ${header}`);
 });
 

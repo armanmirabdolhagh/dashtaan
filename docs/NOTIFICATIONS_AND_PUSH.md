@@ -13,7 +13,7 @@ over open tabs without a prompt). To stop a live tab running old JS against a ne
 `migrateBackup`/`SCHEMA_VERSION` against the *live* stored profile, stamping `schemaVersion` on save.
 
 **The co-occurrence alert (`notifications.js`, added 2026-08-30, undocumented until 2026-09-02) is
-the only notification in this app that STOPS ON ITS OWN.** `coOccurrenceAlertStep()` is pure and
+the first notification in this app to STOP ON ITS OWN** (the bell's push below is another). `coOccurrenceAlertStep()` is pure and
 exported precisely because everything interesting about it is *when it does not repeat*:
 `CO_OCCURRENCE_SEND_DAYS=[0,3,7]` — three pings, then silence forever unless the situation changes.
 The stored `key` is the AXIS SET (`axes.join('+')`), so two axes becoming three is a NEW episode and
@@ -190,3 +190,55 @@ Timing input is the REAL archive in both the foreground heartbeat and `sw.js` (w
 `sanitizeBreastChecks(profile.breastChecks)` as check()'s ninth argument): it only decides WHEN the
 reminder fires and its text is neutral, while a decoy-emptied list would re-send a reminder for a
 check she already did.
+
+## Reminders and the relay (2026-12-23, fix list E2, P13, P15)
+
+- **The period reminder now works for a woman who logs only periods.** `reminderDaysToNext()` (`src/forecast.js`) names a day from a steady calendar:
+  at least three cycles, regular or fairly regular, no hormonal method, no emergency pill in effect. The setting was already on by default, so
+  existing users will start to get it. It counts from the expected date, so it is silent once she is late.
+- **New cards:** `noPeriodAsk`, `emergencyPillLate`, `missedDoseNoBleed`.
+- **Notification permission: explained first, asked only on her tap (web 2026-12-25; Android and iPhone 2026-12-26).** `NotifPermissionCard`
+  (web), `NotifPermissionCard.kt` and `NotifPermissionCard.swift` show the `notifAsk.card.*` text on Calendar, once (`seenTours.notifPermission`,
+  device-only, reset by a wipe), never under decoy, while locked or before setup is done, only while the phone or browser is undecided, and only
+  if a reminder is on (`NotifPermissionPrompt.isDue`, the same gate on both ports). «روشن کن» opens the system dialog; «فعلاً نه» only marks it asked.
+  - **Web:** the push-relay effect does nothing while the browser is undecided; «فعلاً نه» switches the relay off. The default stays ON (D1).
+  - **Android** no longer opens the system dialog by itself after setup (it did from 2026-12-23, P15). Undecided = Android 13+ without
+    POST_NOTIFICATIONS. Someone the 2026-12-23 prompt already asked has the same key set and is not asked again.
+  - **iPhone** had never asked at setup (only when she switched a reminder on). Undecided = `.notDetermined`, refreshed on every open.
+  - **Native «فعلاً نه» switches nothing off.** Instead Settings shows a reminder on only while the phone lets it through
+    (`NotifPermissionPrompt.shownOn`), so no switch shows on while nothing can arrive, and her choices come back if she allows notifications
+    later. Turning a switch on still asks. **Rejected:** turning every reminder off, because `dailyQuote` also gates the in-app quote card,
+    which the web's «فعلاً نه» keeps.
+  - Tests: `NotifPermissionPromptTest.kt`, `NotifPermissionPromptTests.swift` (negative-controlled).
+- **Relay:** `/subscribe` is limited to 30 a minute per address (`SUBSCRIBE_LIMITER` in `push-relay/wrangler.toml`), and an unchanged record is
+  not written again. The address is used only as the limiter's key and is never stored by the relay. **Needs a redeploy** (`push-relay/README.md`).
+
+## The bell reaches her phone (2026-12-23, the maintainers)
+
+Everything in the bell is announced on her phone unless she switched it off. Rules in `src/bellPush.js` (pure), ported to `BellPush.kt` and
+`BellPush.swift`; `bell-push-golden.json` holds the three to the same answers.
+
+- **One notification a day at most, in the cards' own words** (one card: its title and text; several: a list of their titles). 🔴 It goes through the same
+  `hideContent` rule as every other notification, which is on by default: then it says only «یک یادآوری تازه برات داریم». Many of these cards are about a
+  pregnancy test, a missed period or her method, so never send the words around that switch.
+- **When:** the day a card appears, then days 3 and 7 while it is unread. An everyday tip (`tone: 'plain'`) once. A card that comes back within a week is
+  not new.
+- **Once ever** (`SEND_ONCE`, the maintainers, 2026-12-24): `preventWarning`, `predictionPending`, `missingData`, `lowAdherence` and the two blood-colour tips. They
+  return with every cycle in the same words. They stay in the bell each time; only a wipe makes the phone send them again.
+- **The tips follow the switches she already has** (`SWITCH_OF`, `PHASE_TIP_SWITCH`): period: the period-days tip and blood colour; fertility: the other
+  phase tips, the basal-temperature reminder and `fertileUnconfirmed`; patterns: the tips after a logged cramp, insomnia, anxiety or mood swing. The PMS
+  tip is not sent, because that switch already sends its own notification that day. The three switches have broader names for it.
+- 🔴 **For `developmentallyNormal` users only `TIPS_FOR_GIRLS` is pushed** (blood colour, and the cramps tip after she logged cramps). The others tell her how
+  she may feel, which `personalizedPhaseSymptom` never sends her either. An allowlist, so a new tip is excluded until someone decides.
+- **The PMS push predicts no feeling** (2026-12-24): it says the days before her period have probably started and offers gentle exercise. A girl can switch
+  it on, so do not add "you may feel…" to `notif.pmsAlert.body.generic`.
+- **The health, method, cycle and profile cards have no switch of their own** (the maintainers: these are rare). With every reminder switch off all is silent
+  (`REMINDER_SWITCHES`, `anyReminderOn`).
+- Cards with a notification of their own (period, PMS, fertile window, daily log, backup, annual visit, daily quote, breast check) are left out.
+- **Silent** under decoy, outside her hours, and (web) while the app is on screen.
+- **State:** store key `bellPush` on web, `NotifCadence.bellCards` on the phones. Cards are kept as a hash, never a title, because the native
+  notification plan opens without her PIN. A wipe empties both.
+- **What it cannot do:** the web needs the push relay or the browser's background sync. The phones send from the 14-day plan, so nothing arrives if she
+  has not opened the app for two weeks. On the phones a tap opens the app, not the bell itself.
+- This replaces "in-app only" for `bleedAfterLongGap`, `noPeriodAsk`, `emergencyPillLate`, `missedDoseNoBleed` and the others. The co-occurrence push stays
+  off for `developmentallyNormal` users: it is not a bell card.

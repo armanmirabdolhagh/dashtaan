@@ -42,11 +42,11 @@ async function mountPainCard(props) {
 
 test('PainCard: renders the title and all four section labels', async () => {
   const { root, act } = await mountPainCard({ iso: '2026-08-24', data: {}, onLog: () => {} });
-  assert.ok(document.body.textContent.includes('جزئیات درد شکم و لگن'), 'title should render');
+  assert.ok(document.body.textContent.includes('جزئیات درد'), 'title should render');
   assert.ok(document.body.textContent.includes('سمت درد'), 'side label should render');
   assert.ok(document.body.textContent.includes('محل درد'), 'location label should render');
   assert.ok(document.body.textContent.includes('شدت درد'), 'severity label should render');
-  assert.ok(document.body.textContent.includes('تداوم زمانی'), 'duration label should render');
+  assert.ok(document.body.textContent.includes('چقدر طول کشید؟'), 'duration label should render');
   await act(async () => { root.unmount(); });
 });
 
@@ -54,7 +54,7 @@ test('PainCard: the note field carries the label and placeholder', async () => {
   const { root, act } = await mountPainCard({ iso: '2026-08-24', data: {}, onLog: () => {} });
   assert.ok(document.body.textContent.includes('توضیح (اختیاری)'), 'note label should render');
   const input = document.querySelector('input.field-text');
-  assert.equal(input.placeholder, 'مثلاً مبهم، تیرکشنده به پا، با تهوع...');
+  assert.equal(input.placeholder, 'مثلاً مبهم، تیرکشنده، همراه با تهوع...');
   await act(async () => { root.unmount(); });
 });
 
@@ -62,13 +62,13 @@ test('PainCard: the clear button only renders once pain data exists, and clears 
   let logged = null;
   const { root, act } = await mountPainCard({ iso: '2026-08-24', data: {}, onLog: (iso, patch) => { logged = patch; } });
   const findByText = txt => [...document.querySelectorAll('button')].find(b => b.textContent === txt);
-  assert.equal(findByText('پاک کردن داده‌ها'), undefined, 'clear button absent with no pain data logged');
+  assert.equal(findByText('پاک کردن'), undefined, 'clear button absent with no pain data logged');
   await act(async () => { root.unmount(); });
 
   const { root: root2, act: act2 } = await mountPainCard({
     iso: '2026-08-24', data: { pain: { side: 'right' } }, onLog: (iso, patch) => { logged = patch; },
   });
-  const clearBtn = findByText('پاک کردن داده‌ها');
+  const clearBtn = findByText('پاک کردن');
   assert.ok(clearBtn, 'clear button should render once pain data exists');
   await act2(async () => { clearBtn.click(); });
   assert.equal(logged.pain, null, 'clearing should log a null pain object');
@@ -81,14 +81,14 @@ test('PainCard: the painkiller and daily-activity questions render and write pai
   let logged = null;
   const { root, act } = await mountPainCard({ iso: '2026-08-24', data: {}, onLog: (iso, patch) => { logged = patch; } });
   assert.ok(document.body.textContent.includes('مسکن خوردی؟ اثر کرد؟'), 'relief label should render');
-  assert.ok(document.body.textContent.includes('جلوی کارهای روزمره‌ات را گرفت؟'), 'impact label should render');
+  assert.ok(document.body.textContent.includes('جلوی کارهای روزمره‌ت رو گرفت؟'), 'impact label should render');
   const findByText = txt => [...document.querySelectorAll('button')].find(b => b.textContent === txt);
   await act(async () => { findByText('اثر نکرد').click(); });
   assert.deepEqual(logged.pain, { relief: 'not_helped' });
   await act(async () => { root.unmount(); });
 
   const { root: root2, act: act2 } = await mountPainCard({ iso: '2026-08-24', data: { pain: { relief: 'not_helped' } }, onLog: (iso, patch) => { logged = patch; } });
-  await act2(async () => { findByText('نتوانستم انجامشان بدهم').click(); });
+  await act2(async () => { findByText('نتونستم انجامشون بدم').click(); });
   assert.deepEqual(logged.pain, { relief: 'not_helped', impact: 'stopped' }, 'impact is added without dropping relief');
   await act2(async () => { findByText('اثر نکرد').click(); });
   assert.equal(logged.pain, null, 'tapping the selected option again clears it; with nothing left the entry is null, as for every other field');

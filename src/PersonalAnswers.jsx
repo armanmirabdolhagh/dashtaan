@@ -40,18 +40,9 @@ export function readsAsAdolescent(a, lifeStage) {
   return isAdolescent(lifeStage) || !!(a && a.developmentallyNormal);
 }
 
-/** When Calendar shows LatenessNote (2026-12-05, worklist item 4): only when the headline itself
- *  escalates — the cycle is unusually long (longer than her filtered max + 5), or a confirmed date has
- *  passed. It used to show from one day past her AVERAGE cycle: about every second cycle for an
- *  irregular user, with «تستِ بارداری» on the most-seen screen. The pregnancy-test article keeps the
- *  card unconditionally. Decoy is gated separately, by the caller. Mirrored as WikiMoments.showsLateCard. */
-export function lateCardOnCalendar(a) {
-  return !!a && (a.unusuallyLongCycle === true || (!a.predictionPending && a.daysToNext < 0));
-}
-
-/** "Am I late?" against her own variation. Calendar shows it under the headline (gated by
- *  lateCardOnCalendar); the pregnancy-test article shows it at the top. */
-export function LatenessNote({ a, today, lifeStage, onOpenArticle }) {
+/** "Am I late?" against her own variation, at the top of the pregnancy-test article. Calendar showed it too until
+ *  2026-12-23 (the maintainers): it repeated the headline and the bell's card, and put «تستِ بارداری» on the most-seen screen. */
+export function LatenessNote({ a, today, lifeStage }) {
   // After months without a period the engine's own «no period for 3 months» note (noPeriodNote)
   // speaks instead: "N days past your usual date" stops meaning anything there.
   if (!a || !periodDateApplies(a) || a.noPeriodNote) return null;
@@ -69,12 +60,6 @@ export function LatenessNote({ a, today, lifeStage, onOpenArticle }) {
             : t('personal.late.tooFewCycles')}
       </p>
       <p className="note personal-answer-step">{teen ? t('personal.late.teenNote') : t('personal.late.pregnancyStep')}</p>
-      {onOpenArticle && (
-        <button type="button" className="btn btn-ghost wiki-moment-link"
-          onClick={() => onOpenArticle(teen ? 'puberty-menarche' : 'pregnancy-tests')}>
-          {teen ? t('wikiMoment.late.pubertyLink') : t('wikiMoment.late.pregnancyLink')}
-        </button>
-      )}
     </PersonalCard>
   );
 }

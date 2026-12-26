@@ -97,9 +97,9 @@ async function renderTrend(cycleTrend, regularity) {
 
 test('trend: shortening renders the full sentence with BOTH averages substituted', async () => {
   const text = await renderTrend({ dir: 'shortening', olderAvg: 34, newerAvg: 29 }, 'regular');
-  assert.ok(text.includes('سیکل‌های تو کوتاه‌تر شده‌اند — از میانگین ۳۴ به ۲۹ روز.'),
+  assert.ok(text.includes('سیکل‌هات کوتاه‌تر شدن: از میانگین ۳۴ روز به ۲۹ روز.'),
     'the sentence must render with both averages in place, in Persian digits and in order');
-  assert.ok(text.includes('اگر چرخه‌های قبلی بسیار طولانی بوده‌اند'),
+  assert.ok(text.includes('اگه قبلاً خیلی طولانی بودن'),
     'the trailing clause after the placeholders must survive the split');
   // The placeholder names must never reach the screen. This is the specific failure that a
   // data-level test would miss: a renamed or misspelled key in `values` leaves «{from}» visible.
@@ -108,27 +108,27 @@ test('trend: shortening renders the full sentence with BOTH averages substituted
 
 test('trend: lengthening renders its own (shorter) sentence', async () => {
   const text = await renderTrend({ dir: 'lengthening', olderAvg: 27, newerAvg: 33 }, 'regular');
-  assert.ok(text.includes('سیکل‌های تو بلندتر شده‌اند — از میانگین ۲۷ به ۳۳ روز.'));
-  assert.ok(!text.includes('اگر چرخه‌های قبلی بسیار طولانی بوده‌اند'),
+  assert.ok(text.includes('سیکل‌هات طولانی‌تر شدن: از میانگین ۲۷ روز به ۳۳ روز.'));
+  assert.ok(!text.includes('اگه قبلاً خیلی طولانی بودن'),
     'the shortening branch\'s trailing clause must not leak into lengthening');
   assert.ok(!/\{(from|to|avg|days)\}/.test(text));
 });
 
 test('trend: stable + regular reads as "stayed steady"', async () => {
   const text = await renderTrend({ dir: 'stable', olderAvg: 28, newerAvg: 28 }, 'regular');
-  assert.ok(text.includes('طول سیکل‌های تو نسبتاً ثابت مانده است؛ در حدود ۲۸ روز.'));
-  assert.ok(!text.includes('اما این به معنای منظم بودن سیکل‌ها نیست'),
+  assert.ok(text.includes('طول سیکل‌هات تقریباً ثابت مونده؛ حدود ۲۸ روز.'));
+  assert.ok(!text.includes('ولی این به معنی منظم بودن نیست'),
     'the irregular caveat must not appear for a regular user');
   assert.ok(!/\{(from|to|avg|days)\}/.test(text));
 });
 
 test('trend: stable + irregular gets the caveat instead — the branch keys on the engine ENUM', async () => {
   const text = await renderTrend({ dir: 'stable', olderAvg: 28, newerAvg: 28 }, 'irregular');
-  assert.ok(text.includes('میانگین طول سیکل‌های تو در این مدت تغییری نکرده — حدود ۲۸ روز —'),
+  assert.ok(text.includes('میانگین طول سیکل‌هات توی این مدت عوض نشده و حدود ۲۸ روزه'),
     'the irregular variant must render with its average substituted');
-  assert.ok(text.includes('اما این به معنای منظم بودن سیکل‌ها نیست'),
+  assert.ok(text.includes('ولی این به معنی منظم بودن نیست'),
     'the whole point of this branch is the caveat');
-  assert.ok(!text.includes('طول سیکل‌های تو نسبتاً ثابت مانده است'),
+  assert.ok(!text.includes('طول سیکل‌هات تقریباً ثابت مونده'),
     'a "stayed steady" sentence must never appear beside an irregular verdict — the 2026-07-28 bug');
   assert.ok(!/\{(from|to|avg|days)\}/.test(text));
 });

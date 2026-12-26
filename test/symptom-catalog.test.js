@@ -123,11 +123,11 @@ test('a few labels read as the exact Persian they always did', async () => {
   // was scripted and every value was diffed against the original, but a handful of hard-coded
   // expectations here means a later careless edit to the bundle shows up as a test failure
   // rather than as changed clinical wording nobody noticed.
-  assert.equal(I.t('symptom.label.cramps'), 'گرفتگی عضلانی');
+  assert.equal(I.t('symptom.label.cramps'), 'گرفتگی زیر شکم');
   assert.equal(I.t('symptom.label.breast_tender'), 'حساسیت سینه');
   assert.equal(I.t('symptom.label.hot_flash'), 'گرگرفتگی');   // shortened on purpose 2026-10-16 (day-sheet pills)
   assert.equal(I.t('energy.level.1'), 'خیلی کم');
-  assert.equal(I.t('mucus.type.eggwhite'), 'سفیده تخم‌مرغ');
+  assert.equal(I.t('mucus.type.eggwhite'), 'سفیدهٔ تخم‌مرغ');
   // Reworded on purpose 2026-12-05 (worklist item 9's copy table): same meaning, «هیچ» against «حسِ نم».
   assert.equal(I.t('mucus.desc.dry'), 'هیچ رطوبتی حس نمی‌کنی و لباس زیرت خشکه.');
 });
@@ -207,8 +207,8 @@ test('mucusPicker.card.confounders: no «لغزنده», names the lubricant gel
   const s = bundle['mucusPicker.card.confounders'];
   assert.ok(s, 'the key exists');
   assert.ok(!s.includes('لغزنده'), '«لغزنده» means slippery — the peak sign, not lubricant');
-  assert.ok(s.includes('ژلِ روان‌کننده'), 'the lubricant is named as the pharmacy calls it');
-  assert.ok(s.includes('منی') && s.includes('برانگیختگیِ جنسی'), 'semen and arousal both stay');
+  assert.ok(s.includes('ژل روان‌کننده'), 'the lubricant is named as the pharmacy calls it');
+  assert.ok(s.includes('منی') && s.includes('برانگیختگی جنسی'), 'semen and arousal both stay');
   assert.ok(s.includes('بقیهٔ روز'), 'an action: base the log on other times of day');
   assert.ok(bundle['mucusPicker.card.confoundersToggle'], 'the neutral toggle line exists');
 });

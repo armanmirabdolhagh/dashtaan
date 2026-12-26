@@ -47,9 +47,9 @@ const baseA = {
 test('MedicalReport: renders the header/title and stat labels without crashing on an empty log', async () => {
   const { root, act } = await mountMedicalReport({ a: baseA, days: {}, calSystem: 'jalali', reportInclude: {}, drspEnabled: false });
   assert.ok(document.querySelector('.med-report'), 'report container should mount');
-  assert.ok(document.body.textContent.includes('گزارش بالینی سیکل قاعدگی'), 'report title should render');
+  assert.ok(document.body.textContent.includes('گزارش سیکل قاعدگی'), 'report title should render');
   assert.ok(document.body.textContent.includes('میانگین طول سیکل'), 'stat label should render');
-  assert.ok(document.body.textContent.includes('تفسیر بالینی و تشخیص نهایی بر عهده متخصص است'), 'non-diagnostic disclaimer should render');
+  assert.ok(document.body.textContent.includes('تفسیر بالینی و تشخیص نهایی بر عهدهٔ متخصص است'), 'non-diagnostic disclaimer should render');
   await act(async () => { root.unmount(); });
 });
 
@@ -78,7 +78,7 @@ test('MedicalReport: the developmentally-normal vs. irregular clinical alert ren
   const { act: act1, root: root1 } = await mountMedicalReport({
     a: { ...baseA, isHighlyIrregular: true, developmentallyNormal: true }, days: {}, calSystem: 'jalali', reportInclude: {}, drspEnabled: false,
   });
-  assert.ok(document.body.textContent.includes('ملاحظه بالینی'), 'developmentally-normal branch should show its own label');
+  assert.ok(document.body.textContent.includes('ملاحظهٔ بالینی'), 'developmentally-normal branch should show its own label');
   assert.ok(!document.body.textContent.includes('توجه بالینی'), 'the other branch label must not also render');
   await act1(async () => { root1.unmount(); });
 
@@ -92,9 +92,9 @@ test('MedicalReport: the developmentally-normal vs. irregular clinical alert ren
 test('MedicalReport: a logged pain entry renders the pain protocol table with localized labels', async () => {
   const days = { '2026-08-05': { pain: { side: 'left', location: 'lower_back', severity: 2, duration: 'hours' } } };
   const { act, root } = await mountMedicalReport({ a: baseA, days, calSystem: 'jalali', reportInclude: {}, drspEnabled: false });
-  assert.ok(document.body.textContent.includes('پروتکل ثبت لگنی و درد شکمی شدید'), 'pain section heading should render');
+  assert.ok(document.body.textContent.includes('ثبت درد لگن و شکم'), 'pain section heading should render');
   assert.ok(document.body.textContent.includes('سمت چپ'), 'pain side label should render');
-  assert.ok(document.body.textContent.includes('کمر/پهلو'), 'pain location label should use the report-specific wording, not PainCard\'s');
+  assert.ok(document.body.textContent.includes('کمر'), 'pain location label should use the report-specific wording, not PainCard\'s');
   assert.ok(document.body.textContent.includes('متوسط'), 'pain severity level 2 should render');
   await act(async () => { root.unmount(); });
 });
@@ -104,7 +104,7 @@ test('MedicalReport: pain.relief / pain.impact reach the clinician table (added 
   const { act, root } = await mountMedicalReport({ a: baseA, days, calSystem: 'jalali', reportInclude: {}, drspEnabled: false });
   const text = document.body.textContent;
   assert.ok(text.includes('اثر مسکن') && text.includes('اثر بر کارهای روزمره'), 'both column headers render');
-  assert.ok(text.includes('اثر نکرد') && text.includes('نتوانستم انجامشان بدهم'), 'both values render as labels, not raw keys');
+  assert.ok(text.includes('اثر نکرد') && text.includes('نتونستم انجامشون بدم'), 'both values render as labels, not raw keys');
   await act(async () => { root.unmount(); });
 });
 
@@ -179,7 +179,7 @@ test('MedicalReport: the adolescent note flags heavy bleeding and a cycle outsid
     cycleHistory: [{ start: '2026-07-01', periodLen: 7, cycleLen: 31 }, { start: '2026-08-24', periodLen: 7, cycleLen: 54 }] };
   const { act, root } = await mountMedicalReport({ a, days: {}, calSystem: 'jalali', reportInclude: {}, drspEnabled: false });
   const text = document.body.textContent;
-  assert.ok(text.includes('ملاحظه بالینی'));
+  assert.ok(text.includes('ملاحظهٔ بالینی'));
   assert.ok(text.includes('خونریزی سنگین (امتیاز PBAC'), 'heavy-bleeding sentence');
   assert.ok(text.includes('خارج از محدودهٔ معمول نوجوانی'), 'out-of-range sentence');
   await act(async () => { root.unmount(); });

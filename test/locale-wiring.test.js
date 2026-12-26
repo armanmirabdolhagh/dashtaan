@@ -90,7 +90,7 @@ test('App.jsx: lang and dir follow the locale, and en/es are the LTR cases', () 
 
 test('sw.js applies the stored locale — it is a separate JS realm from the page', () => {
   const sw = stripComments(read('sw.js'));
-  assert.match(sw, /import \{ setLocale \} from '\.\/format\.js'/, 'sw.js must import setLocale');
+  assert.match(sw, /import \{[^}]*\bsetLocale\b[^}]*\} from '\.\/format\.js'/, 'sw.js must import setLocale');
   assert.match(sw, /setLocale\(profile\.locale\)/,
     'the background notification check must apply the stored locale; the service worker does not ' +
     'inherit the page\'s module state, so without this it always renders in the default language');

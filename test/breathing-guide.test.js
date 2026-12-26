@@ -45,7 +45,7 @@ test('BreathingGuide: idle flower has six petals, is the start control, and show
   assert.equal(flower().getAttribute('data-phase'), 'idle');
   assert.equal(flower().getAttribute('role'), 'button');
   assert.equal(document.querySelectorAll('.breathe-petal').length, 6);
-  assert.equal(label(), 'آماده؟');
+  assert.equal(label(), 'برای شروع، گل رو لمس کن');
   assert.equal(document.querySelectorAll('.breathe-round').length, 5);
   assert.equal(roundsDone(), 0);
   assert.equal(document.querySelector('.breathe-btn'), null, 'no stop button while idle');
@@ -65,7 +65,7 @@ test('BreathingGuide: tapping starts the in-breath, the petal transition lasts t
   assert.equal(stop.textContent, 'توقف');
   await act(async () => { stop.click(); });
   assert.equal(flower().getAttribute('data-phase'), 'idle');
-  assert.equal(label(), 'آماده؟');
+  assert.equal(label(), 'برای شروع، گل رو لمس کن');
   await act(async () => { root.unmount(); });
 });
 

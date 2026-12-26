@@ -87,8 +87,8 @@ test('toLocaleDigits: accepts numbers as well as strings, and preserves leading 
 
 test('DIGIT_SETS: the seven tables are ten entries each', async () => {
   const { DIGIT_SETS, LOCALES } = await load();
-  assert.deepEqual(Object.keys(DIGIT_SETS).sort(), ['ar', 'en', 'es', 'fa', 'fr', 'ps', 'ur']);
-  assert.deepEqual([...LOCALES].sort(), ['ar', 'en', 'es', 'fa', 'fr', 'ps', 'ur']);
+  assert.deepEqual(Object.keys(DIGIT_SETS).sort(), ['ar', 'en', 'es', 'fa', 'fr', 'hy', 'ps', 'ur']);
+  assert.deepEqual([...LOCALES].sort(), ['ar', 'en', 'es', 'fa', 'fr', 'hy', 'ps', 'ur']);
   for (const [name, table] of Object.entries(DIGIT_SETS)) {
     assert.equal(table.length, 10, `${name} must have ten digits`);
     assert.equal(new Set(table).size, 10, `${name} has a duplicate digit`);
@@ -128,6 +128,7 @@ test('toLocaleDigits: an explicit locale argument overrides the active one', asy
   assert.equal(toLocaleDigits('456', 'en'), '456');
   assert.equal(toLocaleDigits('456', 'es'), '456');
   assert.equal(toLocaleDigits('456', 'fr'), '456');
+  assert.equal(toLocaleDigits('456', 'hy'), '456');
   assert.equal(toLocaleDigits('456', 'ur'), '۴۵۶');
   assert.equal(toLocaleDigits('456', 'ps'), '۴۵۶');
 });

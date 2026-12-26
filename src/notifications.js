@@ -13,7 +13,8 @@ import { doctorVisitReminderDaysLeft, hasLoggedDay } from './engine.js';
 import { dailyQuotes } from './content-core.js';
 import { store } from './storage.js';
 import { ACTION_CATALOG } from './daily-actions.js';
-import { fertileAlertTextKey, fertilityClaimApplies, periodDateApplies, pmsClaimApplies } from './forecast.js';
+import { fertileAlertTextKey, fertilityClaimApplies, pmsClaimApplies, reminderDaysToNext } from './forecast.js';
+import { bellPushStep, bellPushText, cardsToAnnounce } from './bellPush.js';
 import { breastCheckSchedule, breastCheckAlertStep, sanitizeBreastChecks, BREAST_CHECK_ALERT_KEY, BREAST_CHECK_ALERT_HOURS } from './breastCheck/breastCheck.js';
 
 // Deterministic per-day hash — same quote and same "random" hour all day (so re-running check()
@@ -270,7 +271,7 @@ const notifEngine = {
     if (shown) await store.set({ ...fired, [id]: todayIso }, 'notifFired');
   },
 
-  check: async (a, days, settings, doctorVisits, lastExport, lastOpenedAt, habitNudgeCandidateId = null, twinGraceModeActive = false, breastChecks = [], profileName = '') => {
+  check: async (a, days, settings, doctorVisits, lastExport, lastOpenedAt, habitNudgeCandidateId = null, twinGraceModeActive = false, breastChecks = [], profileName = '', bell = null) => {
     // Permission gate — main thread only. `Notification.permission` is reliable when read from a
     // normal tab, but is NOT reliably exposed inside a service worker's global scope across
     // engines: Firefox in particular doesn't expose `Notification` in SW scope at all
@@ -336,7 +337,10 @@ const notifEngine = {
     // !a.noPeriodNote (2026-10-02): no period/PMS/fertile push once her period has been absent ~3
     // months — the dates are calendar artefacts by then (feed.js carries the same gate).
     // periodDateApplies (2026-10-04): no "period tomorrow" on the contraceptive injection.
-    if (isMorningOrLater && settings.period && !a.predictionsSuspended && !a.noPeriodNote && !a.predictionPending && periodDateApplies(a) && a.daysToNext === 1) {
+    // reminderDaysToNext (2026-12-23, E2) replaces the bare !predictionPending: a steady calendar names a day too, so a
+    // woman who logs only her periods gets the reminder she switched on. An unsteady one still gets no date.
+    const toNext = reminderDaysToNext(a, todayIso);
+    if (isMorningOrLater && settings.period && !a.predictionsSuspended && !a.noPeriodNote && toNext === 1) {
       // Her name goes on the generic wording only; the personalized one already carries her pattern.
       const { title: specificTitle, body: specificBody } = personalizedPhaseSymptom(a)
         ? phaseAlertCopy('notif.periodAlert.title', 'notif.periodAlert.body.generic', 'notif.periodAlert.body.personalized', a)
@@ -347,7 +351,7 @@ const notifEngine = {
     }
     // 2b. Same gates, on the predicted day itself (users' report 2026-10-05: the heads-up the day
     // before was the only ping). Its own fire() key so the two never de-dupe each other.
-    if (isMorningOrLater && settings.period && !a.predictionsSuspended && !a.noPeriodNote && !a.predictionPending && periodDateApplies(a) && a.daysToNext === 0) {
+    if (isMorningOrLater && settings.period && !a.predictionsSuspended && !a.noPeriodNote && toNext === 0) {
       const { title, body } = wrap(t('notif.periodAlert.title'),
         tName('notif.periodAlert.body.today.named', 'notif.periodAlert.body.today', profileName));
       await notifEngine.fire('period_today', title, body);
@@ -362,7 +366,7 @@ const notifEngine = {
     // case feed.js's pmsAlert already excludes.
     // pmsClaimApplies (2026-10-03): no "PMS starts" push on a hormonal method or in an unusually long
     // cycle either (forecast.js; the in-app card uses claimablePhase).
-    if (isMorningOrLater && settings.pms && !a.predictionPending && pmsClaimApplies(a) && a.daysToNext === a.pmsDays) {
+    if (isMorningOrLater && settings.pms && pmsClaimApplies(a) && toNext === a.pmsDays) {
       const { title: specificTitle, body: specificBody } = phaseAlertCopy(
         'notif.pmsAlert.title', 'notif.pmsAlert.body.generic', 'notif.pmsAlert.body.personalized', a);
       const { title, body } = wrap(specificTitle, specificBody);
@@ -577,8 +581,25 @@ const notifEngine = {
         }
       }
     }
+
+    // 12. The bell's other cards (2026-12-23, the maintainers; rules and reasons in bellPush.js). `bell` is { cards, read }: the
+    // cards of the notification centre and what she has read there; null under decoy. Only while she is not looking
+    // at the app: with it open, the bell's own dot says the same thing.
+    const lookingAtTheApp = () => !inServiceWorker && document.visibilityState === 'visible';
+    if (bell && a.hasData && !lookingAtTheApp()) {
+      const next = bellPushStep(await store.get(BELL_PUSH_KEY), { cards: cardsToAnnounce(bell.cards, a, settings), read: bell.read, today: todayIso });
+      await store.set(next.state, BELL_PUSH_KEY);
+      if (next.due.length) {
+        const text = bellPushText(next.due);
+        const { title, body } = wrap(text.title, text.body);
+        await notifEngine.fire('bell_cards', title, body);
+      }
+    }
   }
 };
+
+// Same kind of store key as the ones below: device bookkeeping, emptied by a wipe.
+const BELL_PUSH_KEY = 'bellPush';
 
 // Namespaced store key, deliberately NOT a saveAll field. This is notification bookkeeping, the
 // same category as `notifFired` above, and it lives outside the React profile for the same two

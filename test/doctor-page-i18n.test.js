@@ -49,10 +49,10 @@ test('DoctorPage shell: title, subtabs, and FAB aria-label all resolve', async (
   });
   const body = document.body.textContent;
   assert.ok(body.includes('پزشک'));
-  assert.ok(body.includes('پزشکان'));
+  assert.ok(body.includes('پزشک‌ها'));
   assert.ok(body.includes('ویزیت‌ها'));
   const fab = document.querySelector('.archive-add-fab');
-  assert.equal(fab.getAttribute('aria-label'), 'افزودن پزشک');
+  assert.equal(fab.getAttribute('aria-label'), 'اضافه کردن پزشک');
   await act(async () => { root.unmount(); });
 });
 
@@ -92,7 +92,7 @@ test('DoctorsSubPage: empty-name validation ping resolves real text', async () =
   });
   const form = document.getElementById('doctor-add-form');
   await act(async () => { form.dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true })); });
-  assert.equal(pinged, 'نام پزشک رو وارد کن.');
+  assert.equal(pinged, 'اسم پزشک رو بنویس.');
   await act(async () => { root.unmount(); });
 });
 

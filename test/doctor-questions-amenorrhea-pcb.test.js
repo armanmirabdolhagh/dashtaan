@@ -8,7 +8,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const esbuild = require('esbuild');
 
-const NO_PERIOD = 'پریودم مدت زیادی قطع شده';
+const NO_PERIOD = 'مدت زیادی است که پریود نشده‌ام';
 const POSTCOITAL = 'بعد از رابطهٔ جنسی چند بار خونریزی';
 
 let M;
@@ -39,7 +39,7 @@ test('Priority 2c: the bleeding-after-sex question needs BOTH the note and inclu
 });
 
 test('Priority 1c: offPeriodPainNote produces its question; absent note, absent question', () => {
-  const Q = 'در روزهایی که پریود نیستم هم درد لگن دارم';
+  const Q = 'روزهایی که پریود نیستم هم درد لگن دارم';
   assert.ok(qs({ offPeriodPainNote: { months: 4 } }).includes(Q));
   assert.ok(!qs({}).includes(Q));
 });

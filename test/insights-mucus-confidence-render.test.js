@@ -85,26 +85,26 @@ async function renderConfidenceExplainer(mucusCorroboratesShift) {
 
 test('confidence explainer: mucusCorroboratesShift=true renders the corroboration sentence, not the plain confirmed-shift one', async () => {
   const text = await renderConfidenceExplainer(true);
-  assert.ok(text.includes('ترشحات دهانهٔ رحمی که ثبت کرده‌ای هم با این جهش دمایی هم‌خوانی دارد'),
+  assert.ok(text.includes('ترشحاتی که ثبت کردی هم با این جهش دما جور درمیاد'),
     'the corroboration sentence must render');
-  assert.ok(!text.includes('یک جهش حرارتی واضح رو در این چرخه نشون داده که تخمک‌گذاری رو تأیید می‌کنه'),
+  assert.ok(!text.includes('توی این سیکل جهش واضحی داشته که تخمک‌گذاری رو تأیید می‌کنه'),
     'the plain isOvulationConfirmed sentence must not also render — only one branch should fire');
 });
 
 test('confidence explainer: mucusCorroboratesShift=false renders the disagreement sentence, non-alarmingly', async () => {
   const text = await renderConfidenceExplainer(false);
-  assert.ok(text.includes('اوج ترشحاتی که ثبت کرده‌ای با این تاریخ هم‌خوانی نداره'),
+  assert.ok(text.includes('اوج ترشحاتی که ثبت کردی با تاریخش جور نیست'),
     'the disagreement sentence must render');
-  assert.ok(text.includes('این لزوماً به معنی مشکلی نیست'),
+  assert.ok(text.includes('این لزوماً مشکلی نیست'),
     'the hedge must be present — disagreement is reported honestly, never as an alarm');
-  assert.ok(!text.includes('ترشحات دهانهٔ رحمی که ثبت کرده‌ای هم با این جهش دمایی هم‌خوانی دارد'),
+  assert.ok(!text.includes('ترشحاتی که ثبت کردی هم با این جهش دما جور درمیاد'),
     'the corroboration sentence must not also render');
 });
 
 test('confidence explainer: mucusCorroboratesShift=null (no mucus logged) falls back to the plain confirmed-shift sentence, unchanged', async () => {
   const text = await renderConfidenceExplainer(null);
-  assert.ok(text.includes('یک جهش حرارتی واضح رو در این چرخه نشون داده که تخمک‌گذاری رو تأیید می‌کنه'),
+  assert.ok(text.includes('توی این سیکل جهش واضحی داشته که تخمک‌گذاری رو تأیید می‌کنه'),
     'a user who never logs mucus must see the exact pre-existing sentence — byte-identical, no mucus mention');
-  assert.ok(!text.includes('ترشحات دهانهٔ رحمی که ثبت کرده‌ای'));
-  assert.ok(!text.includes('اوج ترشحاتی که ثبت کرده‌ای'));
+  assert.ok(!text.includes('ترشحاتی که ثبت کردی هم با این جهش'));
+  assert.ok(!text.includes('اوج ترشحاتی که ثبت کردی'));
 });

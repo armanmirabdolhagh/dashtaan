@@ -59,7 +59,6 @@ export const CONTENT_EN = {
     "I allow my heart to rest and recover. (Dashtaan)",
     "Healthy boundaries are an act of self-love. (Dashtaan)",
     "I give my grief space to speak, but I do not let it rule. (Dashtaan)",
-    "As if a great muscular owl were sitting on my chest, its talons clenching & constricting my heart. (Sylvia Plath)",
     "I feel a thousand capacities spring up in me. I am arch, gay, languid, melancholy by turns. I am rooted, but I flow. (Virginia Woolf)",
     "I took a deep breath and listened to the old brag of my heart: I am, I am, I am. (Sylvia Plath)",
     "I can feel weak and strong at the same time, and that is completely natural. (Dashtaan)",
@@ -130,19 +129,19 @@ export const CONTENT_EN = {
       "key": "normal",
       "label": "Normal / Low Concern",
       "color": "var(--text-dim)",
-      "text": "Clear to white discharge, thin or stretchy like raw egg white, odorless, and without itching or burning. Discharge changes naturally throughout your cycle, especially around ovulation."
+      "text": "Clear to white discharge, thin or stretchy like raw egg white, with no bad smell, itching or burning. It can also look very pale yellow, just from contact with air; without other symptoms, that usually isn't a sign of infection. Discharge changes naturally through your cycle, especially around ovulation."
     },
     {
       "key": "monitor",
       "label": "Worth Monitoring",
       "color": "var(--warning)",
-      "text": "If you notice a noticeable change in amount, color, or consistency compared to your personal baseline, accompanied by mild discomfort. Monitor for a few days; if symptoms persist or worsen, consider seeing a healthcare provider."
+      "text": "A clear change in the amount, color or texture compared with what is usual for you, but with no bad smell, itching or burning (or only mild and recent). Watch it for a few days; if it continues or gets worse, see a doctor."
     },
     {
       "key": "seeDoctor",
       "label": "Worth Consulting a Doctor",
       "color": "var(--signal)",
-      "text": "Dark yellow, green, or grayish discharge, thick clumpy discharge (cottage cheese-like), strong foul or fishy odor, or accompanied by severe itching, burning, pelvic pain, or fever."
+      "text": "Dark yellow, green or grayish discharge; thick, clumpy discharge (like cottage cheese) with itching; a strong, foul or fishy smell; pelvic pain or fever with it; or any discharge that comes with burning, pain or itching for more than a few days."
     }
   ],
   "PAIN_SELF_CHECK": [
@@ -162,7 +161,7 @@ export const CONTENT_EN = {
       "key": "seeDoctor",
       "label": "Severe / Clinical Evaluation Recommended",
       "color": "var(--signal)",
-      "text": "Pain that does not subside with standard pain medication, keeps you from work or school, lasts longer than 2–3 days, occurs outside menstruation (e.g. during intercourse or bowel movements), or suddenly worsens."
+      "text": "Pain that doesn't ease even when you take painkillers correctly, keeps you from work or school, lasts longer than 3 days, also happens outside your period (for example during sex or bowel movements), or comes with fever, vomiting or very heavy bleeding (soaking through a pad in less than an hour). See a doctor too if pain you used to manage has become much worse, suddenly or gradually."
     }
   ],
   "BLEED_SELF_CHECK": [
@@ -170,19 +169,19 @@ export const CONTENT_EN = {
       "key": "normal",
       "label": "Normal",
       "color": "var(--text-dim)",
-      "text": "Blood color ranging from bright red (fresh flow, usually early days) to dark brown or dark red (slower flow toward the end). Menstrual flow typically lasts between 3 and 7 days."
+      "text": "From bright red (fresh blood, usually the first days) to brown or almost black (older blood that comes out more slowly, at the start or end). A few small clots, the size of a coin or smaller, can also be normal, especially in the first days. A period usually lasts between 3 and 7 days."
     },
     {
       "key": "monitor",
       "label": "Worth Monitoring",
       "color": "var(--warning)",
-      "text": "Noticeable shifts from your usual pattern (such as small clots larger than usual, bleeding longer than 7 days, or unexpected mid-cycle spotting). Worth noting and tracking for a cycle or two."
+      "text": "A clear change in amount or color from what is usual for you (for example slightly larger clots or a slightly longer period), but with no fever, dizziness or racing heart, and without soaking through pads quickly. Note it down and watch it for a cycle or two."
     },
     {
       "key": "seeDoctor",
       "label": "Worth Consulting a Doctor",
       "color": "var(--signal)",
-      "text": "Soaking through a pad or tampon every 1 to 2 hours (again and again, not just once), passing blood clots bigger than a coin (about 2.5 cm), bleeding accompanied by dizziness or severe weakness, or bleeding after menopause or during pregnancy."
+      "text": "Soaking through a pad or tampon every 1 to 2 hours (again and again, not just once), repeatedly passing clots bigger than a coin (about 2.5 cm), a period that lasts 8 days or more, bleeding or spotting every day for weeks, dizziness or severe weakness along with the bleeding, or bleeding after 6 months or more without a period, after menopause or during pregnancy. A doctor needs to check these; logging them is not enough."
     }
   ],
   "BBT_GUIDE": {
@@ -195,8 +194,8 @@ export const CONTENT_EN = {
       "Ensure you have had at least 3–4 hours of uninterrupted sleep prior to measuring.",
       "Log your reading directly into the app before beginning your daily routine."
     ],
-    "whatShiftMeans": "A sustained temperature rise for three consecutive days that is higher than the previous six days confirms that ovulation took place around the day before the rise.",
-    "caveat": "BBT confirms ovulation after it happens; it cannot predict ovulation in advance. Factors like illness, fever, alcohol, travel, poor sleep, or measuring at different times can affect readings."
+    "whatShiftMeans": "When your temperature stays above the average of the previous six days for three days in a row, you have most likely ovulated. This confirms it afterwards; it is not advance notice.",
+    "caveat": "It isn't always reliable: in about 1 in 5 cycles with ovulation, the chart may show no clear rise. Illness, poor sleep, alcohol, travel or a change in your sleep schedule can affect your temperature. No rise doesn't necessarily mean you didn't ovulate."
   },
   "IRREGULAR_CYCLE_GUIDE": {
     "title": "Irregular Cycle Guide",
@@ -220,7 +219,7 @@ export const CONTENT_EN = {
   },
   "FEVER_TSS_GUIDE": {
     "title": "Fever & Toxic Shock Syndrome (TSS) Guide",
-    "reassurance": "Toxic Shock Syndrome (TSS) is a rare but serious bacterial infection. While uncommon, knowing its symptoms is important for anyone using internal menstrual products like tampons or menstrual cups.",
+    "reassurance": "Most of the time, a fever during your period has nothing to do with the period: it's a cold or an ordinary virus. But if you use tampons, a menstrual cup or another internal product, one rare combination of symptoms needs action right away: toxic shock syndrome (TSS), a rare but serious bacterial infection.",
     "redFlags": [
       "Sudden high fever (usually 38.9 °C / 102 °F or higher)",
       "A widespread, sunburn-like rash (especially on palms and soles)",
@@ -228,12 +227,12 @@ export const CONTENT_EN = {
       "Vomiting, diarrhea, or severe muscle aches",
       "Confusion, disorientation, or extreme lethargy"
     ],
-    "action": "If you develop these symptoms while using a tampon, menstrual cup, or barrier contraceptive, remove it immediately and seek emergency medical care. Inform healthcare providers that you were using an internal menstrual product.",
-    "prevention": "Change tampons every 4–8 hours, choose the lowest absorbency needed for your flow, empty menstrual cups according to manufacturer guidelines, and wash hands thoroughly before and after insertion."
+    "action": "If you have these symptoms together while using a tampon, menstrual cup or barrier contraceptive, take it out immediately and get emergency care without waiting. TSS is very rare, but it can get worse very quickly. Tell the staff you were using an internal product.",
+    "prevention": "Change tampons every 4 to 8 hours, choose the lowest absorbency that works for your flow, empty and wash a menstrual cup at least every 8 to 12 hours, and wash your hands before and after. At night, a pad is the better choice."
   },
   "PAIN_RELIEF_GUIDE": {
     "title": "Menstrual Pain & Cramp Relief Guide",
-    "disclaimer": "This guide provides general self-care and over-the-counter medication information. It does not replace advice from a physician or pharmacist. Always read product labels carefully.",
+    "disclaimer": "This is general information about common over-the-counter painkillers. It does not replace advice from a doctor or pharmacist. Ask one before taking any of them, especially if you have a health condition or take other medicines, and always read the leaflet.",
     "options": [
       {
         "name": "Ibuprofen",
@@ -257,7 +256,7 @@ export const CONTENT_EN = {
       }
     ],
     "timingTip": "Starting pain medication at the very first sign of cramps (or 1–2 days before your period if your cycle is predictable) is far more effective than waiting until pain peaks.",
-    "contraindications": "Consult a doctor before taking NSAIDs if you have a history of stomach ulcers, gastrointestinal bleeding, kidney or liver disease, asthma, aspirin allergy, or if taking blood thinners. Never combine multiple NSAIDs simultaneously."
+    "contraindications": "Consult a doctor before taking NSAIDs if you have a history of stomach ulcers, gastrointestinal bleeding, kidney or liver disease, asthma, aspirin allergy, or if taking blood thinners. Never combine multiple NSAIDs simultaneously. If you are or might be pregnant, paracetamol is the first choice, at the lowest dose for the shortest time. Do not take ibuprofen, naproxen or mefenamic acid unless a doctor tells you to. Never take them after 28 weeks. If you are trying to get pregnant, do not take naproxen or mefenamic acid."
   },
   "EMERGENCY_CONTRACEPTION_GUIDE": {
     "title": "Emergency Contraception Guide",
@@ -271,16 +270,17 @@ export const CONTENT_EN = {
       {
         "name": "Ulipristal Acetate (e.g. ella) — 30 mg single dose",
         "dose": "Single 30 mg tablet taken orally",
-        "note": "Effective up to 120 hours (5 days) after unprotected intercourse and maintains effectiveness closer to the LH surge than levonorgestrel. If you are breastfeeding, express and discard your milk for one week after taking it."
+        "note": "Effective up to 120 hours (5 days) after unprotected intercourse and maintains effectiveness closer to the LH surge than levonorgestrel. You can keep breastfeeding after one dose. If your leaflet says something different, ask a pharmacist."
       }
     ],
-    "timingTip": "Take emergency contraception as soon as possible after unprotected intercourse — do not wait. If vomiting occurs within 3 hours of taking the pill, consult a pharmacist or doctor as a repeat dose may be needed.",
+    "timingTip": "Take it as soon as possible after unprotected sex; don't wait, because it works better the earlier you take it. If you vomit within 3 hours, the pill may not have been fully absorbed and you may need another dose: ask a pharmacist or doctor right away.",
     "dos": [
       "Take as soon as possible after unprotected sex or contraceptive failure (e.g., condom breakage).",
       "Record the date and type taken — exactly as you can track here in Dashtaan.",
-      "Use barrier protection for any subsequent intercourse in the same cycle.",
-      "Take a pregnancy test if your period is delayed by more than a week beyond expected date.",
-      "The most effective emergency option is a copper IUD fitted by a doctor or midwife within 5 days of sex — it works regardless of ovulation timing or weight and can stay in as ongoing contraception."
+      "It only covers sex you had before taking it. Use a condom from then on; if you have unprotected sex again, you will need to think about emergency contraception again or start a regular method.",
+      "Take a pregnancy test or see a doctor if your period is more than a week late, is much lighter than usual, or something worries you.",
+      "The most effective emergency option is a copper IUD fitted by a doctor or midwife within 5 days of sex — it works regardless of ovulation timing or weight and can stay in as ongoing contraception.",
+      "Some medicines weaken emergency pills, even if you stopped them up to 4 weeks ago: some epilepsy medicines (such as carbamazepine, phenytoin, primidone, barbiturates or topiramate), TB medicines (rifampicin, rifabutin), some HIV medicines, griseofulvin and St John's wort. A copper IUD is the best choice. Do not rely on ulipristal. If you can't get an IUD, ask a pharmacist or doctor today about a double dose of levonorgestrel (3 mg), within 4 days of sex. It is not known how well that works."
     ],
     "donts": [
       "Do not use as an ongoing primary contraceptive method — it is less effective than regular contraception and causes cycle irregularities.",
@@ -291,8 +291,8 @@ export const CONTENT_EN = {
   },
   "BIRTH_CONTROL_COMPARISON_GUIDE": {
     "title": "Birth Control Comparison Guide",
-    "intro": "Different contraceptive methods offer varying levels of effectiveness, convenience, and health benefits. Effectiveness is measured in typical use (how it works in real life) versus perfect use (used correctly every time).",
-    "dashtanDisclaimer": "Dashtaan is a tracking app and not a contraceptive device. Fertility awareness methods require comprehensive biomarker tracking and strict protocols, and carry inherent failure rates. For reliable pregnancy prevention, consult a qualified healthcare provider.",
+    "intro": "Effectiveness is measured in two ways: typical use, which is real life with mistakes such as forgetting, and perfect use, which means following the instructions with no mistakes. The numbers show how many out of 100 people who used the method for a year did not get pregnant.",
+    "dashtanDisclaimer": "Dashtaan is an app for tracking and learning about your cycle, not an approved contraceptive: its predictions should not replace a reliable method. The \"Fertility Awareness Methods\" row in the table means standardized clinical methods taught by a trained instructor (such as the symptothermal method), not ordinary logging in this app. To prevent pregnancy reliably, talk to a healthcare provider.",
     "tiers": [
       {
         "label": "Most Effective (Less than 1 pregnancy per 100 women in a year)",
@@ -365,7 +365,7 @@ export const CONTENT_EN = {
         ]
       }
     ],
-    "sourceNote": "Effectiveness rates based on World Health Organization (WHO) and CDC contraceptive guidelines. Combining barrier methods with hormonal or FAM methods provides dual protection against pregnancy and STIs."
+    "sourceNote": "Source of the numbers: the CDC effectiveness chart and the book Contraceptive Technology (21st edition, 2018, Table 26-1). They are averages and can differ from person to person."
   },
   "SAFETY_NOTE": {
     "title": "If your access to this app or your body is controlled by someone else",

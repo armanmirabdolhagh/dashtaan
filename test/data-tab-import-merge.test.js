@@ -9,7 +9,7 @@
 // gave the appearance of covering the merge path while the real one was untested.
 //
 // A unit test of mergeDays cannot detect that again, by construction: it passes whether or not
-// anything calls it. So this file drives the REAL user path — pick a backup file, choose «ادغام» —
+// anything calls it. So this file drives the REAL user path — pick a backup file, choose «اضافه کن» —
 // and asserts on what actually reaches `onImport`. If a future change reintroduces an inline merge,
 // these fail while merge-days.test.js keeps passing.
 const test = require('node:test');
@@ -127,7 +127,7 @@ test('merge-import does NOT resurrect a day she deleted after the backup was tak
     },
     deleted: {},
   });
-  await act(async () => { clickButtonContaining('ادغام'); await new Promise(r => setTimeout(r, 30)); });
+  await act(async () => { clickButtonContaining('اضافه کن:'); await new Promise(r => setTimeout(r, 30)); });
 
   assert.ok(received, 'onImport must have been called');
   assert.equal('2026-07-15' in received.days, false,
@@ -152,7 +152,7 @@ test('merge-import still gains dates the device does not have', async () => {
     },
     deleted: {},
   });
-  await act(async () => { clickButtonContaining('ادغام'); await new Promise(r => setTimeout(r, 30)); });
+  await act(async () => { clickButtonContaining('اضافه کن:'); await new Promise(r => setTimeout(r, 30)); });
 
   assert.ok(received, 'onImport must have been called');
   assert.equal(received['2026-06-10'].flow, 'heavy', 'a date only in the backup must be gained');
@@ -174,7 +174,7 @@ test('merge-import never overwrites a day that exists on the device', async () =
     days: { '2026-08-01': { flow: 'heavy' } },   // no _m at all -> stamped `now` by applyImport
     deleted: {},
   });
-  await act(async () => { clickButtonContaining('ادغام'); await new Promise(r => setTimeout(r, 30)); });
+  await act(async () => { clickButtonContaining('اضافه کن:'); await new Promise(r => setTimeout(r, 30)); });
 
   assert.ok(received, 'onImport must have been called');
   assert.equal(received['2026-08-01'].flow, 'light',
@@ -199,7 +199,7 @@ test('merge-import keeps a device day that has no `_m` (the onboarding-seeded pe
     days: { '2026-08-02': { flow: 'heavy', _m: BACKUP_TAKEN }, '2026-06-10': { flow: 'heavy', _m: BACKUP_TAKEN } },
     deleted: {},
   });
-  await act(async () => { clickButtonContaining('ادغام'); await new Promise(r => setTimeout(r, 30)); });
+  await act(async () => { clickButtonContaining('اضافه کن:'); await new Promise(r => setTimeout(r, 30)); });
 
   assert.ok(received, 'onImport must have been called');
   assert.equal(received['2026-08-01']?.flow, 'medium', 'a seeded day the file does not carry was dropped');
@@ -208,7 +208,7 @@ test('merge-import keeps a device day that has no `_m` (the onboarding-seeded pe
 });
 
 test('merge-import stores none of the file\'s attachments (their records are replace-only)', async () => {
-  // 2026-11-14. Before, «ادغام» saved every attachment in the file while the tests and visit records
+  // 2026-11-14. Before, «اضافه کن» saved every attachment in the file while the tests and visit records
   // pointing at them stayed behind (replace-only), so the files sat on the device unseen.
   let received = null;
   const { act } = await mountDataTab(baseProps({
@@ -221,7 +221,7 @@ test('merge-import stores none of the file\'s attachments (their records are rep
     tests: [{ id: 't1', date: '2026-06-01', category: 'other', label: 'HPV', attachmentId: 'att-merge-1', createdAt: 1 }],
     attachments: { 'att-merge-1': { name: 'result.pdf', mime: 'application/pdf', size: 3, addedAt: 1, dataUrl: 'data:application/pdf;base64,AAAA' } },
   });
-  await act(async () => { clickButtonContaining('ادغام'); await new Promise(r => setTimeout(r, 50)); });
+  await act(async () => { clickButtonContaining('اضافه کن:'); await new Promise(r => setTimeout(r, 50)); });
   assert.ok(received, 'onImport must have been called');
   assert.equal(received[3], undefined, 'merge applies no archive (tests stay replace-only)');
   assert.deepEqual(Object.keys(await probe.loadAttachments()), before, 'no attachment was added by the merge');
@@ -282,7 +282,7 @@ test('merge-import never REPLACES her screening results; it hands the file\'s li
   let fields = 'not-called', merge = 'not-called';
   const { act } = await mountDataTab(baseProps({ onImport: (d, del, v, profile, m) => { fields = profile; merge = m; } }));
   await pickBackupFile(act, { days: { '2026-06-10': { flow: 'heavy', _m: BACKUP_TAKEN } }, deleted: {}, screeningResults: FILE_RESULTS });
-  await act(async () => { clickButtonContaining('ادغام'); await new Promise(r => setTimeout(r, 30)); });
+  await act(async () => { clickButtonContaining('اضافه کن:'); await new Promise(r => setTimeout(r, 30)); });
   assert.notEqual(fields, 'not-called', 'onImport must have been called');
   assert.equal(fields?.screeningResults, undefined, 'a merge never replaces her list');
   assert.deepEqual(merge, { screeningResults: FILE_RESULTS }, 'the file\'s list goes up for the union (sanitized there)');
@@ -292,7 +292,7 @@ test('merge-import of an OLDER backup (no screeningResults key) has nothing to u
   let merge = 'not-called';
   const { act } = await mountDataTab(baseProps({ onImport: (d, del, v, profile, m) => { merge = m; } }));
   await pickBackupFile(act, { days: { '2026-06-11': { flow: 'light', _m: BACKUP_TAKEN } }, deleted: {} });
-  await act(async () => { clickButtonContaining('ادغام'); await new Promise(r => setTimeout(r, 30)); });
+  await act(async () => { clickButtonContaining('اضافه کن:'); await new Promise(r => setTimeout(r, 30)); });
   assert.equal(merge, undefined);
 });
 

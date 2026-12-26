@@ -92,7 +92,7 @@ async function typePinAndSubmit(pin) {
     setter.call(input, pin);
     input.dispatchEvent(new window.Event('input', { bubbles: true }));
   });
-  const unlockBtn = [...document.querySelectorAll('button')].find(b => b.textContent === 'باز کردن برنامه');
+  const unlockBtn = [...document.querySelectorAll('button')].find(b => b.textContent === 'باز کردن');
   await act(async () => {
     unlockBtn.click();
     // real 600k-iteration PBKDF2 needs real wall-clock time to resolve, same as lock-screen.test.js
@@ -222,5 +222,32 @@ test('re-lock: back within a minute on both clocks stays open', async () => {
     assert.equal(document.querySelector('[role="dialog"][aria-modal="true"]'), null, 'a short hide must not lock');
   } finally {
     await globalThis.__qlAct(async () => { root.unmount(); });
+  }
+});
+
+// 2026-12-23 (fix list P4): an open article stayed mounted behind the lock screen, so the decoy PIN opened onto it.
+// Negative control: make lockNow() only setUnlocked(false) and drop setWikiTarget(null) from onDecoy; this vector fails.
+test('lock: an open article is gone after the decoy PIN, and after the real one', async () => {
+  for (const pin of ['2222', '1111']) {
+    setupDom();
+    await loadHarness();
+    const act = globalThis.__qlAct;
+    const settle = ms => act(async () => { await new Promise(r => setTimeout(r, ms)); });
+    const click = el => act(async () => { el.dispatchEvent(new window.MouseEvent('click', { bubbles: true })); });
+    const root = await globalThis.__qlMount({
+      lock: { enabled: true, salt: 'w', hash: await hashPin('1111', 'w'), decoySalt: 'wd', decoyHash: await hashPin('2222', 'wd') }, seenTours: TOURS_SEEN,
+    });
+    await typePinAndSubmit('1111');
+    await click([...document.querySelectorAll('nav.nav button')].find(b => b.textContent.includes('تحلیل')));
+    for (let i = 0; i < 60 && !document.querySelector('.wiki-entry-search'); i++) await settle(50);
+    await click(document.querySelector('.wiki-entry-search'));
+    for (let i = 0; i < 60 && !document.querySelector('.wiki-page'); i++) await settle(50);
+    assert.ok(document.querySelector('.wiki-page'), 'fixture sanity: the article page is open');
+    await click(document.querySelector('.head-quicklock-btn'));
+    await settle(50);
+    await typePinAndSubmit(pin);
+    assert.equal(document.querySelector('.wiki-page'), null, `after ${pin}`);
+    assert.equal(document.querySelector('input[type="password"]'), null, 'and the app is open');
+    await act(async () => { root.unmount(); });
   }
 });

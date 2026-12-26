@@ -80,7 +80,7 @@ test('3. Persian-only text and every LTR locale get the identical string back', 
   const faOnly = 'این متن فقط فارسی است، با ۱۲۳ و «گیومه».';
   for (const l of ['fa', 'ar', 'ur', 'ps']) assert.equal(bidi.isolateLatin(faOnly, l), faOnly, l);
   const mixed = `لیوونورجیسٹریل ${EC}`;
-  for (const l of ['en', 'es', 'fr', 'en-GB']) {
+  for (const l of ['en', 'es', 'fr', 'hy', 'en-GB']) {
     assert.equal(bidi.isolateLatin(mixed, l), mixed, l);
     const obj = { a: mixed };
     assert.equal(bidi.isolateLatinDeep(obj, l), obj, `${l}: the same object`);

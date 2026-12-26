@@ -18,7 +18,7 @@
 // string is reused verbatim from already-reviewed copy — see ../AGENTS.md's clinical-copy list.
 import React, { useEffect, useRef, useState } from 'react';
 import { monthNames, jalali, pad, toLocaleDigits, todayISO } from './format.js';
-import { JalaliPicker, SelectableCard } from './pickers.jsx';
+import { JalaliPicker, PickerColumn, SelectableCard } from './pickers.jsx';
 import { LIFE_STAGE_OPTIONS, buildProfileWrites, contraceptionCopyFor, contraceptionOptionsFor, derivedTrackingGoal, intentOptionsFor, intentSubKeyFor, nextQuestionId, questionsFor, seedDaysFromOnboarding, toggleIntent, usesHormonalMethod, welcomePingKey } from './onboardingFlow.js';
 import { availableLocales, t } from './i18n.js';
 import { LANGUAGE_LABELS } from './languageNames.js';
@@ -62,14 +62,18 @@ function MonthPicker({ value, onChange, calSystem, yearsBack = 15 }) {
   const blank = empty ? <option value="" disabled>—</option> : null;
   return (
     <div style={{ display: 'flex', gap: 8, justifyContent: 'center', direction: 'rtl' }}>
-      <select className="field" style={{ flex: 1, padding: '12px 8px', fontSize: 16, textAlign: 'center', appearance: 'none' }}
-        value={empty ? '' : vm} onChange={e => emit(vy, +e.target.value)} aria-label={t('jalaliPicker.aria.month')}>
-        {blank}{months.map((m, i) => <option key={i + 1} value={i + 1} disabled={afterThisMonth(vy, i + 1)}>{m}</option>)}
-      </select>
-      <select className="field" style={{ width: 100, padding: '12px 8px', textAlign: 'center', appearance: 'none' }}
-        value={empty ? '' : vy} onChange={e => emit(+e.target.value, vm)} aria-label={t('jalaliPicker.aria.year')}>
-        {blank}{years.map(y => <option key={y} value={y}>{fmtN(y)}</option>)}
-      </select>
+      <PickerColumn label={t('jalaliPicker.aria.month')} style={{ flex: 1 }}>
+        <select className="field" style={{ padding: '12px 8px', fontSize: 16, textAlign: 'center', appearance: 'none' }}
+          value={empty ? '' : vm} onChange={e => emit(vy, +e.target.value)} aria-label={t('jalaliPicker.aria.month')}>
+          {blank}{months.map((m, i) => <option key={i + 1} value={i + 1} disabled={afterThisMonth(vy, i + 1)}>{m}</option>)}
+        </select>
+      </PickerColumn>
+      <PickerColumn label={t('jalaliPicker.aria.year')} style={{ width: 100 }}>
+        <select className="field" style={{ padding: '12px 8px', textAlign: 'center', appearance: 'none' }}
+          value={empty ? '' : vy} onChange={e => emit(+e.target.value, vm)} aria-label={t('jalaliPicker.aria.year')}>
+          {blank}{years.map(y => <option key={y} value={y}>{fmtN(y)}</option>)}
+        </select>
+      </PickerColumn>
     </div>
   );
 }
@@ -119,7 +123,9 @@ const skipLink = {
 
 const ONBOARDING_HISTORY_KEY = 'onboardingStep';
 
-function Onboarding({ onComplete, locale = null, onLocaleChange = null }) {
+// `installBanner` is drawn by this component, not beside it, because on the goals question the button
+// is fixed to the bottom of the screen, where the banner sits too: there the banner steps aside.
+function Onboarding({ onComplete, locale = null, onLocaleChange = null, installBanner = null }) {
   const today = todayISO();
   const [draft, setDraft] = useState({
     lifeStage: null, menarcheApprox: null, intents: [], effort: null,
@@ -328,7 +334,7 @@ function Onboarding({ onComplete, locale = null, onLocaleChange = null }) {
         <QSub>{t('onboarding.intent.sub')}</QSub>
         <QCards>
           {intentOptionsFor(draft.lifeStage).map(o => (
-            <SelectableCard key={o.id} selected={draft.intents.includes(o.id)} title={t(o.labelKey)} sub={t(intentSubKeyFor(o, draft.lifeStage))}
+            <SelectableCard key={o.id} multi selected={draft.intents.includes(o.id)} title={t(o.labelKey)} sub={t(intentSubKeyFor(o, draft.lifeStage))}
               onClick={() => patch({ intents: toggleIntent(draft.intents, o.id) })}/>
           ))}
         </QCards>
@@ -399,7 +405,10 @@ function Onboarding({ onComplete, locale = null, onLocaleChange = null }) {
     ),
   };
 
+  const ctaFixed = currentId === 'intent';
   return (
+    <>
+    {!ctaFixed && installBanner}
     <section className="card" style={{ marginTop: 32 }}>
       {/* Back sits at the top, where she looks for it — it used to be a 12px
           underlined link under the footer note, easy to miss entirely. */}
@@ -430,9 +439,13 @@ function Onboarding({ onComplete, locale = null, onLocaleChange = null }) {
 
         <div style={{ height: 20 }}/>
 
-        <button className="btn btn-signal" disabled={!canAdvance} onClick={goNext}>
-          {pos + 1 >= visible.length ? t('onboarding.footer.startButton') : t('onboarding.footer.nextButton')}
-        </button>
+        {/* The goals list is longer than a phone screen and takes several answers, so nothing moves
+            her on by itself: its button stays in sight while she scrolls (2026-12-25). */}
+        <div className={ctaFixed ? 'onboarding-cta-fixed' : undefined}>
+          <button className="btn btn-signal" disabled={!canAdvance} onClick={goNext}>
+            {pos + 1 >= visible.length ? t('onboarding.footer.startButton') : t('onboarding.footer.nextButton')}
+          </button>
+        </div>
 
         <div style={{ fontSize: 11, color: 'var(--text-dim)', marginTop: 14, lineHeight: 1.7 }}>
           {t('onboarding.footer.note')}
@@ -440,6 +453,7 @@ function Onboarding({ onComplete, locale = null, onLocaleChange = null }) {
 
       </div>
     </section>
+    </>
   );
 }
 

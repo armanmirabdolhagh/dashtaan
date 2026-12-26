@@ -59,7 +59,7 @@ async function runScenario(clicks) {
 }
 
 test('re-running onboarding with real days already on disk preserves them instead of replacing with the freshly-seeded period', async () => {
-  const r = await runScenario(['هیچ‌کدوم', 'هیچ‌کدوم از اینها', 'یادم نیست — بعداً ثبت می‌کنم', 'نمی‌دونم', 'فقط می‌خوام بدنم رو بشناسم', 'شروع کنیم']);
+  const r = await runScenario(['هیچ‌کدوم', 'هیچ‌کدوم / ترجیح', 'یادم نیست، بعداً ثبت می‌کنم', 'نمی‌دونم', 'فقط می‌خوام بدنم رو بشناسم', 'شروع کنیم']);
   assert.equal(r.onboarded, true, 'finishing onboarding must still persist onboarded:true');
   assert.equal(r.dayCount, 15, 'all 15 pre-existing logged days must survive re-onboarding, not be replaced by the 1-6 freshly-seeded ones');
   assert.equal(r.hasOriginalDay, true, 'the original real logged day must still be present, byte for byte');

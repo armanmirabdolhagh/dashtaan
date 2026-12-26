@@ -40,7 +40,7 @@ async function mountSexControl(props) {
 
 test('SexControl: renders the toggle; protection segment is hidden until sex is logged', async () => {
   const { root, act } = await mountSexControl({ iso: '2026-08-24', data: {}, onLog: () => {} });
-  assert.ok(document.body.textContent.includes('رابطه‌ی جنسی داشتم'), 'toggle button should render');
+  assert.ok(document.body.textContent.includes('رابطهٔ جنسی داشتم'), 'toggle button should render');
   assert.equal(document.body.textContent.includes('با محافظت'), false, 'protection segment absent until logged');
   await act(async () => { root.unmount(); });
 });
@@ -50,7 +50,7 @@ test('SexControl: after logging sex, the protected/unprotected segment appears a
   const { root, act } = await mountSexControl({
     iso: '2026-08-24', data: {}, onLog: (iso, patch) => { logged = patch; },
   });
-  const toggleBtn = [...document.querySelectorAll('button')].find(b => b.textContent === 'رابطه‌ی جنسی داشتم');
+  const toggleBtn = [...document.querySelectorAll('button')].find(b => b.textContent === 'رابطهٔ جنسی داشتم');
   await act(async () => { toggleBtn.click(); });
   assert.deepEqual(logged, { sex: { happened: true, protected: null } });
   await act(async () => { root.unmount(); });
@@ -74,7 +74,7 @@ test('SexControl: the emergency-contraception nudge only appears after unprotect
     onLog: () => {},
     onScrollToEc: () => { scrolled = true; },
   });
-  const nudgeBtn = [...document.querySelectorAll('button')].find(b => b.textContent === 'قرص اورژانسی مصرف کردی؟ ثبتش کن');
+  const nudgeBtn = [...document.querySelectorAll('button')].find(b => b.textContent === 'قرص اورژانسی خوردی؟ ثبتش کن');
   assert.ok(nudgeBtn, 'EC nudge should render after unprotected sex');
   await act(async () => { nudgeBtn.click(); });
   assert.ok(scrolled, 'onScrollToEc should fire on tap');
@@ -85,7 +85,7 @@ test('SexControl: the EC nudge is absent without onScrollToEc, even after unprot
   const { root, act } = await mountSexControl({
     iso: '2026-08-24', data: { sex: { happened: true, protected: false } }, onLog: () => {},
   });
-  const nudgeBtn = [...document.querySelectorAll('button')].find(b => b.textContent === 'قرص اورژانسی مصرف کردی؟ ثبتش کن');
+  const nudgeBtn = [...document.querySelectorAll('button')].find(b => b.textContent === 'قرص اورژانسی خوردی؟ ثبتش کن');
   assert.equal(nudgeBtn, undefined, 'nudge should not render when the callback is not supplied');
   await act(async () => { root.unmount(); });
 });

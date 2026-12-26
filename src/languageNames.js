@@ -6,4 +6,4 @@
 // locale. They live in this leaf, which imports nothing, because the first-run onboarding screen
 // needs them on first paint and Settings.jsx pulls in engine.js and icons.jsx (guardFirstPaint).
 // ONE list: the Settings picker and the onboarding switch both read it.
-export const LANGUAGE_LABELS = Object.freeze({ fa: 'فارسی', ar: 'العربية', ur: 'اردو', ps: 'پښتو', en: 'English', es: 'Español', fr: 'Français' });
+export const LANGUAGE_LABELS = Object.freeze({ fa: 'فارسی', ar: 'العربية', ur: 'اردو', ps: 'پښتو', en: 'English', es: 'Español', fr: 'Français', hy: 'Հայերեն' });

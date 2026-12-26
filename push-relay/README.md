@@ -79,8 +79,12 @@ redeploy the app itself.
 `*.push.services.mozilla.com`, `*.notify.windows.com`), with length caps;
 `test/push-relay-subscribe.test.js` in the main repo holds it.
 
-Real push delivery needs a real browser, a real device and your Cloudflare account, so check it end
-to end yourself:
+**Since 2026-12-23 `/subscribe` is rate-limited** (30 a minute per address, `[[ratelimits]]` in `wrangler.toml`). It needs wrangler
+4.36 or newer and a **redeploy**. The address is only the limiter's key; the relay does not store it. Until the redeploy the old worker runs.
+
+I can't test real push delivery from a sandboxed coding environment — it needs a real browser, a
+real device, and your real Cloudflare account, none of which I have access to. Here's how to
+confirm it yourself, end to end, in about two minutes:
 
 1. Deploy everything above.
 2. On your phone (or any Chrome/Edge/Firefox), open the installed Dashtaan PWA, go to Settings →

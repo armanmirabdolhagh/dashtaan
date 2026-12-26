@@ -16,7 +16,7 @@ function load(loc) {
 const noteOf = loc => /SELF_HARM_NOTE = "([\s\S]*?)";/.exec(read(`src/screening/screening.${loc}.js`))[1];
 
 test('all 16 website instruments are extracted, in both locales', () => {
-  for (const loc of ['fa', 'ar', 'ur', 'ps', 'en', 'es', 'fr']) {
+  for (const loc of ['fa', 'ar', 'ur', 'ps', 'en', 'es', 'fr', 'hy']) {
     const ids = Object.keys(load(loc));
     assert.equal(ids.length, 16, `${loc}: expected 16 tools, got ${ids.length}`);
     for (const id of ['phq9', 'gad7', 'findrisc', 'psst', 'isi', 'threeiq', 'iof', 'endo', 'hmb', 'mrs']) {
@@ -31,7 +31,7 @@ test('all 16 website instruments are extracted, in both locales', () => {
 const EXPECTED_QUESTIONS = 144;
 
 test('the shipped instruments have not silently shrunk', () => {
-  for (const loc of ['fa', 'ar', 'ur', 'ps', 'en', 'es', 'fr']) {
+  for (const loc of ['fa', 'ar', 'ur', 'ps', 'en', 'es', 'fr', 'hy']) {
     const tools = load(loc);
     const n = Object.values(tools).reduce((acc, c) => acc + (c.questions ? c.questions.length : 0), 0);
     assert.equal(n, EXPECTED_QUESTIONS, `${loc}: question count changed — update this only if content really changed`);
@@ -42,7 +42,7 @@ test('PHQ-9 keeps its self-harm item index and its support note', () => {
   // selfHarmIndex 8 is item 9, the suicidal-ideation question. If this were lost the quiz would
   // auto-advance past a positive answer like any other, which is the single worst thing this tab
   // could do. The note itself must be real text, not an empty string.
-  for (const loc of ['fa', 'ar', 'ur', 'ps', 'en', 'es', 'fr']) {
+  for (const loc of ['fa', 'ar', 'ur', 'ps', 'en', 'es', 'fr', 'hy']) {
     const phq9 = load(loc).phq9;
     assert.equal(phq9.selfHarmIndex, 8, `${loc}: PHQ-9 self-harm index must be item 9 (index 8)`);
     assert.equal(phq9.questions.length, 9, `${loc}: PHQ-9 must have 9 items`);
@@ -56,7 +56,7 @@ test('every ready tool carries the data its own shape needs to be scored', () =>
   // fields across the whole ready list is what made this vector fail the moment yes/no shipped —
   // and reading cfg.bands.length unguarded is what actually crashed the tab.
   const LIKERT = ['phq9', 'gad7'];
-  for (const loc of ['fa', 'ar', 'ur', 'ps', 'en', 'es', 'fr']) {
+  for (const loc of ['fa', 'ar', 'ur', 'ps', 'en', 'es', 'fr', 'hy']) {
     const tools = load(loc);
     const src = read(`src/screening/screening.${loc}.js`);
     const rules = JSON.parse(/YESNO_RESULT = (\{[\s\S]*?\n\});/.exec(src)[1]);
@@ -103,7 +103,7 @@ test('every ready tool carries the data its own shape needs to be scored', () =>
           // `cls` values are deliberately ASCII identifiers ('high'/'moderate'/'low'); everything
           // else must be user-facing text.
           if (/\.cls$/.test(k)) continue;
-          const scriptRe = ['en', 'es', 'fr'].includes(loc) ? /[A-Za-z]/ : /[\u0600-\u06FF]/;
+          const scriptRe = loc === 'hy' ? /[\u0531-\u0587]/ : ['en', 'es', 'fr'].includes(loc) ? /[A-Za-z]/ : /[\u0600-\u06FF]/;
           assert.match(v, scriptRe, `${loc}/${k} is not user-facing text: ${JSON.stringify(v)}`);
           // Targets JS concatenation specifically — a PLUS FOLLOWED BY AN IDENTIFIER, as in the
           // "'+ band +'" values an earlier extractor bug produced. A bare '+' is legitimate copy:
@@ -189,7 +189,7 @@ test('every ready tool carries the data its own shape needs to be scored', () =>
 test('the yes/no scale itself is exported — the field the tools do not carry', () => {
   // Yes/no tools have no `options`; the site resolves the scale by type. Without this export the
   // app renders a question with no answer buttons.
-  for (const loc of ['fa', 'ar', 'ur', 'ps', 'en', 'es', 'fr']) {
+  for (const loc of ['fa', 'ar', 'ur', 'ps', 'en', 'es', 'fr', 'hy']) {
     const m = /YESNO_SCALE = (\[[^\]]*\])/.exec(read(`src/screening/screening.${loc}.js`));
     assert.ok(m, `${loc}: YESNO_SCALE missing`);
     assert.equal(JSON.parse(m[1]).length, 2, `${loc}: the yes/no scale must have exactly two options`);
@@ -211,7 +211,7 @@ test('the ready list is a strict subset of what was extracted — nothing half-p
 // a style choice, so none of it may be re-authored in the app's message bundle.
 
 test('the likert4 result sentences travel with the data, in both locales', () => {
-  for (const loc of ['fa', 'ar', 'ur', 'ps', 'en', 'es', 'fr']) {
+  for (const loc of ['fa', 'ar', 'ur', 'ps', 'en', 'es', 'fr', 'hy']) {
     const s = read(`src/screening/screening.${loc}.js`);
     const m = /LIKERT4_RESULT = (\{[\s\S]*?\n\});/.exec(s);
     assert.ok(m, `${loc}: LIKERT4_RESULT missing`);
@@ -224,7 +224,7 @@ test('the likert4 result sentences travel with the data, in both locales', () =>
 
 test('every ready tool has picker copy from the website, and the tab renders no invented strings', () => {
   const { TOOLS_READY } = require('./screening-ready.cjs');
-  for (const loc of ['fa', 'ar', 'ur', 'ps', 'en', 'es', 'fr']) {
+  for (const loc of ['fa', 'ar', 'ur', 'ps', 'en', 'es', 'fr', 'hy']) {
     const s = read(`src/screening/screening.${loc}.js`);
     const cards = JSON.parse(/SCREENING_CARDS = (\{[\s\S]*?\n\});/.exec(s)[1]);
     for (const id of TOOLS_READY) {
@@ -246,7 +246,7 @@ test('the group-based tools have questions tagged with the groups their logic re
   // softening the website's comment warns against.
   const NEEDED = { thyroid: ['hypo', 'hyper'],
                    uterine: ['override_menopause', 'override_intermenstrual'] };
-  for (const loc of ['fa', 'ar', 'ur', 'ps', 'en', 'es', 'fr']) {
+  for (const loc of ['fa', 'ar', 'ur', 'ps', 'en', 'es', 'fr', 'hy']) {
     const tools = load(loc);
     for (const [id, groups] of Object.entries(NEEDED)) {
       const seen = new Set((tools[id].questions || [])
@@ -263,7 +263,7 @@ test('readiness is PER LOCALE — a tool is listed only where its copy exists', 
   // be listed in a locale that has nothing to say about its result.
   const LIKERT = ['phq9', 'gad7'];
   const seen = {};
-  for (const loc of ['fa', 'ar', 'ur', 'ps', 'en', 'es', 'fr']) {
+  for (const loc of ['fa', 'ar', 'ur', 'ps', 'en', 'es', 'fr', 'hy']) {
     const src = read(`src/screening/screening.${loc}.js`);
     const per = JSON.parse(/PER_TOOL_RESULT = (\{[\s\S]*?\n\});/.exec(src)[1]);
     const yn = JSON.parse(/YESNO_RESULT = (\{[\s\S]*?\n\});/.exec(src)[1]);
@@ -294,7 +294,7 @@ test('readiness is PER LOCALE — a tool is listed only where its copy exists', 
     'Spanish must not list a tool Persian cannot render');
 });
 
-test('perinatal: mapped by hand in fa/ar/ps, still withheld in ur/en/es', () => {
+test('perinatal: mapped by hand in fa/ar/ps/ur, still withheld in en/es', () => {
   // The concrete case the per-locale rule exists for. The structural hazard is REAL but specific:
   // the website these instruments came from builds perinatal differently per language (7 paragraphs
   // in its Persian, 5 in its Arabic), so a MECHANICAL port mis-maps the branches silently.
@@ -305,7 +305,9 @@ test('perinatal: mapped by hand in fa/ar/ps, still withheld in ur/en/es', () => 
   // identical key sets across fa/ar/ps is what "mapped by hand" means here, and it would fail
   // immediately if anyone dropped a mechanical 5-paragraph port back in.
   //
-  // ur, en and es stay withheld and keep the original tripwire. If one of them gains the copy this
+  // ur joined on 2026-12-23 with the Whooley + GAD-2 questions, also from the Persian.
+  //
+  // en and es stay withheld and keep the original tripwire. If one of them gains the copy this
   // should fail — that is the signal to re-check the mapping, not to relax the test.
   const per = loc => JSON.parse(/PER_TOOL_RESULT = (\{[\s\S]*?\n\});/
     .exec(read(`src/screening/screening.${loc}.js`))[1]);
@@ -313,14 +315,13 @@ test('perinatal: mapped by hand in fa/ar/ps, still withheld in ur/en/es', () => 
   assert.ok(fa, 'Persian perinatal copy should be extracted');
   const faKeys = Object.keys(fa).sort();
   assert.equal(faKeys.length, 12, 'Persian perinatal should have 12 leaves — update this if it moves');
-  for (const loc of ['ar', 'ps']) {
+  for (const loc of ['ar', 'ps', 'ur']) {
     const got = per(loc).perinatal;
-    assert.ok(got, `${loc} perinatal copy should be present — it was mapped by hand on 2026-09-13`);
+    assert.ok(got, `${loc} perinatal copy should be present — it was mapped by hand`);
     assert.deepEqual(Object.keys(got).sort(), faKeys,
       `${loc} perinatal must carry the PERSIAN shape, not the source website's own ${loc} builder ` +
       'shape — a key-set mismatch here is the mechanical-port mis-mapping this test exists to catch');
   }
-  assert.ok(!per('ur').perinatal, 'Urdu perinatal copy must stay withheld until mapped by hand');
   assert.ok(!per('en').perinatal, 'English perinatal copy must stay withheld until mapped by hand');
   assert.ok(!per('es').perinatal, 'Spanish perinatal copy must stay withheld until mapped by hand');
 });
@@ -337,7 +338,7 @@ test('the tools whose locales diverge structurally stay unlisted', () => {
 });
 
 test('cervical keeps its override chain intact, bands and all', () => {
-  // This tool is a PRIORITY CHAIN, not a band ladder: nine outcomes evaluated in order, each a hard
+  // This tool is a PRIORITY CHAIN, not a band ladder: eleven outcomes evaluated in order, each a hard
   // override on the ones below. Two things are checked that no other tool needs.
   const per = JSON.parse(/PER_TOOL_RESULT = (\{[\s\S]*?\n\});/
     .exec(read('src/screening/screening.fa.js'))[1]);
@@ -346,29 +347,29 @@ test('cervical keeps its override chain intact, bands and all', () => {
 
   // LENGTH, because a branch lost from the middle does not look like a loss — every remaining
   // outcome simply shifts up one and starts answering the question above it.
-  assert.equal(c.chain.length, 9, 'the chain must keep all nine outcomes, in order');
+  assert.equal(c.chain.length, 11, 'the chain must keep all eleven outcomes, in order');
   const msgs = c.chain.map(x => x.msg);
-  assert.equal(new Set(msgs).size, 9, 'two outcomes carry the same text');
+  assert.equal(new Set(msgs).size, 11, 'two outcomes carry the same text');
   for (const m of msgs) assert.match(m, /[\u0600-\u06FF]/, 'an outcome is not user-facing text');
 
-  // BAND PLACEMENT, because the label says «نیازی به تستِ الان نیست» and only some outcomes mean
+  // BAND PLACEMENT, because the label says «الان تست لازم نداری» and only some outcomes mean
   // it. Pinned by index: these are the hysterectomy exemption and the pregnancy deferral.
-  assert.match(c.bandLabel, /نیازی به تستِ الان نیست/, 'the band label should be the website\'s');
+  assert.match(c.bandLabel, /الان تست لازم نداری/, 'the band label should be the website\'s');
   const banded = c.chain.map((x, i) => (x.cls ? i : -1)).filter(i => i >= 0);
-  // 2026-09-30: the two under-30 steps (3 and 6) joined them — Iran's national guidance starts
+  // 2026-09-30: the two under-30 steps (3 and 8) joined them — Iran's national guidance starts
   // routine screening at 30, so "no test needed now" is exactly what they say (Persian tool only).
-  // Step 7 ("you are probably due") must stay unbanded: that is the contradiction this pins.
-  assert.deepEqual(banded, [0, 2, 3, 6],
+  // Step 9 ("you are probably due") must stay unbanded: that is the contradiction this pins.
+  assert.deepEqual(banded, [0, 2, 3, 8],
     'only the hysterectomy exemption, the pregnancy deferral and the two under-30 steps may carry «no test needed now»');
   assert.match(c.chain[3].msg, /۳۰ سالگی/, 'under 21: the Iranian start age');
-  assert.match(c.chain[6].msg, /۳۰ سالگی/, '21-29: the Iranian start age');
-  assert.doesNotMatch(c.chain[6].msg, /هر ۳ سال یک‌باره‌ست/, 'the US 21-29 cytology schedule must be gone from the Persian tool');
+  assert.match(c.chain[8].msg, /۳۰ سالگی/, '21-29: the Iranian start age');
+  assert.doesNotMatch(c.chain[8].msg, /هر ۳ سال یک‌باره‌ست/, 'the US 21-29 cytology schedule must be gone from the Persian tool');
 });
 
 test('Persian PHQ-9 self-harm note carries Iran\'s 24-hour social-emergency line (123), other locales do not', () => {
   const fa = /SELF_HARM_NOTE = "([^"]*)"/.exec(read('src/screening/screening.fa.js'))[1];
   assert.match(fa, /۱۲۳/, 'the Persian note must give 123');
-  for (const l of ['en', 'ar', 'es', 'fr', 'ps', 'ur']) {
+  for (const l of ['en', 'ar', 'es', 'fr', 'ps', 'ur', 'hy']) {
     const m = /SELF_HARM_NOTE = "([^"]*)"/.exec(read(`src/screening/screening.${l}.js`));
     if (m) assert.doesNotMatch(m[1], /123|۱۲۳|١٢٣/, `${l}: an Iranian number must not reach users in other countries`);
   }
@@ -385,7 +386,8 @@ test('the branched tools keep complete branches with their own next-steps', () =
   // and uses a different vocabulary ('mild'), which is what the discovery step exists to handle.
   const expected = {
     endo: ['high', 'moderate', 'low'],
-    hmb: ['high', 'moderate', 'low'],
+    // hmb's second 'moderate' is anaemia symptoms with no sign of heavy bleeding (2026-12-26).
+    hmb: ['high', 'moderate', 'low', 'moderate'],
     isi: ['low', 'mild', 'moderate', 'high'],
     // threeiq repeats 'moderate': stress and urge incontinence are different outcomes that happen
     // to share a colour. The repeat is the point, not a typo — see BranchedResult.

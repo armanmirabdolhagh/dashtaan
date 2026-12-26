@@ -48,21 +48,21 @@ async function mountSelfCheck(componentName) {
 const CASES = [
   {
     component: 'DischargeSelfCheck',
-    trigger: 'خودبررسی ترشحات — نگران باشم؟',
-    title: 'راهنمای خودبررسی ترشحات',
+    trigger: 'ترشحاتم طبیعیه؟',
+    title: 'راهنمای ترشحات',
     introSubstring: 'تشخیص نمی‌ده؛ کمک می‌کنه بدونی',
   },
   {
     component: 'PainSelfCheck',
-    trigger: 'شدت درد — نگران باشم؟',
+    trigger: 'دردم طبیعیه؟',
     title: 'راهنمای شدت درد پریود',
-    introSubstring: 'کجای طیفِ طبیعی تا نیازمند بررسیه',
+    introSubstring: 'دردت معموله یا بهتره بررسی بشه',
   },
   {
     component: 'BleedSelfCheck',
-    trigger: 'رنگ و مقدار خونریزی — نگران باشم؟',
+    trigger: 'رنگ و مقدار خونریزیم طبیعیه؟',
     title: 'راهنمای رنگ و مقدار خونریزی',
-    introSubstring: 'طبیعیه یا بهتره با پزشک',
+    introSubstring: 'خونریزیت معموله یا بهتره به پزشک',
   },
 ];
 

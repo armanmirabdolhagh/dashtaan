@@ -4,6 +4,7 @@ import { getDefaultDoctors } from './defaultDoctors.js';
 import { DEFAULT_GAMES, DEFAULT_ENABLED_TABS, PINNED_TAB_IDS, OPTIONAL_TAB_IDS, sanitizeEnabledTabs, SCHEMA_VERSION, analyze, doctorVisitDue, migrateBackup, sanitizeContraceptionHistory, sanitizeDays, sanitizeDeleted, sanitizeDoctors, sanitizeEnabledSymptoms, sanitizeGames, sanitizeMrsAssessments, sanitizeNotifRead, sanitizePostpartumHistory, sanitizePregnancyHistory, sanitizeProfile, sanitizeProfileName, sanitizeReportInclude, sanitizeTests, sanitizeVisitRecords, sanitizeVisits, symAliases } from './engine.js';
 import { IcoBell, IcoCal, IcoCheck, IcoChecklist, IcoData, IcoGame, IcoHelp, IcoInfo, IcoInsight, IcoLock, IcoSettings, IcoWarning } from './icons.jsx';
 import { store, storagePressure } from './storage.js';
+import { NOTIF_PERMISSION_ASKED, NotifPermissionCard, notifPermissionAskDue, readNotifPermission } from './NotifPermissionCard.jsx';
 import { subscribeToPushRelay, unsubscribeFromPushRelay } from './pushRelay.js';
 import { haptic, TOAST_ERROR } from './lib.js';
 import { InstallBanner, LockScreen, MedicalReport, PrivacyPolicy, notifEngine, useInstallPrompt } from './components.jsx';
@@ -29,7 +30,7 @@ import { sanitizeScreeningResults, makeScreeningResult, mergeScreeningResults } 
 import { profileProposals, endPregnancyPatch, withConceiveSince } from './profileControls.js';
 import { contraceptionSincePatch } from './contraceptionDates.js';
 import { MrsSettings } from './MrsSettings.jsx';
-import { personalNotesFor } from './PersonalAnswers.jsx';
+import { personalNotesFor, readsAsAdolescent } from './PersonalAnswers.jsx';
 import { ProfileSettings } from './ProfileSettings.jsx';
 import { HelpGuideModal } from './HelpGuideModal.jsx';
 import { SpotlightTour } from './SpotlightTour.jsx';
@@ -39,6 +40,7 @@ import { ensureBundle, isBundleLoaded, t } from './i18n.js';
 import { ensureContent } from './content.jsx';
 import { sanitizeNoteDismissals, withNoteDismissed } from './noteDismissals.js';
 import { hideStamp, shouldRelock } from './relock.js';
+import { clearPinTries } from './pinDelay.js';
 
 // Code-split every tab except Calendar (the default tab — see docs/ARCHITECTURE.md).
 // A user who only ever opens Calendar shouldn't have to download and parse Insights/Games/
@@ -932,6 +934,7 @@ function App(){
     // asked for and what happened, not a cosmetic gap. Best-effort — a wipe must still complete
     // even if the relay is unreachable right now.
     unsubscribeFromPushRelay().catch(()=>{});
+    clearPinTries(); // the lock is gone, so its wrong-try count must not outlive it (src/pinDelay.js)
     // OPFS attachment binaries (moved here 2026-09-06 — see attachments.js's header comment and
     // this function's own comment above the tests/doctors resets). Best-effort, like the relay
     // unsubscribe: a wipe must still complete even if OPFS is unavailable/absent.
@@ -1414,7 +1417,7 @@ function App(){
   // the notification effect's dep array, so the hourly interval isn't reset (and the 1h clock
   // restarted from zero) every time the user logs a day.
   const notifRef=useRef({});
-  notifRef.current={a,displayDays,notifSettings,doctorVisits,lastExport,lastOpenedAt,breastChecks,profileName};
+  notifRef.current={a,displayDays,notifSettings,doctorVisits,lastExport,lastOpenedAt,breastChecks,profileName,bell:isDecoy?null:{cards:notifItems,read:notifRead}};
 
   // Trigger notification checks on load and set up a foreground heartbeat. This is the fallback
   // path that covers every browser (including ones without Periodic Background Sync support —
@@ -1425,7 +1428,7 @@ function App(){
       // Reads from notifRef so each call always uses the latest values without re-creating
       // the interval on every data change.
       const check=async()=>{
-        const{a,displayDays,notifSettings,doctorVisits,lastExport,lastOpenedAt,breastChecks,profileName}=notifRef.current;
+        const{a,displayDays,notifSettings,doctorVisits,lastExport,lastOpenedAt,breastChecks,profileName,bell}=notifRef.current;
         // Digital Twin plan Section 6: an independent, best-effort read of the 'twin' key —
         // getTwinState() already returns a safe default on any read failure (see its own
         // try/catch), so a habit-nudge computation failure here degrades to "no candidate this
@@ -1445,7 +1448,7 @@ function App(){
         // breastChecks is the REAL archive, not the decoy-emptied one: it only decides WHEN the
         // reminder fires, and its text names nothing (notif.breastCheck.*), so the decoy view has
         // nothing to protect here — while an emptied list would re-send a reminder she has done.
-        try{ await notifEngine.check(a,displayDays,notifSettings,doctorVisits,lastExport,lastOpenedAt,habitNudgeCandidateId,twinGraceModeActive,breastChecks,profileName); }catch {}
+        try{ await notifEngine.check(a,displayDays,notifSettings,doctorVisits,lastExport,lastOpenedAt,habitNudgeCandidateId,twinGraceModeActive,breastChecks,profileName,bell); }catch {}
       };
       check(); // immediate on open
       const interval = setInterval(check, 3600000);
@@ -1484,11 +1487,13 @@ function App(){
   // On failure (permission denied, unsupported browser, relay unreachable) this mirrors the manual
   // toggle's own behavior — flip the setting back to false rather than leave it showing "on" with
   // no real subscription behind it — and tells the maintainers once via toast rather than staying silently
-  // wrong. Browsers that require a user gesture for the permission prompt (notably iOS Safari) will
-  // just fail here and fall back to off; she can still turn it on manually from Settings, which
-  // remains a real user gesture.
+  // wrong.
+  // Never while the browser is still undecided (2026-12-25): subscribing would open its permission
+  // dialog unannounced. NotifPermissionCard explains first, and her tap is what asks.
+  const [notifPermission, setNotifPermission] = useState(readNotifPermission);
   useEffect(() => {
     if (!(ready && onboarded && notifSettings.pushRelay)) return;
+    if (readNotifPermission() === 'default') return;
     (async () => {
       const result = await subscribeToPushRelay();
       // 'relay-unreachable' (2026-10-06) is transient: a blocked or flaky connection to Cloudflare
@@ -1499,17 +1504,42 @@ function App(){
         ping(t('app.alert.pushRelayFailed'), TOAST_ERROR);
       }
     })();
-  }, [ready, onboarded, notifSettings.pushRelay]);
+  }, [ready, onboarded, notifSettings.pushRelay, notifPermission]);
 
+  const askNotifPermission = notifPermissionAskDue({ permission: notifPermission, isDecoy, relayOn: notifSettings.pushRelay, seenTours, tab });
+  const declineNotifPermission = useCallback(() => {
+    const cur = savedStateRef.current;
+    const next = { ...cur.notifSettings, pushRelay: false };
+    setNotifSettings(next);
+    saveAll({ notifSettings: next, seenTours: { ...cur.seenTours, [NOTIF_PERMISSION_ASKED]: true } });
+  }, [saveAll]);
+  const allowNotifPermission = useCallback(async () => {
+    const permission = await window.Notification.requestPermission();
+    if (permission !== 'granted') {
+      declineNotifPermission();
+      ping(t('app.alert.pushRelayFailed'), TOAST_ERROR);
+      return;
+    }
+    saveAll({ seenTours: { ...savedStateRef.current.seenTours, [NOTIF_PERMISSION_ASKED]: true } });
+    setNotifPermission(permission); // re-runs the effect above, which subscribes
+  }, [saveAll, ping, declineNotifPermission]);
+
+  // Every way the app locks (2026-12-23, fix list P4). An open article stayed mounted behind the lock screen, so after
+  // the decoy PIN whoever held the phone was looking at, say, «pregnancy tests». Closing goes through history.back()
+  // because opening pushed an entry; onDecoy below clears it again in case that pop has not arrived.
+  const lockNow=useCallback(()=>{
+    if(subPagesRef.current?.find(([id])=>id==='wiki')?.[1]) window.history.back();
+    setUnlocked(false);
+  },[]);
   useEffect(()=>{
     const onVis=()=>{
       // Both clocks, failing closed: the wall clock alone could be set back (src/relock.js).
       if(document.hidden){ hiddenAt.current=hideStamp(); }
-      else if(lock?.enabled && shouldRelock(hiddenAt.current)){ setUnlocked(false); }
+      else if(lock?.enabled && shouldRelock(hiddenAt.current)){ lockNow(); }
     };
     document.addEventListener('visibilitychange',onVis);
     return()=>document.removeEventListener('visibilitychange',onVis);
-  },[lock]);
+  },[lock,lockNow]);
 
   const openHelpGuide = useCallback((screenKey, mode = 'spotlight') => {
     let targetScreen = 'calendar';
@@ -1587,7 +1617,7 @@ function App(){
 
   if(!ready) return <BootSplash/>;
 
-  if(lock?.enabled && !unlocked) return <LockScreen lock={lock} onUnlock={()=>{hiddenAt.current=null;setVisitTicks({});setIsDecoy(false);setUnlocked(true);}} onDecoy={()=>{hiddenAt.current=null;setVisitTicks({});setIsDecoy(true);setUnlocked(true);}}/>;
+  if(lock?.enabled && !unlocked) return <LockScreen lock={lock} onUnlock={()=>{hiddenAt.current=null;setVisitTicks({});setIsDecoy(false);setUnlocked(true);}} onDecoy={()=>{hiddenAt.current=null;setWikiTarget(null);setVisitTicks({});setIsDecoy(true);setUnlocked(true);}}/>;
   if(!onboarded) return (
     <div className="app">
       <div className="banner-stack">
@@ -1602,10 +1632,10 @@ function App(){
           </div>
         )}
       </div>
-      <InstallBanner mode={installBannerMode} onInstall={installApp} onDismiss={dismissInstall} variant="toast"/>
       {/* A flow she finished before this file loaded is being saved by the effect above: the
           splash, not question one again, for the frame before it lands. */}
-      {hasParkedOnboarding() ? <BootSplash/> : <Onboarding onComplete={completeOnboarding} locale={locale} onLocaleChange={setAppLocale}/>}
+      {hasParkedOnboarding() ? <BootSplash/> : <Onboarding onComplete={completeOnboarding} locale={locale} onLocaleChange={setAppLocale}
+        installBanner={<InstallBanner mode={installBannerMode} onInstall={installApp} onDismiss={dismissInstall} variant="toast"/>}/>}
     </div>
   );
 
@@ -1685,14 +1715,17 @@ function App(){
           </button>
           <button className="iconbtn" aria-label={t('app.nav.settingsAria')} onClick={()=>tab==='settings'?window.history.back():goTab('settings')} style={tab==='settings'?{color:'var(--signal)'}:undefined}><IcoSettings/></button>
           {lock?.enabled&&(
-            <button className="iconbtn head-quicklock-btn" aria-label={t('app.nav.quickLockAria')} title={t('app.nav.quickLockTitle')} onClick={()=>{hiddenAt.current=null;setUnlocked(false);}}>
+            <button className="iconbtn head-quicklock-btn" aria-label={t('app.nav.quickLockAria')} title={t('app.nav.quickLockTitle')} onClick={()=>{hiddenAt.current=null;lockNow();}}>
               <IcoLock/>
             </button>
           )}
         </div>
       </header>
 
-      <InstallBanner mode={installBannerMode} onInstall={installApp} onDismiss={dismissInstall}/>
+      {/* One request at a time: the install banner waits until she has answered this one. */}
+      {askNotifPermission
+        ? <NotifPermissionCard onAllow={allowNotifPermission} onLater={declineNotifPermission}/>
+        : <InstallBanner mode={installBannerMode} onInstall={installApp} onDismiss={dismissInstall}/>}
 
       {showPrivacy&&<PrivacyPolicy onClose={()=>window.history.back()}/>}
 
@@ -1710,6 +1743,7 @@ function App(){
       {showSpotlightTour&&(
         <SpotlightTour
           screenId={helpGuideScreen}
+          isDecoy={isDecoy}
           onClose={()=>setShowSpotlightTour(false)}
           onOpenCatalog={(s)=>{
             setShowSpotlightTour(false);
@@ -1724,7 +1758,7 @@ function App(){
       <ConfirmHost/>
 
       {showHelpGuide&&(
-        <HelpGuideModal initialScreen={helpGuideScreen} onClose={()=>setShowHelpGuide(false)}/>
+        <HelpGuideModal initialScreen={helpGuideScreen} isDecoy={isDecoy} onClose={()=>setShowHelpGuide(false)}/>
       )}
 
       {showMrsSettings&&(
@@ -1760,7 +1794,8 @@ function App(){
       <h1 className="sr-only">{({calendar:t('app.tabs.calendar'),insights:t('app.tabs.insights'),games:t('app.tabs.games'),data:t('app.tabs.data'),settings:t('app.tabs.settings'),notifications:t('app.tabs.notifications'),doctor:t('app.tabs.doctor'),tests:t('app.tabs.tests'),breastcheck:t('app.tabs.breastCheck')})[tab]||'Dashtan'}</h1>
       <React.Suspense fallback={<TabFallback/>}>
       {tab==='notifications'&&(
-        <NotifCenter items={notifItems} notifRead={notifRead} calSystem={calSystem}
+        <NotifCenter items={notifItems} notifRead={notifRead} calSystem={calSystem} isDecoy={isDecoy}
+          onOpenArticle={wikiOpeners.article} adolescent={readsAsAdolescent(a, displayProfile?.lifeStage??null)}
           onMarkRead={markNotifRead}
           onAction={action=>{
             if(action==='openPregnancySettings'){ setPendingProfileRow('postpartum'); openSubPage(setShowProfileSettings); }
@@ -1777,7 +1812,7 @@ function App(){
       )}
       {tab==='calendar'&&<Calendar a={a} profileName={profileName} fertileNoteDismissedFor={fertileNoteDismissedFor} onDismissFertileNote={dismissFertileNote} days={displayDays} today={today} calSystem={calSystem} profile={displayProfile} vy={vy} vm={vm}
         vNative={vNative} setV={(y,m,native=null)=>{setVy(y);setVm(m);setVNative(native);}} sel={sel} setSel={setSel} onLog={toggleDay} onSymptom={setSymptomLevel} ping={ping} trackingGoal={displayTrackingGoal} enabledSymptoms={enabledSymptoms} drspEnabled={drspEnabled} contraception={displayContraception} onEmergencyContraceptionLog={onEmergencyContraceptionLog} onMissedDoseToggle={onMissedDoseToggle} isDecoy={isDecoy} openTab={pendingDayTab} onTabOpened={()=>setPendingDayTab(null)} onRequestDayTab={setPendingDayTab} onOpenProfile={()=>openSubPage(setShowProfileSettings)} fastLogSetupSeen={!!seenTours.fastLogSetup} onFastLogUsed={markFastLogSetupSeen} sheetFull={daySheetFull} setSheetFull={setDaySheetFull}
-        onOpenWikiArticle={wikiOpeners.article} onStartDangerCheck={wikiOpeners.check}/>}
+        onOpenBell={()=>goTab('notifications')} onStartDangerCheck={wikiOpeners.check}/>}
       {/* onAckCoOccurrence: acknowledging the card is what stops the day-0/3/7 alert repeating.
           Deliberately routed through the CARD rather than a notification action — the card is
           where the content is, and "until it resolves" is not observable from logs (symptoms stop

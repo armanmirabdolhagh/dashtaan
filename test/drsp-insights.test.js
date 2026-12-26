@@ -215,7 +215,7 @@ test("buildDoctorQuestions: an item stuck at 'persistent' (severe, never clears)
   const q = M.buildDoctorQuestions({ ...baseArgs, drspItems });
   assert.equal(q.length, 1);
   assert.ok(q[0].q.includes('اضطراب'), 'question must name the anxiety domain');
-  assert.ok(q[0].q.includes('فقط به روزهای پیش از پریود محدود نباشن'), 'copy must ask about full-cycle-appropriate options, not luteal-only framing');
+  assert.ok(q[0].q.includes('به روزهای پیش از پریود محدود نباشند'), 'copy must ask about full-cycle-appropriate options, not luteal-only framing');
   assert.ok(!/PMDD|PME|اختلال/.test(q[0].q), 'must never name a diagnosis');
   assert.ok(q[0].ev.includes('۲') && q[0].ev.includes('۲'), 'evidence must show the persistent count honestly (2 of 2)');
 });
@@ -232,7 +232,7 @@ test("buildDoctorQuestions: precedence — a 'pattern' item beats a co-existing 
   ];
   const q = M.buildDoctorQuestions({ ...baseArgs, drspItems });
   assert.equal(q.length, 1, 'never both a pattern and a persistent DRSP question in the same brief');
-  assert.ok(q[0].q.includes('روزهای قبل از پریودم') && !q[0].q.includes('فقط به روزهای پیش از پریود محدود نباشن'),
+  assert.ok(q[0].q.includes('روزهای قبل از پریودم') && !q[0].q.includes('به روزهای پیش از پریود محدود نباشند'),
     "the 'pattern' copy (premenstrual framing) must win over the 'persistent' copy, even though persistent's domain (anxiety) outranks physical");
 });
 

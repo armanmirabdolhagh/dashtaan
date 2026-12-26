@@ -1,6 +1,8 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["react", "oxc", "import"],
+  // website/ is the separate marketing site, not app code.
+  "ignorePatterns": ["website/**"],
   // `env` exists so no-undef below can tell a browser global from a typo. Without it the rule
   // reports 244 errors (FileReader, IntersectionObserver, and every other platform API) and is
   // useless; with it, it reported exactly ONE — a real crash.

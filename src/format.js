@@ -153,6 +153,14 @@ function fmtDate(iso, calSystem, opts){
   const d=`${toLocaleDigits(jd)} ${monthNames('jalali')[jm-1]}`;
   return withYear?`${d} ${toLocaleDigits(jy)}`:d;
 }
+// The month name alone, in the calendar on screen. Same Hijri fallback as fmtDate.
+function fmtMonth(iso, calSystem){
+  const [gy,gm,gd]=iso.split('-').map(Number);
+  const h = isHijri(calSystem) ? hijri.g2h(gy,gm,gd) : null;
+  if(h) return monthNames('hijri')[h[1]-1];
+  if(isHijri(calSystem)||isGregorian(calSystem)) return monthNames('gregorian')[gm-1];
+  return monthNames('jalali')[jalali.g2j(gy,gm,gd)[1]-1];
+}
 // Full weekday names, indexed by JS getUTCDay() (0 = Sunday). One set for every calendar system:
 // a day's name doesn't depend on which calendar numbers it. Static literals so the i18n scanner
 // sees every key.
@@ -185,4 +193,4 @@ function fmtDayNum(gd, jd, calSystem, hd){
 
 // `FA` was exported here until 2026-08-23 and imported by nobody — replaced by DIGIT_SETS, which
 // carries all three tables. Verified dead before removal (no importer anywhere in src/ or test/).
-export { monthNames, weekdayNames, jalali, hijri, DIGIT_SETS, LOCALES, setLocale, getLocale, toLocaleDigits, toLatinDigits, baseLanguage, RTL_LOCALES, isRtl, getDirection, pad, dISO, todayISO, isoTime, addISO, diff, fmtDate, fmtDayHeading, fmtDayNum };
+export { monthNames, weekdayNames, jalali, hijri, DIGIT_SETS, LOCALES, setLocale, getLocale, toLocaleDigits, toLatinDigits, baseLanguage, RTL_LOCALES, isRtl, getDirection, pad, dISO, todayISO, isoTime, addISO, diff, fmtDate, fmtMonth, fmtDayHeading, fmtDayNum };

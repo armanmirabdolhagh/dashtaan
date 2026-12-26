@@ -14,7 +14,7 @@ const path = require('node:path');
 const AUDITED_ROWS = new Set([
   0, 1, 2, 3, 4, 5, 6, 7, 8, 13, 23, 24, 25, 26, 29,
   30, 32, 33, 34, 35, 37, 38, 39, 41, 42, 44, 48, 50, 51, 56,
-  57, 58,
+  57,
 ]);
 const auditRows = () => AUDITED_ROWS;
 
@@ -50,18 +50,18 @@ const attributionOf = q => (q.match(/\(([^()]+)\)\s*$/) || [])[1] || null;
 const NON_PERSON = new Set([
   // the app's own voice
   'Dashtaan', 'دشتان',
-  // Persian proverb — row 61
+  // Persian proverb — row 60
   'Persian proverb', 'Proverbio persa', 'Proverbe persan',
-  'ضرب‌المثل فارسی', 'مثل فارسي', 'فارسي متل', 'فارسی کہاوت',
-  // Arabic proverb — row 118
+  'ضرب‌المثل فارسی', 'مثل فارسي', 'فارسي متل', 'فارسی کہاوت', 'Պարսկական առած',
+  // Arabic proverb — row 117
   'Arabic proverb', 'Proverbio árabe', 'Proverbe arabe',
-  'ضرب‌المثل عربی', 'مثل عربي', 'د عربي متل', 'عربی کہاوت',
-  // traditional wisdom (Qur'an 94:5–6 motif, credited generically by decision) — row 119
+  'ضرب‌المثل عربی', 'مثل عربي', 'د عربي متل', 'عربی کہاوت', 'Արաբական առած',
+  // traditional wisdom (Qur'an 94:5–6 motif, credited generically by decision) — row 118
   'Traditional wisdom', 'Sabiduría tradicional', 'Sagesse traditionnelle',
-  'حکمت', 'حكمة',
-  // Pashto blessing — row 120
+  'حکمت', 'حكمة', 'Ավանդական իմաստություն',
+  // Pashto blessing — row 119
   'Pashto blessing', 'Bendición pastún', 'Bénédiction pachto',
-  'دعای پشتو', 'پښتو دعا', 'پشتو دعا', 'دعاء بشتوني',
+  'دعای پشتو', 'پښتو دعا', 'پشتو دعا', 'دعاء بشتوني', 'Փուշթունական օրհնանք',
 ]);
 const isRealAuthor = q => { const a = attributionOf(q); return !!a && !NON_PERSON.has(a.trim()); };
 
@@ -114,7 +114,7 @@ test('all seven bundles are the same set, index for index — the 2026-09-13 uni
   // alphabets. What must not drift is a row being Dashtan's voice in one language and a named
   // author's words in another — that would mean a line was quietly re-voiced in one bundle only,
   // which is how the sets diverged the first time.
-  const LOCALES = ['fa', 'en', 'es', 'fr', 'ar', 'ps', 'ur'];
+  const LOCALES = ['fa', 'en', 'es', 'fr', 'ar', 'ps', 'ur', 'hy'];
   const kindOf = q => {
     const a = attributionOf(q);
     if (!a) return 'UNCREDITED';

@@ -119,8 +119,8 @@ function FirstRunOnboarding({ locale, onLocaleChange, onDone }) {
   return (
     <div className="app">
       <div className="banner-stack"/>
-      <InstallBanner mode={bannerMode} onInstall={install} onDismiss={dismiss} variant="toast"/>
-      <Onboarding onComplete={onDone} locale={locale} onLocaleChange={onLocaleChange}/>
+      <Onboarding onComplete={onDone} locale={locale} onLocaleChange={onLocaleChange}
+        installBanner={<InstallBanner mode={bannerMode} onInstall={install} onDismiss={dismiss} variant="toast"/>}/>
     </div>
   );
 }

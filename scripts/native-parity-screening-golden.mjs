@@ -10,6 +10,7 @@
 import { writeFileSync, mkdirSync } from 'node:fs';
 import esbuild from 'esbuild';
 import { LOCALES } from './native-i18n.mjs';
+import { isScreeningWithheld } from '../src/screening/screeningMeta.js';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const OUT = new URL('../test/fixtures/native-parity/screening-golden.json', import.meta.url);
@@ -37,6 +38,17 @@ async function loadPwa() {
   return globalThis.__scr;
 }
 
+/**
+ * Answers a random set practically never reaches but a result sentence depends on: each yes/no question as the
+ * ONLY yes (one major heart risk, age over 40 alone, bloating alone), and the total just under a cutoff.
+ */
+function targetedAnswerSets(tool) {
+  const YES = 0, NO = 1;
+  if (tool.type === 'yesno') return tool.questions.map((_, only) => tool.questions.map((__, i) => (i === only ? YES : NO)));
+  if (tool.nearCutoff == null) return [];
+  return [tool.questions.map((_, i) => (i < tool.nearCutoff ? 1 : 0)).map((v, i) => (i === 0 ? v + Math.max(0, tool.nearCutoff - tool.questions.length) : v))];
+}
+
 /** Visible text of rendered markup, one entry per block (div/p/li), buttons dropped. */
 export function textBlocks(html) {
   const blocks = stripAll(html, /<button[\s\S]*?<\/button>/g)
@@ -55,7 +67,7 @@ export async function buildScreeningGolden() {
   const prev = P.getLocale();
   const cases = [];
   try {
-    for (const l of LOCALES) {
+    for (const l of LOCALES.filter(l => !isScreeningWithheld(l))) {
       const m = await import(`../src/screening/screening.${l}.js`);
       if (l !== 'fa') P.registerBundle(l, JSON.parse((await import('node:fs')).readFileSync(new URL(`../src/messages/${l}.json`, import.meta.url), 'utf8')));
       P.setLocale(l);
@@ -78,6 +90,7 @@ export async function buildScreeningGolden() {
           ? Array.from({ length: combos }, (_, k) => sizes.map((n, i) => Math.floor(k / sizes.slice(i + 1).reduce((p, x) => p * x, 1)) % n))
           : [sizes.map(() => 0), sizes.map(n => n - 1)];
         while (answerSets.length < (l === 'fa' ? PER_TOOL : PER_TOOL_OTHER_LOCALES)) answerSets.push(sizes.map(n => Math.floor(r() * n)));
+        answerSets.push(...targetedAnswerSets(tool));
         for (const values of answerSets) {
           const html = P.renderToStaticMarkup(h(P.Result, { cfg, values, onRestart: () => {}, onClose: () => {} }));
           // What a SAVE of this result would store (2026-12-16): the two scalars summarizeResult returns,

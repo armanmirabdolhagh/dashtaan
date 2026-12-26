@@ -26,6 +26,7 @@ const BUNDLES = {
   en: ['../src/messages.en.js', 'MESSAGES_EN'],
   es: ['../src/messages.es.js', 'MESSAGES_ES'],
   fr: ['../src/messages.fr.js', 'MESSAGES_FR'],
+  hy: ['../src/messages.hy.js', 'MESSAGES_HY'],
 };
 const BACKWARD_KEY = /\.(back|backButton|prev|prevButton|previous)$/;
 const ARROWS = /[←→]/g;

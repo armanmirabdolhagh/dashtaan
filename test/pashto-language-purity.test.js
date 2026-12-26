@@ -13,6 +13,13 @@ const path = require('node:path');
 
 const ps = JSON.parse(fs.readFileSync(path.join(__dirname, '../src/messages/ps.json'), 'utf8'));
 
+// The questionnaires too (2026-12-23): until then five of them had whole section headings in Persian.
+function flatten(value, at) {
+  if (typeof value === 'string') return [[at, value]];
+  return value && typeof value === 'object' ? Object.entries(value).flatMap(([k, v]) => flatten(v, `${at}.${k}`)) : [];
+}
+const questionnaires = async () => Object.fromEntries(flatten({ ...(await import('../src/screening/screening.ps.js')) }, 'screening'));
+
 const W = '[\\u0600-\\u06FF\\u200c]';
 const PERSIAN_WORDS = ['در', 'از', 'این', 'با', 'بین', 'پیش از', 'پس از', 'بعد از', 'است', 'بر پایهٔ',
   'آخرین', 'میانگین', 'هم‌زمان', 'مدت زمان', 'بازه', 'کنیم', 'کنید', 'می‌شود', 'به‌روزرسانی'];
@@ -29,6 +36,13 @@ test('Pashto bundle: no Persian-only grammar words', () => {
 test('Pashto bundle: no Persian «گ» and no Urdu-only letters', () => {
   const bad = hits(NOT_PASHTO_LETTERS, ps);
   assert.deepEqual(bad, [], 'non-Pashto letters:\n' + bad.join('\n'));
+});
+
+test('Pashto questionnaires: no Persian grammar and no Persian or Urdu letters', async () => {
+  const text = await questionnaires();
+  assert.ok(Object.keys(text).length > 300, 'control: the text was read');
+  assert.deepEqual(hits(PERSIAN, text), []);
+  assert.deepEqual(hits(NOT_PASHTO_LETTERS, text), []);
 });
 
 test('the purity guards catch the strings they were written for', () => {

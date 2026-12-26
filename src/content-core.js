@@ -183,7 +183,7 @@ const birthControlComparisonGuide = () => localContent().BIRTH_CONTROL_COMPARISO
 const safetyNote = () => localContent().SAFETY_NOTE;
 
 const PHASE_LABELS={
-  menstrual:'phase.label.menstrual',follicular:'phase.label.follicular',ovulation:'phase.label.ovulation',pms:'phase.label.pms',luteal:'phase.label.luteal'
+  menstrual:'phase.label.menstrual',follicular:'phase.label.follicular',pms:'phase.label.pms',luteal:'phase.label.luteal'
 };
 
 // Labels for analyze()'s `regularity` enum. Moved here 2026-08-23 — the engine used to return
@@ -209,7 +209,6 @@ const regularityLabel=v=>t(REGULARITY_LABELS[v]??REGULARITY_LABELS.unknown);
 const PHASE_EXPLANATIONS={
   menstrual:{titleKey:'phase.explain.menstrual.title',textKey:'phase.explain.menstrual.text'},
   follicular:{titleKey:'phase.explain.follicular.title',textKey:'phase.explain.follicular.text'},
-  ovulation:{titleKey:'phase.explain.ovulation.title',textKey:'phase.explain.ovulation.text'},
   pms:{titleKey:'phase.explain.pms.title',textKey:'phase.explain.pms.text'},
   luteal:{titleKey:'phase.explain.luteal.title',textKey:'phase.explain.luteal.text'},
 };
@@ -217,14 +216,15 @@ const PHASE_EXPLANATIONS={
 const MICRO_INSIGHTS={
   menstrual:{titleKey:'insight.micro.menstrual.title',lineKeys:['insight.micro.menstrual.line1','insight.micro.menstrual.line2','insight.micro.menstrual.line3']},
   follicular:{titleKey:'insight.micro.follicular.title',lineKeys:['insight.micro.follicular.line1','insight.micro.follicular.line2','insight.micro.follicular.line3']},
-  ovulation:{titleKey:'insight.micro.ovulation.title',lineKeys:['insight.micro.ovulation.line1','insight.micro.ovulation.line2','insight.micro.ovulation.line3']},
+  // Not a phase: forecast.js phaseCardKey picks it on the likely fertile days. There is no 'ovulation' card.
+  fertile:{titleKey:'insight.micro.fertile.title',lineKeys:['insight.micro.fertile.line1','insight.micro.fertile.line2','insight.micro.fertile.line3']},
   luteal:{titleKey:'insight.micro.luteal.title',lineKeys:['insight.micro.luteal.line1','insight.micro.luteal.line2','insight.micro.luteal.line3']},
   pms:{titleKey:'insight.micro.pms.title',lineKeys:['insight.micro.pms.line1','insight.micro.pms.line2','insight.micro.pms.line3']},
 };
 
 // Resolves to display strings, so <MicroInsight> stays a plain renderer. The rotation index is
 // unchanged: day-of-month modulo the line count, which is why lineKeys must keep its order.
-function microInsight(phase){const m=MICRO_INSIGHTS[phase];if(!m)return null;const idx=(new Date().getDate())%m.lineKeys.length;return{title:t(m.titleKey),text:t(m.lineKeys[idx])};}
+function microInsight(cardKey){const m=MICRO_INSIGHTS[cardKey];if(!m)return null;const idx=(new Date().getDate())%m.lineKeys.length;return{title:t(m.titleKey),text:t(m.lineKeys[idx])};}
 
 const SYMPTOM_CONTEXT={
   cramps:{normalKey:'symptom.context.cramps.normal',seeDoctorKey:'symptom.context.cramps.seeDoctor'},
@@ -320,10 +320,6 @@ const SHARE_MESSAGES = {
   follicular: {
     partnerKey: 'share.follicular.partner',
     friendKey: 'share.follicular.friend',
-  },
-  ovulation: {
-    partnerKey: 'share.ovulation.partner',
-    friendKey: 'share.ovulation.friend',
   },
   luteal: {
     partnerKey: 'share.luteal.partner',

@@ -38,7 +38,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { t } from '../i18n.js';
 import { toLocaleDigits } from '../format.js';
 import { getLocale, baseLanguage } from '../locale-core.js';
-import { IcoChevronDown, IcoSearch } from '../icons.jsx';
+import { IcoChevronDown, IcoClock, IcoSearch } from '../icons.jsx';
 import { WIKI_GROUPS } from '../wiki/wiki.groups.js';
 import { estimateReadMinutes } from '../wiki/wikiMeta.js';
 import { getWikiIllustration } from '../wiki/wikiIllustrations.jsx';
@@ -127,7 +127,7 @@ function ArticleRow({ article: raw, open, onToggle, lang, isDecoy, personal }) {
               figure — same "derived, not fabricated" discipline Screening's meta badges hold to. */}
           <span className="wiki-row-meta">
             <span className="wiki-row-badge">{t('wiki.article.itemCount', { count: article.items.length })}</span>
-            <span className="wiki-row-badge">{t('wiki.article.readTime', { minutes: estimateReadMinutes(raw) })}</span>
+            <span className="wiki-row-badge badge-time"><IcoClock size={12} aria-hidden="true"/>{t('wiki.article.readTime', { minutes: estimateReadMinutes(raw) })}</span>
           </span>
         </span>
         <IcoChevronDown size={18} aria-hidden="true" className="wiki-row-chev" />
@@ -198,7 +198,9 @@ function Wiki({ isDecoy, lifeStage = null, personal = null, initialArticleId = n
               ? import('../wiki/wiki.es.js')
               : lang === 'fr'
                 ? import('../wiki/wiki.fr.js')
-                : import('../wiki/wiki.fa.js');
+                : lang === 'hy'
+                  ? import('../wiki/wiki.hy.js')
+                  : import('../wiki/wiki.fa.js');
     load.then(m => { if (alive) setArticles(m.WIKI_ARTICLES); })
       .catch(() => { if (alive) setFailed(true); });
     return () => { alive = false; };

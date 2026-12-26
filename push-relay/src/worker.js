@@ -84,12 +84,26 @@ function isValidSubscription(sub) {
     sub.keys.p256dh.length <= MAX_KEY_LENGTH && sub.keys.auth.length <= MAX_KEY_LENGTH;
 }
 
+// Sign-ups per network address and minute (2026-12-23, fix list P13; wrangler.toml's SUBSCRIBE_LIMITER). The host list
+// above stopped foreign URLs, but well-formed made-up ones could still fill the store and its daily write quota until
+// real sign-ups failed. Generous on purpose: mobile networks and VPNs put many women behind one address, and the app
+// tries again on its next open. The address is only a counter key inside Cloudflare; it is never stored or logged here.
+// Without the binding (local runs, an older deploy) sign-ups work as before.
+async function isSignUpAllowed(request, env) {
+  if (!env.SUBSCRIBE_LIMITER) return true;
+  const { success } = await env.SUBSCRIBE_LIMITER.limit({ key: request.headers.get('CF-Connecting-IP') || 'unknown' });
+  return success;
+}
+
 async function handleSubscribe(request, env, cors) {
+  if (!(await isSignUpAllowed(request, env))) return json({ error: 'too many sign-ups' }, 429, cors);
   let sub;
   try { sub = await request.json(); } catch { return json({ error: 'invalid JSON' }, 400, cors); }
   if (!isValidSubscription(sub)) return json({ error: 'invalid subscription shape' }, 400, cors);
   const key = await keyFor(sub.endpoint);
-  await env.SUBSCRIPTIONS.put(key, JSON.stringify({ endpoint: sub.endpoint, keys: sub.keys }));
+  const record = JSON.stringify({ endpoint: sub.endpoint, keys: sub.keys });
+  // The app signs up again on every open; an unchanged record must not spend the daily write quota.
+  if (await env.SUBSCRIPTIONS.get(key) !== record) await env.SUBSCRIPTIONS.put(key, record);
   return json({ ok: true }, 201, cors);
 }
 

@@ -43,3 +43,27 @@ test('any other endpoint is refused and nothing is stored', async () => {
   assert.equal((await subscribe(e, 'https://fcm.googleapis.com/x', { p256dh: 'p'.repeat(1000), auth: 'a' })).status, 400, 'oversized key');
   assert.equal(e.kv.size, 0);
 });
+
+// 2026-12-23 (fix list P13). Negative control: drop the isSignUpAllowed line in handleSubscribe and the 429 line fails.
+test('sign-ups over the limit are refused and nothing is stored; without the limiter they work as before', async () => {
+  const e = env();
+  const seen = [];
+  e.SUBSCRIBE_LIMITER = { limit: async ({ key }) => { seen.push(key); return { success: seen.length <= 2 }; } };
+  const send = n => worker.fetch(new Request('https://relay.test/subscribe', { method: 'POST', headers: { 'CF-Connecting-IP': '203.0.113.9' },
+    body: JSON.stringify({ endpoint: `https://fcm.googleapis.com/fcm/send/${n}`, keys: { p256dh: 'p', auth: 'a' } }) }), e);
+  assert.deepEqual([(await send(1)).status, (await send(2)).status, (await send(3)).status], [201, 201, 429]);
+  assert.equal(e.kv.size, 2);
+  assert.deepEqual([...new Set(seen)], ['203.0.113.9']);
+  assert.ok(![...e.kv.values()].join().includes('203.0.113.9'), 'the address is never stored');
+});
+
+test('signing up again with the same subscription writes nothing', async () => {
+  const e = env();
+  let writes = 0;
+  const put = e.SUBSCRIPTIONS.put;
+  e.SUBSCRIPTIONS.put = async (...a) => { writes++; return put(...a); };
+  for (let i = 0; i < 3; i++) assert.equal((await subscribe(e, 'https://fcm.googleapis.com/x')).status, 201);
+  assert.equal(writes, 1);
+  await subscribe(e, 'https://fcm.googleapis.com/x', { p256dh: 'new', auth: 'a' });
+  assert.equal(writes, 2, 'changed keys are saved');
+});

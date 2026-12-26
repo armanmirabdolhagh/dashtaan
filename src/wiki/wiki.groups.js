@@ -44,7 +44,8 @@ export const WIKI_GROUPS = [
    "ps": "د ښځو لپاره",
    "en": "For Women",
    "es": "Para mujeres",
-   "fr": "Pour les femmes"
+   "fr": "Pour les femmes",
+   "hy": "Կանանց համար"
   }
  },
  {
@@ -60,7 +61,8 @@ export const WIKI_GROUPS = [
    "ps": "بلوغ او مور او پلار",
    "en": "Puberty & Parents",
    "es": "Pubertad y familias",
-   "fr": "Puberté et parents"
+   "fr": "Puberté et parents",
+   "hy": "Սեռահասունացում և ծնողներ"
   }
  },
  {
@@ -70,13 +72,14 @@ export const WIKI_GROUPS = [
    "fabric-identification"
   ],
   "title": {
-   "fa": "خرید و انتخابِ لباسِ زیر",
+   "fa": "خرید و انتخاب لباس زیر",
    "ar": "دليل اختيار الملابس الداخلية",
    "ur": "انڈرویئر کے انتخاب کی رہنمائی",
    "ps": "د لاندې جامو (زیرجامو) غوره کول",
    "en": "Underwear Selection Guide",
    "es": "Guía de selección de ropa interior",
-   "fr": "Guide d'achat des sous-vêtements"
+   "fr": "Guide d'achat des sous-vêtements",
+   "hy": "Ներքնազգեստի ընտրություն"
   }
  },
  {
@@ -97,7 +100,8 @@ export const WIKI_GROUPS = [
    "ps": "احترام لرونکې اړیکه",
    "en": "Respectful Relationships",
    "es": "Relaciones respetuosas",
-   "fr": "Relations respectueuses"
+   "fr": "Relations respectueuses",
+   "hy": "Հարգալից հարաբերություններ"
   }
  }
 ];

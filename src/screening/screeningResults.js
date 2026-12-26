@@ -45,7 +45,7 @@ export const SCREENING_BAND_KEYS = Object.freeze({
   findrisc: Object.freeze(['low', 'slightlyElevated', 'moderate', 'high', 'veryHigh']),
   isi: Object.freeze(['none', 'subthreshold', 'moderate', 'severe']),
   endo: Object.freeze(['high', 'moderate', 'low']),
-  hmb: Object.freeze(['high', 'moderate', 'low']),
+  hmb: Object.freeze(['high', 'moderate', 'low', 'symptomsOnly']),
   threeiq: Object.freeze(['none', 'stress', 'urge', 'mixed', 'atypical']),
   psst: Object.freeze(['pmdd', 'moderatePms', 'mild']),
 });

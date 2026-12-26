@@ -265,6 +265,15 @@ test('native fertile-text golden matches forecast.js fertileAlertTextKey now', a
     'Run `node scripts/native-parity-fertiletext-golden.mjs`, then both native FertileText suites, and port what they report.');
 });
 
+test('native long-gap golden matches engine.js bleedAfterLongGap and what it holds back now', async () => {
+  // A bleed after a year or more without one: the note, the held dates and phase, and the card, for hand-built
+  // patients that reach every guard. No seeded patient has a year-long gap, so the other goldens cannot see this.
+  const gen = await import(pathToFileURL(path.join(ROOT, 'scripts', 'native-parity-longgap-golden.mjs')).href);
+  assert.ok(await gen.buildLongGapGolden() === readFileSync(gen.LONGGAP_GOLDEN_PATH, 'utf8'),
+    'The long-gap bleed rule or its card changed but test/fixtures/native-parity/longgap-golden.json was not regenerated. ' +
+    'Run `node scripts/native-parity-longgap-golden.mjs`, then both native LongGap suites, and port what they report.');
+});
+
 test('native cycle-analysis golden matches what CycleAnalysis.jsx renders now', async () => {
   // The rendered «تحلیل کامل سیکل» page per rich-golden patient, as ordered blocks of text and spoken
   // labels. Fails when a section, its rule or a sentence moves without the fixture being regenerated.

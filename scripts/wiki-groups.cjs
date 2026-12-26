@@ -19,7 +19,7 @@
 //
 // Pure: no fs, so test/wiki-groups-merge.test.js can drive it without reading website/.
 
-const LOCALES = ['fa', 'ar', 'ur', 'ps', 'en', 'es', 'fr'];
+const LOCALES = ['fa', 'ar', 'ur', 'ps', 'en', 'es', 'fr', 'hy'];
 
 function bestMatch(ids, candidates) {
   const want = new Set(ids);

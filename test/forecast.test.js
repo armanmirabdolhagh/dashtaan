@@ -130,7 +130,7 @@ test('forecastWindows: an unconfirmed (pending) fertile window stays open until 
 
 test('currentFertileWindow: a confirmed window is exactly the engine’s, and closed', () => {
   const win = currentFertileWindow({ ...REGULAR, ovulationStatus: 'confirmed' });
-  assert.deepEqual(win, { start: '2026-09-09', end: '2026-09-16', estimateEnd: '2026-09-16', open: false, mode: 'conservative',
+  assert.deepEqual(win, { start: '2026-09-09', end: '2026-09-16', estimateStart: '2026-09-09', estimateEnd: '2026-09-16', open: false, mode: 'conservative',
     basis: 'temperature', unconfirmed: false, unconfirmedFrom: null, heldForShift: false });
   assert.equal(currentFertileWindow({ ...REGULAR, predictionsSuspended: true }), null);
 });

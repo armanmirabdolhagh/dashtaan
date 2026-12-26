@@ -219,7 +219,7 @@ test('messages.ar.js IS registered, and the picker offers exactly the locales wi
   // Arabic reached 45% with every unavoidable surface complete, so it is registered now and this
   // assertion moved rather than being deleted — the guard still exists, it just guards a different
   // line. Adding a THIRD locale must be a deliberate edit here too.
-  assert.deepEqual(availableLocales().sort(), ['ar', 'en', 'es', 'fa', 'fr', 'ps', 'ur']);
+  assert.deepEqual(availableLocales().sort(), ['ar', 'en', 'es', 'fa', 'fr', 'hy', 'ps', 'ur']);
 });
 
 test('every Arabic key exists in Persian — the draft cannot invent keys nothing reads', async () => {
@@ -336,7 +336,7 @@ test('the Arabic bundle renders with Arabic-Indic digits when registered', async
     assert.equal(t('calendar.headline.daysUntil', { count: 5 }), '۵ روز دیگه');
     setLocale('ar');
     assert.equal(t('calendar.headline.daysUntil', { count: 5 }), 'باقٍ ٥ أيام');
-    assert.equal(t('phase.label.ovulation'), 'الإباضة');
+    assert.equal(t('phase.label.follicular'), 'الطور الجريبي');
     // Arabic now covers symptom labels, so the fallback is demonstrated on a surface it does NOT
     // cover yet — an untranslated key must still produce a real Persian sentence, never a raw key.
     assert.equal(t('symptom.label.cramps'), 'تقلصات / مغص', 'Arabic covers the symptom catalog');
@@ -441,7 +441,7 @@ test('the Urdu bundle renders with Eastern Arabic-Indic digits when registered',
     assert.equal(t('calendar.headline.daysUntil', { count: 5 }), '۵ روز دیگه');
     setLocale('ur');
     assert.equal(t('calendar.headline.daysUntil', { count: 5 }), '۵ دن باقی');
-    assert.equal(t('phase.label.ovulation'), 'اوولیشن');
+    assert.equal(t('phase.label.follicular'), 'فولیکولر');
   } finally { setLocale(original); await restoreUrdu(registerBundle); }
 });
 
@@ -585,7 +585,7 @@ test('the Pashto bundle renders with Eastern Arabic-Indic digits when registered
     assert.equal(t('calendar.headline.daysUntil', { count: 5 }), '۵ روز دیگه');
     setLocale('ps');
     assert.equal(t('calendar.headline.daysUntil', { count: 5 }), '۵ ورځې پاتې');
-    assert.equal(t('phase.label.ovulation'), 'تخمک ګذاري');
+    assert.equal(t('phase.label.follicular'), 'فولیکولر مرحله');
   } finally { setLocale(original); await restorePashto(registerBundle); }
 });
 
@@ -711,7 +711,7 @@ test('the English bundle renders with Latin digits when registered', async () =>
     assert.equal(t('calendar.headline.daysUntil', { count: 5 }), '۵ روز دیگه');
     setLocale('en');
     assert.equal(t('calendar.headline.daysUntil', { count: 5 }), '5 days left');
-    assert.equal(t('phase.label.ovulation'), 'Ovulation Phase');
+    assert.equal(t('phase.label.follicular'), 'Follicular Phase');
   } finally { setLocale(original); await restoreEnglish(registerBundle); }
 });
 
@@ -834,7 +834,7 @@ test('the Spanish bundle renders with Latin digits when registered', async () =>
     assert.equal(t('calendar.headline.daysUntil', { count: 5 }), '۵ روز دیگه');
     setLocale('es');
     assert.equal(t('calendar.headline.daysUntil', { count: 5 }), 'Faltan 5 días');
-    assert.equal(t('phase.label.ovulation'), 'Fase de ovulación');
+    assert.equal(t('phase.label.follicular'), 'Fase folicular');
   } finally { setLocale(original); await restoreSpanish(registerBundle); }
 });
 
@@ -956,7 +956,7 @@ test('the French bundle renders with Latin digits when registered', async () => 
     assert.equal(t('calendar.headline.daysUntil', { count: 5 }), '۵ روز دیگه');
     setLocale('fr');
     assert.equal(t('calendar.headline.daysUntil', { count: 5 }), '5 jours restants');
-    assert.equal(t('phase.label.ovulation'), 'Phase d\'ovulation');
+    assert.equal(t('phase.label.follicular'), 'Phase folliculaire');
   } finally { setLocale(original); await restoreFrench(registerBundle); }
 });
 
@@ -1222,4 +1222,77 @@ test('bundle: no message template is empty, and placeholders are well formed', a
     if (opens !== wellFormed) problems.push(`${key}: malformed placeholder in ${JSON.stringify(v)}`);
   }
   assert.deepEqual(problems, [], problems.join('\n'));
+});
+
+// 2026-12-24: eleven `twin.*` strings stood in English in every other language until a Spanish read-through found them.
+test('daily suggestions: no language ships the English text', () => {
+  const read = l => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'messages', `${l}.json`), 'utf8'));
+  const en = read('en');
+  // Same word in both languages, not a leftover.
+  const SHARED = { es: ['twin.action.omega3.title', 'twin.labs.estradiol'], fr: ['twin.action.omega3.title', 'twin.action.calcium.title', 'twin.labs.estradiol'] };
+  for (const l of ['ar', 'ur', 'ps', 'es', 'fr']) {
+    const b = read(l);
+    const left = Object.keys(b).filter(k => k.startsWith('twin.') && !k.startsWith('twin.labs.unit.') && k !== 'twin.labs.fsh'
+      && b[k] === en[k] && !(SHARED[l] || []).includes(k));
+    assert.deepEqual(left, [], l);
+  }
+});
+
+test('no text field is forced right-to-left: it follows the language on <html dir>', () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'components.jsx'), 'utf8');
+  assert.doesNotMatch(src, /dir="rtl"/);
+});
+
+test('Spanish, English and French: a count of one is never plural', async () => {
+  const { t, registerBundle, setLocale, getLocale } = await load();
+  const CAN_BE_ONE = ['feed.alert.pmsAlert.text', 'calendar.phaseRemaining.menstrual.daysLeft', 'calendar.phaseRemaining.follicular.startsIn',
+    'calendar.phaseRemaining.luteal.endsIn', 'dataTab.backup.daysAgo', 'dataTab.overview.subtitle',
+    'dataTab.overview.loggedDaysValue', 'dataTab.test.subtitleWithData', 'insights.hero.daysUnit', 'insights.history.days',
+    'insights.annualReports.deleteYearConfirm', 'insights.annualReports.deleteYearDone'];
+  const before = getLocale();
+  const CASES = { fr: [/\b1 (jours|examens)/, /3 (jours|examens)/], es: [/\b1 (días|resultados)/, /3 (días|resultados)/], en: [/\b1 (more |logged |recorded )?(days|tests)/, /3 (more |logged |recorded )?(days|tests)/] };
+  try {
+    for (const [locale, [wrong, plural]] of Object.entries(CASES)) {
+      registerBundle(locale, JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'messages', `${locale}.json`), 'utf8')));
+      setLocale(locale);
+      for (const k of CAN_BE_ONE) {
+        assert.doesNotMatch(t(k, { count: 1, days: 1, year: 2026 }), wrong, `${locale} ${k}`);
+        assert.match(t(k, { count: 3, days: 3, year: 2026 }), plural, `${locale} ${k}`);
+      }
+    }
+  } finally { setLocale(before); await restoreSpanish(registerBundle); await restoreEnglish(registerBundle); await restoreFrench(registerBundle); }
+});
+
+// The number shown is the days until pmsStart (Calendar.jsx phaseRemaining), not until the luteal phase
+// ends. From 2026-08-09 the sentence said the phase lasts that long, and every translation copied it.
+test('the luteal countdown names the PMS days in every language, never the end of the phase', async () => {
+  const read = l => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'messages', `${l}.json`), 'utf8'));
+  const PMS = { ar: /PMS/, ur: /پی ایم ایس/, ps: /PMS/, en: /PMS/, es: /SPM/, fr: /SPM/, hy: /ՆԴՀ/, fa: /PMS/ };
+  const { MESSAGES_FA } = await import('../src/messages.fa.js');
+  for (const [locale, name] of Object.entries(PMS)) {
+    const bundle = locale === 'fa' ? MESSAGES_FA : read(locale);
+    const lines = Object.keys(bundle).filter(k => k.startsWith('calendar.phaseRemaining.luteal.endsIn'));
+    assert.ok(lines.length > 0, locale);
+    for (const k of lines) assert.match(bundle[k], name, `${locale} ${k}`);
+  }
+});
+
+test('facts every language must state the same way: when PMS eases, and what decoy mode hides', async () => {
+  const { MESSAGES_FA } = await import('../src/messages.fa.js');
+  for (const locale of ['fa', 'ar', 'ur', 'ps', 'en', 'es', 'fr', 'hy']) {
+    const b = locale === 'fa' ? MESSAGES_FA : JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'messages', `${locale}.json`), 'utf8'));
+    assert.doesNotMatch(b['insight.micro.pms.line2'], /\p{Nd}/u, `${locale}: symptoms ease within a few days, not within a fixed number of hours`);
+    assert.match(b['lockSettings.decoy.desc.bold'], /DRSP/, `${locale}: decoy mode strips the DRSP form too`);
+  }
+});
+
+// Checked against sources on 2026-12-24 (review log). A fix that lands in one language only fails here.
+test('period cramps are "the first 2 to 3 days", and ovulation pain past 2 days means a doctor, in every language', async () => {
+  const { MESSAGES_FA } = await import('../src/messages.fa.js');
+  const digits = x => [...x.matchAll(/[0-9٠-٩۰-۹]+/g)].map(m => [...m[0]].map(c => '0123456789'.includes(c) ? c : String(c.codePointAt(0) & 0xf)).join(''));
+  for (const locale of ['fa', 'ar', 'ur', 'ps', 'en', 'es', 'fr', 'hy']) {
+    const b = locale === 'fa' ? MESSAGES_FA : JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'messages', `${locale}.json`), 'utf8'));
+    for (const k of ['symptom.context.cramps.normal', 'insight.micro.menstrual.line3']) assert.ok(!digits(b[k]).includes('48'), `${locale} ${k}`);
+    assert.ok(!digits(b['symptom.context.ovulation_pain.seeDoctor']).includes('3'), `${locale}: ovulation pain is not left for 3 days`);
+  }
 });

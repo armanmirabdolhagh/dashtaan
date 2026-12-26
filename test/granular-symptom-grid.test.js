@@ -68,11 +68,11 @@ test('GranularSymptomGrid: tapping a selected chip opens the severity drawer wit
   const chip = [...document.querySelectorAll('.symp-chip')].find(b => b.textContent.includes('گرفتگی') || b.className.includes('active'));
   assert.ok(chip, 'the already-selected chip should render active');
   await act(async () => { chip.click(); });
-  assert.ok(document.body.textContent.includes('تنظیم شدت:'), 'drawer title prefix should render');
-  assert.ok(document.body.textContent.includes('میزان شدت این مورد را برای ثبت امروز مشخص کنید'), 'drawer subtitle should render');
-  assert.ok(document.body.textContent.includes('سبک (Mild)'));
-  assert.ok(document.body.textContent.includes('متوسط (Moderate)'));
-  assert.ok(document.body.textContent.includes('شدید (Severe)'));
+  assert.ok(document.body.textContent.includes('شدت '), 'drawer title prefix should render');
+  assert.ok(document.body.textContent.includes('بگو چقدر شدیده'), 'drawer subtitle should render');
+  assert.ok(document.body.textContent.includes('خفیف'));
+  assert.ok(document.body.textContent.includes('متوسط'));
+  assert.ok(document.body.textContent.includes('شدید'));
   assert.ok(document.body.textContent.includes('حذف این علامت'));
   assert.ok(document.body.textContent.includes('بستن'));
   await act(async () => { root.unmount(); });
@@ -127,7 +127,7 @@ test('GranularSymptomGrid: deleting the last-tapped symptom moves the card to on
   await act(async () => { root.render(React.createElement(GranularSymptomGrid, props())); });
   assert.deepEqual(selected, ['cramps'], 'precondition: headache was deleted');
   assert.ok(!document.body.textContent.includes('سردرد طبیعیه؟'), 'card must not describe a symptom that is no longer logged');
-  assert.ok(document.body.textContent.includes('گرفتگی عضلانی طبیعیه؟'), 'card should fall back to the symptom still logged');
+  assert.ok(document.body.textContent.includes('گرفتگی زیر شکم طبیعیه؟'), 'card should fall back to the symptom still logged');
   await act(async () => { root.unmount(); });
 });
 
@@ -140,7 +140,7 @@ test('GranularSymptomGrid: usage orders chips by her own counts and un-hides a u
   });
   const chips = [...document.querySelectorAll('.symp-chip')].map(b => b.textContent).filter(x => !x.includes('بیشتر'));
   assert.ok(chips[0].includes('تهوع'), 'most-logged first, even though nausea is not a default chip');
-  assert.ok(chips[1].includes('آکنه'));
+  assert.ok(chips[1].includes('جوش'));
   assert.equal(chips.length, 4);
   await act(async () => { root.unmount(); });
 });

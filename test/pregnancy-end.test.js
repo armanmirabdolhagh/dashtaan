@@ -88,7 +88,7 @@ test('PregnancyWarningCard: opens to the early-pregnancy danger signs', async ()
   const { root, act } = await mount('PregnancyWarningCard', {});
   await click(act, document.querySelector('button'));
   assert.ok(document.querySelector('.pregnancy-warning-card'));
-  assert.ok(document.body.textContent.includes('درد نوک شانه'));
+  assert.ok(document.body.textContent.includes('درد نوک شونه'));
   await act(async () => { root.unmount(); });
 });
 
@@ -101,7 +101,7 @@ test('PregnancyWarningCard: lists the later-pregnancy danger signs as well', asy
   for (const sign of ['تاری دید', 'نشت مایع از واژن', 'حرکات جنین', 'استفراغ شدید']) {
     assert.ok(text.includes(sign), `missing sign: ${sign}`);
   }
-  assert.ok(text.includes('در هر زمانی از بارداری'), 'the intro must not limit the signs to the first trimester');
+  assert.ok(text.includes('توی هر زمانی از بارداری'), 'the intro must not limit the signs to the first trimester');
   await act(async () => { root.unmount(); });
 });
 
@@ -127,8 +127,8 @@ test('postpartum bleeding copy no longer calls every after-birth bleed normal', 
   for (const k of ['calendar.postpartumActive.text', 'bleed.classification.reason.postpartum_lochia', 'onboarding.postpartumDetails.sub']) {
     assert.ok(!fa[k].includes('طبیعی'), `${k} still says «طبیعی»`);
   }
-  assert.ok(fa['bleed.classification.reason.postpartum_lochia'].includes('همین امروز به پزشک'),
-    'the per-bleed card must say when after-birth bleeding needs a doctor today');
+  assert.ok(fa['bleed.classification.reason.postpartum_lochia'].includes('همین حالا به اورژانس'),
+    'the per-bleed card must say when after-birth bleeding is an emergency (2026-12-23, S2)');
 });
 
 // VisitPrepCard (added 2026-09-24 with the same batch) — the Doctor page's "how to be heard" guide.
@@ -136,6 +136,6 @@ test('VisitPrepCard: opens to the visit-preparation tips', async () => {
   const { root, act } = await mount('VisitPrepCard', {});
   await click(act, document.querySelector('button'));
   assert.ok(document.querySelector('.visit-prep-card'));
-  assert.ok(document.body.textContent.includes('نظرِ یک پزشکِ دیگر'), 'the second-opinion tip renders');
+  assert.ok(document.body.textContent.includes('نظر یه پزشک دیگه'), 'the second-opinion tip renders');
   await act(async () => { root.unmount(); });
 });

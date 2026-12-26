@@ -72,10 +72,12 @@ const PATHS = {
     'postpartumWarning.card.signs.faint': 'emergency',
     'postpartumWarning.card.signs.headache': 'emergency',
     'postpartumWarning.card.signs.mood': 'emergency',
-    'postpartumWarning.card.signs.fever': 'today',
+    // Fever and one-leg pain or swelling raised from 'today' 2026-12-26 (guideline check: CDC lists both as "get care
+    // immediately", for a year after the birth). Raising needs no sign-off; lowering does.
+    'postpartumWarning.card.signs.fever': 'emergency',
     'postpartumWarning.card.signs.discharge': 'today',
     'postpartumWarning.card.signs.pain': 'today',
-    'postpartumWarning.card.signs.leg': 'today',
+    'postpartumWarning.card.signs.leg': 'emergency',
   },
   pregnancyEnded: {
     'pregnancyEnd.card.redFlags.bleeding': 'emergency',

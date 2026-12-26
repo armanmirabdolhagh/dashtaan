@@ -64,8 +64,9 @@ async function loadPwa() {
     import { CONTENT_EN } from './src/content.en.js';
     import { CONTENT_ES } from './src/content.es.js';
     import { CONTENT_FR } from './src/content.fr.js';
+    import { CONTENT_HY } from './src/content.hy.js';
     globalThis.__notif = { E, notifEngine, store, setLocale, registerBundle, registerContent, ACTION_CATALOG,
-      content: { ar: CONTENT_AR, ur: CONTENT_UR, ps: CONTENT_PS, en: CONTENT_EN, es: CONTENT_ES, fr: CONTENT_FR } };`;
+      content: { ar: CONTENT_AR, ur: CONTENT_UR, ps: CONTENT_PS, en: CONTENT_EN, es: CONTENT_ES, fr: CONTENT_FR, hy: CONTENT_HY } };`;
   const out = await esbuild.build({ stdin: { contents: entry, resolveDir: ROOT, loader: 'jsx' }, bundle: true, write: false,
     format: 'esm', platform: 'node', jsx: 'automatic', plugins: [memoryStore],
     loader: { '.png': 'empty', '.webp': 'empty', '.svg': 'empty', '.mp3': 'empty', '.webm': 'empty' }, logLevel: 'silent' });

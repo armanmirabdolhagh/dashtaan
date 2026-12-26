@@ -136,6 +136,7 @@ const DECOY_FIELD_REVIEW = {
   disturbances:          { strip: false, why: 'closed vocabulary' },
   hormonalContraception: { strip: false, why: 'boolean; the method is separately visible in the UI anyway' },
   notPeriod:             { strip: false, why: 'a reversible flag on bleeding data that is itself visible' },
+  isPeriod:              { strip: false, why: 'the reverse flag, on the same visible bleeding data' },
   noMissedPeriod:        { strip: false, why: 'a reversible flag on cycle dates that are themselves visible' },
   pbac:                  { strip: false, why: 'bleeding counts — same category as flow' },
   _m:                    { strip: false, why: 'internal modification timestamp, not user content' },
@@ -165,8 +166,11 @@ const MAXIMAL_DAY = {
           clots: { small: 2, large: 1 }, flooding: 1 },
 };
 
+// isPeriod and notPeriod contradict each other, so no real day holds both and sanitizeEntry drops the first.
+const maximalEntry = () => ({ ...engine.sanitizeEntry(MAXIMAL_DAY), ...engine.sanitizeEntry({ isPeriod: true }) });
+
 test('decoy allowlist: every field sanitizeEntry keeps has a recorded strip/keep decision', () => {
-  const entry = engine.sanitizeEntry(MAXIMAL_DAY);
+  const entry = maximalEntry();
   const produced = Object.keys(entry).sort();
   const reviewed = Object.keys(DECOY_FIELD_REVIEW).sort();
 
@@ -187,7 +191,7 @@ test('decoy allowlist: every field sanitizeEntry keeps has a recorded strip/keep
 });
 
 test('decoy allowlist: the strip agrees with every recorded decision', () => {
-  const entry = engine.sanitizeEntry(MAXIMAL_DAY);
+  const entry = maximalEntry();
   const out = strip(true, { '2026-06-01': entry })['2026-06-01'];
 
   for (const [field, rule] of Object.entries(DECOY_FIELD_REVIEW)) {
@@ -209,7 +213,7 @@ test('decoy allowlist: no stripped free text survives anywhere in the decoyed ou
   // Belt-and-braces, and independent of the field list: search the serialised decoy output for the
   // sentinel strings. This catches a leak through a path the per-field loop above does not model —
   // a field nested two levels deep, say, or one copied into a sibling.
-  const entry = engine.sanitizeEntry(MAXIMAL_DAY);
+  const entry = maximalEntry();
   const serialised = JSON.stringify(strip(true, { '2026-06-01': entry }));
   assert.ok(!serialised.includes('TOP LEVEL SECRET'), 'notes text leaked into the decoy view');
   assert.ok(!serialised.includes('NESTED SECRET'), 'pain.note text leaked into the decoy view');
@@ -257,7 +261,7 @@ test('decoy edit: a patch that does not touch pain is returned unchanged', () =>
 test('decoy allowlist: stripping pain.note does not mutate the caller\'s day object', () => {
   // The strip runs on live app state. Deleting the note in place would remove it from the REAL
   // record, not just the decoy view — a data-loss bug wearing a security fix's clothes.
-  const entry = engine.sanitizeEntry(MAXIMAL_DAY);
+  const entry = maximalEntry();
   const days = { '2026-06-01': entry };
   strip(true, days);
   assert.equal(days['2026-06-01'].pain.note, 'NESTED SECRET',

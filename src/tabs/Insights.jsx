@@ -1,9 +1,9 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { StillCharacter } from '../CharacterFigure.jsx';
-import { addISO, diff, fmtDate, getLocale, hijri, isRtl, jalali, toLocaleDigits } from '../format.js';
+import { addISO, diff, fmtDate, hijri, isRtl, jalali, toLocaleDigits } from '../format.js';
 import { datesInYear } from '../date-core.js';
 import { cycleRowsFromStarts, mrsScoreFor } from '../engine.js';
-import { IcoBell, IcoBleeding, IcoBolt, IcoChevronLeft, IcoDrop, IcoInsight, IcoOvulation, IcoPms, IcoSearch, IcoTrash } from '../icons.jsx';
+import { IcoBell, IcoBleeding, IcoBolt, IcoChevronLeft, IcoInfo, IcoInsight, IcoOvulation, IcoPms, IcoSearch, IcoTrash } from '../icons.jsx';
 import { PbacScoreBar } from '../components.jsx';
 import { PhaseChip, VisitBrief, generateYearMedicalBrief } from '../deferredPanels.jsx';
 import { CycleAnalysis } from './CycleAnalysis.jsx';
@@ -38,6 +38,13 @@ function useScrollReveal(threshold=0.15){
     return ()=>obs.disconnect();
   },[inView,threshold]);
   return [ref,inView];
+}
+
+// One length in a history row, in words (2026-12-25). It was an outline drop for the cycle and a filled
+// one for the period, and a third number under the luteal icon that was only cycle minus period: 27 to
+// 30 "luteal" days, where the real phase is about two weeks. Nothing measures it per past cycle here.
+function HistStat({ label, value }) {
+  return <span className="hist-stat">{label} <b>{value}</b></span>;
 }
 
 // Plain down-chevron for the history accordion. Deliberately NOT icons.jsx's IcoDown — that
@@ -419,7 +426,7 @@ function Insights({a,days,today,profile,trackingGoal,onTabSwitch,calSystem,drspE
         <div className="cycle-card-head">
           {claimablePhase(a) && <PhaseChip phase={claimablePhase(a)} usualSymptoms={usualPmsSymptomIds(a).map(symptomLabel)}/>}
           <button type="button" className={`conf-badge conf-badge-btn ${confClass}`} aria-expanded={confOpen} onClick={()=>setConfOpen(o=>!o)}>
-            {t('insights.confidence.badge', { confidence: toLocaleDigits(a.confidence) })} <span className="conf-badge-q">{getLocale()==='en'?'?':'\u061F'}</span>
+            {t('insights.confidence.badge', { confidence: toLocaleDigits(a.confidence) })} <span className="conf-badge-q">{isRtl()?'\u061F':'?'}</span>
           </button>
         </div>
         {confOpen && (
@@ -457,11 +464,12 @@ function Insights({a,days,today,profile,trackingGoal,onTabSwitch,calSystem,drspE
 
         <div className="legend">
           <span className="legend-dots">
+            {/* In the bar's own order, so the key reads along with it. */}
+            <span><i className="dot dot-period"/>{t('insights.legend.period')}</span>
             {fertileTint && <span><i className="dot dot-fertile"/>{t('insights.legend.fertile')}</span>}
             {fOpenW>0 && <span><i className="dot dot-fertile-open"/>{t('insights.legend.fertileOpen')}</span>}
-            <span><i className="dot dot-pms"/>PMS</span>
+            <span><i className="dot dot-pms"/>{t('calendar.legend.pms')}</span>
             <span><i className="dot dot-today"/>{t('insights.legend.today')}</span>
-            <span><i className="dot dot-period"/>{t('insights.legend.period')}</span>
           </span>
         </div>
       </section>
@@ -613,6 +621,14 @@ function Insights({a,days,today,profile,trackingGoal,onTabSwitch,calSystem,drspE
             {t('insights.postcoital.body', { count: a.postcoitalBleedNote.episodes })}
           </p>
           <button className="btn btn-ghost btn-sm note-dismiss-postcoitalBleed" style={{width:'auto'}} onClick={()=>closeNote('postcoitalBleed')}>{t('insights.action.dismiss')}</button>
+        </section>
+      )}
+      {/* The same episodes when they do not follow sex more often than chance (engine.js bleedAroundSexNotesFor, 2026-12-23). */}
+      {a.betweenPeriodsBleedNote && !isClosed('betweenPeriodsBleed') && (
+        <section className="card between-periods-card">
+          <div className="eyebrow" role="heading" aria-level="2"><IcoBell size={14}/>{t('insights.betweenPeriods.title')}</div>
+          <p className="note" style={{marginTop:0,marginBottom:14,lineHeight:1.9}}>{t('insights.betweenPeriods.body')}</p>
+          <button className="btn btn-ghost btn-sm note-dismiss-betweenPeriodsBleed" style={{width:'auto'}} onClick={()=>closeNote('betweenPeriodsBleed')}>{t('insights.action.dismiss')}</button>
         </section>
       )}
       {a.spottingPatternNote==='recurring-premenstrual-spotting' && !isClosed('premenstrualSpotting') && (
@@ -859,7 +875,6 @@ function Insights({a,days,today,profile,trackingGoal,onTabSwitch,calSystem,drspE
         <div className="eyebrow" role="heading" aria-level="2">{t('insights.history.title')}</div>
         {histList.map((h,i)=>{
           const isOpen=!!openHist[h.start];
-          const lutealLen=h.cycleLen!=null?Math.max(0,h.cycleLen-h.len):null;
           let sympIds=[],noteParts=[];
           if(isOpen && typeof h.len==='number'){
             const seen=new Set();
@@ -885,19 +900,8 @@ function Insights({a,days,today,profile,trackingGoal,onTabSwitch,calSystem,drspE
                 <span className="hist-title num" style={{flex:1,fontWeight:700}}>{fmtDate(h.start,calSystem,{withYear:true})}</span>
               </button>
               <div className="hist-stats">
-                {h.cycleLen!=null && (
-                  <span className="hist-stat hist-stat-cycle">
-                    {t('insights.history.days', { count: h.cycleLen })} <IcoDrop size={17} style={{color:'var(--signal)'}}/>
-                  </span>
-                )}
-                <span className="hist-stat">
-                  {t('insights.history.days', { count: h.len })} <IcoDrop size={17} fill="var(--signal)" style={{color:'var(--signal)'}}/>
-                </span>
-                {lutealLen!=null && (
-                  <span className="hist-stat">
-                    {t('insights.history.days', { count: lutealLen })} <IcoBolt size={17} style={{color:'var(--pms-color)'}}/>
-                  </span>
-                )}
+                {h.cycleLen!=null && <HistStat label={t('insights.hero.cycleLengthLabel')} value={t('insights.history.days', { count: h.cycleLen })}/>}
+                <HistStat label={t('insights.hero.periodLengthLabel')} value={t('insights.history.days', { count: h.len })}/>
               </div>
               {isOpen && (
                 <div className="hist-detail">
@@ -978,9 +982,11 @@ function Insights({a,days,today,profile,trackingGoal,onTabSwitch,calSystem,drspE
         );
       })()}
 
-      {/* Medical disclaimer */}
-      <div style={{fontSize:11,color:'var(--text-dim)',lineHeight:1.8,padding:'4px 6px 24px'}}>
-        <b>{t('insights.disclaimer.title')}</b> {t('insights.disclaimer.body')}
+      {/* The safety line: a box with its own title (2026-12-25), because 11px grey text under the last
+          card was easy to miss and this is the one sentence here that prevents harm. */}
+      <div className="safety-note" role="note">
+        <IcoInfo size={20} aria-hidden="true" className="safety-note-icon"/>
+        <div><b className="safety-note-title">{t('insights.disclaimer.title')}</b>{' '}<span>{t('insights.disclaimer.body')}</span></div>
       </div>
 
       {yearBriefOpen && yearBrief && (

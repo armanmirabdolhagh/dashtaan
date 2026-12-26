@@ -41,16 +41,16 @@ async function mount(componentName, props) {
 test('LockSettings: inactive state renders the eyebrow, description, and enable button', async () => {
   const { root, act } = await mount('LockSettings', { lock: null, setLock: () => {}, ping: () => {}, isDecoy: false });
   assert.ok(document.body.textContent.includes('قفل برنامه'));
-  assert.ok(document.body.textContent.includes('فعال‌سازی قفل'));
+  assert.ok(document.body.textContent.includes('روشن کردن قفل'));
   await act(async () => { root.unmount(); });
 });
 
 test('LockSettings: tapping enable shows the bold warning box and PIN fields', async () => {
   const { root, act } = await mount('LockSettings', { lock: null, setLock: () => {}, ping: () => {}, isDecoy: false });
-  const enableBtn = [...document.querySelectorAll('button')].find(b => b.textContent === 'فعال‌سازی قفل');
+  const enableBtn = [...document.querySelectorAll('button')].find(b => b.textContent === 'روشن کردن قفل');
   await act(async () => { enableBtn.click(); });
   assert.ok(document.body.textContent.includes('قابل بازیابی نیست'));
-  const bold = [...document.querySelectorAll('b')].find(b => b.textContent === 'قابل بازیابی');
+  const bold = [...document.querySelectorAll('b')].find(b => b.textContent === 'قابل بازیابی نیست');
   assert.ok(bold, 'the reassurance phrase should render inside a real <b> element');
   assert.ok(document.querySelector('input[placeholder="رمز جدید (۴ تا ۱۲ رقم)"]'));
   await act(async () => { root.unmount(); });
@@ -58,11 +58,11 @@ test('LockSettings: tapping enable shows the bold warning box and PIN fields', a
 
 test('LockSettings: enabled state offers the decoy-mode setup with its bolded phrase', async () => {
   const { root, act } = await mount('LockSettings', { lock: { enabled: true, hash: 'h', salt: 's' }, setLock: () => {}, ping: () => {}, isDecoy: false });
-  assert.ok(document.body.textContent.includes('✓ قفل فعاله'));
-  assert.ok(document.body.textContent.includes('حالت فریب (Decoy Mode)'));
-  const bold = [...document.querySelectorAll('b')].find(b => b.textContent === 'یادداشت‌های شخصی و اطلاعات فعالیت‌های جنسی');
+  assert.ok(document.body.textContent.includes('✓ قفل روشنه'));
+  assert.ok(document.body.textContent.includes('حالت فریب'));
+  const bold = [...document.querySelectorAll('b')].find(b => b.textContent === 'یادداشت‌ها، اطلاعات رابطهٔ جنسی، جواب‌های DRSP و یادداشت‌های درد');
   assert.ok(bold, 'the decoy-mode scope phrase should render inside a real <b> element');
-  assert.ok(document.body.textContent.includes('تنظیم رمز فریب'));
+  assert.ok(document.body.textContent.includes('گذاشتن رمز فریب'));
   await act(async () => { root.unmount(); });
 });
 
@@ -87,7 +87,7 @@ test('InstallSettingsRow: installable/ios-safari/ios-other/standard branches ren
   await m.act(async () => { m.root.unmount(); });
 
   m = await mount('InstallSettingsRow', { platform: 'ios-other', installable: false, onInstall: () => {} });
-  assert.ok(document.body.textContent.includes('روی iOS نصب فقط از طریق مرورگر Safari ممکنه'));
+  assert.ok(document.body.textContent.includes('روی آیفون فقط با مرورگر Safari می‌شه نصبش کرد'));
   await m.act(async () => { m.root.unmount(); });
 
   m = await mount('InstallSettingsRow', { platform: 'standard', installable: false, onInstall: () => {} });
@@ -105,10 +105,10 @@ test('PhaseChip: renders the localized phase label and opens the tooltip on tap'
 
 test('IrregularCycleGuide: header appends the localized trigger suffix to the untranslated content title', async () => {
   const { root, act } = await mount('IrregularCycleGuide', { developmentallyNormal: false });
-  assert.ok(document.body.textContent.includes('چرخه‌م نامنظمه؟'));
+  assert.ok(document.body.textContent.includes('سیکلم نامنظمه؟'));
   const trigger = document.querySelector('button');
   await act(async () => { trigger.click(); });
-  assert.ok(document.body.textContent.includes('ارزش داره پیگیری کنی اگه:'));
+  assert.ok(document.body.textContent.includes('بهتره پیگیری کنی اگه:'));
   await act(async () => { root.unmount(); });
 });
 
@@ -121,9 +121,9 @@ test('IrregularCycleGuide: adult (developmentallyNormal=false) shows the adult r
   await act(async () => { trigger.click(); });
   const text = document.body.textContent;
   assert.ok(text.includes('۲۴ تا ۳۸ روز'), 'adult range must render');
-  assert.ok(text.includes('کمتر از ۸ بار پریود شدن'), 'adult flag points must render');
+  assert.ok(text.includes('کمتر از ۸ بار پریود شدی'), 'adult flag points must render');
   assert.ok(text.includes('سندروم تخمدان پلی‌کیستیک'), 'adult closing must render');
-  assert.ok(!text.includes('اگه بیشتر از ۳ سال از اولین پریودت گذشته'), 'adolescent flag point must NOT render for an adult');
+  assert.ok(!text.includes('بیشتر از ۳ سال از اولین پریودت گذشته'), 'adolescent flag point must NOT render for an adult');
   assert.ok(!text.includes('کاملاً شایعن'), 'adolescent closing must NOT render for an adult');
   await act(async () => { root.unmount(); });
 });
@@ -134,12 +134,12 @@ test('IrregularCycleGuide: adolescent (developmentallyNormal=true) shows the sta
   await act(async () => { trigger.click(); });
   const text = document.body.textContent;
   assert.ok(text.includes('۲۱ تا ۴۵'), 'the adolescentNote range statement must render as the primary range line');
-  assert.ok(!text.includes('برای بیشتر افراد بزرگسال'), 'the adult range sentence must NOT also render alongside it');
-  assert.ok(text.includes('اگه بیشتر از ۳ سال از اولین پریودت گذشته'), 'the developmental-window flag point must render');
-  assert.ok(text.includes('از همون اولین پریودت خونریزیت همیشه سنگین بوده'), 'the menarche-proximity heavy-bleeding flag point must render');
+  assert.ok(!text.includes('برای بیشتر بزرگسال‌ها'), 'the adult range sentence must NOT also render alongside it');
+  assert.ok(text.includes('بیشتر از ۳ سال از اولین پریودت گذشته'), 'the developmental-window flag point must render');
+  assert.ok(text.includes('از همون اولین پریود خونریزیت همیشه سنگین بوده'), 'the menarche-proximity heavy-bleeding flag point must render');
   assert.ok(text.includes('هر ماه بدتر می‌شه'), 'the pain-discriminator flag point must render');
   assert.ok(text.includes('کاملاً شایعن'), 'the stage-aware "common, still worth asking about" closing must render');
-  assert.ok(!text.includes('کمتر از ۸ بار پریود شدن'), 'the adult flag points (wrong thresholds for her) must NOT render');
+  assert.ok(!text.includes('کمتر از ۸ بار پریود شدی'), 'the adult flag points (wrong thresholds for her) must NOT render');
   assert.ok(!text.includes('سندروم تخمدان پلی‌کیستیک'), 'the adult closing must NOT render');
   await act(async () => { root.unmount(); });
 });
@@ -155,9 +155,9 @@ test('VisitBrief: renders the dialog title, questions heading, and copy/close bu
     generated: '2026-08-24',
   };
   const { root, act } = await mount('VisitBrief', { brief, onClose: () => {} });
-  assert.ok(document.body.textContent.includes('همراه ویزیت'));
-  assert.ok(document.body.textContent.includes('سوالات پیشنهادی'));
-  assert.ok(document.body.textContent.includes('شواهد: شاهد'));
+  assert.ok(document.body.textContent.includes('خلاصه برای ویزیت'));
+  assert.ok(document.body.textContent.includes('سؤال‌های پیشنهادی'));
+  assert.ok(document.body.textContent.includes('بر اساس: شاهد'));
   assert.ok(document.body.textContent.includes('کپی متن'));
   assert.ok(document.body.textContent.includes('بستن'));
   assert.ok(document.body.textContent.includes('همین صفحه'));

@@ -91,12 +91,12 @@ test('cycle bars and the shortest/average/longest tiles report the engine\'s own
   assert.equal(document.querySelectorAll('.cycle-bar').length, completed.length, 'one bar per completed cycle');
   assert.deepEqual([...document.querySelectorAll('.cycle-bars-labels span')].map(s => s.textContent), completed.map(fa));
   assert.equal(tileValue('روز · کوتاه‌ترین'), fa(Math.min(...completed)));
-  assert.equal(tileValue('روز · بلندترین'), fa(Math.max(...completed)));
+  assert.equal(tileValue('روز · طولانی‌ترین'), fa(Math.max(...completed)));
   assert.equal(tileValue('روز · میانگین'), fa(a.cycleLength), 'the average tile is the same number as the red line');
 
   // Tapping a bar opens that cycle's detail, as the old chart did.
   await act(async () => { document.querySelector('.cycle-bar').dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true })); });
-  assert.ok(document.querySelector('.cycle-bars-detail').textContent.includes('روز طول این سیکل'));
+  assert.ok(document.querySelector('.cycle-bars-detail').textContent.includes('روز طول کشید'));
   await act(async () => { root.unmount(); });
 });
 
@@ -147,7 +147,7 @@ test('most-logged symptoms are chips in frequency order', async () => {
   const days = fixture();
   const { root, act } = await mount({ a: engine.analyze(days, 'track', 'regular'), days });
   const chips = [...document.querySelectorAll('.analysis-chip')].map(c => c.textContent);
-  assert.deepEqual(chips, ['سردرد', 'گرفتگی عضلانی', 'آکنه']);
+  assert.deepEqual(chips, ['سردرد', 'گرفتگی زیر شکم', 'جوش']);
   await act(async () => { root.unmount(); });
 });
 
@@ -164,7 +164,7 @@ test('the thermal-shift tally shows only for someone who has logged a temperatur
   const days = fixture();
   const a = engine.analyze(days, 'track', 'regular');
   assert.ok(a.priorCycles >= 2, 'fixture guard: enough prior cycles for the tally');
-  const tally = 'تخمک‌گذاری با جهش حرارتی';
+  const tally = 'تخمک‌گذاری با جهش دما';
   const m1 = await mount({ a, days });
   assert.ok(!document.body.textContent.includes(tally), 'no temperatures logged: no «0 ovulations» line');
   await m1.act(async () => { m1.root.unmount(); });
@@ -257,7 +257,7 @@ test('skipped-cycle question: once confirmed it is gone, and the cycle\'s bar de
   const idx = a.cycles.filter(c => c.cycleLen != null).findIndex(c => c.start === start);
   await act(async () => { bars[idx].dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true })); });
   assert.ok(document.querySelector('.cycle-bars-detail-confirmed'), 'the confirmed cycle says so');
-  await clickText(act, dom, 'پس بگیر');
+  await clickText(act, dom, 'برگردون');
   assert.deepEqual(writes, [[start, { noMissedPeriod: false }]]);
   await act(async () => { root.unmount(); });
   engine.setToday('2026-06-30');

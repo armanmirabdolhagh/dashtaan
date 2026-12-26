@@ -226,7 +226,7 @@ test('settings tab and notifications tab do not crash', async () => {
   // means navigating to another tab, same as any other tab switch. Also taps a mark-as-read
   // checkmark inside Notifications — the seeded data always produces at least the daily phase-tip
   // feed item.
-  assertClean(await runScenario(['تنظیمات', 'تقویم', 'اعلان‌ها', 'علامت‌گذاری به عنوان خوانده‌شده', 'تقویم']));
+  assertClean(await runScenario(['تنظیمات', 'تقویم', 'اعلان‌ها', 'خوندمش', 'تقویم']));
 });
 
 test('bell toggle-off pops the history entry it pushed, instead of pushing a new one (back-button symmetry, IA review 2026-08-22)', async () => {
@@ -254,10 +254,10 @@ test('bell toggle-off pops the history entry it pushed, instead of pushing a new
 test('logging a symptom via Calendar/DayEditor does not crash (missing-import regression guard)', async () => {
   // Symptom logging happens in DayEditor, reached by selecting a calendar day. DayEditor is tabbed
   // (default «خونریزی»); the symptom chips live under the «علائم و درد» tab, so open it first. A
-  // chip whose label matches a real SYMPTOMS entry (گرفتگی عضلانی = cramps, a default-visible chip)
+  // chip whose label matches a real SYMPTOMS entry (گرفتگی زیر شکم = cramps, a default-visible chip)
   // exercises the label-lookup path (MedicalReport / Insights findLabel) that blanked the app in
   // the original crash. Toggle it on, then off.
-  assertClean(await runScenario(['@cell', 'علائم و درد', 'گرفتگی عضلانی', 'گرفتگی عضلانی']));
+  assertClean(await runScenario(['@cell', 'علائم و درد', 'گرفتگی زیر شکم', 'گرفتگی زیر شکم']));
 });
 
 test('delete-all wipes storage AND state — a later save cannot resurrect the PIN', async () => {
@@ -276,7 +276,7 @@ test('delete-all wipes storage AND state — a later save cannot resurrect the P
   // redesign — the delete button now sits inside a collapsed-by-default row like every other
   // section on that tab) before the actual «حذف همه داده‌هام» button becomes clickable.
   const r = await runScenario(
-    ['داده‌ها', 'پاک کردن داده‌ها', 'حذف همه داده‌هام', '.confirm-dialog-yes', 'افزودن این تاریخ'],   // .confirm-dialog-yes: the app's own question (ConfirmDialog.jsx)
+    ['داده‌ها', 'پاک کردن', 'همهٔ داده‌هام رو پاک کن', '.confirm-dialog-yes', 'ثبت این تاریخ'],   // .confirm-dialog-yes: the app's own question (ConfirmDialog.jsx)
     {
       // enabled:false so the app doesn't sit behind LockScreen (we can't type a real PIN here).
       // The stored hash is what matters — it's the field that used to survive the wipe.
@@ -320,7 +320,7 @@ test('delete-all wipes storage AND state — a later save cannot resurrect the P
 // without anyone noticing this test exists.
 test('onboarding: the minimal reproductive path renders end to end and writes a profile', async () => {
   const r = await runScenario(
-    ['هیچ‌کدوم', 'هیچ‌کدوم از اینها', 'یادم نیست — بعداً ثبت می‌کنم', 'نمی‌دونم',
+    ['هیچ‌کدوم', 'هیچ‌کدوم / ترجیح', 'یادم نیست، بعداً ثبت می‌کنم', 'نمی‌دونم',
      'فقط می‌خوام بدنم رو بشناسم', 'شروع کنیم'],
     {
       seedExtra: { onboarded: false },
@@ -377,7 +377,7 @@ test('onboarding: the breastfeeding question asks about EXCLUSIVE breastfeeding,
     probe: `(async()=>({ text: document.getElementById('root').textContent }))()`,
   });
   assertClean(r);
-  assert.ok(r.probe.text.includes('شیردهی انحصاری'), 'the label names exclusive breastfeeding');
+  assert.ok(r.probe.text.includes('فقط شیر خودم رو می‌دم'), 'the label names exclusive breastfeeding');
   assert.ok(r.probe.text.includes('بدون شیر خشک یا غذای کمکی'), 'and says what exclusive means');
   assert.ok(!r.probe.text.includes('الان شیر می‌دی؟'));
 });
@@ -387,7 +387,7 @@ test('onboarding: «یادم نیست» on a blank install saves no period and s
   // آماده است». Negative control: restoring the old pick({ lastDate: addISO(today, -14) }) makes
   // days 5 and the welcome text the old one.
   const r = await runScenario(
-    ['هیچ‌کدوم', 'هیچ‌کدوم از اینها', 'یادم نیست — بعداً ثبت می‌کنم', 'نمی‌دونم', 'فقط می‌خوام بدنم رو بشناسم', 'شروع کنیم'],
+    ['هیچ‌کدوم', 'هیچ‌کدوم / ترجیح', 'یادم نیست، بعداً ثبت می‌کنم', 'نمی‌دونم', 'فقط می‌خوام بدنم رو بشناسم', 'شروع کنیم'],
     { seedExtra: { onboarded: false, days: {} },
       probe: `(async()=>{ await new Promise(r=>setTimeout(r,80)); const d = await store.get();
         return { onboarded: d && d.onboarded, days: d && d.days ? Object.keys(d.days).length : 0,
@@ -396,8 +396,8 @@ test('onboarding: «یادم نیست» on a blank install saves no period and s
   assert.equal(r.probe.onboarded, true);
   assert.equal(r.probe.days, 0, 'no invented date');
   assert.ok(r.probe.text.includes('هر وقت پریودت شروع شد، روز اولش رو ثبت کن'), 'the welcome tells her what to do');
-  assert.ok(!r.probe.text.includes('اولین پیش‌بینی سیکل تو آماده است'));
-  assert.ok(r.probe.text.includes('اولین روز پریودت رو ثبت کن'), 'Calendar opens on its log-your-first-day state');
+  assert.ok(!r.probe.text.includes('اولین پیش‌بینی سیکلت آماده‌ست'));
+  assert.ok(r.probe.text.includes('روز اول پریودت رو ثبت کن'), 'Calendar opens on its log-your-first-day state');
 });
 
 test('onboarding: the safety gate starts with NEITHER answer selected and «بعدی» waits for a tap (2026-11-29)', async () => {
@@ -405,7 +405,7 @@ test('onboarding: the safety gate starts with NEITHER answer selected and «بع
   // `!draft.preventConfirmed && draft.trackingGoal === 'track'` as the decline card's selected test
   // makes `pressed` 1, and dropping the preventGate line from canAdvance makes `disabled` false.
   const r = await runScenario(
-    ['هیچ‌کدوم', 'هیچ‌کدوم از اینها', 'یادم نیست — بعداً ثبت می‌کنم', 'نمی‌دونم', 'شناختن روزهای پرخطر', 'بعدی'],
+    ['هیچ‌کدوم', 'هیچ‌کدوم / ترجیح', 'یادم نیست، بعداً ثبت می‌کنم', 'نمی‌دونم', 'می‌خوام روزهای پرخطر', 'بعدی'],
     { seedExtra: { onboarded: false, days: {} },
       probe: `(async()=>{
         const next=[...document.querySelectorAll('button')].find(b=>b.textContent.includes('بعدی')||b.textContent.includes('شروع کنیم'));
@@ -420,7 +420,7 @@ test('onboarding: the safety gate starts with NEITHER answer selected and «بع
 
 test('onboarding: on a hormonal method the daily-temping question becomes a note (2026-11-29)', async () => {
   const r = await runScenario(
-    ['هیچ‌کدوم', 'قرص، پچ یا حلقه', 'یادم نیست — بعداً ثبت می‌کنم', 'نمی‌دونم', 'می‌خوام باردار بشم', 'بعدی'],
+    ['هیچ‌کدوم', 'قرص، پچ یا حلقه', 'یادم نیست، بعداً ثبت می‌کنم', 'نمی‌دونم', 'می‌خوام باردار بشم', 'بعدی'],
     { seedExtra: { onboarded: false, days: {} },
       probe: `(async()=>({ text: document.getElementById('root').textContent }))()` });
   assertClean(r);
@@ -429,56 +429,56 @@ test('onboarding: on a hormonal method the daily-temping question becomes a note
 });
 
 test('onboarding: a menarche girl is asked about hormonal MEDICATION, with no copper IUD (2026-11-29)', async () => {
-  const r = await runScenario(['کمتر از سه سال از اولین پریودم', 'یادم نیست — رد شدن'], {
+  const r = await runScenario(['کمتر از سه سال از اولین پریودم', 'یادم نیست، رد شو'], {
     seedExtra: { onboarded: false, days: {} },
     probe: `(async()=>({ text: document.getElementById('root').textContent }))()` });
   assertClean(r);
   assert.ok(r.probe.text.includes('الان قرص یا داروی هورمونی مصرف می‌کنی؟'));
-  assert.ok(!r.probe.text.includes('روش پیشگیری از بارداری'), 'the adult contraception title is not shown');
-  assert.ok(!r.probe.text.includes('آی‌یو‌دی مسی'));
+  assert.ok(!r.probe.text.includes('از روش پیشگیری استفاده'), 'the adult contraception title is not shown');
+  assert.ok(!r.probe.text.includes('آی‌یودی مسی'));
 });
 
 test('onboarding: a menarche girl\'s intent screen has no conceive or avoid option (2026-11-29)', async () => {
   const r = await runScenario(
-    ['کمتر از سه سال از اولین پریودم', 'یادم نیست — رد شدن', 'هیچ‌کدوم از اینها', 'یادم نیست — بعداً ثبت می‌کنم'], {
+    ['کمتر از سه سال از اولین پریودم', 'یادم نیست، رد شو', 'هیچ‌کدوم / ترجیح', 'یادم نیست، بعداً ثبت می‌کنم'], {
     seedExtra: { onboarded: false, days: {} },
     probe: `(async()=>({ text: document.getElementById('root').textContent }))()` });
   assertClean(r);
   assert.ok(r.probe.text.includes('علائم قبل از پریود اذیتم می‌کنه'), 'precondition: on the intent screen');
   assert.ok(!r.probe.text.includes('می‌خوام باردار بشم'));
-  assert.ok(!r.probe.text.includes('شناختن روزهای پرخطر بارداری'));
+  assert.ok(!r.probe.text.includes('روزهای پرخطر بارداری رو بشناسم'));
 });
 
 test('onboarding: the daily-temping screen informs and asks nothing; prevent users always see the precaution (2026-11-29)', async () => {
   const conceive = await runScenario(
-    ['هیچ‌کدوم', 'هیچ‌کدوم از اینها', 'یادم نیست — بعداً ثبت می‌کنم', 'نمی‌دونم', 'می‌خوام باردار بشم', 'بعدی'], {
+    ['هیچ‌کدوم', 'هیچ‌کدوم / ترجیح', 'یادم نیست، بعداً ثبت می‌کنم', 'نمی‌دونم', 'می‌خوام باردار بشم', 'بعدی'], {
     seedExtra: { onboarded: false, days: {} },
     probe: `(async()=>({ text: document.getElementById('root').textContent }))()` });
   assertClean(conceive);
   assert.ok(conceive.probe.text.includes('ثبت روزانهٔ دما و ترشحات'));
-  assert.ok(conceive.probe.text.includes('روزی که ثبت نکنی اشکالی نداره'));
+  assert.ok(conceive.probe.text.includes('اگه یه روز ثبت نکردی اشکالی نداره'));
   assert.ok(!conceive.probe.text.includes('فعلاً نه'), 'no option promising calendar-only predictions');
-  assert.ok(!conceive.probe.text.includes('پروتکل احتیاطی'), 'the precaution is for prevent mode');
+  assert.ok(!conceive.probe.text.includes('برای احتیاط'), 'the precaution is for prevent mode');
   const prevent = await runScenario(
-    ['هیچ‌کدوم', 'هیچ‌کدوم از اینها', 'یادم نیست — بعداً ثبت می‌کنم', 'نمی‌دونم', 'شناختن روزهای پرخطر', 'بعدی',
+    ['هیچ‌کدوم', 'هیچ‌کدوم / ترجیح', 'یادم نیست، بعداً ثبت می‌کنم', 'نمی‌دونم', 'می‌خوام روزهای پرخطر', 'بعدی',
      'آره، می‌خوام دشتان روزهای پرخطر رو نشونم بده'], {
     seedExtra: { onboarded: false, days: {} },
     probe: `(async()=>({ text: document.getElementById('root').textContent }))()` });
   assertClean(prevent);
-  assert.ok(prevent.probe.text.includes('پروتکل احتیاطی'));
+  assert.ok(prevent.probe.text.includes('برای احتیاط'));
 });
 
 test('onboarding: on the cycle-length screen nothing is selected until she taps, and «نمی‌دونم» keeps its tick (2026-11-29)', async () => {
   // «نمی‌دونم» used to arrive selected (its test was cycleLen === 28, the default). Negative control:
   // restoring that test makes `before` 1.
   const probe = `(async()=>({ pressed: [...document.querySelectorAll('button[aria-pressed="true"]')].map(b=>b.textContent) }))()`;
-  const before = await runScenario(['هیچ‌کدوم', 'هیچ‌کدوم از اینها', 'یادم نیست — بعداً ثبت می‌کنم'],
+  const before = await runScenario(['هیچ‌کدوم', 'هیچ‌کدوم / ترجیح', 'یادم نیست، بعداً ثبت می‌کنم'],
     { seedExtra: { onboarded: false, days: {} }, probe });
   assertClean(before);
   assert.deepEqual(before.probe.pressed, [], 'nothing pre-selected');
-  // She taps «حدوداً می‌دونم», changes the number, then «نمی‌دونم», then goes back to the screen.
-  const after = await runScenario(['هیچ‌کدوم', 'هیچ‌کدوم از اینها', 'یادم نیست — بعداً ثبت می‌کنم',
-    'حدوداً می‌دونم', 'اضافه کردن', 'نمی‌دونم', '.onboarding-back'],
+  // She taps «تقریباً می‌دونم», changes the number, then «نمی‌دونم», then goes back to the screen.
+  const after = await runScenario(['هیچ‌کدوم', 'هیچ‌کدوم / ترجیح', 'یادم نیست، بعداً ثبت می‌کنم',
+    'تقریباً می‌دونم', 'زیاد کردن', 'نمی‌دونم', '.onboarding-back'],
     { seedExtra: { onboarded: false, days: {} }, probe });
   assertClean(after);
   assert.equal(after.probe.pressed.length, 1);
@@ -501,17 +501,17 @@ test('onboarding: the menarche month starts empty, has the calendar toggle, and 
 });
 
 test('onboarding: the safety gate asks its question; the MRS note gives the real path (2026-11-29)', async () => {
-  const gate = await runScenario(['هیچ‌کدوم', 'هیچ‌کدوم از اینها', 'یادم نیست — بعداً ثبت می‌کنم', 'نمی‌دونم', 'شناختن روزهای پرخطر', 'بعدی'], {
+  const gate = await runScenario(['هیچ‌کدوم', 'هیچ‌کدوم / ترجیح', 'یادم نیست، بعداً ثبت می‌کنم', 'نمی‌دونم', 'می‌خوام روزهای پرخطر', 'بعدی'], {
     seedExtra: { onboarded: false, days: {} },
     probe: `(async()=>({ text: document.getElementById('root').textContent }))()` });
   assertClean(gate);
   assert.ok(gate.probe.text.includes('می‌خوای دشتان روزهای پرخطر رو بهت نشون بده؟'));
   assert.ok(gate.probe.text.includes('نه، فعلاً نه'));
-  const mrs = await runScenario(['فکر می‌کنم به یائسگی نزدیک شدم', 'هیچ‌کدوم از اینها', 'یادم نیست — بعداً ثبت می‌کنم', 'نمی‌دونم', 'بعدی'], {
+  const mrs = await runScenario(['فکر می‌کنم نزدیک یائسگی‌ام', 'هیچ‌کدوم / ترجیح', 'یادم نیست، بعداً ثبت می‌کنم', 'نمی‌دونم', 'بعدی'], {
     seedExtra: { onboarded: false, days: {} },
     probe: `(async()=>({ text: document.getElementById('root').textContent }))()` });
   assertClean(mrs);
-  assert.ok(mrs.probe.text.includes('تنظیمات ← «پروفایل من» ← «پرسشنامهٔ علائم یائسگی (MRS)»'));
+  assert.ok(mrs.probe.text.includes('تنظیمات ← «پروفایل من» ← «پرسش‌نامهٔ علائم یائسگی (MRS)»'));
 });
 
 test('onboarding: answering «باردارم» collapses the whole flow to one question', async () => {
@@ -552,7 +552,7 @@ test('profile settings page opens from Settings and renders every absorbed contr
   });
   assertClean(r);
   assert.ok(r.html.includes('پروفایل من'), 'the page title should be on screen');
-  assert.ok(r.html.includes('پرسشنامهٔ علائم یائسگی'), 'MRS row must appear for a perimenopause profile — §1\'s "she only finds it if she knows to look"');
+  assert.ok(r.html.includes('پرسش‌نامهٔ علائم یائسگی'), 'MRS row must appear for a perimenopause profile — §1\'s "she only finds it if she knows to look"');
   assert.ok(r.html.includes('هدف ردیابی'), 'the tracking-goal control moved here from the Settings tab');
 });
 
@@ -570,7 +570,7 @@ test('MRS row stays reachable after perimenopauseFlag turns off, if she already 
     },
   });
   assertClean(r);
-  assert.ok(r.html.includes('پرسشنامهٔ علائم یائسگی'), 'MRS row must stay reachable once she has history, even with the flag off');
+  assert.ok(r.html.includes('پرسش‌نامهٔ علائم یائسگی'), 'MRS row must stay reachable once she has history, even with the flag off');
   // No native <select> anywhere on this page (2026-08-16): an OS-drawn picker overlay can't be
   // positioned or themed by the app, and on the reported device it painted a dark panel across the
   // page header. Life stage is selectable rows instead — the same control onboarding uses.
@@ -615,10 +615,10 @@ test('profile settings: editing the profile updates what is ON SCREEN, not just 
     'the chip must render as selected too; without setProfile in saveAll it stays visually unchanged');
 });
 
-test('contraception: «متوقفش کردم» on the day a method was set is an undo, not an episode (2026-11-29)', async () => {
+test('contraception: «دیگه استفاده نمی‌کنم» on the day a method was set is an undo, not an episode (2026-11-29)', async () => {
   // A real backup held {injectable, since:X, stoppedAt:X}: one mis-tap, then the only way out. The
   // engine read it as an injection and discarded her next three cycles. Asserts storage AND screen.
-  const r = await runScenario(['تنظیمات', '.settings-row-link', 'تزریقی (دپو)', 'متوقفش کردم'], {
+  const r = await runScenario(['تنظیمات', '.settings-row-link', 'آمپول سه‌ماهه (دپو)', 'دیگه استفاده نمی‌کنم'], {
     seedExtra: { profile: { lifeStage: 'reproductive', intents: [], effort: 'minimal', version: 1 } },
     probe: `(async()=>{ await new Promise(r=>setTimeout(r,80)); const d = await store.get();
       return { contraception: d && d.contraception, history: d && d.contraceptionHistory }; })()`,
@@ -626,11 +626,11 @@ test('contraception: «متوقفش کردم» on the day a method was set is an
   assertClean(r);
   assert.equal(r.probe.contraception, null, 'a same-day stop must clear the record, not close it');
   assert.ok(!(r.probe.history || []).length, 'and must not archive a zero-length episode');
-  assert.ok(!r.html.includes('متوقفش کردم'), 'the stop button is gone: no method is set any more');
+  assert.ok(!r.html.includes('دیگه استفاده نمی‌کنم'), 'the stop button is gone: no method is set any more');
 });
 
 test('contraception: a stop on a LATER day still records a real, closed episode (control for the undo)', async () => {
-  const r = await runScenario(['تنظیمات', '.settings-row-link', 'متوقفش کردم'], {
+  const r = await runScenario(['تنظیمات', '.settings-row-link', 'دیگه استفاده نمی‌کنم'], {
     seedExtra: { profile: { lifeStage: 'reproductive', intents: [], effort: 'minimal', version: 1 },
       contraception: { method: 'injectable', since: '2026-01-10', stoppedAt: null } },
     probe: `(async()=>{ await new Promise(r=>setTimeout(r,80)); const d = await store.get();
@@ -650,7 +650,7 @@ test('doctor report: the preview page opens from the Data tab and renders the re
   //
   // What it asserts is that the document is ON SCREEN, i.e. outside `.print-only`. Asserting the
   // markup exists would pass on the print-only copy alone and prove nothing new.
-  const r = await runScenario(['داده', 'آماده‌سازی برای ویزیت', 'دیدن و گرفتن گزارش'], {
+  const r = await runScenario(['داده', 'آماده شدن برای ویزیت', 'دیدن و گرفتن گزارش'], {
     probe: `(async()=>{
       const preview = document.querySelector('.report-preview');
       const sheet = preview && preview.querySelector('.report-sheet .med-report');
@@ -683,7 +683,7 @@ test('doctor report: the preview page opens from the Data tab and renders the re
 });
 
 test('visit preparation: with cycles logged, the facts and suggested questions show in place', async () => {
-  const r = await runScenario(['داده', 'آماده‌سازی برای ویزیت'], {
+  const r = await runScenario(['داده', 'آماده شدن برای ویزیت'], {
     probe: `(()=>{ const body=document.querySelector('[data-row-id="visitprep"] .data-row-body');
       return { items: body ? body.querySelectorAll('.visitprep-q-list li').length : -1,
                facts: body ? body.querySelectorAll('.visitprep-fact').length : -1,
@@ -700,7 +700,7 @@ test('visit preparation: with cycles logged, the facts and suggested questions s
 test('visit preparation: a ticked question stays ticked across a tab switch, and is never saved', async () => {
   // Tick, leave for the calendar, come back: DataTab remounted, the tick must still be there
   // (App owns it). Then read storage: the tick must not be in any saved record.
-  const r = await runScenario(['داده', 'آماده‌سازی برای ویزیت', '.visitprep-q', 'تقویم', 'داده', 'آماده‌سازی برای ویزیت'], {
+  const r = await runScenario(['داده', 'آماده شدن برای ویزیت', '.visitprep-q', 'تقویم', 'داده', 'آماده شدن برای ویزیت'], {
     probe: `(async()=>{ const body=document.querySelector('[data-row-id="visitprep"] .data-row-body');
       const first=body && body.querySelector('.visitprep-q-input');
       const q=body && body.querySelector('.visitprep-q-text > span').textContent;
@@ -719,7 +719,7 @@ test('doctor report: an overdue visit reminder carries the report, and its butto
   // their own — feed.js emits the action, NotifCenter renders it, App.jsx's onAction switch has
   // to handle it. A proposal naming an action nobody handles ships a visible dead button, which
   // is the documented failure mode for PROFILE_PROPOSAL_ACTIONS and the same shape here.
-  const r = await runScenario(['اعلان', 'گزارش رو ببین'], {
+  const r = await runScenario(['اعلان', 'دیدن گزارش'], {
     // doctorVisitDue() is the gate: a visit ~2 years back is unambiguously overdue. Cycle data is
     // seeded by the harness already, which matters — the action is gated on a.hasData.
     seedExtra: { doctorVisits: ['2024-01-10'] },
@@ -756,7 +756,7 @@ test('feed «openPregnancySettings» lands on the profile page with pregnancy/po
   // The feed action used to open the postpartum PAGE directly. With the page gone it must still
   // land somewhere that can take a delivery date, or the button does nothing at all.
   // profileDriftPregnant is the proposal that carries this action: a pregnancy flag set long ago.
-  const r = await runScenario(['اعلان', 'به‌روزرسانی وضعیت'], {
+  const r = await runScenario(['اعلان', 'به‌روز کردن وضعیت'], {
     seedExtra: { profile: { lifeStage: 'pregnant', intents: [], version: 1 }, pregnantSince: '2024-01-01' },
     probe: `(async()=>{ await new Promise(r=>setTimeout(r,30)); return {
       profilePage: !!document.querySelector('.notif-page-base'),
@@ -776,7 +776,7 @@ test('DayEditor shows every row with no «بیشتر» expander, even for a prof
   // first — if a row is ever hidden again, that click finds nothing.
   const probe = `(async()=>({ rows: document.querySelectorAll('.day-rows > .day-row').length,
     more: [...document.querySelectorAll('.day-rows button')].some(b => b.textContent.trim() === 'بیشتر') }))()`;
-  const r = await runScenario(['@cell', 'رابطه جنسی'], {
+  const r = await runScenario(['@cell', 'رابطهٔ جنسی'], {
     seedExtra: { profile: { lifeStage: 'reproductive', intents: ['bleeding'], effort: 'minimal', version: 1 } },
     probe,
   });
@@ -836,7 +836,7 @@ test('fast log: the auto-started DRSP prompt says why it is on and where to turn
   });
   assertClean(auto);
   assert.ok(auto.html.includes('رفتن به فرم DRSP'), 'sanity: the DRSP row is on screen');
-  assert.ok(auto.html.includes('این فرم برای دو چرخه روشن شد'), 'it must say why it turned itself on');
+  assert.ok(auto.html.includes('این فرم رو برای دو سیکل روشن کردیم'), 'it must say why it turned itself on');
   assert.ok(auto.html.includes('پروفایل من'), 'and where the off switch is');
 
   // A user who enabled DRSP herself gets the row with no explanation — she does not need one, and
@@ -849,7 +849,7 @@ test('fast log: the auto-started DRSP prompt says why it is on and where to turn
   });
   assertClean(manual);
   assert.ok(manual.html.includes('رفتن به فرم DRSP'));
-  assert.ok(!manual.html.includes('این فرم برای دو چرخه روشن شد'));
+  assert.ok(!manual.html.includes('این فرم رو برای دو سیکل روشن کردیم'));
 });
 
 test('fast log: a user who predates the profile object gets an explanation and a way out of it', async () => {
@@ -862,7 +862,7 @@ test('fast log: a user who predates the profile object gets an explanation and a
   const legacy = await runScenario(['.cell.today'], { seedExtra: { trackingGoal: 'prevent' } });
   assertClean(legacy);
   assert.ok(legacy.html.includes('quicklog-setup'), 'the footer must be in the sheet');
-  assert.ok(legacy.html.includes('تکمیل پروفایل من'), 'and carry the way out, not just an apology');
+  assert.ok(legacy.html.includes('کامل کردن پروفایل من'), 'and carry the way out, not just an apology');
   assert.ok(legacy.html.includes('دمای پایهٔ بدن'), 'sanity: BBT really is on screen for her');
   assert.ok(legacy.html.includes('پیشگیری'), 'the footer names the old setting that put it there');
 
@@ -916,7 +916,7 @@ test('fast log: the setup footer sends her to «پروفایل من» and closes
   // Same failure mode as «رفتن به فرم DRSP»: a link that fires the real navigation but leaves the
   // sheet open on top of it reads as a dead button. Every exit from this sheet goes through a
   // wrapper that closes first, and this is the newest exit.
-  const r = await runScenario(['.cell.today', 'تکمیل پروفایل من'], { seedExtra: { trackingGoal: 'prevent' } });
+  const r = await runScenario(['.cell.today', 'کامل کردن پروفایل من'], { seedExtra: { trackingGoal: 'prevent' } });
   assertClean(r);
   assert.ok(r.html.includes('notif-page'), 'the profile page must actually open');
   assert.ok(r.html.includes('چی برات مهمه؟'), 'and be «پروفایل من», not some other page');
@@ -933,12 +933,12 @@ test('DayEditor: the SEX tab logs the day (feel, emergency pill, missed dose); t
     profile: { lifeStage: 'reproductive', intents: ['symptoms'], effort: 'minimal', version: 1 },
     contraception: { method: 'shortActing', since: '2026-05-01', stoppedAt: null },
   };
-  const METHOD_LABEL = 'قرص/پچ/حلقه';   // a method button only the picker draws
-  const sex = await runScenario(['@cell', 'رابطه جنسی'], { seedExtra });
+  const METHOD_LABEL = 'قرص، پچ یا حلقه';   // a method button only the picker draws
+  const sex = await runScenario(['@cell', 'رابطهٔ جنسی'], { seedExtra });
   assertClean(sex);
   assert.ok(sex.html.includes('چطور بود؟'), 'the frame\'s «how did it feel» row is the sex log now');
   assert.ok(sex.html.includes('قرص اورژانسی'), 'emergency contraception stays: it is an event on a day');
-  assert.ok(sex.html.includes('دوز رو یادم رفت'), 'and so does the missed-dose toggle, for a dosed method');
+  assert.ok(sex.html.includes('یه نوبتش رو یادم رفت'), 'and so does the missed-dose toggle, for a dosed method');
   assert.ok(!sex.html.includes(METHOD_LABEL), 'the method picker must be GONE from the day sheet, not copied');
 
   // Its one home.
@@ -946,7 +946,7 @@ test('DayEditor: the SEX tab logs the day (feel, emergency pill, missed dose); t
   assertClean(profile);
   assert.ok(profile.html.includes(METHOD_LABEL), 'the method picker lives on «پروفایل من»');
 
-  const clinical = await runScenario(['@cell', 'بالینی'], { seedExtra });
+  const clinical = await runScenario(['@cell', 'دما و تخمک‌گذاری'], { seedExtra });
   assertClean(clinical);
   assert.ok(clinical.html.includes('دمای پایهٔ بدن'), 'sanity: the clinical tab is really open');
   assert.ok(!clinical.html.includes('قرص اورژانسی'), 'EC is not on clinical — one home, not two');
@@ -962,13 +962,13 @@ test('sex panel: «درد» logs the pain-during-sex SYMPTOM and the sex itself;
     return { happened: !!hit, pain: syms.includes('dyspareunia'),
       onLabels: [...document.querySelectorAll('.sex-opt.on')].map(b => b.textContent) }; })()`;
   const seedExtra = { profile: { lifeStage: 'reproductive', intents: ['symptoms'], effort: 'minimal', version: 1 } };
-  const pain = await runScenario(['@cell', 'رابطه جنسی', 'درد هنگام رابطه'], { seedExtra, probe });
+  const pain = await runScenario(['@cell', 'رابطهٔ جنسی', 'درد موقع رابطه'], { seedExtra, probe });
   assertClean(pain);
   assert.equal(pain.probe.happened, true, 'pain during sex must also log that sex happened');
   assert.equal(pain.probe.pain, true, 'and it is the existing dyspareunia symptom, not a new field');
   assert.deepEqual(pain.probe.onLabels, ['درد'], 'on screen: only «درد» is lit');
 
-  const good = await runScenario(['@cell', 'رابطه جنسی', 'درد هنگام رابطه', 'خوب'], { seedExtra, probe });
+  const good = await runScenario(['@cell', 'رابطهٔ جنسی', 'درد موقع رابطه', 'خوب'], { seedExtra, probe });
   assertClean(good);
   assert.equal(good.probe.happened, true, '«خوب» keeps the sex logged');
   assert.equal(good.probe.pain, false, 'and clears the pain — that is what "it was good" says');
@@ -983,8 +983,8 @@ test('onboarding: the longest path — avoiding pregnancy — walks the safety g
   // consequences: the FAM gate (§11.5) and the symptothermal commitment both live here. Asserts the
   // END STATE rather than the screens, so it fails if any step silently stops writing.
   const r = await runScenario(
-    ['هیچ‌کدوم', 'هیچ‌کدوم از اینها', 'یادم نیست — بعداً ثبت می‌کنم', 'نمی‌دونم',
-     'شناختن روزهای پرخطر بارداری برام مهمه', 'بعدی',
+    ['هیچ‌کدوم', 'هیچ‌کدوم / ترجیح', 'یادم نیست، بعداً ثبت می‌کنم', 'نمی‌دونم',
+     'می‌خوام روزهای پرخطر بارداری رو بشناسم', 'بعدی',
      'آره، می‌خوام دشتان روزهای پرخطر رو نشونم بده',
      'شروع کنیم'],
     {
@@ -1008,7 +1008,7 @@ test('onboarding -> fast log: a conceiving user is asked about daily temping, an
   // log never offered BBT or mucus — the two inputs that matter most for conceiving. The unit tests
   // missed it because they fed trackingGoal in by hand; this walks the real screens.
   const r = await runScenario(
-    ['هیچ‌کدوم', 'هیچ‌کدوم از اینها', 'یادم نیست — بعداً ثبت می‌کنم', 'نمی‌دونم',
+    ['هیچ‌کدوم', 'هیچ‌کدوم / ترجیح', 'یادم نیست، بعداً ثبت می‌کنم', 'نمی‌دونم',
      'می‌خوام باردار بشم', 'بعدی',
      'شروع کنیم',
      '.cell.today'],
@@ -1046,7 +1046,7 @@ test('fast log: no pill in the headline; its controls live at the top of TODAY\'
   assert.ok(opened.html.includes('day-sheet-close'), 'the sheet has its own close button');
   assert.ok(!opened.html.includes('drawer-overlay'), 'and no second, separate fast-log sheet');
   assert.ok(!opened.html.includes('باز کردن ثبت کامل روز'), 'the "open the full log" link is gone — the full log is right below');
-  assert.ok(opened.html.includes('خودکار ذخیره می‌شه'), 'every control saves on tap, and says so');
+  assert.ok(opened.html.includes('خودش ذخیره می‌شه'), 'every control saves on tap, and says so');
 });
 
 test('fast log: a link to the full form lands on the day editor in the SAME sheet — never a sheet behind a sheet', async () => {
@@ -1174,7 +1174,7 @@ test('postpartum Calendar card carries the after-birth warning signs (added 2026
   const since = new Date(Date.now() - 10 * 86400000).toISOString().slice(0, 10);
   const r = await runScenario(['تقویم'], {
     seedExtra: { profile: { lifeStage: 'postpartum', intents: [], version: 1 }, postpartumSince: since },
-    probe: `document.body.textContent.includes('نشانه‌های خطر بعد از زایمان')`,
+    probe: `document.body.textContent.includes('نشونه‌های خطر بعد از زایمان')`,
   });
   assertClean(r);
   assert.equal(r.probe, true, 'the postpartum Calendar card must offer the warning-signs card');
@@ -1205,7 +1205,7 @@ test('Insights deep sections render without crashing (full-analysis page, histor
   // the intensity and energy charts / symptom-pattern bars), come back with its own back button,
   // expand a history-accordion row, then open the per-year doctor report (VisitBrief drawer).
   // '.hist-row-btn' is class-targeted because its text is shared with other controls on the page.
-  assertClean(await runScenario(['تحلیل', '.full-analysis-btn', '.analysis-back-btn', '.hist-row-btn', 'مشاهده گزارش']));
+  assertClean(await runScenario(['تحلیل', '.full-analysis-btn', '.analysis-back-btn', '.hist-row-btn', 'دیدن گزارش']));
 });
 
 // «تحلیل کامل سیکل» is a page inside the Insights tab with the nav still on screen (2026-10-16).
@@ -1325,8 +1325,8 @@ test('mirror appears for a cycle-tracking user the moment she logs mucus — the
 // Worklist 2026-12-05 item 8 (the maintainers approved the collapse): «منی» and «رابطه» sat in plain view under the mucus
 // picker every day — for a 15-year-old who reaches the discharge tab, and on a screen someone else may see. The
 // hint is now behind a neutral line, `mucusPicker.card.confoundersToggle`, and opens on tap.
-const CONFOUNDERS_TOGGLE = 'چه چیزهایی ممکنه شبیهِ ترشحِ بارور باشن؟';
-const CONFOUNDERS_TEXT = 'خیسیِ موقعِ برانگیختگیِ جنسی';
+const CONFOUNDERS_TOGGLE = 'چه چیزهایی با ترشحات روزهای باروری اشتباه می‌شه؟';
+const CONFOUNDERS_TEXT = 'خیسی موقع برانگیختگی جنسی';
 
 test('mucus picker: the arousal/semen hint is COLLAPSED behind a neutral line by default', async () => {
   const r = await runScenario(['@cell', 'ترشحات'], { seedExtra: { trackingGoal: 'prevent' } });
@@ -1395,7 +1395,7 @@ test('optional tabs: Screening is on by default and drops out once turned off; W
   assertClean(off);
   assert.ok(off.probe.includes('استراحت'), 'fixture guard: Rest/Games is on by default');
   assert.ok(!off.probe.includes('سرزندگی'), 'the Twin tab was retired 2026-09-22 — its label must not be in the bar at all');
-  assert.ok(off.probe.some(l => l.includes('غربالگری')), 'Screening must be on by default');
+  assert.ok(off.probe.some(l => l.includes('پرسش‌نامه‌ها')), 'Screening must be on by default');
   assert.equal(off.probe.length, 5, 'three pinned plus the two defaults — an exact count');
 
   // The one-time promotion (2026-11-19): an existing install stored the old default ['games'] on
@@ -1405,14 +1405,14 @@ test('optional tabs: Screening is on by default and drops out once turned off; W
     probe: `(async()=>[...document.querySelectorAll('nav.nav button')].map(b=>b.textContent.trim()))()`,
   });
   assertClean(legacy);
-  assert.ok(legacy.probe.some(l => l.includes('غربالگری')), 'an existing Rest-only install must get Screening once');
+  assert.ok(legacy.probe.some(l => l.includes('پرسش‌نامه‌ها')), 'an existing Rest-only install must get Screening once');
   // ...and never again: once the flag is set, turning Screening off sticks.
   const optedOut = await runScenario([], {
     seedExtra: { enabledTabs: ['games'], seenTours: { screeningTabDefault: true } },
     probe: `(async()=>[...document.querySelectorAll('nav.nav button')].map(b=>b.textContent.trim()))()`,
   });
   assertClean(optedOut);
-  assert.ok(!optedOut.probe.some(l => l.includes('غربالگری')), 'after the one-time promotion, her choice to turn Screening off must stick');
+  assert.ok(!optedOut.probe.some(l => l.includes('پرسش‌نامه‌ها')), 'after the one-time promotion, her choice to turn Screening off must stick');
 
   // 'twin' is deliberately still in this seed: it is what an existing user's stored enabledTabs
   // looks like after the tab was retired, and sanitizeEnabledTabs is what has to drop it. Seeding a
@@ -1423,7 +1423,7 @@ test('optional tabs: Screening is on by default and drops out once turned off; W
     probe: `(async()=>[...document.querySelectorAll('nav.nav button')].map(b=>b.textContent.trim()))()`,
   });
   assertClean(on);
-  assert.ok(on.probe.some(l => l.includes('غربالگری')), 'Screening must render once enabled');
+  assert.ok(on.probe.some(l => l.includes('پرسش‌نامه‌ها')), 'Screening must render once enabled');
   assert.ok(!on.probe.some(l => l.includes('دانستنی')), 'a stored wiki id from an older build must not bring the removed tab back');
   assert.ok(!on.probe.includes('سرزندگی'),
     'a stored enabledTabs containing the retired id must not put a dead tab in the bar');
@@ -1474,7 +1474,7 @@ test('wiki (from the Insights search box): loads the encyclopedia and renders re
     })()`,
   });
   assertClean(r);
-  assert.ok(!r.probe.includes('در حال باز کردن'), 'the loading state must resolve, not stick');
+  assert.ok(!r.probe.includes('داره باز می‌شه'), 'the loading state must resolve, not stick');
   // A real title from website/fa. If this fails after a content update, check the title changed
   // rather than assuming the page broke.
   assert.ok(r.probe.includes('چرخهٔ قاعدگی از صفر تا تخصصی'),
@@ -1593,7 +1593,7 @@ test('wiki: a category chip narrows the list, "all" restores it, and chips hide 
 });
 
 test('screening: lists the website instruments and runs one end to end', async () => {
-  const r = await runScenario(['غربالگری'], {
+  const r = await runScenario(['پرسش‌نامه‌ها'], {
     seedExtra: { enabledTabs: ['screening'] },
     probe: `(async()=>{
       await new Promise(res=>setTimeout(res,150));
@@ -1615,7 +1615,7 @@ test('screening: lists the website instruments and runs one end to end', async (
         for(let k=0;k<120&&firstOpt.isConnected&&!document.querySelector('.qz-band');k++) await new Promise(res=>setTimeout(res,25));
       }
       return { listed, band: (document.querySelector('.qz-band')||{}).textContent||null,
-               stateless: document.body.textContent.includes('ذخیره نمی‌شود') };
+               stateless: document.body.textContent.includes('ذخیره نمی‌شه') };
     })()`,
   });
   assertClean(r);
@@ -1629,7 +1629,7 @@ test('screening: a positive self-harm answer PAUSES the quiz and shows support �
   // Every other question advances on tap. PHQ-9 item 9 (index 8) is the suicidal-ideation item;
   // the website deliberately stops there so the support note can be read, and losing that would be
   // the worst regression this tab could have. This drives the real flow rather than the data.
-  const r = await runScenario(['غربالگری'], {
+  const r = await runScenario(['پرسش‌نامه‌ها'], {
     seedExtra: { enabledTabs: ['screening'] },
     probe: `(async()=>{
       await new Promise(res=>setTimeout(res,150));
@@ -1666,7 +1666,7 @@ test('screening: "قبلی" steps back one question, keeps the previous answer, 
   // step-back control the app's first pass didn't have). `values` was already retained per-index
   // before this change — going back must reuse that, not clear it, and must not resurrect it as a
   // NEW answer (no auto-advance from a re-render, only from a real click).
-  const r = await runScenario(['غربالگری'], {
+  const r = await runScenario(['پرسش‌نامه‌ها'], {
     seedExtra: { enabledTabs: ['screening'] },
     probe: `(async()=>{
       await new Promise(res=>setTimeout(res,150));
@@ -1698,7 +1698,7 @@ test('screening: a yes/no tool renders its scale and flags the items answered «
   // Yes/no tools carry no `options` of their own — the site resolves the scale by type. Reading
   // only cfg.options renders a question with NO answer buttons, which is what this vector exists
   // to catch; it was a real bug, found by checking the extracted data before shipping.
-  const r = await runScenario(['غربالگری'], {
+  const r = await runScenario(['پرسش‌نامه‌ها'], {
     seedExtra: { enabledTabs: ['screening'] },
     probe: `(async()=>{
       await new Promise(res=>setTimeout(res,150));
@@ -1739,7 +1739,7 @@ test('screening: the uterine tool keeps its two overrides distinct in urgency', 
   // Postmenopausal bleeding is a same-priority flag no matter what else was answered; intermenstrual
   // spotting in a still-cycling woman gets a calmer note. Collapsing them would either alarm the
   // second user or under-warn the first, so both branches are driven here for real.
-  const run = pick => runScenario(['غربالگری'], {
+  const run = pick => runScenario(['پرسش‌نامه‌ها'], {
     seedExtra: { enabledTabs: ['screening'] },
     probe: `(async()=>{
       await new Promise(res=>setTimeout(res,150));
@@ -1768,18 +1768,18 @@ test('screening: the uterine tool keeps its two overrides distinct in urgency', 
   assert.ok(meno.probe.found, 'the uterine tool should be listed');
   // A phrase unique to the OVERRIDE NOTE. The first draft matched «خونریزیِ بعد از یائسگی», which
   // also appears in the question itself — it would have passed whether the override fired or not.
-  assert.ok(meno.probe.text.includes('به تعویق ننداز'),
+  assert.ok(meno.probe.text.includes('لطفاً عقبش ننداز'),
     'the postmenopausal override must fire and must not be softened');
 
   // Answering nothing "yes" must reach the calm empty state instead.
   const none = await run(-1);
   assertClean(none);
-  assert.ok(!none.probe.text.includes('به تعویق ننداز'),
+  assert.ok(!none.probe.text.includes('لطفاً عقبش ننداز'),
     'the override must NOT appear when nothing was flagged');
 });
 
 test('screening: the thyroid tool reports both symptom counts', async () => {
-  const r = await runScenario(['غربالگری'], {
+  const r = await runScenario(['پرسش‌نامه‌ها'], {
     seedExtra: { enabledTabs: ['screening'] },
     probe: `(async()=>{
       await new Promise(res=>setTimeout(res,150));
@@ -1803,19 +1803,19 @@ test('screening: the thyroid tool reports both symptom counts', async () => {
   });
   assertClean(r);
   assert.ok(r.probe.found, 'the thyroid tool should be listed');
-  assert.ok(r.probe.band.includes('علامتِ کم‌کاری'), `the band must name both counts, got "${r.probe.band}"`);
-  assert.ok(r.probe.text.includes('الگویِ مشخصی دیده نمی‌شه'), 'no pattern -> the calm branch');
+  assert.ok(r.probe.band.includes('علامت کم‌کاری'), `the band must name both counts, got "${r.probe.band}"`);
+  assert.ok(r.probe.text.includes('الگوی مشخصی دیده نمی‌شه'), 'no pattern -> the calm branch');
 });
 
 test('screening: perinatal reports depression and anxiety as two independent screens', async () => {
   // They can disagree — postpartum anxiety is about as common as postpartum depression and gets
   // less attention, which is why the website reports both. This drives the case that would be
   // hidden by merging them: depression negative, anxiety positive.
-  const r = await runScenario(['غربالگری'], {
+  const r = await runScenario(['پرسش‌نامه‌ها'], {
     seedExtra: { enabledTabs: ['screening'] },
     probe: `(async()=>{
       await new Promise(res=>setTimeout(res,150));
-      const row=[...document.querySelectorAll('.screen-row-head')].find(b=>b.textContent.includes('پس از زایمان'));
+      const row=[...document.querySelectorAll('.screen-row-head')].find(b=>b.textContent.includes('بعد از زایمان'));
       if(!row) return {found:false};
       row.click();
       await new Promise(res=>setTimeout(res,30));
@@ -1838,9 +1838,9 @@ test('screening: perinatal reports depression and anxiety as two independent scr
   assertClean(r);
   assert.ok(r.probe.found, 'the perinatal tool should be listed in Persian');
   assert.equal(r.probe.bands.length, 2, 'two separate screens, two bands');
-  assert.ok(r.probe.bands[0].includes('منفی'), `depression should read negative, got "${r.probe.bands[0]}"`);
+  assert.ok(r.probe.bands[0].includes('دیده نشد'), `depression should read negative, got "${r.probe.bands[0]}"`);
   assert.ok(r.probe.bands[1].includes('۶'), `anxiety should score 6/6, got "${r.probe.bands[1]}"`);
-  assert.ok(r.probe.text.includes('اضطرابِ پس از زایمان'),
+  assert.ok(r.probe.text.includes('اضطراب پس از زایمان'),
     'the anxiety-positive branch must fire even though depression was negative');
   assert.ok(!r.probe.text.includes('اگه هر زمان حس کردی حالت خوب نیست'),
     'the both-clear closing line must NOT appear when anxiety is flagged');
@@ -1851,7 +1851,7 @@ test('screening: endo reaches the HIGH band on the classic triad, not on a count
   // website's "classic triad" and reaches the high band with only TWO answers. Reducing the rule to
   // count >= 3 would demote exactly the pattern this instrument exists to catch — so the case that
   // separates the two rules is the one driven here.
-  const run = yesIdx => runScenario(['غربالگری'], {
+  const run = yesIdx => runScenario(['پرسش‌نامه‌ها'], {
     seedExtra: { enabledTabs: ['screening'] },
     probe: `(async()=>{
       await new Promise(res=>setTimeout(res,150));
@@ -1903,7 +1903,7 @@ test('screening: cervical honours its override order, and bands only where it me
   //
   // Both marker phrases were checked to occur in exactly ONE branch each — «هر ۳ سال» appears in
   // two and would have proved nothing.
-  const run = answers => runScenario(['غربالگری'], {
+  const run = answers => runScenario(['پرسش‌نامه‌ها'], {
     seedExtra: { enabledTabs: ['screening'] },
     probe: `(async()=>{
       await new Promise(res=>setTimeout(res,150));
@@ -1934,18 +1934,18 @@ test('screening: cervical honours its override order, and bands only where it me
   assert.ok(pregnant.probe.found, 'the cervical tool should be listed');
   assert.match(pregnant.probe.body, /باردار/,
     `pregnancy must override the 21-29 age step below it, got "${pregnant.probe.body}"`);
-  assert.ok(pregnant.probe.hasBand && /نیازی به تستِ الان نیست/.test(pregnant.probe.band),
+  assert.ok(pregnant.probe.hasBand && /الان تست لازم نداری/.test(pregnant.probe.band),
     'the deferral is one of the three outcomes that carries the band');
 
   // age 30-59 · not pregnant · never tested — the outcome that sends her for a smear.
   const due = await run([2, 0, 1, 1, 0, 1]);
   assertClean(due);
   // Marker updated 2026-09-30: the due message was rewritten to the Iranian intervals and no longer
-  // says «وقتشه». «احتمالاً الان وقتِ غربالگریه» occurs in this one branch only.
-  assert.match(due.probe.body, /احتمالاً الان وقتِ غربالگریه/,
+  // says «وقتشه». «احتمالاً الان وقت غربالگریه» occurs in this one branch only.
+  assert.match(due.probe.body, /احتمالاً الان وقت غربالگریه/,
     `never tested at 30-59 should read as due, got "${due.probe.body}"`);
   assert.ok(!due.probe.hasBand,
-    '«نیازی به تستِ الان نیست» must never head advice to go and get tested');
+    '«الان تست لازم نداری» must never head advice to go and get tested');
 });
 
 test('screening: psst requires all three conditions, at the right severity', async () => {
@@ -1956,7 +1956,7 @@ test('screening: psst requires all three conditions, at the right severity', asy
   //
   // Items 1-4 are core mood, 1-14 all symptoms, 15-19 functional impairment. The scale is
   // none/mild/moderate/severe, so 2 is moderate and 3 is severe.
-  const run = answers => runScenario(['غربالگری'], {
+  const run = answers => runScenario(['پرسش‌نامه‌ها'], {
     seedExtra: { enabledTabs: ['screening'] },
     // POLLS rather than sleeping on fixed timers (rewritten 2026-09-12). This vector used to wait
     // 150ms for the tool list, 30ms for the quiz to open and 140ms after each of 25 answers, and
@@ -1999,14 +1999,14 @@ test('screening: psst requires all three conditions, at the right severity', asy
   // collapse the two.
   const moderate = await run([2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0]);
   assertClean(moderate);
-  assert.ok(moderate.probe.band.includes('Moderate/Severe PMS'),
+  assert.ok(moderate.probe.band.includes('PMS متوسط تا شدید'),
     `moderate severity must not read as PMDD, got "${moderate.probe.band}"`);
 
   // Severe core AND severe functional, but only four moderate-or-worse symptoms — one short of the
   // five the instrument requires. Severity alone must not carry it.
   const tooFew = await run([3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0]);
   assertClean(tooFew);
-  assert.ok(tooFew.probe.band.includes('Mild/No PMS'),
+  assert.ok(tooFew.probe.band.includes('تغییرات خفیف و طبیعی قبل از پریود'),
     `four symptoms is below the threshold of five, got "${tooFew.probe.band}"`);
 });
 
@@ -2018,7 +2018,7 @@ test('screening: 3iq separates the two outcomes that share a band colour', async
   //
   // The second case also exercises the published fallback: when item 3 is «هیچ‌کدام از موارد بالا»
   // the type comes from item 2 instead.
-  const run = picks => runScenario(['غربالگری'], {
+  const run = picks => runScenario(['پرسش‌نامه‌ها'], {
     seedExtra: { enabledTabs: ['screening'] },
     probe: `(async()=>{
       await new Promise(res=>setTimeout(res,150));
@@ -2046,7 +2046,7 @@ test('screening: 3iq separates the two outcomes that share a band colour', async
   const stress = await run([0, 0, 0]);          // leaks, on exertion, mostly on exertion
   assertClean(stress);
   assert.ok(stress.probe.found, 'the 3iq tool should be listed');
-  assert.match(stress.probe.band, /استرسی/, `stress pattern expected, got "${stress.probe.band}"`);
+  assert.match(stress.probe.band, /فشاری/, `stress pattern expected, got "${stress.probe.band}"`);
   assert.match(stress.probe.body, /فیزیوتراپی/, 'stress incontinence should route to pelvic-floor physiotherapy');
 
   const urge = await run([0, 1, 3]);            // leaks, with urgency, item 3 inconclusive
@@ -2066,7 +2066,7 @@ test('screening: findrisc scores by option POINTS, not by option position', asyn
   // «متوسط», the top band against the middle one. Both look like a real result on screen, which is
   // the whole reason this is driven rather than reviewed: a diabetes-risk screen that quietly
   // halves its own score tells a high-risk woman she is average.
-  const run = pick => runScenario(['غربالگری'], {
+  const run = pick => runScenario(['پرسش‌نامه‌ها'], {
     seedExtra: { enabledTabs: ['screening'] },
     probe: `(async()=>{
       await new Promise(res=>setTimeout(res,150));
@@ -2095,19 +2095,19 @@ test('screening: findrisc scores by option POINTS, not by option position', asyn
   assert.ok(worst.probe.found, 'the findrisc tool should be listed');
   assert.match(worst.probe.band, /۲۶/,
     `every highest answer is 26 points; a positional sum would show ۱۳ — got "${worst.probe.band}"`);
-  assert.match(worst.probe.band, /خیلی‌بالا/, `top band expected, got "${worst.probe.band}"`);
+  assert.match(worst.probe.band, /خیلی.بالا/, `top band expected, got "${worst.probe.band}"`);
   // The band's own paragraph is the website's, and it is what actually tells her to go and test.
-  assert.match(worst.probe.body, /آزمایشِ قندِ خون/, 'the top band should carry its website paragraph');
+  assert.match(worst.probe.body, /آزمایش قند خون/, 'the top band should carry its website paragraph');
   // ...and nothing may contradict it. findrisc has no cutoff, so the likert family's trailing
   // sentence evaluated `total >= undefined` — always false — and appended "this score is in a
   // relatively low range" beneath EVERY findrisc result, the top band included. Asserted on the
   // worst case rather than the mildest, because that is the reading that does harm.
-  assert.ok(!/محدودهٔ نسبتاً کمیه/.test(worst.probe.body),
+  assert.ok(!/نسبتاً کمه/.test(worst.probe.body),
     'the likert cutoff sentence belongs to phq9/gad7 and must never trail a high-risk result');
 
   const best = await run('first');
   assertClean(best);
-  assert.match(best.probe.band, /ریسکِ کم/, `all-zero answers should read as low risk, got "${best.probe.band}"`);
+  assert.match(best.probe.band, /خطر کم/, `all-zero answers should read as low risk, got "${best.probe.band}"`);
   assert.ok(best.probe.cls.includes('qz-band-low'), 'the low band should be styled low');
 });
 
@@ -2125,7 +2125,7 @@ test('screening: isi bands on its published cutoff, and shows no flagged list', 
   // BOTH cases therefore answer «اصلاً» to item 1. The first version of this vector scored every
   // item 3 or 4, so flaggedOf() returned nothing either way and the absence assertion passed with
   // the gate removed — a vacuous test that looked like coverage. Caught by negative control.
-  const run = perQuestion => runScenario(['غربالگری'], {
+  const run = perQuestion => runScenario(['پرسش‌نامه‌ها'], {
     seedExtra: { enabledTabs: ['screening'] },
     probe: `(async()=>{
       await new Promise(res=>setTimeout(res,150));
@@ -2170,10 +2170,10 @@ test('screening: isi bands on its published cutoff, and shows no flagged list', 
 });
 
 test('screening: hmb needs heavy flow AND anaemia symptoms for the high band', async () => {
-  // Either alone only reaches moderate. That combination is the point of the instrument — blood
+  // Heavy flow alone only reaches moderate. That combination is the point of the instrument — blood
   // loss that has already cost iron stores — so the case that separates the two bands is driven
   // here rather than a single happy path.
-  const run = yesIdx => runScenario(['غربالگری'], {
+  const run = yesIdx => runScenario(['پرسش‌نامه‌ها'], {
     seedExtra: { enabledTabs: ['screening'] },
     probe: `(async()=>{
       await new Promise(res=>setTimeout(res,150));
@@ -2225,17 +2225,16 @@ test('screening: hmb needs heavy flow AND anaemia symptoms for the high band', a
   // ...and the band's own text has to describe HER. Its lead used to name only volume or duration,
   // neither of which she reported, so landing her here would have swapped one wrong sentence for
   // another. The clause was widened on the website; this pins that it survives extraction.
-  assert.match(impactOnly.probe.body, /مانع کار، ورزش یا فعالیت‌های عادی/,
+  assert.match(impactOnly.probe.body, /جلوی کار، ورزش یا زندگی روزمره‌ت/,
     'the moderate band must account for interference with daily life, not only volume or duration');
 
-  // ...and the fix is TARGETED, not "any single yes is now moderate". Anaemia symptoms alone still
-  // reach low, because on their own they are not evidence about menstrual volume at all — they
-  // have many other causes. Without this case the vector above would pass just as well against a
-  // rule that promoted everything.
+  // ...and the fix is TARGETED, not "any single yes is now moderate". Anaemia symptoms alone say nothing
+  // about menstrual volume, so they get their own result (2026-12-26): not "normal", not "heavy".
   const anaemiaOnly = await run([5]);
   assertClean(anaemiaOnly);
-  assert.ok(anaemiaOnly.probe.cls.includes('qz-band-low'),
-    `anaemia symptoms alone should still read as low, got "${anaemiaOnly.probe.band}"`);
+  assert.notEqual(anaemiaOnly.probe.band, impactOnly.probe.band, 'she reported no heavy bleeding');
+  assert.match(anaemiaOnly.probe.band, /سنگین به نظر نمیاد، ولی علائمت/, `got "${anaemiaOnly.probe.band}"`);
+  assert.match(anaemiaOnly.probe.body, /فریتین/);
 });
 
 // --- notification deep link (2026-09-12) -----------------------------------------------------
@@ -2509,7 +2508,7 @@ const DATA_PROBE_HELPERS = `
   const answerYes=async()=>{ for(let i=0;i<40&&!document.querySelector('.confirm-dialog-yes');i++) await wait(25);
     click(document.querySelector('.confirm-dialog-yes')); await wait(50); };
   const btn=txt=>[...document.querySelectorAll('button')].find(b=>b.textContent.includes(txt)||(b.getAttribute('aria-label')||'').includes(txt));
-  const unlock=async pin=>{ setVal(document.querySelector('input[type=password]'),pin); await wait(10); click(btn('باز کردن برنامه'));
+  const unlock=async pin=>{ setVal(document.querySelector('input[type=password]'),pin); await wait(10); click(btn('باز کردن'));
     for(let i=0;i<150&&document.querySelector('input[type=password][inputmode=numeric]');i++) await wait(100); await wait(100); };
   const openData=async()=>{ click([...document.querySelectorAll('nav.nav button')].find(b=>b.textContent.includes('داده')));
     for(let i=0;i<60&&!document.querySelector('.data-row');i++) await wait(50); };   // the tab is a lazy chunk
@@ -2821,7 +2820,7 @@ test('breast self-check: the Screening breast checklist result links to the guid
     seedExtra: { enabledTabs: ['games', 'screening'] },
     probe: `(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,ms));
       const click=el=>el&&el.dispatchEvent(new window.MouseEvent('click',{bubbles:true}));
-      click([...document.querySelectorAll('nav.nav button')].find(b=>b.textContent.includes('غربالگری')));
+      click([...document.querySelectorAll('nav.nav button')].find(b=>b.textContent.includes('پرسش‌نامه‌ها')));
       for(let i=0;i<80&&!document.querySelector('.screen-row');i++) await wait(50);
       click([...document.querySelectorAll('.screen-row')].find(b=>b.querySelector('.screen-row-title').textContent.includes('سینه')));
       for(let q=0;q<12&&!document.querySelector('.qz-result');q++){
@@ -2883,7 +2882,7 @@ test('breast self-check: reminder on but notifications not allowed → she is to
 
 test('toast: a refusal shows the alert icon and role=alert, not the ✓', async () => {
   // Saving an empty PIN is refused with «pinTooShort». Before 2026-09-26 every toast carried IcoCheck.
-  const r = await runScenario(['تنظیمات', '.settings-row-lock .settings-disclosure-summary', 'فعال‌سازی قفل', '.lock-actions .btn-signal'], {
+  const r = await runScenario(['تنظیمات', '.settings-row-lock .settings-disclosure-summary', 'روشن کردن قفل', '.lock-actions .btn-signal'], {
     probe: `(()=>{ const el=document.querySelector('.toast'); return el && { error: el.classList.contains('toast-error'),
       role: el.getAttribute('role'), text: el.textContent }; })()`,
   });
@@ -2893,7 +2892,7 @@ test('toast: a refusal shows the alert icon and role=alert, not the ✓', async 
   assert.equal(r.probe.role, 'alert');
 });
 
-const ONBOARD_MINIMAL = ['هیچ‌کدوم', 'هیچ‌کدوم از اینها', 'یادم نیست — بعداً ثبت می‌کنم', 'نمی‌دونم',
+const ONBOARD_MINIMAL = ['هیچ‌کدوم', 'هیچ‌کدوم / ترجیح', 'یادم نیست، بعداً ثبت می‌کنم', 'نمی‌دونم',
   'فقط می‌خوام بدنم رو بشناسم', 'شروع کنیم'];
 const TOUR_AND_TOAST_PROBE = `(async()=>{ await new Promise(r=>setTimeout(r,80)); const el=document.querySelector('.toast');
   return { tour: !!document.querySelector('.spotlight-overlay'), toastError: el ? el.classList.contains('toast-error') : null,
@@ -3019,7 +3018,7 @@ test('calendar: with nothing logged, a user avoiding pregnancy is told her windo
   // Periods only — no mucus, LH or temperature. The note's calendar variant, not the "signs" one.
   const days = Object.fromEntries(Object.entries(unconfirmedWindowDays()).filter(([, d]) => d.flow));
   const profile = { lifeStage: 'reproductive', intents: [], version: 1 };
-  const CALENDAR_NOTE = 'فقط از طول سیکل\u200cهات تخمین زده شده';
+  const CALENDAR_NOTE = 'از روی طول سیکل فقط می‌شه تخمین زد';
   const prevent = await runScenario([], { seedExtra: { days, profile, trackingGoal: 'prevent' } });
   assertClean(prevent);
   assert.ok(prevent.html.includes(CALENDAR_NOTE), 'prevent: the calendar-estimate note');
@@ -3124,7 +3123,7 @@ function premenstrualSpottingDays() {
   }
   return { days, starts };
 }
-const SPOTTING_NOTE_TITLE = 'الگوی لکه‌بینیِ پیش از پریود';
+const SPOTTING_NOTE_TITLE = 'لکه‌بینی قبل از پریود';
 
 test('insights: a closed note stays closed for this cycle and comes back in the next one', async () => {
   const { days, starts } = premenstrualSpottingDays();
@@ -3184,7 +3183,7 @@ for (const mode of ['real', 'decoy']) {
         for(let i=0;i<100&&!document.querySelector('.ncard');i++) await wait(50);   // a lazy chunk
         const loaded=!!document.querySelector('.ncard');
         const html=document.body.innerHTML;
-        return { loaded, prevent: html.includes('این روش پیشگیری قطعی نیست'), method: html.includes('تشخیص تخمک‌گذاری متوقف شده') };
+        return { loaded, prevent: html.includes('این روش پیشگیری قطعی نیست'), method: html.includes('فعلاً تخمک‌گذاری رو تشخیص نمی‌دیم') };
       })()`,
     });
     assertClean(r);
@@ -3221,13 +3220,15 @@ for (const mode of ['real', 'decoy']) {
       probe: `(async()=>{ ${DATA_PROBE_HELPERS}
         await unlock('${mode === 'decoy' ? DECOY_PIN : REAL_PIN}');
         click(btn('اعلان‌ها'));
-        for(let i=0;i<100&&!document.querySelector('.ncard');i++) await wait(50);   // a lazy chunk
+        // A lazy chunk. Wait for cards OR the empty state: since E7 (2026-12-23) this seed's day ~19 claims no
+        // follicular phase, so the decoy view has no phase tip and its centre is legitimately empty.
+        for(let i=0;i<100&&!document.querySelector('.ncard, .notif-empty');i++) await wait(50);
         const html=document.body.innerHTML;
-        return { loaded: !!document.querySelector('.ncard'), symptoms: html.includes('انگار علائمت الگو دارن') };
+        return { loaded: !!document.querySelector('.notif-tab') && !!document.querySelector('.ncard, .notif-empty'), symptoms: html.includes('انگار علائمت الگو دارن') };
       })()`,
     });
     assertClean(r);
-    assert.equal(r.probe.loaded, true, 'the notification centre rendered its cards');
+    assert.equal(r.probe.loaded, true, 'the notification centre rendered (cards or its empty state)');
     assert.equal(r.probe.symptoms, mode === 'real', 'the symptoms proposal shows only in the real view');
   });
 }
@@ -3281,15 +3282,17 @@ const WIKI_PROBE_HELPERS = `
   const until=async (f,n=60)=>{ for(let i=0;i<n&&!f();i++) await wait(50); return f(); };
 `;
 
-test('default settings: a late period links to the pregnancy-test article, which opens in the wiki page', async () => {
-  // Negative control: drop the LatenessNote line from Calendar.jsx and `card` is false.
+test('default settings: in a long cycle the Calendar headline opens the bell, whose card links to the pregnancy-test article', async () => {
+  // Negative control: drop onOpenBell in App.jsx and `bell` is false; drop lateArticle in feed.js and `opened` is false.
   const r = await runScenario([], {
     seedExtra: { days: cyclesEndingDaysAgo(35) },   // regular 28-day cycles, 7 days past the usual date
     probe: `(async()=>{ ${WIKI_PROBE_HELPERS}
-      const card=!!document.querySelector('.personal-late');
-      const badge=!!document.querySelector('.personal-late .experimental-badge');
-      click(btn('تستِ بارداری'));
+      const calendarCard=!!document.querySelector('.personal-late');
+      click(document.querySelector('.cycle-headline-link'));
+      const bell=!!(await until(()=>document.querySelector('.notif-tab')));
+      click(btn('تست بارداری: '));
       const opened=await until(()=>document.querySelector('#wiki-article-pregnancy-tests.open'));
+      const badge=!!document.querySelector('.personal-late .experimental-badge');
       const page=!!document.querySelector('.wiki-page');
       const tabStillOff=![...document.querySelectorAll('nav.nav button')].some(b=>b.textContent.includes('دانستنی‌ها'));
       // Wait for the close rather than a fixed 60 ms: under load (a full run beside a simulator build,
@@ -3297,22 +3300,22 @@ test('default settings: a late period links to the pregnancy-test article, which
       // still fails, after the 3 s limit.
       window.history.back();
       const closedByBack=await until(()=>!document.querySelector('.wiki-page'));
-      return { card, badge, opened: !!opened, page, tabStillOff, closedByBack };
+      return { calendarCard, bell, badge, opened: !!opened, page, tabStillOff, closedByBack };
     })()`,
   });
   assertClean(r);
-  assert.equal(r.probe.card, true, 'the card shows when she is past her usual date');
-  assert.equal(r.probe.badge, true, 'and is marked «آزمایشی»');
+  assert.equal(r.probe.calendarCard, false, 'no «تستِ بارداری» card on the most-seen screen');
+  assert.equal(r.probe.bell, true, 'the headline opens the notification centre');
+  assert.equal(r.probe.badge, true, 'the comparison with her own cycles is in the article, marked «آزمایشی»');
   assert.equal(r.probe.opened, true, 'the link opens the pregnancy-test article, already expanded');
   assert.equal(r.probe.page, true);
   assert.equal(r.probe.tabStillOff, true, 'no wiki tab appears in the bar');
   assert.equal(r.probe.closedByBack, true, 'the hardware back button closes the page');
 });
 
-// 2026-12-05 (worklist item 4): on Calendar the card shows only when the headline itself escalates
-// (`unusuallyLongCycle`, or a confirmed date already passed). It used to fire from one day past her
-// AVERAGE cycle — about every second cycle for an irregular user, with «تستِ بارداری» on the
-// most-seen screen. Same irregular history (26–38 days, average 30) on cycle day 35 vs day 50.
+// The headline's link to the bell shows only when the headline itself escalates (`unusuallyLongCycle`), as the late card did
+// from 2026-12-05 until it left Calendar on 2026-12-23: not from one day past her AVERAGE, which is every second cycle
+// for an irregular user. Same irregular history (26–38 days, average 30) on cycle day 35 vs day 50.
 function irregularCyclesEndingDaysAgo(lastStartAgo) {
   const days = {};
   let ago = lastStartAgo;
@@ -3322,19 +3325,18 @@ function irregularCyclesEndingDaysAgo(lastStartAgo) {
   return days;
 }
 const LATE_CARD_PROBE = `(async()=>{ await new Promise(r=>setTimeout(r,150));
-  return { card: !!document.querySelector('.personal-late') }; })()`;
+  return { link: !!document.querySelector('.cycle-headline-link'), card: !!document.querySelector('.personal-late') }; })()`;
 
-test('Calendar: no late-period card past her AVERAGE but within her own range (irregular, cycle day 35)', async () => {
-  // Negative control: restore the bare `!isDecoy &&` gate in Calendar.jsx and `card` is true.
+test('Calendar: the headline does not link to the bell past her AVERAGE but within her own range (irregular, cycle day 35)', async () => {
   const r = await runScenario([], { seedExtra: { days: irregularCyclesEndingDaysAgo(34) }, probe: LATE_CARD_PROBE });
   assertClean(r);
-  assert.equal(r.probe.card, false);
+  assert.deepEqual(r.probe, { link: false, card: false });
 });
 
-test('Calendar: the late-period card shows once the cycle is unusually long (irregular, cycle day 50)', async () => {
+test('Calendar: the headline links to the bell once the cycle is unusually long (irregular, cycle day 50)', async () => {
   const r = await runScenario([], { seedExtra: { days: irregularCyclesEndingDaysAgo(49) }, probe: LATE_CARD_PROBE });
   assertClean(r);
-  assert.equal(r.probe.card, true);
+  assert.deepEqual(r.probe, { link: true, card: false });
 });
 
 // 2026-12-05 (worklist item 7): a spotting day gets its own Calendar style. stateOf() and the cell
@@ -3412,7 +3414,7 @@ test('decoy: no late-period card, no Insights entry, no danger-check link', asyn
 });
 
 test('danger-sign check: from the pregnancy card, ticking heavy bleeding says «get help now»', async () => {
-  const r = await runScenario(['نشانه‌های خطر در بارداری'], {
+  const r = await runScenario(['نشونه‌های خطر توی بارداری'], {
     seedExtra: { profile: { lifeStage: 'pregnant', intents: [], version: 1 }, pregnantSince: isoDaysAgo(40) },
     probe: `(async()=>{ ${WIKI_PROBE_HELPERS}
       click(btn('الان یکی از این‌ها رو داری؟'));
@@ -3501,7 +3503,7 @@ test('contraception start date can be moved earlier from «پروفایل من»
 // drive the real quiz, the real store and (below) the real decoy unlock.
 const SCREENING_PROBE_HELPERS = `
   const waitFor=async sel=>{ for(let i=0;i<80&&!document.querySelector(sel);i++) await wait(50); return document.querySelector(sel); };
-  const openScreening=async()=>{ click([...document.querySelectorAll('nav.nav button')].find(b=>b.textContent.includes('غربالگری'))); return waitFor('.screen-row-head'); };
+  const openScreening=async()=>{ click([...document.querySelectorAll('nav.nav button')].find(b=>b.textContent.includes('پرسش‌نامه‌ها'))); return waitFor('.screen-row-head'); };
   const row=code=>[...document.querySelectorAll('.screen-row-head')].find(b=>b.textContent.includes(code));
   const savedRecords=async()=>((await store.get()).screeningResults)||[];
   // PHQ-9: items 1-8 at «بیش از نیمی از روزها» (2 each), item 9 POSITIVE (1), then «ادامه» past
@@ -3556,7 +3558,7 @@ test('screening results: nothing is saved until she taps save; the record holds 
   assertClean(r);
   const p = r.probe;
   assert.ok(p.onResult, 'fixture guard: the PHQ-9 result screen must be reached');
-  assert.match(p.banner, /مگر خودت زیرش «ذخیره» را بزنی/, 'the banner must say nothing is saved unless she taps save');
+  assert.match(p.banner, /مگه خودت زیرش «ذخیره» رو بزنی/, 'the banner must say nothing is saved unless she taps save');
   assert.equal(p.before, 0, 'reaching a result must save NOTHING on its own');
   assert.equal(p.afterSave.length, 1, 'one tap saves exactly one record');
   const rec = p.afterSave[0];
@@ -3588,13 +3590,13 @@ test('screening results: a category tool saves the key it showed; a tool with ne
       const finish=async()=>{ for(let i=0;i<60&&!document.querySelector('.qz-result');i++){
         const o=document.querySelectorAll('.qz-option')[0]; if(o) click(o); else click(document.querySelector('.qz-support-note button')); await wait(120); } };
       await openScreening();
-      click(row('تغییرات بافت سینه')); await wait(40);
+      click(row('نشونه‌های هشدار سینه')); await wait(40);
       const breastTitle=(document.querySelector('.qz-compact-head, .screen-page-head .screen-title')||{}).textContent||'';
       await finish();
       const breastResult=!!document.querySelector('.qz-result');
       const breastSave=!!document.querySelector('.qz-save-btn');
       click(document.querySelector('.qz-back-btn')); await waitFor('.screen-row-head');
-      click(row('مشکوک به اندومتریوز')); await wait(40);
+      click(row('احتمال اندومتریوز')); await wait(40);
       await finish();
       const endoBand=(document.querySelector('.qz-result .qz-band')||{}).textContent||'';
       click(document.querySelector('.qz-save-btn')); await wait(100);
@@ -3664,7 +3666,7 @@ for (const mode of ['real', 'decoy']) {
         globalThis.URL.createObjectURL=window.URL.createObjectURL; globalThis.URL.revokeObjectURL=window.URL.revokeObjectURL;
         await openData();
         if(!document.querySelector('.data-row-backup.expanded')){ click(document.querySelector('.data-row-backup .data-row-head')); await wait(80); }
-        click(btn('دریافت فایل پشتیبان')); await answerYes(); await wait(200);
+        click(btn('ساختن فایل پشتیبان')); await answerYes(); await wait(200);
         const exported=blob ? JSON.parse(await blob.text()).screeningResults : 'no-blob';
         const stored=await savedRecords();
         return { banner, lastLine, openLink, scoreOnScreen, saveBtn, exported, stored };
@@ -3677,7 +3679,7 @@ for (const mode of ['real', 'decoy']) {
     assert.equal(p.openLink, !decoy, 'so does the link to the history (and with it any count)');
     assert.equal(p.scoreOnScreen, !decoy, 'her saved score appears nowhere on the decoy screen');
     assert.equal(p.saveBtn, !decoy, 'there is no save button under decoy');
-    assert.match(p.banner, decoy ? /هیچ‌کدام از پاسخ‌ها و نتیجه‌ها ذخیره نمی‌شود/ : /مگر خودت زیرش «ذخیره» را بزنی/,
+    assert.match(p.banner, decoy ? /هیچ‌کدوم از جواب‌ها و نتیجه‌ها ذخیره نمی‌شه/ : /مگه خودت زیرش «ذخیره» رو بزنی/,
       'the banner says what is TRUE in this view');
     assert.deepEqual(p.exported, decoy ? [] : [hers], 'a decoy export must not carry her results; a real one must');
     assert.deepEqual(p.stored, [hers], 'and the decoy session destroyed nothing in real storage');

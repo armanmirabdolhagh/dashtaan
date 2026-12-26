@@ -40,11 +40,18 @@ const selfHarmNote = selfHarmMatch ? selfHarmMatch[2] : "If you have thoughts of
 
 const tools = vm.runInNewContext(`(${sliceLiteral(src, 'TOOLS')})`, sandbox);
 
+// Sentences shown only for some answers are read by name, as in extract-screening.cjs.
+const namedPattern = name => new RegExp(`var ${name} = '((?:[^'\\\\]|\\\\.)*)';`);
+const named = (body, name) => ((namedPattern(name).exec(body) || [])[1] || '').replace(/\\'/g, "'");
+const without = (body, ...names) => names.reduce((rest, name) => rest.replace(namedPattern(name), ''), body);
+
 const fnLikert = src.slice(src.indexOf('function buildLikert4Result'));
-const strs = [...fnLikert.slice(0, fnLikert.indexOf('function buildIofResult')).matchAll(/'((?:[^'\\]|\\.)*)'/g)]
+const likertBody = fnLikert.slice(0, fnLikert.indexOf('function buildIofResult'));
+const strs = [...without(likertBody, 'nearMsg').matchAll(/'((?:[^'\\]|\\.)*)'/g)]
   .map(m => m[1]).filter(x => x.length > 30);
 const likert4 = {
   aboveCutoff: strs[0] || "This score indicates clinically noticeable symptoms that warrant evaluation by a healthcare provider or mental health specialist.",
+  nearCutoff: named(likertBody, 'nearMsg'),
   belowCutoff: strs[1] || "Your score is within the minimal range. If you are experiencing distress, consulting a healthcare provider is always encouraged."
 };
 
@@ -61,9 +68,10 @@ const clean = x => stripAll(x, /<[^>]+>/g).replace(/&nbsp;/g, ' ')
 const longStrings = body => [...body.matchAll(/'((?:[^'\\]|\\.)*)'/g)]
   .map(m => clean(m[1])).filter(x => x.length > 40);
 
-const iof = longStrings(fnBody('buildIofResult'));
+const iofBody = fnBody('buildIofResult');
+const iof = longStrings(without(iofBody, 'ageOnlyMsg'));
 const cvdBody = fnBody('buildCvdResult');
-const cvdMsgs = longStrings(cvdBody);
+const cvdMsgs = longStrings(without(cvdBody, 'majorMsg'));
 
 const breastBody = fnBody('buildBreastResult');
 const breastRaw = [...breastBody.matchAll(/'((?:[^'\\]|\\.)*)'/g)].map(m => m[1]).filter(x => x.length > 40);
@@ -71,7 +79,7 @@ const breastEmptyRaw = breastRaw.find(x => x.includes('qz-band')) || '';
 const breastParts = breastEmptyRaw.split('</span>');
 
 const yesno = {
-  iof: { shape: 'anyYes', emptyMsg: iof[0] || '', flaggedMsg: iof[1] || '' },
+  iof: { shape: 'anyYes', emptyMsg: iof[0] || '', flaggedMsg: iof[1] || '', ageOnlyMsg: named(iofBody, 'ageOnlyMsg') },
   breast: {
     shape: 'anyYes',
     overrideNote: clean(breastRaw.find(x => !x.includes('qz-band')) || ''),
@@ -85,10 +93,12 @@ const yesno = {
       { max: 3, cls: 'moderate', msg: cvdMsgs[1] || '' },
       { max: 99, cls: 'high', msg: cvdMsgs[2] || '' }
     ],
+    majorMsg: named(cvdBody, 'majorMsg'),
     extra: cvdMsgs[3] || ''
   }
 };
 
+const thyroidMsgs = longStrings(fnBody('buildThyroidResult'));
 const uterineBody = fnBody('buildUterineResult');
 
 const uterineEmptyRaw = [...uterineBody.matchAll(/'((?:[^'\\]|\\.)*)'/g)].map(m => m[1]).find(x => x.includes('qz-band-low')) || '';
@@ -98,13 +108,13 @@ const perTool = {
   thyroid: {
     hypoLabel: "Hypothyroid Symptoms,",
     hyperLabel: "Hyperthyroid Symptoms",
-    hypoMsg: "Your symptom pattern aligns predominantly with an underactive thyroid (hypothyroidism). Discussing a simple TSH blood test with your physician is recommended.",
-    hyperMsg: "Your symptom pattern aligns predominantly with an overactive thyroid (hyperthyroidism). Discussing TSH and thyroid hormone evaluation with your doctor is recommended.",
+    hypoMsg: thyroidMsgs[0] || '',
+    hyperMsg: thyroidMsgs[1] || '',
     noneMsg: "No distinct thyroid symptom pattern was identified. If symptoms persist, a routine TSH blood test can rule out subclinical thyroid imbalances."
   },
   uterine: {
     menoOverride: "Any vaginal bleeding or spotting occurring after menopause (12+ months without periods) must always be evaluated promptly by a gynecologist. Please do not delay clinical consultation.",
-    intermenstrualNote: "Occasional intermenstrual spotting around ovulation can be physiological. However, if intermenstrual bleeding is recurrent, heavy, or accompanied by pelvic pain, schedule a clinical gynecological exam.",
+    intermenstrualNote: "Light spotting around ovulation can be normal. But if bleeding between periods keeps happening, started recently, is heavy or comes with pelvic pain, book a gynecological check-up.",
     riskMsg: "Mention these risk factors to your gynecologist during your next routine exam.",
     riskLabel: "Clinical Risk Factors",
     emptyLabel: clean(uterineParts[0] || "No Abnormal Bleeding or Major Risk Factors"),
@@ -125,7 +135,7 @@ function extractBranched(fnName) {
       const k = rest.indexOf(m, 10); return k < 0 ? rest.length : k;
     }));
     const strs = [...rest.slice(0, endIdx).matchAll(/'((?:[^'\\]|\\.)*)'/g)]
-      .map(m => clean(m[1])).filter(x => x.length > 20);
+      .map(m => clean(m[1])).slice(1).filter(Boolean);   // [0] is the class; a length filter dropped short titles
     if (strs.length < 3) return null;
     branches.push({ cls, title: strs[0], lead: strs[1], steps: strs.slice(2) });
   }
@@ -145,6 +155,11 @@ for (const name of ['endo', 'hmb', 'isi', 'threeiq', 'psst']) {
   const fnName = 'build' + name.charAt(0).toUpperCase() + name.slice(1) + 'Result';
   const b = extractBranched(fnName);
   if (b) perTool[name] = b;
+  if (b && name === 'endo') {
+    const endoBody = fnBody(fnName);
+    b.branches.find(x => x.cls === 'high').leadNoPeriodPain = named(endoBody, 'leadNoPeriodPain');
+    b.branches.find(x => x.cls === 'moderate').leadBloatingOnly = named(endoBody, 'leadBloatingOnly');
+  }
 }
 
 const cervicalBody = fnBody('buildCervicalResult');

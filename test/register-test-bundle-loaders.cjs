@@ -17,6 +17,7 @@ async function registerTestBundleLoaders(i18n) {
   i18n.registerBundleLoader('en', () => import('../src/messages.en.js').then(m => m.MESSAGES_EN));
   i18n.registerBundleLoader('es', () => import('../src/messages.es.js').then(m => m.MESSAGES_ES));
   i18n.registerBundleLoader('fr', () => import('../src/messages.fr.js').then(m => m.MESSAGES_FR));
+  i18n.registerBundleLoader('hy', () => import('../src/messages.hy.js').then(m => m.MESSAGES_HY));
 }
 
 module.exports = { registerTestBundleLoaders };

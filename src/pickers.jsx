@@ -24,6 +24,15 @@ import { I, IcoCheck } from './icon-base.jsx';
 //   maxToday — no date after today: next year is not offered, later months/days of this year are
 //     disabled, and a combination that would land after today (changing the year back to this one)
 //     is clamped to today rather than emitted.
+//   While EMPTY every day and month can be tapped (2026-12-25). They used to follow today's month, so
+//   on the 4th of دی only days 1-4 were tappable and 31 was missing until she had picked a month. Her
+//   first tap now means the most recent such date: day 20 on 4 دی is 20 آذر, day 31 is 31 شهریور.
+
+// A select with its name above it. The aria-label stays on the select itself.
+function PickerColumn({ label, style, children }) {
+  return <label className="picker-col" style={style}><span className="picker-col-label">{label}</span>{children}</label>;
+}
+
 function JalaliPicker({ valueIso, onChangeIso, calSystem='jalali', bordered=false, startEmpty=false, maxToday=false }) {
   const greg = calSystem === 'gregorian';
   const today = new Date();
@@ -52,6 +61,15 @@ function JalaliPicker({ valueIso, onChangeIso, calSystem='jalali', bordered=fals
     else { const [gy, gm, gd] = jalali.j2g(y, m, safeD); onChangeIso(`${gy}-${pad(gm)}-${pad(gd)}`); }
   };
 
+  // First tap on an empty picker: walk back from today to the latest month where this day exists
+  // and is not in the future.
+  const pickFirstDay = d => {
+    let y = ty, m = tm;
+    while (d > daysIn(y, m) || afterToday(y, m, d)) { m -= 1; if (m < 1) { m = 12; y -= 1; } }
+    update(y, m, d);
+  };
+  const pickFirstMonth = m => update(afterToday(ty, m, 1) ? ty - 1 : ty, m, td);
+
   // Initialize value if empty
   useEffect(() => {
     if (!valueIso && !startEmpty) update(ty, tm, td);
@@ -59,7 +77,7 @@ function JalaliPicker({ valueIso, onChangeIso, calSystem='jalali', bordered=fals
 
   const months = monthNames(greg ? 'gregorian' : 'jalali');
   const fmtN = n => greg ? n : toLocaleDigits(n);
-  const daysInMonth = daysIn(iy, im);
+  const daysInMonth = empty ? 31 : daysIn(iy, im);
 
   if (bordered) {
     const segClass = 'jalali-picker-seg';
@@ -80,17 +98,24 @@ function JalaliPicker({ valueIso, onChangeIso, calSystem='jalali', bordered=fals
     );
   }
 
+  const field = { padding: '12px 8px', textAlign: 'center', appearance: 'none' };
   return (
     <div style={{ display: 'flex', gap: 8, justifyContent: 'center', direction: 'rtl' }}>
-      <select className="field" style={{ width: '65px', padding: '12px 8px', textAlign: 'center', appearance: 'none' }} value={shown(id)} onChange={e => update(iy, im, +e.target.value)} aria-label={t('jalaliPicker.aria.day')}>
-        {blank}{Array.from({length: daysInMonth}, (_,i) => i+1).map(d => <option key={d} value={d} disabled={afterToday(iy, im, d)}>{fmtN(d)}</option>)}
-      </select>
-      <select className="field" style={{ flex: 1, padding: '12px 8px', fontSize: '16px', textAlign: 'center', appearance: 'none' }} value={shown(im)} onChange={e => update(iy, +e.target.value, id)} aria-label={t('jalaliPicker.aria.month')}>
-        {blank}{months.map((m, i) => <option key={i+1} value={i+1} disabled={afterToday(iy, i+1, 1)}>{m}</option>)}
-      </select>
-      <select className="field" style={{ width: '80px', padding: '12px 8px', textAlign: 'center', appearance: 'none' }} value={shown(iy)} onChange={e => update(+e.target.value, im, id)} aria-label={t('jalaliPicker.aria.year')}>
-        {blank}{years.map(y => <option key={y} value={y}>{fmtN(y)}</option>)}
-      </select>
+      <PickerColumn label={t('jalaliPicker.aria.day')} style={{ width: 65 }}>
+        <select className="field" style={field} value={shown(id)} onChange={e => empty ? pickFirstDay(+e.target.value) : update(iy, im, +e.target.value)} aria-label={t('jalaliPicker.aria.day')}>
+          {blank}{Array.from({length: daysInMonth}, (_,i) => i+1).map(d => <option key={d} value={d} disabled={!empty && afterToday(iy, im, d)}>{fmtN(d)}</option>)}
+        </select>
+      </PickerColumn>
+      <PickerColumn label={t('jalaliPicker.aria.month')} style={{ flex: 1 }}>
+        <select className="field" style={{ ...field, fontSize: 16 }} value={shown(im)} onChange={e => empty ? pickFirstMonth(+e.target.value) : update(iy, +e.target.value, id)} aria-label={t('jalaliPicker.aria.month')}>
+          {blank}{months.map((m, i) => <option key={i+1} value={i+1} disabled={!empty && afterToday(iy, i+1, 1)}>{m}</option>)}
+        </select>
+      </PickerColumn>
+      <PickerColumn label={t('jalaliPicker.aria.year')} style={{ width: 80 }}>
+        <select className="field" style={field} value={shown(iy)} onChange={e => update(+e.target.value, im, id)} aria-label={t('jalaliPicker.aria.year')}>
+          {blank}{years.map(y => <option key={y} value={y}>{fmtN(y)}</option>)}
+        </select>
+      </PickerColumn>
     </div>
   );
 }
@@ -103,7 +128,9 @@ function JalaliPicker({ valueIso, onChangeIso, calSystem='jalali', bordered=fals
 // onboarding-specific component.
 // The 2026-08-12 UI audit's finding stands: selection needs fill + border + an explicit checkmark,
 // not fill+border alone.
-function SelectableCard({selected, icon, title, sub, onClick}){
+// `multi` (2026-12-25): a question that takes several answers shows an empty square on every card, so
+// it no longer looks like the one-answer questions before it, whose mark appears only when chosen.
+function SelectableCard({selected, icon, title, sub, onClick, multi=false}){
   return (
     <button onClick={onClick} aria-pressed={selected} style={{
       display:'flex', alignItems:'center', gap:12, padding:14, textAlign:'start',
@@ -116,14 +143,15 @@ function SelectableCard({selected, icon, title, sub, onClick}){
         <div style={{fontSize:14, fontWeight:500, color:'var(--text)', marginBottom:sub?2:0}}>{title}</div>
         {sub && <div style={{fontSize:12, color:'var(--text-dim)'}}>{sub}</div>}
       </div>
-      {selected && (
-        <div aria-hidden="true" style={{width:20,height:20,borderRadius:'50%',background:'var(--signal)',
+      {(selected || multi) && (
+        <div aria-hidden="true" data-mark={multi?'checkbox':'check'} style={{width:20,height:20,boxSizing:'border-box',borderRadius:multi?6:'50%',
+          background:selected?'var(--signal)':'transparent',border:selected?'none':'1.5px solid var(--text-dim)',
           display:'flex',alignItems:'center',justifyContent:'center',color:'#fff',flexShrink:0}}>
-          <IcoCheck size={12}/>
+          {selected && <IcoCheck size={12}/>}
         </div>
       )}
     </button>
   );
 }
 
-export { JalaliPicker, SelectableCard };
+export { JalaliPicker, PickerColumn, SelectableCard };

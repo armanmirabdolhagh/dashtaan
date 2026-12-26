@@ -28,6 +28,7 @@ registerBundleLoader('ps', () => import('./messages.ps.js').then(m => m.MESSAGES
 registerBundleLoader('en', () => import('./messages.en.js').then(m => m.MESSAGES_EN));
 registerBundleLoader('es', () => import('./messages.es.js').then(m => m.MESSAGES_ES));
 registerBundleLoader('fr', () => import('./messages.fr.js').then(m => m.MESSAGES_FR));
+registerBundleLoader('hy', () => import('./messages.hy.js').then(m => m.MESSAGES_HY));
 
 // THE APP'S per-locale CONTENT loaders (2026-09-13) — the guides, self-checks and daily-quote pool
 // that deliberately live outside the t() key system (content.jsx's header, points 1-4). Same shape
@@ -49,6 +50,7 @@ function registerContentLoaders(registerContentLoader) {
   registerContentLoader('en', () => import('./content.en.js').then(m => m.CONTENT_EN));
   registerContentLoader('es', () => import('./content.es.js').then(m => m.CONTENT_ES));
   registerContentLoader('fr', () => import('./content.fr.js').then(m => m.CONTENT_FR));
+  registerContentLoader('hy', () => import('./content.hy.js').then(m => m.CONTENT_HY));
 }
 
 // App.jsx is NOT imported statically (2026-11-17): Root.jsx draws onboarding on a clean first run

@@ -122,7 +122,7 @@ test('Persian is the only locale that gets suggestions, and the list is non-triv
   // seeding them anywhere else hands a woman in Madrid a phone number she cannot use. Every
   // non-fa locale the app ships, checked by iterating rather than by listing them here, so a
   // newly added locale cannot quietly start receiving them.
-  for (const loc of ['en', 'es', 'fr', 'ar', 'ur', 'ps', 'en-GB', 'ar-SY', '', null, undefined]) {
+  for (const loc of ['en', 'es', 'fr', 'ar', 'ur', 'ps', 'hy', 'en-GB', 'ar-SY', '', null, undefined]) {
     assert.deepEqual(getDefaultDoctors(loc), [], `locale ${JSON.stringify(loc)} must get no suggestions`);
   }
   assert.ok(DEFAULT_FA_DOCTORS.length > 0, 'sanity: fa gets a non-empty list, or every vector above is vacuous');

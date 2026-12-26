@@ -67,7 +67,7 @@ test('ESC-2: pending, long past the date, unusuallyLongCycle set → ESCALATES',
   const h = await load();
   const r = h({ ...base, predictionPending: true, daysToNext: 2, unusuallyLongCycle: true }, '2026-10-20');
   assert.equal(r.soft, true, 'still the soft slot — escalating must not turn it into "overdue"');
-  assert.equal(r.label, 'این سیکل از حالت معمولِ خودت طولانی‌تر شده');
+  assert.equal(r.label, 'این سیکل از حالت معمولت طولانی‌تر شده');
   assert.ok(!r.label.includes('گذشته'), 'the escalated line must still not claim lateness');
 });
 
@@ -129,7 +129,7 @@ test('MSS-5: unusuallyLongCycle still escalates past the cap, and wins over ever
   const h = await load();
   const r = h({ ...pend, cycleIntervals: [28, 28, 28], unusuallyLongCycle: true, noPeriodNote: { daysSince: 70, threshold: 60 } },
     addDays('2026-08-01', 80));
-  assert.equal(r.label, 'این سیکل از حالت معمولِ خودت طولانی‌تر شده');
+  assert.equal(r.label, 'این سیکل از حالت معمولت طولانی‌تر شده');
 });
 
 test('MSS-6: the headline buffer is engine.js LONG_CYCLE_BUFFER_DAYS', () => {

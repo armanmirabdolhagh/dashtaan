@@ -86,7 +86,7 @@ async function renderInsights({ heavy, enabledTabs }) {
 // The distinguishing clause of insights.pbac.qualityOfLife. Deliberately NOT a substring shared
 // with insights.pbac.menorrhagiaSignal or .normalSignal — both of those also mention «منوراژی» and
 // «آستانه», so a lazier assertion would pass with the new paragraph missing entirely.
-const QOL_CLAUSE = 'فقط بر اساس حجم نیست';
+const QOL_CLAUSE = 'فقط با مقدارش نمی‌سنجن';
 
 test('D2/1a: the quality-of-life sentence renders when the score is OVER the threshold', async () => {
   const { a, root, act, text } = await renderInsights({ heavy: true, enabledTabs: ['games'] });
@@ -102,7 +102,7 @@ test('D2/1b: it renders BELOW the threshold too — this is the case the decisio
   // the only thing that fails.
   const { a, root, act, text } = await renderInsights({ heavy: false, enabledTabs: ['games'] });
   assert.equal(a.pbacMenorrhagiaSignal, false, 'fixture must be BELOW the threshold');
-  assert.ok(text.includes('پایین‌تر از آستانهٔ مرجع'), 'the factual below-threshold line should still be there');
+  assert.ok(text.includes('در نظر می‌گیره پایین‌تره'), 'the factual below-threshold line should still be there');
   assert.ok(text.includes(QOL_CLAUSE), 'the below-threshold card closed the question with no QoL sentence');
   await act(async () => { root.unmount(); });
 });
@@ -186,8 +186,8 @@ test('heavyFlowNote: asks the heavy-bleeding question without PBAC, and stays si
   const withoutPbac = buildDoctorQuestions({ ...base, bleedEpisodes: [{ classification: 'period' }] });
   const q = withoutPbac.find(x => x.q.includes('فریتین'));
   assert.ok(q, 'the heavy-flow question must be asked when there is no PBAC question');
-  assert.ok(q.ev.includes('نه اندازه‌گیریِ حجمِ خون'), 'the evidence must say it is her rating, not a volume: ' + q.ev);
+  assert.ok(q.ev.includes('نه اندازه‌گیری حجم خون'), 'the evidence must say it is her rating, not a volume: ' + q.ev);
   const withPbac = buildDoctorQuestions({ ...base, bleedEpisodes: [{ classification: 'period', pbacTotal: 140, pbacPossibleMenorrhagia: true }] });
-  assert.ok(!withPbac.some(x => x.q.includes('فریتین') && x.ev.includes('نه اندازه‌گیریِ حجمِ خون')),
+  assert.ok(!withPbac.some(x => x.q.includes('فریتین') && x.ev.includes('نه اندازه‌گیری حجم خون')),
     'with a PBAC heavy-bleeding question already present, the flow-level one must not repeat it');
 });

@@ -12,7 +12,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const LOCALES = ['fa', 'en', 'ar', 'es', 'fr', 'ur', 'ps'];
+const LOCALES = ['fa', 'en', 'ar', 'es', 'fr', 'ur', 'ps', 'hy'];
 const src = p => path.join(__dirname, '..', 'src', p);
 const msgs = async l => l === 'fa'
   ? (await import(src('messages.fa.js'))).MESSAGES_FA
@@ -21,8 +21,8 @@ const content = async l => {
   const m = await import(src(`content.${l}.js`));
   return m[`CONTENT_${l.toUpperCase()}`];
 };
-const COIN = { fa: 'سکه', en: 'coin', ar: 'قطعة نقدية', es: 'moneda', fr: 'pièce de monnaie', ur: 'سکے', ps: 'سکې' };
-const SIZE = { fa: '۲٫۵', en: '2.5', ar: '٢٫٥', es: '2,5', fr: '2,5', ur: '۲.۵', ps: '۲.۵' };
+const COIN = { fa: 'سکه', en: 'coin', ar: 'قطعة نقدية', es: 'moneda', fr: 'pièce de monnaie', ur: 'سکے', ps: 'سکې', hy: 'ետաղադրամից' };
+const SIZE = { fa: '۲٫۵', en: '2.5', ar: '٢٫٥', es: '2,5', fr: '2,5', ur: '۲.۵', ps: '۲.۵', hy: '2,5' };
 
 test('I1: the PBAC clot sign and the self-check name a coin AND about 2.5 cm, in every locale', async () => {
   for (const l of LOCALES) {
@@ -35,8 +35,8 @@ test('I1: the PBAC clot sign and the self-check name a coin AND about 2.5 cm, in
 });
 
 test('H1.2: the self-check sends her to a doctor at every 1–2 hours, not at under an hour', async () => {
-  const OLD = { fa: 'در کمتر از یک ساعت', en: 'less than an hour', es: 'menos de una hora', fr: "moins d'une heure" };
-  const NEW = { fa: 'هر ۱ تا ۲ ساعت', en: 'every 1 to 2 hours', ar: 'كل ساعة إلى ساعتين', es: 'cada 1 a 2 horas', fr: 'toutes les 1 à 2 heures', ur: 'ہر ۱ سے ۲ گھنٹے', ps: '۱ تر ۲ ساعتونو' };
+  const OLD = { fa: 'در کمتر از یک ساعت', en: 'less than an hour', es: 'menos de una hora', fr: 'moins d’une heure' };
+  const NEW = { fa: 'هر ۱ تا ۲ ساعت', en: 'every 1 to 2 hours', ar: 'كل ساعة إلى ساعتين', es: 'cada 1 a 2 horas', fr: 'toutes les 1 à 2 heures', ur: 'ہر ۱ سے ۲ گھنٹے', ps: '۱ تر ۲ ساعتونو', hy: 'ամեն 1-2 ժամը մեկ' };
   for (const l of LOCALES) {
     const see = (await content(l)).BLEED_SELF_CHECK.find(x => x.key === 'seeDoctor');
     assert.ok(see.text.includes(NEW[l]), `${l}: ${see.text}`);
@@ -62,11 +62,11 @@ test('H1.6: the LAM status no longer claims to track feeding; it tells her to sw
       assert.ok(s.includes('6') || s.includes('۶'), `${l}: names the 6-month mark`);
     }
   }
-  assert.ok((await msgs('fa'))['postpartumSettings.lam.active'].includes('«شیردهی انحصاری»'));
+  assert.ok((await msgs('fa'))['postpartumSettings.lam.active'].includes('«فقط شیر خودم رو می‌دم»'));
 });
 
 test('F5 C2: the leg-pain note carries the emergency sentence and names no condition', async () => {
-  const ER = { fa: 'اورژانس', en: 'emergency', ar: 'الطوارئ', es: 'urgencias', fr: 'urgences', ur: 'ایمرجنسی', ps: 'بیړنۍ' };
+  const ER = { fa: 'اورژانس', en: 'emergency', ar: 'الطوارئ', es: 'urgencias', fr: 'urgences', ur: 'ایمرجنسی', ps: 'بیړنۍ', hy: 'շտապ օգնության' };
   for (const l of LOCALES) {
     const s = (await msgs(l))['painCard.radiatesToLeg.note'];
     assert.ok(s.includes(ER[l]), `${l}: ${s}`);
@@ -76,7 +76,7 @@ test('F5 C2: the leg-pain note carries the emergency sentence and names no condi
 
 test('I2 (fa/en/ar, then es/fr): the over-70-kg note says take it anyway, names the copper IUD, never doubling', async () => {
   const C = {
-    fa: { anyway: 'باز هم هر چه زودتر بخورش', iud: 'آی‌یودیِ مسی', dbl: /دو برابر|دوبرابر|دو تا قرص/ },
+    fa: { anyway: 'باز هم هرچی زودتر بخورش', iud: 'آی‌یودی مسی', dbl: /دو برابر|دوبرابر|دو تا قرص/ },
     en: { anyway: 'Take it anyway', iud: 'copper IUD', dbl: /double|two doses|3 ?mg/i },
     ar: { anyway: 'تناوليها مع ذلك', iud: 'اللولب النحاسي', dbl: /مضاعف|جرعتين/ },
     // es and fr follow the Arabic draft (ulipristal kept as the better pill), follow-up 2026-12-10.

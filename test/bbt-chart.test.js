@@ -48,7 +48,7 @@ test('BBTChart: renders the empty-state text with fewer than 3 readings', async 
   const base = '2026-05-01';
   const days = { [base]: { bbt: 36.3 }, [addISO(base, 1)]: { bbt: 36.35 } };
   const { root, act } = await mountBBTChart({ days, start: base, end: addISO(base, 10) });
-  assert.ok(document.body.textContent.includes('برای رسم نمودار دما حداقل ۳ ثبت دمای پایه در این سیکل لازمه.'));
+  assert.ok(document.body.textContent.includes('برای کشیدن نمودار، حداقل ۳ روز از این سیکل دمای پایه‌ت رو ثبت کن.'));
   await act(async () => { root.unmount(); });
 });
 
@@ -59,8 +59,8 @@ test('BBTChart: with no confirmed shift, renders the day axis labels and the pen
   temps.forEach((v, i) => { days[addISO(base, i)] = { bbt: v }; });
   const { root, act } = await mountBBTChart({ days, start: base, end: addISO(base, 15) });
   const svg = document.querySelector('svg');
-  assert.ok(svg.getAttribute('aria-label').includes('نمودار دمای پایه بدن:'), 'aria summary prefix should render');
-  assert.ok(svg.getAttribute('aria-label').includes('هنوز جهش حرارتی تایید نشده.'), 'pending-shift sentence should render');
+  assert.ok(svg.getAttribute('aria-label').includes('نمودار دمای پایهٔ بدن:'), 'aria summary prefix should render');
+  assert.ok(svg.getAttribute('aria-label').includes('هنوز جهش دما تأیید نشده.'), 'pending-shift sentence should render');
   assert.ok(document.body.textContent.includes('روز ۱'), 'day-1 axis label should render');
   await act(async () => { root.unmount(); });
 });
@@ -72,7 +72,7 @@ test('BBTChart: with a confirmed shift, renders the coverline label and the conf
   temps.forEach((v, i) => { days[addISO(base, i)] = { bbt: v }; });
   const { root, act } = await mountBBTChart({ days, start: base, end: addISO(base, 15) });
   const svg = document.querySelector('svg');
-  assert.ok(svg.getAttribute('aria-label').includes('جهش حرارتی در روز'), 'confirmed-shift sentence should render');
+  assert.ok(svg.getAttribute('aria-label').includes('جهش دما در روز'), 'confirmed-shift sentence should render');
   assert.ok(svg.getAttribute('aria-label').includes('درجه.'), 'the coverline temperature should render');
   assert.ok(document.body.textContent.includes('خط پوشش'), 'coverline label should render');
   await act(async () => { root.unmount(); });
@@ -108,7 +108,7 @@ test('BBTChart: no confirmed shift means NO baseline band — there is no coverl
   const days = {};
   [36.3, 36.35, 36.32, 36.28, 36.31].forEach((v, i) => { days[addISO(base, i)] = { bbt: v }; });
   const { root, act } = await mountBBTChart({ days, start: base, end: addISO(base, 15) });
-  assert.ok(!document.body.textContent.includes('پایهٔ'),
+  assert.ok(!/پایهٔ [۰-۹]+ روزه/.test(document.body.textContent),
     'the band label must be absent when detectThermalShift returned null');
   await act(async () => { root.unmount(); });
 });

@@ -65,9 +65,9 @@ function clickRowHead(titleSubstring) {
 
 test('DataTab: default (clean-slate) render shows empty doctor/test subtitles', async () => {
   const { root, act } = await mountDataTab(baseProps());
-  assert.ok(document.body.textContent.includes('پروفایل پزشک و یادداشت ویزیت‌ها'));
-  assert.ok(document.body.textContent.includes('نتیجه‌ی تست بارداری یا هورمونی'));
-  await act(async () => { clickRowHead('پشتیبان آفلاین'); });
+  assert.ok(document.body.textContent.includes('مشخصات پزشک و یادداشت ویزیت‌ها'));
+  assert.ok(document.body.textContent.includes('نتیجهٔ تست بارداری یا آزمایش هورمونی'));
+  await act(async () => { clickRowHead('فایل پشتیبان'); });
   assert.ok(document.body.textContent.includes('هنوز پشتیبان نگرفتی'));
   await act(async () => { root.unmount(); });
 });
@@ -93,13 +93,13 @@ test('DataTab: «فقط روی این دستگاه» is no longer here — it mo
 test('DataTab: «آماده‌سازی برای ویزیت» is one report link plus the suggested questions, in place', async () => {
   const { root, act } = await mountDataTab(baseProps());
   const heads = [...document.querySelectorAll('.data-row-head')].map(b => b.textContent);
-  assert.equal(heads.some(h => h.includes('همراه ویزیت')), false, 'the brief is no longer its own row');
-  await act(async () => { clickRowHead('آماده‌سازی برای ویزیت'); });
+  assert.equal(heads.some(h => h.includes('خلاصه برای ویزیت')), false, 'the brief is no longer its own row');
+  await act(async () => { clickRowHead('آماده شدن برای ویزیت'); });
   const body = document.querySelector('[data-row-id="visitprep"] .data-row-body');
   assert.equal(body.querySelector('.visitprep-link').textContent, 'دیدن و گرفتن گزارش');
-  assert.ok(body.querySelector('.visitprep-q-title').textContent.includes('سوالات پیشنهادی'));
+  assert.ok(body.querySelector('.visitprep-q-title').textContent.includes('سؤال‌های پیشنهادی'));
   // No logged period yet: the empty line, not a list and not a dead button.
-  assert.ok(body.textContent.includes('بعد از ثبت اولین دوره'));
+  assert.ok(body.textContent.includes('وقتی اولین پریودت رو ثبت کنی'));
   assert.equal(body.querySelectorAll('button').length, 1, 'only the report link is a button');
   assert.equal(body.querySelectorAll('input[type="checkbox"]').length, 0, 'report options live on the preview page now');
   await act(async () => { root.unmount(); });
@@ -108,12 +108,12 @@ test('DataTab: «آماده‌سازی برای ویزیت» is one report link 
 test('DataTab: expanding the wipe row shows the confirm button and disclaimer, and the app dialog gates onWipe', async () => {
   let wiped = 0;
   const { root, act } = await mountDataTab({ ...baseProps(), onWipe: () => { wiped++; } });
-  const wipeHead = [...document.querySelectorAll('.data-row-head')].find(b => b.textContent.includes('پاک کردن داده‌ها'));
+  const wipeHead = [...document.querySelectorAll('.data-row-head')].find(b => b.textContent.includes('پاک کردن'));
   await act(async () => { wipeHead.click(); });
-  assert.ok(document.body.textContent.includes('حذف همه داده‌هام'));
-  assert.ok(document.body.textContent.includes('برگشتی نیست'));
+  assert.ok(document.body.textContent.includes('همهٔ داده‌هام رو پاک کن'));
+  assert.ok(document.body.textContent.includes('برگشتی هم نداره'));
 
-  const wipeBtn = [...document.querySelectorAll('button')].find(b => b.textContent.includes('حذف همه داده‌هام'));
+  const wipeBtn = [...document.querySelectorAll('button')].find(b => b.textContent.includes('همهٔ داده‌هام رو پاک کن'));
   await act(async () => { wipeBtn.click(); });
   assert.ok(document.getElementById('confirm-dialog-text').textContent.includes('رمز قفل'));
   await act(async () => { document.querySelector('.confirm-dialog-no').click(); });

@@ -321,7 +321,6 @@ html[dir="ltr"] .tick{transform:translateX(-50%)}
   padding:5px 12px;border-radius:var(--r-lg);border:1px solid}
 .phase-menstrual{color:var(--signal-on-soft);border-color:var(--signal-line);background:var(--signal-soft)}
 .phase-follicular{color:var(--text-dim);border-color:var(--line)}
-.phase-ovulation{color:var(--ovulation);border-color:var(--ovulation-line);background:var(--ovulation-soft)}
 .phase-luteal{color:var(--text-dim);border-color:var(--line)}
 .phase-pms{color:var(--pms-color);border-color:var(--pms-line);background:var(--pms-soft)}
 /* stats */
@@ -609,7 +608,9 @@ html[dir="rtl"] input.field:placeholder-shown{direction:rtl;text-align:right}
   width:0;height:2px;background:var(--signal);border-radius:1px;transition:width .2s ease}
 .tab.active::after{width:24px}
 /* toast */
-.toast{position:fixed;bottom:calc(env(safe-area-inset-bottom)+80px);inset-inline:0;margin-inline:auto;
+/* calc() needs a space on both sides of + (2026-12-25): without them the browser dropped `bottom`, and the toast and
+   the onboarding install banner landed at the TOP, over the logo and the language switch. test/css-calc-spacing.test.js. */
+.toast{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 80px);inset-inline:0;margin-inline:auto;
   width:min(88%,380px);z-index:60;
   background:var(--ink);color:var(--smoke);border:1px solid rgba(255,255,255,.15);border-radius:var(--r-sm);
   padding:12px 16px;font-size:var(--fs-sm);display:flex;align-items:center;gap:10px;
@@ -617,6 +618,8 @@ html[dir="rtl"] input.field:placeholder-shown{direction:rtl;text-align:right}
 .toast svg{color:var(--smoke);flex-shrink:0}
 .toast.toast-error svg{color:var(--signal)}
 .onboarding-back{display:block;margin-block-end:8px}
+.onboarding-cta-fixed{position:sticky;bottom:0;z-index:1;padding:14px 0 calc(env(safe-area-inset-bottom,0px) + 12px);
+  background:linear-gradient(to top,var(--surface) 80%,transparent)}
 /* First-run language switch (2026-12-13): at the inline END of the first question's card, where
    Back sits on later screens. Logical properties only, so it lands on the correct side in both RTL
    and LTR. The select's 44px is the touch target; the label is plain text beside it. */
@@ -664,9 +667,19 @@ html[dir="rtl"] input.field:placeholder-shown{direction:rtl;text-align:right}
    own comment in components.jsx for why this exists instead of hiding the banner outright. Mirrors
    .toast's centering technique (width:min(...) + margin-inline:auto) so it stays inside the app's
    480px column on wide viewports instead of spanning the full screen. */
-.install-banner-toast{position:fixed;bottom:calc(env(safe-area-inset-bottom)+16px);inset-inline:0;
+.install-banner-toast{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 16px);inset-inline:0;
   margin:0 auto;width:min(92%,448px);z-index:60;box-shadow:0 8px 24px rgba(0,0,0,.25);
   animation:slideUp .25s ease}
+/* the ask before the browser's own notification dialog (NotifPermissionCard.jsx) */
+.notif-ask{margin:0 0 14px;padding:16px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface-2)}
+.notif-ask-title{display:flex;align-items:center;gap:8px;font-size:var(--fs-md);font-weight:700;color:var(--text)}
+.notif-ask-body{margin:8px 0 14px;font-size:var(--fs-sm);line-height:1.9;color:var(--text)}
+.notif-ask-actions{display:flex;gap:8px}
+.notif-ask-actions .btn{flex:1;width:auto;min-height:44px}
+/* date fields: a visible name over each select */
+.picker-col{display:flex;flex-direction:column;gap:6px;min-width:0}
+.picker-col-label{font-size:var(--fs-sm);color:var(--text-dim);text-align:center}
+.picker-col select{width:100%;flex:1}
 .empty{text-align:center;padding:14px 6px 4px;color:var(--text-dim);font-size:var(--fs-base);line-height:1.9}
 /* insights */
 .insight-row{display:flex;gap:8px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -758,11 +771,16 @@ html[dir="ltr"] .analysis-back-btn{transform:none}
 .cycle-bars-plot{position:relative;display:flex;align-items:flex-end;gap:8px;height:130px;border-bottom:1px solid var(--line)}
 .cycle-bars-avg{position:absolute;inset-inline:0;height:0;border-top:1px solid var(--signal);z-index:1;pointer-events:none}
 .cycle-bar{flex:1;max-width:46px;height:100%;display:flex;align-items:flex-end;padding:0;border:0;background:none;cursor:pointer;margin:0 auto}
-.cycle-bar-fill{display:block;width:100%;min-height:16px;border-radius:999px;background:var(--surface-2)}
-[data-theme="dark"] .cycle-bar-fill{background:#333}
+/* At least 3:1 against the page in both themes (WCAG 1.4.11; 2026-12-25): they were 1.1:1 light, 1.5:1 dark. */
+.cycle-bar-fill{display:block;width:100%;min-height:16px;border-radius:999px;background:#8A8A8A}
+[data-theme="dark"] .cycle-bar-fill{background:#757575}
 .cycle-bar.on .cycle-bar-fill{box-shadow:inset 0 0 0 1.5px var(--text)}
 .cycle-bars-labels{display:flex;gap:8px;margin-top:8px}
 .cycle-bars-labels span{flex:1;max-width:46px;margin:0 auto;text-align:center;font-size:var(--fs-xs);font-weight:300;color:var(--text)}
+/* The month each cycle started in. Names are wider than a bar once there are many, so they may spill past their slot
+   and CycleBars leaves some out. */
+.cycle-bars-months{display:flex;gap:8px;margin-top:2px}
+.cycle-bars-months span{flex:1;min-width:0;max-width:46px;margin:0 auto;display:flex;justify-content:center;white-space:nowrap;font-size:var(--fs-xs);color:var(--text-dim)}
 .cycle-bars-detail{margin:-6px 0 16px;padding:9px 11px;background:var(--surface-2);border-radius:12px;font-size:var(--fs-sm);color:var(--text);line-height:1.8}
 .cycle-bars-detail-head{display:flex;justify-content:space-between;align-items:center}
 .cycle-bars-detail-confirmed{margin-top:6px;color:var(--text-dim)}
@@ -816,7 +834,7 @@ html[dir="ltr"] .analysis-back-btn{transform:none}
   width:100%;max-width:480px;
   background:var(--surface);
   border-radius:var(--r-sheet);
-  padding:0 0 calc(env(safe-area-inset-bottom,0px)+12px);
+  padding:0 0 calc(env(safe-area-inset-bottom,0px) + 12px);
   border-inline:1px solid var(--line);
   border-top:1px solid var(--line);
   animation:slideUp .22s cubic-bezier(.22,.61,.36,1);
@@ -900,6 +918,9 @@ select.field.notif-hour-select{width:auto;min-width:112px;flex:none;padding:8px 
    (maxWidth), the padding/centering below is shared by every toggle on this page so the label/icon
    never sits flush against the outer border regardless of which toggle it's in. */
 .settings-page .seg-toggle button{padding:12px 18px;display:flex;align-items:center;justify-content:center}
+/* Three long calendar names (Armenian) do not fit beside the label on a 360px phone: they drop below it. */
+.settings-row-calendar{flex-wrap:wrap}
+.settings-cal-toggle{margin-inline-start:auto}
 /* In-place disclosure rows (Settings.jsx DisclosureRow — language, notifications, app lock).
    The summary mirrors a page-link row: label/desc at inline-start, optional value + ⌄ at
    inline-end; the ⌄ flips when open. Page-link rows use ‹ instead, so the glyph says which is which. */
@@ -1004,7 +1025,7 @@ html[dir="ltr"] .settings-link-chevron{transform:scaleX(-1)}
    Each row is its own card: a 1px currentColor outline (ink in light, smoke in dark), 17px corners,
    a glyph at inline-start beside the label. The grouping .card divs in Settings.jsx stay in the DOM
    (their order is test-pinned) but draw nothing; the rows inside them carry the outline. */
-.settings-page-title{font-size:var(--fs-base);font-weight:700;text-align:start;margin:0 4px 14px}
+.settings-page-title{font-size:var(--fs-lg);font-weight:800;letter-spacing:-.3px;text-align:start;margin:4px 2px 18px}
 .settings-page .card{background:transparent;border:0;box-shadow:none;padding:0;margin:0;border-radius:0}
 .settings-page .settings-card-display>*,.settings-page .settings-card-subpages>*,.settings-page .settings-card-privacy>*,
 .settings-page .settings-card-install,.settings-page .settings-card-widget,.settings-page .settings-card-tabs,.settings-page .settings-card-restart{
@@ -1560,6 +1581,9 @@ select.field{border-radius:var(--r-pill)}
 .cell.fertile-open{border-style:dashed}
 /* a fertile run crossing a PMS/predicted run sits inside it, so both outlines stay readable */
 .range-pill-inset{margin:4px}
+/* the end where a run carries on in the week above or below: square and open */
+.range-pill.cut-start{border-start-start-radius:0;border-end-start-radius:0;border-inline-start:0;margin-inline-start:0}
+.range-pill.cut-end{border-start-end-radius:0;border-end-end-radius:0;border-inline-end:0;margin-inline-end:0}
 /* Cells inside a multi-day run hand their own fill/border off to the pill behind them —
    .in-run just clears the cell's own paint; z-index:1 (default stacking after z-index:0
    pill) keeps the day number/heart/dot readable on top. */
@@ -1581,6 +1605,9 @@ select.field{border-radius:var(--r-pill)}
 .cycle-headline-num{color:var(--signal-text)}
 /* draft: subtitle is plain ink, regular weight — not dimmed */
 .cycle-headline-sub{font-size:var(--fs-md);color:var(--text);margin-top:10px;font-weight:400}
+.cycle-headline-link{all:unset;position:relative;cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px;-webkit-tap-highlight-color:transparent}
+.cycle-headline-link::before{content:'';position:absolute;inset:-10px -6px}
+.cycle-headline-link:focus-visible{outline:2px solid var(--signal);outline-offset:4px;border-radius:4px}
 .cycle-headline-greeting{font-size:var(--fs-md);color:var(--text-dim);margin:0 0 6px}
 .cycle-headline-phase-remaining{font-size:var(--fs-sm);color:var(--text-dim);margin-top:4px;font-weight:400}
 
@@ -1728,7 +1755,11 @@ select.field{border-radius:var(--r-pill)}
 .day-sheet-cal{flex-shrink:0}
 .day-sheet-close{display:flex;align-items:center;justify-content:center;width:44px;height:44px;flex-shrink:0;
   border:0;background:none;color:var(--text);cursor:pointer}
-.day-sheet-body{flex:1;overflow-y:auto;overscroll-behavior:contain;
+/* overflow-anchor:none (2026-12-25): opening a fold-away card replaces its short row with a tall card.
+   With nothing visible above the row, Chrome's scroll anchoring held the content BELOW it still and
+   pushed scrollTop down by the card's height, landing her at the card's end (PBAC: past its red flags).
+   It goes on the scroller: excluding only the card still lets Chrome anchor to what follows it. */
+.day-sheet-body{flex:1;overflow-y:auto;overscroll-behavior:contain;overflow-anchor:none;
   padding:4px 22px calc(env(safe-area-inset-bottom,0px) + 18px)}
 /* The rows take the frame's wide start inset; the panels opening under them keep the body's 22px. */
 .day-sheet .day-row{padding-inline-start:max(0px,calc(var(--sheet-inset-start) - 22px))}
@@ -1898,11 +1929,11 @@ html[dir="ltr"] .cal-nav-btn svg{transform:scaleX(-1)}
 .app{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
 
 /* MicroInsight — flat card with a phase-colored side stripe (real hues now) */
-.micro-tip{border-radius:var(--r-lg);position:relative;overflow:hidden;padding-inline-end:22px}
-.micro-tip::after{content:'';position:absolute;inset-inline-end:0;top:0;bottom:0;width:5px}
+.micro-tip{border-radius:var(--r-lg);position:relative;overflow:hidden;padding-inline-start:22px}
+.micro-tip::after{content:'';position:absolute;inset-inline-start:0;top:0;bottom:0;width:5px}
 .micro-tip.phase-menstrual::after,.micro-tip.phase-pms::after{background:var(--signal)}
 .micro-tip.phase-follicular::after{background:var(--follicular)}
-.micro-tip.phase-ovulation::after{background:var(--ovulation)}
+.micro-tip.phase-fertile::after{background:var(--fertile-line)}
 .micro-tip.phase-luteal::after{background:var(--pms-color)}
 .micro-tip-dot{display:none}
 
@@ -1919,7 +1950,7 @@ html[dir="ltr"] .cal-nav-btn svg{transform:scaleX(-1)}
 .micro-section{margin:28px 0 26px}
 .micro-section .micro-tip{background:var(--surface-2);border:none;border-radius:var(--r-lg);
   padding:20px 22px;font-size:var(--fs-sm);line-height:2;color:var(--text);
-  justify-content:center;text-align:center;margin-bottom:0 !important}
+  text-align:start;margin-bottom:0 !important}
 
 /* ShareMessage card (components.jsx) — 2026-10-11 redesign from the design reference: a soft
    --surface-2 card (#F5F5F5 in light, exactly the reference's fill), text tabs instead of pills,
@@ -2040,7 +2071,7 @@ html[dir="rtl"] .share-send{order:-1}
 .game-card.accent,[data-theme="dark"] .game-card.accent,
 .game-card:active,[data-theme="dark"] .game-card:active{background:var(--tangerine);border-color:var(--tangerine)}
 .game-card-icon{display:flex;color:var(--paper)}
-.game-card-title{font-size:var(--fs-sm);font-weight:400;line-height:1.3}
+.game-card-title{font-size:var(--fs-base);font-weight:500;line-height:1.3}
 /* Sound is playing (the engine outlives the Listen page): three bars in the tile's corner. */
 .game-card .ambient-eq{position:absolute;inset-block-start:12px;inset-inline-end:12px}
 .game-card .ambient-eq span{background:var(--paper)}
@@ -2379,14 +2410,10 @@ html:not([dir="ltr"]) .ground-arrow.prev svg,html[dir="ltr"] .ground-arrow.next 
 .ncard{position:relative;border-radius:var(--r-card);padding:22px 18px 18px;margin:30px 0 8px}
 /* black speech-bubble icon tile — icon strokes are #DFDFEC in the draft, not pure white */
 .ncard-bubble{position:absolute;top:-22px;inset-inline-start:16px;width:46px;height:46px;border-radius:16px 16px 4px 16px;background:#141414;color:#DFDFEC;display:flex;align-items:center;justify-content:center}
-/* checkmark is black in the draft on every card tone, including the filled tangerine/cobalt ones */
-.ncard-check{position:absolute;top:14px;inset-inline-end:14px;width:34px;height:34px;border:none;background:transparent;color:#141414;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:50%}
-/* 2026-07-18: visible circle stays 34px (matches the tight corner-of-card placement in the
-   the design draft), invisible ::before brings the tappable area to the app's 44px minimum —
-   same technique as .phase-info-btn/.cal-nav-btn. inset:-5px on a 34px box = 44px hit area. */
-.ncard-check::before{content:'';position:absolute;inset:-5px}
-@media(hover:hover){.ncard-check:hover{background:rgba(0,0,0,.12)}}
-.ncard-title{font-size:var(--fs-md);font-weight:800;margin-bottom:6px;padding-inline-end:36px}
+/* In the card's own text colour: black on the filled tones was under 4.5:1 once it became words. */
+.ncard-check{display:flex;align-items:center;gap:6px;min-height:44px;margin:4px 0 -10px;padding:0;border:none;background:transparent;color:inherit;font-family:inherit;font-size:var(--fs-sm);font-weight:600;cursor:pointer}
+@media(hover:hover){.ncard-check:hover{text-decoration:underline}}
+.ncard-title{font-size:var(--fs-md);font-weight:800;margin-bottom:6px}
 .ncard-text{font-size:var(--fs-base);line-height:1.9}
 .ncard-date{font-size:var(--fs-xs);margin-top:10px;opacity:.8}
 /* ncard-action (added 2026-08-01): the default .btn-ghost uses surface/text tokens meant for the
@@ -2400,11 +2427,7 @@ html:not([dir="ltr"]) .ground-arrow.prev svg,html[dir="ltr"] .ground-arrow.next 
 .ncard-signal .ncard-text,.ncard-info .ncard-text{opacity:.94}
 .ncard-plain{background:transparent;border:1px solid #CC4429;color:inherit}
 .ncard-old{background:transparent;border:1px solid #707070;color:#707070;margin-top:12px;padding-top:18px}
-.ncard-old .ncard-title{padding-inline-end:0}
 [data-theme="dark"] .ncard-old{color:#9A9A9A;border-color:#5A5A5A}
-/* dark adaptation: on the outlined card the page behind is near-black, so a black checkmark
-   would vanish — inherit the card's text color there instead (filled cards keep black). */
-[data-theme="dark"] .ncard-plain .ncard-check{color:currentColor}
 
 /* ==========================================================================
    Data-tab redesign (added 2026-08-07) — accordion row list + two new
@@ -3137,6 +3160,8 @@ html[dir="ltr"] .jalali-picker-pill{direction:ltr}
    coloured badge, which would imply a verdict this tab does not make. */
 .screen-row-status{font-size:12px;color:var(--text);line-height:1.7;margin-top:2px}
 .screen-row-chev{flex-shrink:0;color:var(--text-dim)}
+/* Drawn pointing left (forward in RTL); turned to the reading direction in LTR, as .settings-link-chevron is. */
+html[dir="ltr"] .screen-row-chev{transform:scaleX(-1)}
 
 /* ── Tool-card meta strip + filter chips (2026-09-02) ────────────────────────
    Neutral --surface pill badges, not coloured — .screen-row-status's own comment above already
@@ -3151,13 +3176,12 @@ html[dir="ltr"] .jalali-picker-pill{direction:ltr}
 .screen-tool-badge{font-size:11px;font-weight:500;line-height:1.3;color:var(--text-dim);
   background:var(--surface);border-radius:var(--r-full);padding:2px 9px;white-space:nowrap}
 
-/* Horizontal scroll rather than wrap: three chips fit most phones without scrolling at all, and
-   a future fourth category (or a longer translated label) degrades to a scroll, never a second
-   row that would push the first tool card further down the page. Same active-state idiom as
-   .symp-chip/.flow-btn/.screen-row elsewhere — --surface-2 unselected, --signal-soft selected. */
-.screen-filter-strip{display:flex;gap:8px;overflow-x:auto;margin-bottom:var(--md);
-  padding-bottom:2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-.screen-filter-strip::-webkit-scrollbar{display:none}
+.badge-time{display:inline-flex;align-items:center;gap:4px}
+
+/* Wraps, so every group is in sight (2026-12-25). It used to scroll sideways to save a row, and the
+   fourth group showed as a sliver at the edge that nobody could tell was a filter. Same active-state
+   idiom as .symp-chip/.flow-btn/.screen-row elsewhere: --surface-2 unselected, --signal-soft selected. */
+.screen-filter-strip{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:var(--md)}
 .screen-filter-chip{flex:none;font-size:var(--fs-sm);font-weight:600;color:var(--text-dim);
   background:var(--surface-2);border:1px solid transparent;border-radius:var(--r-full);
   padding:8px 16px;white-space:nowrap;cursor:pointer;font-family:inherit;
@@ -3421,6 +3445,8 @@ html:not([data-theme="dark"]) .insights-page .cycle-card{border-color:#D9D9D9}
 .insights-page .legend-dots{width:100%;justify-content:space-between;gap:10px 12px}
 .insights-page .legend-dots span{color:var(--text)}
 .insights-page .dot{width:16px;height:16px}
+/* Here the key explains the filled bar above it, so it is filled too; Calendar draws outlines and keeps the outlined key. */
+.insights-page .dot-fertile{background:var(--follicular)}
 .insights-page .cycle-summary-title{font-size:var(--fs-md);margin:27px 0 29px}
 .insights-page .cycle-tiles{gap:10px 9px}
 .insights-page .cycle-tile{min-height:104px;display:flex;flex-direction:column;justify-content:center;padding:16px 10px}
@@ -3445,9 +3471,13 @@ html:not([data-theme="dark"]) .insights-page .cycle-card{border-color:#D9D9D9}
 .insights-page .hist-row{padding:17px 0 18px}
 .insights-page .hist-row-btn{flex-direction:row-reverse;margin:-11px 0}
 .insights-page .hist-row-btn .hist-title{font-size:var(--fs-md);line-height:22px}
-.insights-page .hist-stats{display:flex;align-items:center;gap:8px 28px;flex-wrap:wrap;margin-top:7px}
-.insights-page .hist-stat{display:flex;align-items:center;gap:6px;font-size:var(--fs-xs);line-height:17px;color:var(--text)}
-.insights-page .hist-stat-cycle{font-weight:700}
+.safety-note{display:flex;align-items:flex-start;gap:10px;margin:20px 0 24px;padding:16px;border:1px solid var(--signal-line);
+  border-radius:var(--r-md);background:var(--surface-2);color:var(--text);font-size:13px;line-height:1.9}
+.safety-note-icon{flex:none;margin-top:2px;color:var(--signal)}
+.safety-note-title{display:block;font-size:var(--fs-base);font-weight:700}
+.insights-page .hist-stats{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;margin-top:7px}
+.insights-page .hist-stat{font-size:var(--fs-sm);line-height:18px;color:var(--text-dim)}
+.insights-page .hist-stat b{font-weight:700;color:var(--text)}
 .insights-page .hist-detail{margin-top:19px}
 .insights-page .hist-detail-label{font-size:var(--fs-sm);font-weight:500;color:var(--text);margin-bottom:6px}
 .insights-page .hist-chips{display:flex;flex-wrap:wrap;gap:7px 6px;margin-bottom:12px}
@@ -3525,3 +3555,10 @@ html:not([data-theme="dark"]) .insights-page .hist-chip{background:#D9D9D9}
 .danger-check-result-emergency .danger-check-result-title{color:var(--signal-text)}
 .danger-check-result-today{border-color:var(--warning)}
 .danger-check-call{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:12px;text-decoration:none}
+
+/* Armenian words run about a third longer than the other languages' (measured at 360px, 2026-12-23): the
+   calendar key may take a second line, day-sheet pills sit two to a row, and the sex-panel options shrink. */
+.cal-legend:lang(hy){flex-wrap:wrap;row-gap:6px}
+.sheet-pills:lang(hy),.symptom-grid.is-pills:lang(hy){grid-template-columns:repeat(2,minmax(0,1fr));padding-inline:0}
+.sheet-pill:lang(hy),.symptom-grid.is-pills .symp-chip:lang(hy){min-width:0;padding-inline:6px}
+.sex-opt:lang(hy){font-size:var(--fs-sm);gap:8px}

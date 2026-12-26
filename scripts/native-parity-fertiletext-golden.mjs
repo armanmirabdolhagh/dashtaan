@@ -4,10 +4,11 @@
 // forecast.js `fertileAlertTextKey` picks for her today (the usual text, the bleeding-day text, the irregular
 // calendar-only text, or its keep-logging form). Targeted rather than drawn from the rich cohort because no
 // seeded patient reaches every branch: the feed and push goldens check the wiring, this checks the choice.
+// Each case also carries `card`: forecast.js `phaseCardKey`, the card under the calendar that day (2026-12-24).
 // Replayed by FertileTextGoldenTest.kt and FertileTextGoldenTests.swift.
 import { writeFileSync } from 'node:fs';
 import * as E from '../src/engine.js';
-import { fertileAlertTextKey } from '../src/forecast.js';
+import { fertileAlertTextKey, phaseCardKey } from '../src/forecast.js';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 export const FERTILETEXT_GOLDEN_PATH = `${ROOT}test/fixtures/native-parity/fertiletext-golden.json`;
@@ -25,7 +26,7 @@ function fromIntervals(ints, extra = {}) {
   for (const [iso, v] of Object.entries(extra)) days[iso] = { ...(days[iso] || {}), ...v };
   return days;
 }
-const bbt = (from, n) => Object.fromEntries(Array.from({ length: n }, (_, i) => [E.addISO(CUR, from + i), { bbt: 36.4 }]));
+const bbt = (from, n, temp = 36.4) => Object.fromEntries(Array.from({ length: n }, (_, i) => [E.addISO(CUR, from + i), { bbt: temp }]));
 
 const PATIENTS = [
   { name: 'irregular, prevent, nothing logged', ints: IRREGULAR, goal: 'prevent', cycleDays: [5, 10] },
@@ -33,6 +34,11 @@ const PATIENTS = [
   { name: 'irregular, prevent, mucus logged', ints: IRREGULAR, goal: 'prevent', extra: { [E.addISO(CUR, 7)]: { mucus: 'eggwhite' } }, cycleDays: [9] },
   { name: 'irregular, track', ints: IRREGULAR, goal: 'track', cycleDays: [12] },
   { name: 'regular, prevent', ints: REGULAR, goal: 'prevent', cycleDays: [9] },
+  { name: 'regular, track', ints: REGULAR, goal: 'track', cycleDays: [2, 6, 13, 26] },
+  { name: 'regular, track, temperatures confirm ovulation', ints: REGULAR, goal: 'track', extra: { ...bbt(4, 10), ...bbt(14, 8, 36.8) }, cycleDays: [13, 20, 26] },
+  { name: 'first years of periods, track', ints: REGULAR, goal: 'track', input: { cycleStage: 'new' }, cycleDays: [13] },
+  { name: 'first years of periods, prevent', ints: REGULAR, goal: 'prevent', input: { cycleStage: 'new' }, cycleDays: [13] },
+  { name: 'pill, track', ints: REGULAR, goal: 'track', input: { contraceptionState: { method: 'shortActing', since: '2026-01-01' } }, cycleDays: [13] },
   { name: 'short irregular, prevent', ints: SHORT_IRREGULAR, goal: 'prevent', cycleDays: [1, 6] },
   { name: 'short irregular, prevent, temperature logged', ints: SHORT_IRREGULAR, goal: 'prevent', extra: bbt(0, 3), cycleDays: [1, 6] },
 ];
@@ -42,13 +48,15 @@ export async function buildFertileTextGolden() {
   const cases = [];
   try {
     for (const p of PATIENTS) {
-      const days = E.sanitizeDays(fromIntervals(p.ints, p.extra));
-      const input = { trackingGoal: p.goal };
+      const allDays = E.sanitizeDays(fromIntervals(p.ints, p.extra));
+      const input = { trackingGoal: p.goal, ...p.input };
       for (const cd of p.cycleDays) {
         const today = E.addISO(CUR, cd - 1);
         E.setToday(today);
-        const a = E.analyze(days, p.goal, null);
-        cases.push({ name: `${p.name}, cycle day ${cd}`, today, days, input, key: fertileAlertTextKey(a, today) });
+        // Nothing logged after the day asked about.
+        const days = Object.fromEntries(Object.entries(allDays).filter(([iso]) => iso <= today));
+        const a = E.analyze(days, p.goal, input.cycleStage ?? null, false, null, null, input.contraceptionState ?? null);
+        cases.push({ name: `${p.name}, cycle day ${cd}`, today, days, input, key: fertileAlertTextKey(a, today), card: phaseCardKey(a, today) });
       }
     }
   } finally {

@@ -27,7 +27,7 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const OUT_DIR = 'src/quotes';
-const LOCALES = ['ar', 'ur', 'ps', 'en', 'es', 'fr'];
+const LOCALES = ['ar', 'ur', 'ps', 'en', 'es', 'fr', 'hy'];
 
 function outPath(locale) {
   return path.join(OUT_DIR, `quotes.${locale}.json`);

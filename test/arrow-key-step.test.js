@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
 
 test('arrowKeyStep follows the reading direction of every locale', async () => {
   const { arrowKeyStep, RTL_LOCALES } = await import('../src/locale-core.js');
-  for (const loc of ['fa', 'ar', 'ur', 'ps', 'en', 'es', 'fr', 'ar-SY']) {
+  for (const loc of ['fa', 'ar', 'ur', 'ps', 'en', 'es', 'fr', 'hy', 'ar-SY']) {
     const rtl = RTL_LOCALES.includes(loc.split('-')[0]);
     assert.equal(arrowKeyStep(rtl ? 'ArrowLeft' : 'ArrowRight', loc), 'next', `${loc}: forward key`);
     assert.equal(arrowKeyStep(rtl ? 'ArrowRight' : 'ArrowLeft', loc), 'prev', `${loc}: back key`);

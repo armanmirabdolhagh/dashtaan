@@ -71,6 +71,7 @@ function fuzzBackup(E, seed) {
     if (chance(0.1)) e.disturbances = pick([['illness', 'travel'], ['party', 'stress']]);
     if (chance(0.05)) e.hormonalContraception = pick([true, 'yes']);
     if (chance(0.05)) e.notPeriod = pick([true, 1]);
+    if (chance(0.1)) e.isPeriod = pick([true, true, 1]);
     if (chance(0.15)) e.sex = pick([{ happened: true, protected: false }, { happened: true, protected: true }, { happened: false, protected: true },
       { happened: true }, { happened: 'yes' }]);
     if (chance(0.15)) e.notes = pick(['short note', 'x'.repeat(2100), '']);

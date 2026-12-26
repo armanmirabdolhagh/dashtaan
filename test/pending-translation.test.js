@@ -16,7 +16,7 @@ const assert = require('node:assert/strict');
 const PENDING = require('./pending-translation.cjs');
 
 const BUNDLES = [['ar', 'MESSAGES_AR'], ['ur', 'MESSAGES_UR'], ['ps', 'MESSAGES_PS'],
-                 ['en', 'MESSAGES_EN'], ['es', 'MESSAGES_ES'], ['fr', 'MESSAGES_FR']];
+                 ['en', 'MESSAGES_EN'], ['es', 'MESSAGES_ES'], ['fr', 'MESSAGES_FR'], ['hy', 'MESSAGES_HY']];
 
 const load = async () => {
   const fa = (await import('../src/messages.fa.js')).MESSAGES_FA;

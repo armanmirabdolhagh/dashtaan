@@ -110,7 +110,7 @@ async function openCardText() {
 
 test('pbac red flag: states the RATE, not a vague "very heavy" — the rate is the whole criterion', async () => {
   const text = await openCardText();
-  assert.ok(text.includes('بیش از دو ساعت پشت سر هم'), 'the two-consecutive-hours window must survive');
+  assert.ok(text.includes('بیشتر از دو ساعت پشت سر هم'), 'the two-consecutive-hours window must survive');
   assert.ok(text.includes('هر ساعت یک پد یا تامپون کاملاً خیس'),
     '"very heavy" is exactly what she cannot judge — that is why she is counting');
 });
@@ -124,16 +124,16 @@ test('pbac red flag: names the blood-loss symptoms that accompany it', async () 
 
 test('pbac red flag: DISCLOSES that Dashtan cannot detect this — the safety argument for the whole block', async () => {
   const text = await openCardText();
-  assert.ok(text.includes('دشتان نمی‌تواند این وضعیت را خودش تشخیص دهد'),
+  assert.ok(text.includes('دشتان نمی‌تونه این وضعیت رو خودش تشخیص بده'),
     'without this the card implies it is monitoring for the one thing it cannot see');
-  assert.ok(text.includes('ساعت ثبت نمی‌شود'), 'and it must say WHY — no timestamps, not a tuning problem');
+  assert.ok(text.includes('ساعت ثبت نمی‌شه'), 'and it must say WHY — no timestamps, not a tuning problem');
 });
 
 test('pbac red flag: tells her to act NOW, not to mention it at her next appointment', async () => {
   const text = await openCardText();
-  assert.ok(text.includes('همان موقع به پزشک یا اورژانس مراجعه کن'),
+  assert.ok(text.includes('همون موقع به پزشک یا اورژانس مراجعه کن'),
     'every other clinical string in this app is deliberately non-urgent; this one is the exception');
-  assert.ok(text.includes('منتظر پایان پریود نمان'));
+  assert.ok(text.includes('منتظر تموم شدن پریود نمون'));
 });
 
 test('pbac red flag: renders as an ALERT, not as another dim explanatory note', async () => {
@@ -144,7 +144,7 @@ test('pbac red flag: renders as an ALERT, not as another dim explanatory note', 
   const { root, act } = await mountPbacCard({ pbac: null, onSave: () => {}, episode: { pbacTotal: 10 } });
   const banner = document.querySelector('.alert-banner.alert-warning');
   assert.ok(banner, 'the red flag must use the alert treatment, not a plain bordered div');
-  assert.ok(banner.textContent.includes('بیش از دو ساعت پشت سر هم'),
+  assert.ok(banner.textContent.includes('بیشتر از دو ساعت پشت سر هم'),
     'and it must be the red-flag block that carries it, not some other banner');
   assert.ok(banner.querySelector('.alert-title'), 'the heading must be a full-contrast alert title, not 12px dim text');
   await act(async () => { root.unmount(); });
@@ -158,7 +158,7 @@ test('pbac red flag: triggers render as a SCANNABLE LIST, not one run-on sentenc
   const { root, act } = await mountPbacCard({ pbac: null, onSave: () => {}, episode: { pbacTotal: 10 } });
   const items = [...document.querySelectorAll('.pbac-redflag-list li')];
   assert.equal(items.length, 3, 'the rate, the clots and the blood-loss symptoms are three separate triggers');
-  assert.ok(items[0].textContent.includes('بیش از دو ساعت پشت سر هم'), 'the rate must be its own item');
+  assert.ok(items[0].textContent.includes('بیشتر از دو ساعت پشت سر هم'), 'the rate must be its own item');
   assert.ok(items[2].textContent.includes('سرگیجه'), 'the symptoms must be their own item');
   await act(async () => { root.unmount(); });
 });
@@ -167,7 +167,7 @@ test('pbac red flag: the instruction is its own emphasised line, not buried at t
   const { root, act } = await mountPbacCard({ pbac: null, onSave: () => {}, episode: { pbacTotal: 10 } });
   const action = document.querySelector('.pbac-redflag-action');
   assert.ok(action, 'the "what to do" line must be structurally distinct — it is the point of the block');
-  assert.ok(action.textContent.includes('همان موقع به پزشک یا اورژانس مراجعه کن'));
+  assert.ok(action.textContent.includes('همون موقع به پزشک یا اورژانس مراجعه کن'));
   await act(async () => { root.unmount(); });
 });
 
@@ -195,7 +195,7 @@ test('pbac counters carry the staining anchors that stand in for the missing pic
   assert.equal(hints.length, 6, 'expected 3 hints on pads + 3 on tampons, got ' + hints.length);
   assert.ok(hints.some(h => h.includes('یک‌چهارم')), 'the light anchor must name a proportion');
   assert.ok(hints.some(h => h.includes('حدود نصفش')), 'the moderate anchor must name a proportion');
-  assert.ok(hints.some(h => h.includes('کاملاً اشباع')), 'the soaked anchor must name saturation');
+  assert.ok(hints.some(h => h.includes('تقریباً همه‌ش')), 'the soaked anchor must name saturation');
   // The clot and flooding rows deliberately take no hint — clotLarge already carries its own size
   // anchor («بزرگ‌تر از یک سکه») and flooding is a count of events, not a degree of staining.
   const rows = document.querySelectorAll('.pbac-row');

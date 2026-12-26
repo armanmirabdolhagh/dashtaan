@@ -1,216 +1,237 @@
 // French screening module (Français)
 // 16 validated clinical instruments, 144 questions and result interpretations
 
-export const SELF_HARM_NOTE = "Si vous avez des pensées autodestructrices ou le sentiment qu'il vaudrait mieux ne plus être en vie, prenez ces ressentis très au sérieux. Ce n'est en aucun cas un signe de faiblesse : parlez-en immédiatement à un médecin, un psychologue ou un professionnel de santé de confiance. Demander de l'aide et du soutien est une démarche essentielle et salvatrice.";
+export const SELF_HARM_NOTE = "Si vous pensez à vous faire du mal, ou s’il vous arrive de penser qu’il vaudrait mieux ne plus être en vie, prenez-le très au sérieux. Ce n’est en aucun cas une faiblesse : parlez-en immédiatement à un médecin, à un psychologue ou à un professionnel de santé de confiance. Demander de l’aide est essentiel et peut vous sauver la vie. Si vous pensez que vous pourriez vous faire du mal tout de suite, appelez le numéro d’urgence de votre pays ou rendez-vous aux urgences les plus proches.";
 
 export const LIKERT4_RESULT = {
-  "aboveCutoff": "Ce score indique des symptômes significatifs qui méritent d'être abordés avec un médecin, un psychologue ou un professionnel de santé.",
-  "belowCutoff": "Votre score se situe dans une plage basse. Cependant, si vous ressentez de la détresse ou un mal-être, n'hésitez jamais à en parler avec un professionnel de santé."
+  "aboveCutoff": "Ce score montre des symptômes importants, qui méritent d’être évoqués avec un médecin, un psychologue ou un autre professionnel de santé.",
+  "nearCutoff": "Vos symptômes sont légers. En parler peut aider : à une personne de confiance, à un médecin ou à un psychologue.",
+  "belowCutoff": "Votre score est bas. Mais si vous allez mal ou si quelque chose vous pèse, n’hésitez jamais à en parler à un professionnel de santé."
 };
 
 export const PER_TOOL_RESULT = {
   "thyroid": {
-    "hypoLabel": "Symptômes d'hypothyroïdie,",
-    "hyperLabel": "Symptômes d'hyperthyroïdie",
-    "hypoMsg": "Le profil de vos symptômes correspond principalement à une sous-activité de la thyroïde (hypothyroïdie). Il est recommandé de discuter d'un dosage sanguin de la TSH avec votre médecin.",
-    "hyperMsg": "Le profil de vos symptômes correspond principalement à une suractivité de la thyroïde (hyperthyroïdie). Il est recommandé de consulter votre médecin pour un bilan de la TSH et des hormones thyroïdiennes.",
-    "noneMsg": "Aucun profil caractéristique de symptômes thyroïdiens n'a été identifié. Si vos symptômes persistent, un dosage de routine de la TSH permet d'écarter un dérèglement thyroïdien infraclinique."
+    "hypoLabel": "Symptômes d’hypothyroïdie,",
+    "hyperLabel": "Symptômes d’hyperthyroïdie",
+    "hypoMsg": "Ces symptômes ont de nombreuses causes. Une simple prise de sang (dosage de la TSH) permet de savoir si la thyroïde est en cause ; parlez-en à votre médecin.",
+    "hyperMsg": "Ces symptômes ont de nombreuses causes. Une simple prise de sang (dosage de la TSH) permet de savoir si la thyroïde est en cause ; parlez-en à votre médecin.",
+    "noneMsg": "Vos réponses ne font pas ressortir de symptômes typiques de la thyroïde. S’ils persistent, un dosage de la TSH permet d’écarter un léger dérèglement."
   },
   "uterine": {
-    "menoOverride": "Tout saignement ou saignement minime (spotting) survenant après la ménopause (12 mois ou plus sans règles) doit toujours faire l'objet d'une évaluation rapide par un gynécologue. Ne différez pas cette consultation clinique.",
-    "intermenstrualNote": "Un léger saignement intermenstruel occasionnel au moment de l'ovulation peut être physiologique. Cependant, si les saignements entre les règles sont récurrents, abondants ou accompagnés de douleurs pelviennes, prévoyez un examen gynécologique.",
-    "riskMsg": "Signalez ces facteurs de risque à votre gynécologue lors de votre prochaine consultation de routine.",
-    "riskLabel": "Facteurs de risque cliniques",
+    "menoOverride": "Après la ménopause (12 mois ou plus sans règles), tout saignement, même quelques gouttes (spotting), doit être vu rapidement par un gynécologue. Ne repoussez pas cette consultation.",
+    "intermenstrualNote": "Un léger saignement de temps en temps au moment de l’ovulation peut être normal. Mais si vous saignez entre les règles de façon répétée ou abondante, ou avec des douleurs pelviennes, prévoyez un examen gynécologique.",
+    "riskMsg": "Signalez ces facteurs de risque à votre gynécologue lors de votre prochaine consultation.",
+    "riskLabel": "Facteurs de risque",
     "emptyLabel": "Aucun saignement anormal ni facteur de risque majeur",
-    "emptyMsg": "Aucun saignement anormal ni facteur de risque clinique majeur n'a été rapporté."
+    "emptyMsg": "Vous n’avez signalé ni saignement anormal, ni facteur de risque majeur."
   },
   "endo": {
     "branches": [
       {
         "cls": "high",
-        "title": "Forte suspicion clinique d'endométriose / adénomyose",
-        "lead": "Des douleurs menstruelles sévères ne répondant pas aux AINS usuels, associées à des douleurs pelviennes hors règles (dyspareunie, défécation douloureuse ou douleurs urinaires), constituent un fort indicateur clinique d'endométriose. Le diagnostic est souvent retardé de plusieurs années (les études rapportent des délais moyens d’environ 4 à 12 ans) ; une évaluation ciblée évite des souffrances prolongées.",
+        "title": "Signes évocateurs d’une endométriose ou d’une adénomyose",
+        "lead": "Des règles très douloureuses que les anti-inflammatoires ne calment pas, avec des douleurs pendant les rapports, en allant à la selle ou en urinant, évoquent fortement une endométriose. Le diagnostic est souvent retardé de plusieurs années (en moyenne 4 à 12 ans environ selon les études) ; un bilan ciblé évite de souffrir plus longtemps.",
+        "leadNoPeriodPain": "Vos symptômes, pris ensemble, sont une bonne raison pour qu’un médecin recherche une endométriose. Le diagnostic est souvent retardé de plusieurs années (en moyenne 4 à 12 ans environ selon les études) ; un bilan ciblé évite de souffrir plus longtemps.",
         "steps": [
-          "Consultation spécialisée : Prenez rendez-vous avec un gynécologue spécialisé dans la prise en charge de l'endométriose ou en chirurgie gynécologique mini-invasive.",
-          "Bilan d'imagerie pelvienne dédié : L'échographie abdominale standard passe fréquemment à côté des lésions profondes infiltrantes. Demandez une échographie endovaginale spécialisée ou une IRM pelvienne selon un protocole spécifique endométriose.",
-          "Prise en charge médicale : Discutez des options médicales (traitement progestatif ou contraception œstroprogestative continue) pour contrôler la douleur (ces traitements soulagent les symptômes, mais il n’est pas démontré qu’ils arrêtent la progression de la maladie), associées à une kinésithérapie spécialisée du plancher pelvien."
+          "Voir un spécialiste : prenez rendez-vous avec un gynécologue qui connaît bien l’endométriose, si possible dans un centre spécialisé, plutôt que de vous limiter à un contrôle de routine.",
+          "Faire les bons examens : une échographie abdominale classique passe souvent à côté des lésions profondes. Demandez une échographie endovaginale spécialisée ou une IRM pelvienne avec un protocole dédié à l’endométriose.",
+          "Parler des traitements : un progestatif ou une pilule œstroprogestative en continu peuvent calmer la douleur (ils soulagent les symptômes, mais il n’est pas démontré qu’ils arrêtent la progression de la maladie), avec une kinésithérapie spécialisée du périnée."
         ]
       },
       {
         "cls": "moderate",
-        "title": "Signaux d'alerte de douleurs pelviennes présents",
-        "lead": "Vous avez signalé des symptômes caractéristiques de douleurs pelviennes chroniques. Bien qu'ils ne soient pas spécifiques de l'endométriose, toute douleur pelvienne chronique justifie une évaluation médicale.",
+        "title": "Symptômes à évoquer avec un médecin",
+        "lead": "Vous avez signalé des symptômes que l’on retrouve dans les douleurs pelviennes chroniques. Ils ne sont pas propres à l’endométriose, mais toute douleur pelvienne qui dure justifie une consultation.",
+        "leadBloatingOnly": "Les ballonnements, les nausées ou les troubles du transit autour des règles sont fréquents et n’évoquent pas à eux seuls une endométriose. S’ils vous gênent, ou si une douleur s’y ajoute, parlez-en à votre prochaine consultation.",
         "steps": [
-          "Journal de la douleur : Notez l'intensité et le moment d'apparition de vos douleurs par rapport aux phases de votre cycle dans le calendrier Dashtaan.",
-          "Bilan médical : Discutez avec votre gynécologue d'une prise anticipée d'AINS (dès 24 à 48 heures avant le début des saignements) et d'une échographie pelvienne de contrôle."
+          "Noter vos douleurs : dans le calendrier Dashtaan, indiquez leur intensité et le moment du cycle où elles surviennent.",
+          "En parler au médecin : demandez à votre gynécologue s’il serait utile de prendre un anti-inflammatoire 24 à 48 heures avant le début des saignements, et de faire une échographie pelvienne."
         ]
       },
       {
         "cls": "low",
-        "title": "Aucun signal d'alerte majeur de douleur pelvienne signalé",
-        "lead": "Vos réponses n'indiquent pas les tableaux cliniques typiques de douleurs pelviennes chroniques ou d'endométriose.",
+        "title": "Aucun signe d’alerte majeur de douleur pelvienne",
+        "lead": "Vos réponses ne correspondent pas aux signes typiques d’une douleur pelvienne chronique ou d’une endométriose.",
         "steps": [
-          "Suivi de routine : Réévaluez la situation si des douleurs menstruelles invalidantes apparaissent au cours des prochains cycles."
+          "Rester attentive : refaites ce questionnaire si vos règles deviennent très douloureuses."
         ]
       }
     ],
-    "flaggedHeading": "Symptômes douloureux signalés :",
-    "stepsHeading": "Prochaines étapes recommandées :"
+    "flaggedHeading": "Symptômes douloureux signalés :",
+    "stepsHeading": "Et maintenant :"
   },
   "hmb": {
     "branches": [
       {
         "cls": "high",
-        "title": "Profil de saignements menstruels abondants + risque élevé d'anémie",
-        "lead": "Vos réponses indiquent des pertes sanguines supérieures aux paramètres biologiques normaux, susceptibles d'épuiser vos réserves de fer. Les règles très abondantes se traitent médicalement et ne doivent pas être endurées comme une fatalité.",
+        "title": "Règles très abondantes et risque élevé d’anémie",
+        "lead": "Vos réponses évoquent des pertes de sang supérieures à la normale, qui peuvent épuiser vos réserves de fer. Des règles très abondantes se soignent : vous n’avez pas à les subir.",
         "steps": [
-          "Bilan biologique essentiel : Demandez un hémogramme complet (NFS) et un dosage de la ferritine sérique pour dépister une carence en fer.",
-          "Échographie pelvienne : Réalisez une échographie pelvienne pour rechercher des causes structurelles (fibromes utérins, polypes ou adénomyose).",
-          "Options thérapeutiques : Discutez des traitements possibles avec votre médecin (acide tranexamique, AINS pendant les règles ou DIU hormonal).",
-        "Antécédents de saignement : si vos règles sont abondantes depuis les premières, ou si vous avez beaucoup saigné après une extraction dentaire, une chirurgie ou un accouchement, faites facilement des bleus ou de longs saignements de nez, ou si un proche a un trouble de la coagulation, demandez si un bilan de coagulation est nécessaire."
+          "Prise de sang : demandez une numération formule sanguine (NFS) et un dosage de la ferritine pour rechercher une carence en fer.",
+          "Échographie pelvienne : elle permet de rechercher une cause dans l’utérus (fibromes, polypes ou adénomyose).",
+          "Traitements : parlez avec votre médecin des options possibles (acide tranexamique, anti-inflammatoires pendant les règles ou DIU hormonal).",
+        "Antécédents de saignement : demandez si un bilan de coagulation est nécessaire si vos règles ont toujours été abondantes, si vous avez beaucoup saigné après une extraction dentaire, une opération ou un accouchement, si vous avez facilement des bleus ou de longs saignements de nez, ou si un proche a un trouble de la coagulation."
         ]
       },
       {
         "cls": "moderate",
-        "title": "Suspicion de ménorragie / flux abondant",
-        "lead": "Le volume ou la durée de vos saignements dépassent les moyennes habituelles et justifient un point lors de votre prochaine consultation gynécologique.",
+        "title": "Règles probablement abondantes",
+        "lead": "Vos saignements sont plus abondants ou plus longs que la moyenne. Parlez-en à votre prochaine consultation gynécologique.",
         "steps": [
-          "Examens de laboratoire : Faites contrôler votre taux d'hémoglobine et votre ferritine pour prévenir une carence martiale chronique.",
-          "Journal menstruel : Notez le nombre de serviettes ou tampons entièrement saturés par cycle pour fournir des données cliniques précises à votre médecin.",
-        "Antécédents de saignement : si vos règles sont abondantes depuis les premières, ou si vous avez beaucoup saigné après une extraction dentaire, une chirurgie ou un accouchement, faites facilement des bleus ou de longs saignements de nez, ou si un proche a un trouble de la coagulation, demandez si un bilan de coagulation est nécessaire."
+          "Prise de sang : faites contrôler votre hémoglobine et votre ferritine pour éviter une carence en fer durable.",
+          "Suivi des règles : notez à chaque cycle le nombre de serviettes ou de tampons complètement imbibés, pour donner à votre médecin des informations précises.",
+        "Antécédents de saignement : demandez si un bilan de coagulation est nécessaire si vos règles ont toujours été abondantes, si vous avez beaucoup saigné après une extraction dentaire, une opération ou un accouchement, si vous avez facilement des bleus ou de longs saignements de nez, ou si un proche a un trouble de la coagulation."
         ]
       },
       {
         "cls": "low",
-        "title": "Volume de saignement dans les limites normales",
-        "lead": "Votre profil de saignements n'indique pas de pertes sanguines excessives ni de risque accru d'anémie.",
+        "title": "Saignements dans les limites normales",
+        "lead": "Vos réponses n’évoquent ni pertes de sang excessives, ni risque accru d’anémie.",
         "steps": [
-          "Suivi habituel : Maintenez un apport régulier en fer et en vitamine C dans votre alimentation."
+          "Au quotidien : gardez une alimentation qui apporte régulièrement du fer et de la vitamine C."
+        ]
+      },
+      {
+        "cls": "moderate",
+        "title": "Vos règles ne semblent pas abondantes, mais vos symptômes sont à vérifier",
+        "lead": "Une grande fatigue, des vertiges, une faiblesse, une pâleur ou un essoufflement peuvent avoir de nombreuses causes. Le manque de fer en est une, et il peut exister même sans règles abondantes.",
+        "steps": [
+          "Prise de sang : demandez à un médecin une numération formule sanguine (NFS) et un dosage de la ferritine. La ferritine peut révéler un manque de fer avant l’apparition d’une anémie.",
+          "Si les résultats sont normaux : demandez au médecin de chercher d’autres causes, surtout si les symptômes persistent.",
+          "N’attendez pas : si vous perdez connaissance, si vous avez mal dans la poitrine ou si vous êtes essoufflée même au repos, appelez les urgences tout de suite."
         ]
       }
     ],
-    "flaggedHeading": "Symptômes signalés :",
-    "stepsHeading": "Prochaines étapes recommandées :"
+    "flaggedHeading": "Symptômes signalés :",
+    "stepsHeading": "Et maintenant :"
   },
   "isi": {
     "branches": [
       {
         "cls": "low",
-        "title": "Pas d'insomnie cliniquement significative",
-        "lead": "La qualité de votre sommeil et votre délai d'endormissement se situent actuellement dans une plage normale et saine.",
+        "title": "Pas d’insomnie significative",
+        "lead": "Vous vous endormez et vous dormez dans des conditions normales en ce moment.",
         "steps": [
-          "Maintenir l'hygiène du sommeil : Conservez des heures régulières de coucher et de lever en semaine comme le week-end.",
-          "Environnement frais et obscur : Gardez votre chambre dans l'obscurité pour favoriser la sécrétion naturelle de mélatonine."
+          "Gardez le rythme : couchez-vous et levez-vous à heures régulières, en semaine comme le week-end.",
+          "Une chambre fraîche et sombre : l’obscurité favorise la production naturelle de mélatonine."
         ]
       },
       {
         "cls": "mild",
-        "title": "Insomnie légère / infraclinique",
-        "lead": "Vous présentez des perturbations légères du sommeil. Des ajustements précoces de vos habitudes de sommeil peuvent prévenir l'évolution vers une insomnie chronique.",
+        "title": "Insomnie légère",
+        "lead": "Votre sommeil est un peu perturbé. Changer quelques habitudes dès maintenant peut éviter que cela s’installe.",
         "steps": [
-          "Limite pour la caféine : Évitez les excitants (café, boissons énergisantes, thé, chocolat noir) après 14h00.",
-          "Règle des 20 minutes : Si vous restez éveillée plus de 20 minutes au lit, levez-vous et lisez sous une lumière tamisée jusqu'à ressentir la fatigue.",
-          "Gestion des écrans : Éteignez vos écrans et smartphones au moins 1 heure avant de vous coucher."
+          "Moins de caféine : évitez les excitants (café, thé, boissons énergisantes, chocolat noir) après 14 h.",
+          "La règle des 20 minutes : si vous ne dormez toujours pas après 20 minutes au lit, levez-vous et lisez sous une lumière douce jusqu’à avoir sommeil.",
+          "Moins d’écrans : éteignez-les au moins 1 heure avant de vous coucher."
         ]
       },
       {
         "cls": "moderate",
-        "title": "Insomnie clinique modérée",
-        "lead": "La dégradation de la qualité de votre sommeil a un impact sensible sur votre énergie diurne, votre concentration et votre humeur. Une évaluation médicale est recommandée.",
+        "title": "Insomnie modérée",
+        "lead": "Votre sommeil se dégrade au point de peser sur votre énergie, votre concentration et votre humeur dans la journée. Il est conseillé d’en parler à un médecin.",
         "steps": [
-          "Évaluer les liens hormonaux : Chez la femme, l'insomnie est fréquemment liée à la chute de progestérone en phase lutéale tardive, aux bouffées de chaleur de la ménopause ou à l'anxiété. Vous pouvez également remplir les questionnaires GAD-7 ou MRS.",
-          "Thérapie comportementale et cognitive de l'insomnie (TCC-I) : La référence clinique pour restaurer une bonne architecture du sommeil sans dépendance médicamenteuse.",
-          "Bilan médical : Discutez avec votre médecin d'un dosage de la ferritine et du magnésium, ainsi que de la recherche d'une apnée du sommeil."
+          "Penser aux hormones : chez la femme, l’insomnie est souvent liée à la chute de la progestérone avant les règles, aux bouffées de chaleur de la ménopause ou à l’anxiété. Vous pouvez aussi remplir les questionnaires GAD-7 ou MRS.",
+          "Thérapie cognitivo-comportementale de l’insomnie (TCC-I) : c’est le traitement de référence pour retrouver un bon sommeil sans dépendre de médicaments.",
+          "Bilan médical : parlez avec votre médecin d’un dosage de la ferritine et du magnésium, et de la recherche d’une apnée du sommeil."
         ]
       },
       {
         "cls": "high",
-        "title": "Insomnie clinique sévère",
-        "lead": "Ces perturbations sévères du sommeil pèsent lourdement sur votre santé physique et mentale, nécessitant une prise en charge médicale directe.",
+        "title": "Insomnie sévère",
+        "lead": "Votre manque de sommeil pèse lourdement sur votre santé physique et mentale. Il faut consulter un médecin.",
         "steps": [
-          "Consulter un spécialiste : Prenez rendez-vous avec un médecin spécialiste du sommeil ou un psychiatre.",
-          "Éviter l'automédication : L'usage non encadré de sédatifs en vente libre altère le sommeil profond et paradoxal réparateur.",
-          "Contrôle des stimuli : Notez vos préoccupations par écrit avant de vous coucher pour limiter les ruminations nocturnes."
+          "Voir un spécialiste : prenez rendez-vous avec un médecin du sommeil ou un psychiatre.",
+          "Éviter l’automédication : pris sans suivi, les somnifères en vente libre abîment le sommeil profond et le sommeil paradoxal, ceux qui réparent.",
+          "Se vider la tête : notez vos soucis avant de vous coucher pour moins ruminer la nuit."
         ]
       }
     ],
     "flaggedHeading": "",
-    "stepsHeading": "Prochaines étapes recommandées :"
+    "stepsHeading": "Et maintenant :"
   },
   "psst": {
     "branches": [
       {
         "cls": "high",
         "title": "Profil compatible avec un trouble dysphorique prémenstruel (TDPM)",
-        "lead": "Vos symptômes rapportés sont sévères et entraînent un retentissement fonctionnel majeur durant la phase lutéale prémenstruelle. Le TDPM est une affection neurobiologique reconnue qui répond aux traitements médicaux.",
+        "lead": "Vos symptômes sont sévères et pèsent lourdement sur votre quotidien dans les jours qui précèdent les règles (phase lutéale). Le TDPM est un trouble neurobiologique reconnu, et il se soigne.",
         "steps": [
-          "Suivi quotidien : Remplissez le formulaire quotidien DRSP dans Dashtaan pendant au moins 2 cycles consécutifs. Le diagnostic de TDPM repose sur des relevés quotidiens et prospectifs, à partir desquels Dashtaan résume le schéma prémenstruel pour votre médecin.",
-          "Consultation spécialisée : Échangez sur ces résultats avec un gynécologue ou un psychiatre. Les traitements de première intention comprennent les ISRS (en continu ou seulement en deuxième partie de cycle) ou une régulation hormonale ciblée.",
-          "Hygiène de vie : Réduisez la caféine, les sucres raffinés et le sel durant la semaine prémenstruelle, associés au magnésium et à la vitamine B6 sous contrôle médical (pas plus de 100 mg de vitamine B6 par jour ; des doses élevées prolongées peuvent abîmer les nerfs)."
+          "Suivi quotidien : remplissez chaque jour le questionnaire DRSP dans Dashtaan pendant au moins 2 cycles de suite. Le diagnostic de TDPM repose sur des relevés faits au jour le jour ; Dashtaan en tire un résumé pour votre médecin.",
+          "Voir un spécialiste : parlez de ces résultats avec un gynécologue ou un psychiatre. Les traitements de premier choix sont les ISRS (en continu ou seulement en deuxième partie de cycle) ou un traitement hormonal ciblé.",
+          "Au quotidien : la semaine avant les règles, réduisez la caféine, les sucres raffinés et le sel, avec du magnésium si votre médecin est d’accord. Ne prenez pas de fortes doses de vitamine B6 : sans avis médical, restez sous 12 mg par jour au total, alimentation comprise. Des doses élevées prolongées peuvent abîmer les nerfs."
         ]
       },
       {
         "cls": "moderate",
         "title": "Syndrome prémenstruel (SPM) modéré à sévère",
-        "lead": "Vos symptômes physiques et émotionnels durant la phase prémenstruelle sont marqués et interfèrent nettement avec votre quotidien.",
+        "lead": "Avant les règles, vos symptômes physiques et émotionnels sont marqués et gênent nettement votre quotidien.",
         "steps": [
-          "Ajustements nutritionnels : Privilégiez les glucides complexes pour stabiliser la glycémie pendant la phase lutéale.",
-          "Complémentation : Des études cliniques soutiennent l'apport quotidien de calcium (1000 à 1200 mg) et de vitamine B6 (pas plus de 100 mg par jour) pour atténuer la sévérité des symptômes du SPM.",
-          "Avis médical : Si les symptômes s'accentuent ou gênent vos activités professionnelles, consultez votre gynécologue."
+          "Alimentation : privilégiez les glucides complexes, qui stabilisent la glycémie pendant la phase lutéale.",
+          "Compléments : du calcium chaque jour (1 000 à 1 200 mg) peut atténuer le SPM. Ne prenez pas de fortes doses de vitamine B6 : sans avis médical, restez sous 12 mg par jour au total, alimentation comprise.",
+          "Avis médical : si les symptômes s’aggravent ou vous gênent au travail, consultez votre gynécologue."
         ]
       },
       {
         "cls": "low",
-        "title": "Symptômes prémenstruels légers ou sans retentissement clinique",
-        "lead": "Vos variations prémenstruelles s'inscrivent dans les limites physiologiques habituelles sans causer de perturbation majeure.",
+        "title": "Symptômes prémenstruels légers ou sans conséquence notable",
+        "lead": "Ce que vous ressentez avant les règles reste dans les limites habituelles, sans vraiment perturber votre vie.",
         "steps": [
-          "Autosoins de routine : Favorisez un sommeil régulier, une bonne hydratation et une activité physique modérée en fin de phase lutéale."
+          "Au quotidien : dormez à heures régulières, buvez assez et bougez un peu dans les jours qui précèdent les règles."
         ]
       }
     ],
     "flaggedHeading": "",
-    "stepsHeading": "Prochaines étapes recommandées :"
+    "stepsHeading": "Et maintenant :"
   },
   "cervical": {
     "chain": [
       {
         "cls": "low",
-        "msg": "Ayant eu une hystérectomie totale avec ablation du col de l'utérus pour une pathologie bénigne, le dépistage cervical de routine n'est généralement plus nécessaire. Signalez tout nouveau symptôme à votre médecin."
+        "msg": "Après une ablation totale de l’utérus et du col pour une cause bénigne, le dépistage du col n’est généralement plus nécessaire. Signalez tout nouveau symptôme à votre médecin."
       },
       {
         "cls": null,
-        "msg": "Le dépistage du cancer du col de l'utérus est généralement indiqué uniquement chez les personnes ayant déjà eu des rapports sexuels. Commencez le dépistage dès le début de votre vie sexuelle ou selon les recommandations médicales."
-      },
-      {
-        "cls": "low",
-        "msg": "Le dépistage cervical de routine est généralement différé jusqu'à 6 à 12 semaines après l'accouchement, sauf indication spécifique de votre obstétricien."
+        "msg": "En France, le dépistage est proposé à partir de 25 ans. Si vous n’avez jamais eu de rapport sexuel, votre risque est très faible, mais les virus HPV peuvent aussi se transmettre par contact, sans pénétration. Demandez à un médecin ou à une sage-femme si un test vous serait utile."
       },
       {
         "cls": null,
-        "msg": "Le dépistage n'est pas recommandé avant l'âge de 21 ans, quels que soient les antécédents de rapports sexuels."
+        "msg": "Le dépistage est sans danger pendant la grossesse. Si vous avez 25 ans ou plus et que vous n’êtes pas à jour, il peut se faire au premier examen prénatal, au premier trimestre, ou à la consultation qui suit l’accouchement. Parlez-en à votre médecin ou à votre sage-femme."
       },
       {
         "cls": null,
-        "msg": "Les personnes immunodéprimées nécessitent un dépistage cervical plus précoce et plus fréquent. Consultez votre médecin pour définir un protocole personnalisé."
+        "msg": "En France, le dépistage commence à 25 ans. Avant, il n’est généralement pas conseillé, que vous ayez déjà eu des rapports sexuels ou non. Si votre système immunitaire est affaibli, demandez à votre médecin quand commencer. À tout âge, consultez si vous saignez après un rapport ou entre vos règles."
       },
       {
         "cls": null,
-        "msg": "Poursuivez le dépistage habituel jusqu’à 65 ans. Après 65 ans, si vos tests précédents étaient normaux (par exemple trois frottis négatifs d’affilée), le dépistage peut généralement s’arrêter ; décidez-en avec votre médecin."
+        "msg": "Avec un système immunitaire affaibli, le dépistage est plus rapproché. En France, la Haute Autorité de santé recommande un frottis par an de 25 à 29 ans, puis un test HPV à partir de 30 ans, tous les 3 ans si le résultat est normal. Avec le VIH, le rythme est différent. Après 65 ans, la suite se décide au cas par cas. Voyez avec votre médecin ce qui vous convient."
       },
       {
         "cls": null,
-        "msg": "Les recommandations préconisent un examen cytologique (frottis) tous les 3 ans pour les femmes âgées de 21 à 29 ans."
+        "msg": "On n’arrête le dépistage à 65 ans qu’après des tests réguliers aux résultats normaux. Comme vous n’avez jamais fait ce test, parlez-en à un médecin ou à une sage-femme."
       },
       {
         "cls": null,
-        "msg": "Selon votre âge et la date de votre dernier dépistage, il est probable qu'un frottis ou un test HPV soit nécessaire. Prenez rendez-vous avec votre professionnel de santé."
+        "msg": "Après 65 ans, le dépistage peut s’arrêter si vos deux derniers tests étaient normaux. Le dernier date de plus de 3 ans : si vous n’êtes pas sûre d’avoir eu ces deux tests normaux, demandez à un médecin ou à une sage-femme s’il faut en refaire un."
       },
       {
         "cls": null,
-        "msg": "Votre dépistage du col de l'utérus semble à jour. Vérifiez la date de votre prochain contrôle recommandé auprès de votre médecin."
+        "msg": "Après 65 ans, le dépistage peut s’arrêter si vos deux derniers tests étaient normaux. Décidez-en avec votre médecin ou votre sage-femme."
+      },
+      {
+        "cls": null,
+        "msg": "Entre 25 et 29 ans, la France recommande un frottis, l’examen des cellules au microscope : deux à un an d’intervalle puis, s’ils sont normaux, un autre 3 ans plus tard. Le rythme est le même si vous êtes vaccinée contre les HPV."
+      },
+      {
+        "cls": null,
+        "msg": "De 30 à 65 ans, la France recommande un test HPV tous les 5 ans. Si vous n’avez jamais fait de test, ou si le dernier était un frottis il y a plus de 3 ans, prenez rendez-vous avec un médecin ou une sage-femme. Si c’était un test HPV normal, le suivant se fait 5 ans après."
+      },
+      {
+        "cls": null,
+        "msg": "Votre dépistage semble à jour. De 30 à 65 ans, la France recommande un test HPV tous les 5 ans ; après un frottis normal, il se fait 3 ans plus tard. Demandez à votre médecin ou à votre sage-femme la date du prochain."
       }
     ],
-    "bandLabel": "Aucun dépistage immédiat requis"
+    "bandLabel": "Pas de dépistage nécessaire pour l’instant"
   }
 };
 
@@ -222,14 +243,15 @@ export const YESNO_SCALE = [
 export const YESNO_RESULT = {
   "iof": {
     "shape": "anyYes",
-    "emptyMsg": "Vous n'avez signalé aucun facteur de risque clinique majeur d'ostéoporose. Continuez à préserver votre capital osseux grâce à une alimentation équilibrée et une activité physique régulière avec mise en charge.",
-    "flaggedMsg": "Selon les recommandations de l'IOF, répondre « Oui » ne signifie pas que vous souffrez d'ostéoporose : cela met en lumière des facteurs de risque cliniques qu'il est pertinent de discuter avec votre médecin afin de déterminer si une ostéodensitométrie (DEXA) est indiquée."
+    "emptyMsg": "Vous n’avez signalé aucun facteur de risque majeur d’ostéoporose. Continuez à prendre soin de vos os : alimentation équilibrée et activité physique régulière, avec de la marche ou des charges.",
+    "flaggedMsg": "Selon l’IOF, répondre « Oui » ne veut pas dire que vous avez une ostéoporose. Certains facteurs de risque méritent toutefois d’être évoqués avec votre médecin, pour savoir si une ostéodensitométrie (DEXA) est utile.",
+    "ageOnlyMsg": "L’âge seul n’est pas une raison de demander une ostéodensitométrie. En France, elle est conseillée après la ménopause s’il existe un facteur de risque : fracture du col du fémur chez votre père ou votre mère, ménopause avant 40 ans, indice de masse corporelle inférieur à 19 ou corticoïdes pendant plus de 3 mois. Elle l’est aussi, à tout âge, après une fracture sans choc violent."
   },
   "breast": {
     "shape": "anyYes",
-    "overrideNote": "Si vous présentez l'un de ces signes d'alerte, quel qu'en soit le nombre, prenez rapidement rendez-vous pour un examen clinique en présentiel avec un médecin. La majorité des anomalies mammaires sont bénignes, mais une évaluation médicale reste indispensable.",
-    "emptyBandLabel": "Aucun signe d'alerte signalé",
-    "emptyMsg": "Aucun signe d'alerte immédiat n'a été signalé. Poursuivez votre auto-surveillance mammaire mensuelle de routine, idéalement 3 à 5 jours après la fin de vos règles."
+    "overrideNote": "Si vous avez ne serait-ce qu’un seul de ces signes, prenez rapidement rendez-vous pour être examinée par un médecin. La plupart des anomalies du sein sont bénignes, mais un examen est indispensable.",
+    "emptyBandLabel": "Aucun signe d’alerte signalé",
+    "emptyMsg": "Vous n’avez signalé aucun signe d’alerte. Continuez votre autopalpation chaque mois, idéalement 3 à 5 jours après la fin de vos règles."
   },
   "cvd": {
     "shape": "countBands",
@@ -237,91 +259,92 @@ export const YESNO_RESULT = {
       {
         "max": 1,
         "cls": "low",
-        "msg": "Votre profil actuel indique des facteurs de risque minimes. Des contrôles périodiques de routine de votre tension artérielle et de votre bilan lipidique restent recommandés."
+        "msg": "Vous avez peu de facteurs de risque. Faites quand même contrôler régulièrement votre tension et votre cholestérol."
       },
       {
         "max": 3,
         "cls": "moderate",
-        "msg": "Vous présentez plusieurs facteurs de risque. Il est conseillé de faire évaluer formellement votre tension artérielle, votre bilan lipidique et votre glycémie par un médecin."
+        "msg": "Vous avez plusieurs facteurs de risque. Il est conseillé de faire contrôler votre tension, votre cholestérol et votre glycémie par un médecin."
       },
       {
         "max": 99,
         "cls": "high",
-        "msg": "Plusieurs facteurs de risque cardiovasculaire ont été identifiés. Prenez rendez-vous avec votre professionnel de santé pour un bilan cardiovasculaire complet."
+        "msg": "Vous avez plusieurs facteurs de risque cardiovasculaire. Prenez rendez-vous avec un professionnel de santé pour un bilan complet."
       }
     ],
+    "majorMsg": "À lui seul, ce facteur compte pour votre cœur. Il est conseillé de faire contrôler votre tension, votre glycémie et votre cholestérol, et d’en parler à un médecin.",
     "extra": ""
   }
 };
 
 export const SCREENING_CARDS = {
   "phq9": {
-    "title": "Dépistage de la dépression (PHQ-9)",
-    "desc": "9 questions brèves pour évaluer l'humeur et l'anhédonie au cours des 2 dernières semaines."
+    "title": "Dépression (PHQ-9)",
+    "desc": "9 questions courtes sur votre humeur et votre envie de faire les choses, sur les 2 dernières semaines."
   },
   "gad7": {
-    "title": "Dépistage de l'anxiété (GAD-7)",
-    "desc": "7 questions brèves pour évaluer l'inquiétude généralisée et la tension somatique."
+    "title": "Anxiété (GAD-7)",
+    "desc": "7 questions courtes sur l’inquiétude et la tension."
   },
   "iof": {
-    "title": "Risque d'ostéoporose (IOF)",
-    "desc": "18 questions par oui/non de la Fondation Internationale de l'Ostéoporose."
+    "title": "Ostéoporose : êtes-vous à risque ? (IOF)",
+    "desc": "18 questions, par oui ou par non, de la Fondation internationale contre l’ostéoporose."
   },
   "cvd": {
-    "title": "Liste des facteurs de risque cardiovasculaire",
-    "desc": "Évaluation de la tension artérielle, du tabagisme, du diabète et des antécédents familiaux."
+    "title": "Vos facteurs de risque cardiovasculaire",
+    "desc": "Tension, tabac, diabète et antécédents familiaux."
   },
   "perinatal": {
-    "title": "Santé mentale post-partum",
-    "desc": "Évaluation post-partum combinée de la dépression (Whooley) et de l'anxiété (GAD-2)."
+    "title": "Moral après l’accouchement",
+    "desc": "Dépression (Whooley) et anxiété (GAD-2) après une naissance."
   },
   "thyroid": {
-    "title": "Liste des symptômes thyroïdiens",
-    "desc": "Reconnaissance des tableaux cliniques d'hypothyroïdie ou d'hyperthyroïdie."
+    "title": "Symptômes de la thyroïde",
+    "desc": "Les signes d’une thyroïde trop lente ou trop active."
   },
   "breast": {
-    "title": "Signes d'alerte mammaires",
-    "desc": "Liste des signes d'alerte au niveau des seins nécessitant un examen médical présentiel."
+    "title": "Santé des seins",
+    "desc": "Les changements des seins à faire examiner par un médecin."
   },
   "uterine": {
-    "title": "Santé utérine et risque de saignement",
-    "desc": "Anomalies de saignements et facteurs de risque de cancer de l'endomètre."
+    "title": "Utérus et saignements",
+    "desc": "Saignements anormaux et facteurs de risque de cancer de l’endomètre."
   },
   "cervical": {
-    "title": "Guide de dépistage frottis / test HPV",
-    "desc": "Détermination des intervalles de dépistage selon l'âge, les antécédents et les recommandations."
+    "title": "Frottis et test HPV",
+    "desc": "À quel rythme les faire, selon votre âge, vos antécédents et les recommandations."
   },
   "findrisc": {
-    "title": "Risque de diabète de type 2 (FINDRISC)",
-    "desc": "Évaluation validée non invasive du risque de développer un diabète de type 2 sur 10 ans."
+    "title": "Diabète de type 2 (FINDRISC)",
+    "desc": "Un questionnaire validé pour estimer votre risque sur 10 ans, sans prise de sang."
   },
   "padfinder": {
-    "title": "Guide de choix des protections périodiques",
-    "desc": "6 questions pour évaluer votre flux, la sensibilité de votre peau et la coupe de vos sous-vêtements."
+    "title": "Trouver la bonne protection",
+    "desc": "6 questions sur votre flux, votre peau et vos sous-vêtements."
   },
   "psst": {
-    "title": "Symptômes prémenstruels (PSST)",
-    "desc": "19 questions évaluant le SPM modéré à sévère et le trouble dysphorique prémenstruel."
+    "title": "Symptômes d’avant les règles (PSST)",
+    "desc": "19 questions pour repérer un SPM modéré à sévère ou un trouble dysphorique prémenstruel."
   },
   "hmb": {
-    "title": "Saignements menstruels abondants (HMB)",
-    "desc": "6 questions cliniques pour évaluer un flux excessif et le risque d'anémie."
+    "title": "Règles abondantes (HMB)",
+    "desc": "6 questions pour savoir si votre flux est excessif et s’il existe un risque d’anémie."
   },
   "mrs": {
-    "title": "Échelle d'évaluation de la ménopause (MRS)",
-    "desc": "11 items mesurant la transition somatique, psychologique et urogénitale."
+    "title": "Échelle d’évaluation de la ménopause (MRS)",
+    "desc": "11 questions sur les symptômes physiques, psychologiques et urogénitaux."
   },
   "endo": {
     "title": "Douleurs pelviennes et endométriose (4D)",
-    "desc": "6 questions pour le triage des douleurs cycliques, de la dyspareunie et de la dyschésie."
+    "desc": "6 questions sur les douleurs pendant les règles, les rapports, et en allant aux toilettes."
   },
   "isi": {
-    "title": "Index de sévérité de l'insomnie (ISI)",
-    "desc": "7 questions pour évaluer l'endormissement, la continuité du sommeil et la gêne diurne."
+    "title": "Insomnie (ISI)",
+    "desc": "7 questions sur l’endormissement, les réveils nocturnes et la fatigue dans la journée."
   },
   "threeiq": {
-    "title": "Triage de l'incontinence urinaire (3IQ)",
-    "desc": "3 questions pour différencier l'incontinence d'effort, par impériosité et mixte."
+    "title": "Fuites urinaires (3IQ)",
+    "desc": "3 questions pour distinguer les fuites à l’effort, sur envie pressante ou mixtes."
   }
 };
 
@@ -329,7 +352,7 @@ export const SCREENING_TOOLS = {
   "psst": {
     "eyebrow": "Syndrome prémenstruel et TDPM",
     "title": "Outil de dépistage des symptômes prémenstruels (PSST)",
-    "lead": "Ressentez-vous ces symptômes dans les jours précédant vos règles (phase lutéale), avec une disparition rapide après le début des saignements ? Évaluez leur sévérité au cours de vos cycles récents.",
+    "lead": "Avez-vous ces symptômes dans les jours qui précèdent vos règles (phase lutéale), et disparaissent-ils rapidement une fois les saignements commencés ? Indiquez leur intensité sur vos derniers cycles.",
     "type": "custom",
     "options": [
       "Pas du tout / Minime",
@@ -349,30 +372,30 @@ export const SCREENING_TOOLS = {
     ],
     "questions": [
       "Humeur dépressive, tristesse, désespoir ou sentiment de dévalorisation",
-      "Anxiété, tension nerveuse, appréhension ou sensation d'être à bout",
-      "Envie de pleurer, sautes d'humeur soudaines ou sensibilité accrue au rejet",
+      "Anxiété, tension nerveuse, appréhension ou sensation d’être à bout",
+      "Envie de pleurer, sautes d’humeur soudaines ou sensibilité accrue au rejet",
       "Colère persistante, irritabilité ou conflits interpersonnels fréquents",
-      "Baisse d'intérêt pour les activités professionnelles ou scolaires",
-      "Baisse d'intérêt pour les responsabilités ménagères",
-      "Baisse d'intérêt pour les activités sociales et les relations",
+      "Baisse d’intérêt pour les activités professionnelles ou scolaires",
+      "Baisse d’intérêt pour les responsabilités ménagères",
+      "Baisse d’intérêt pour les activités sociales et les relations",
       "Difficultés de concentration ou sensation de ralentissement mental",
-      "Fatigue, manque d'énergie ou baisse de tonus",
-      "Modifications de l'appétit, hyperphagie ou fringales spécifiques",
+      "Fatigue, manque d’énergie ou baisse de tonus",
+      "Modifications de l’appétit, hyperphagie ou fringales spécifiques",
       "Insomnie ou sommeil perturbé",
       "Hypersomnie ou besoin excessif de dormir",
-      "Sentiment d'être dépassée ou incapable de faire face",
+      "Sentiment d’être dépassée ou incapable de faire face",
       "Symptômes physiques (tension mammaire, maux de tête, douleurs musculaires/articulaires, gonflements ou prise de poids)",
-      "Ces symptômes nuisent-ils à votre productivité professionnelle ou scolaire ?",
-      "Ces symptômes provoquent-ils des conflits avec vos collègues ou camarades ?",
-      "Ces symptômes entraînent-ils des tensions avec votre partenaire ou votre famille ?",
-      "Ces symptômes limitent-ils vos loisirs ou vos activités sociales ?",
-      "Ces symptômes perturbent-ils les tâches ou responsabilités ménagères ?"
+      "Ces symptômes nuisent-ils à votre productivité professionnelle ou scolaire ?",
+      "Ces symptômes provoquent-ils des conflits avec vos collègues ou camarades ?",
+      "Ces symptômes entraînent-ils des tensions avec votre partenaire ou votre famille ?",
+      "Ces symptômes limitent-ils vos loisirs ou vos activités sociales ?",
+      "Ces symptômes perturbent-ils les tâches ou responsabilités ménagères ?"
     ]
   },
   "mrs": {
-    "eyebrow": "Évaluation de la périménopause et de la ménopause",
-    "title": "Échelle d'évaluation de la ménopause (MRS)",
-    "lead": "Au cours du mois écoulé, dans quelle mesure avez-vous été gênée par chacun des symptômes suivants ? Cette échelle internationale validée mesure la sévérité sur trois domaines cliniques.",
+    "eyebrow": "Périménopause et ménopause",
+    "title": "Échelle d’évaluation de la ménopause (MRS)",
+    "lead": "Au cours du dernier mois, à quel point chacun de ces symptômes vous a-t-il gênée ? Cette échelle internationale validée mesure leur intensité dans trois domaines.",
     "type": "custom",
     "options": [
       "Aucun",
@@ -399,21 +422,21 @@ export const SCREENING_TOOLS = {
     "questions": [
       "Bouffées de chaleur, sueurs soudaines ou sueurs nocturnes",
       "Gêne cardiaque (palpitations, accélération du rythme cardiaque ou oppression thoracique)",
-      "Troubles du sommeil (difficultés d'endormissement, réveils nocturnes ou réveil précoce)",
+      "Troubles du sommeil (difficultés d’endormissement, réveils nocturnes ou réveil précoce)",
       "Douleurs musculaires et articulaires (courbatures, raideurs articulaires)",
-      "Humeur dépressive (moral bas, tristesse, manque d'entrain ou larmes faciles)",
+      "Humeur dépressive (moral bas, tristesse, manque d’entrain ou larmes faciles)",
       "Irritabilité (nervosité, agressivité ou impatience)",
       "Anxiété (angoisse intérieure, sensation de panique ou inquiétude inexpliquée)",
       "Épuisement physique et mental (baisse de rendement, trous de mémoire, manque de concentration)",
       "Troubles sexuels (changement du désir, baisse de satisfaction ou douleurs lors des rapports)",
-      "Troubles vésicaux (mictions plus fréquentes, impériosités ou fuites urinaires à la toux/à l'éternuement)",
+      "Troubles vésicaux (mictions plus fréquentes, impériosités ou fuites urinaires à la toux/à l’éternuement)",
       "Sécheresse vaginale, brûlures ou irritations locales"
     ]
   },
   "phq9": {
     "eyebrow": "Dépistage de la dépression",
     "title": "Questionnaire sur la santé du patient (PHQ-9)",
-    "lead": "Au cours des 2 dernières semaines, à quelle fréquence avez-vous été gênée par les problèmes suivants ?",
+    "lead": "Au cours des 2 dernières semaines, à quelle fréquence avez-vous été gênée par les problèmes suivants ?",
     "type": "likert4",
     "options": [
       "Jamais",
@@ -425,14 +448,14 @@ export const SCREENING_TOOLS = {
     "cutoff": 10,
     "selfHarmIndex": 8,
     "questions": [
-      "Peu d'intérêt ou de plaisir à faire les choses",
-      "Sentiment de tristesse, d'abattement ou de désespoir",
-      "Difficultés à s'endormir ou à rester endormie, ou au contraire trop dormir",
-      "Sentiment de fatigue ou manque d'énergie",
-      "Perte d'appétit ou alimentation excessive",
-      "Mauvaise opinion de vous-même — sentiment d'être une ratée, d'avoir déçu votre famille ou vous-même",
+      "Peu d’intérêt ou de plaisir à faire les choses",
+      "Sentiment de tristesse, d’abattement ou de désespoir",
+      "Difficultés à s’endormir ou à rester endormie, ou au contraire trop dormir",
+      "Sentiment de fatigue ou manque d’énergie",
+      "Perte d’appétit ou alimentation excessive",
+      "Mauvaise opinion de vous-même — sentiment d’être une ratée, d’avoir déçu votre famille ou vous-même",
       "Difficultés de concentration, par exemple pour lire le journal ou regarder la télévision",
-      "Ralentissement des mouvements ou de la parole au point que d'autres aient pu le remarquer, ou au contraire agitation vous faisant bouger beaucoup plus que d'habitude",
+      "Ralentissement des mouvements ou de la parole au point que d’autres aient pu le remarquer, ou au contraire agitation vous faisant bouger beaucoup plus que d’habitude",
       "Pensées selon lesquelles il vaudrait mieux être morte ou envies de vous faire du mal"
     ],
     "bands": [
@@ -464,9 +487,9 @@ export const SCREENING_TOOLS = {
     ]
   },
   "gad7": {
-    "eyebrow": "Dépistage de l'anxiété",
+    "eyebrow": "Dépistage de l’anxiété",
     "title": "Échelle du trouble anxieux généralisé (GAD-7)",
-    "lead": "Au cours des 2 dernières semaines, à quelle fréquence avez-vous été gênée par les problèmes suivants ?",
+    "lead": "Au cours des 2 dernières semaines, à quelle fréquence avez-vous été gênée par les problèmes suivants ?",
     "type": "likert4",
     "options": [
       "Jamais",
@@ -476,12 +499,13 @@ export const SCREENING_TOOLS = {
     ],
     "max": 21,
     "cutoff": 10,
+    "nearCutoff": 8,
     "questions": [
       "Se sentir nerveuse, anxieuse ou à cran",
-      "Ne pas pouvoir s'empêcher de s'inquiéter ou ne pas arriver à contrôler ses inquiétudes",
-      "Trop s'inquiéter pour différentes choses",
+      "Ne pas pouvoir s’empêcher de s’inquiéter ou ne pas arriver à contrôler ses inquiétudes",
+      "Trop s’inquiéter pour différentes choses",
       "Avoir du mal à se détendre",
-      "Être si agitée qu'il est difficile de rester assise tranquillement",
+      "Être si agitée qu’il est difficile de rester assise tranquillement",
       "Devenir facilement contrariée ou irritable",
       "Avoir peur, comme si quelque chose de terrible allait arriver"
     ],
@@ -509,92 +533,92 @@ export const SCREENING_TOOLS = {
     ]
   },
   "hmb": {
-    "eyebrow": "Évaluation des pertes sanguines menstruelles",
-    "title": "Dépistage des saignements menstruels abondants (HMB)",
-    "lead": "Des saignements menstruels qui perturbent la vie quotidienne ou entraînent une fatigue intense ne sont pas normaux. Ces 6 questions (fondées sur les recommandations de l'ACOG et du CDC) permettent d'évaluer si vos pertes sanguines justifient une consultation médicale.",
+    "eyebrow": "Pertes de sang pendant les règles",
+    "title": "Règles abondantes (HMB)",
+    "lead": "Des règles qui perturbent votre quotidien ou vous épuisent ne sont pas normales. Ces 6 questions, fondées sur les recommandations de l’ACOG et des CDC américains, vous aident à savoir si vos pertes de sang justifient une consultation.",
     "type": "yesno",
     "sections": [
       {
         "at": 0,
-        "title": "Volume et durée des saignements"
+        "title": "Abondance et durée"
       },
       {
         "at": 4,
-        "title": "Impact quotidien et signes d'anémie"
+        "title": "Effets au quotidien et signes d’anémie"
       }
     ],
     "questions": [
-      "Pendant vos jours les plus abondants, devez-vous changer de serviette ou de tampon toutes les 1 à 2 heures parce qu'il est complètement imbibé ?",
-      "Utilisez-vous une double protection (ex. tampon et serviette en même temps) ou vous réveillez-vous la nuit pour changer de protection afin d'éviter les fuites ?",
-      "Expulsez-vous des caillots sanguins volumineux (de plus de 2,5 cm ou de la taille d'une pièce de monnaie) ?",
-      "Vos règles durent-elles habituellement plus de 7 jours ?",
-      "Vos règles vous empêchent-elles de travailler, de faire du sport ou d'avoir vos activités sociales habituelles ?",
-      "Ressentez-vous une fatigue intense, des vertiges, une faiblesse physique, une pâleur ou un essoufflement au moindre effort pendant ou après vos règles ?"
+      "Pendant vos jours les plus abondants, devez-vous changer de serviette ou de tampon toutes les 1 à 2 heures parce qu’il est complètement imbibé ?",
+      "Portez-vous deux protections à la fois (un tampon et une serviette, par exemple), ou vous réveillez-vous la nuit pour en changer et éviter les fuites ?",
+      "Avez-vous de gros caillots de sang (plus de 2,5 cm, soit la taille d’une pièce de monnaie) ?",
+      "Vos règles durent-elles d’habitude plus de 7 jours ?",
+      "Vos règles vous empêchent-elles de travailler, de faire du sport ou de sortir comme d’habitude ?",
+      "Pendant ou après vos règles, êtes-vous très fatiguée, étourdie, faible, pâle ou essoufflée au moindre effort ?"
     ]
   },
   "iof": {
-    "eyebrow": "Évaluation du risque d'ostéoporose",
-    "title": "Test du risque d'ostéoporose en 1 minute (IOF)",
-    "lead": "18 questions par oui/non élaborées par la Fondation Internationale de l'Ostéoporose (IOF). Répondre « Oui » ne signifie pas que vous souffrez d'ostéoporose, mais met en évidence des facteurs de risque pertinents à discuter avec votre médecin.",
+    "eyebrow": "Risque d’ostéoporose",
+    "title": "Test du risque d’ostéoporose en 1 minute (IOF)",
+    "lead": "18 questions, par oui ou par non, élaborées par la Fondation internationale contre l’ostéoporose (IOF). Répondre « Oui » ne veut pas dire que vous avez une ostéoporose, mais que certains facteurs de risque méritent d’être évoqués avec votre médecin.",
     "type": "yesno",
     "questions": [
-      "L'un de vos parents a-t-il reçu un diagnostic d'ostéoporose ou s'est-il fracturé un os après une chute banale (de sa hauteur ou moins) ?",
-      "L'un de vos parents avait-il une courbure prononcée du haut du dos (« bosse de veuve ») ?",
-      "Avez-vous 40 ans ou plus ?",
-      "Vous êtes-vous déjà fracturé un os à l'âge adulte après une chute sans gravité ?",
-      "Chutez-vous fréquemment (plus d'une fois au cours de l'année passée) ou craignez-vous de tomber en raison d'une fragilité physique ?",
-      "Après l'âge de 40 ans, avez-vous perdu plus de 3 cm de taille ?",
-      "Présentez-vous une insuffisance pondérale (indice de masse corporelle / IMC inférieur à 19 kg/m²) ?",
-      "Avez-vous déjà pris des corticoïdes par voie orale (comme la prednisone ou la cortisone) pendant plus de 3 mois consécutifs ?",
-      "Avez-vous déjà reçu un diagnostic de polyarthrite rhumatoïde ?",
-      "Avez-vous déjà reçu un diagnostic d'hyperactivité de la glande thyroïde (hyperthyroïdie) ou des parathyroïdes (hyperparathyroïdie) ?",
-      "Si vous avez 45 ans ou plus : Votre ménopause est-elle survenue avant l'âge de 45 ans ?",
-      "Vos règles se sont-elles déjà interrompues pendant 12 mois consécutifs (en dehors d'une grossesse, de la ménopause ou d'une hystérectomie) ?",
-      "Avez-vous eu une ablation chirurgicale des ovaires avant l'âge de 50 ans sans traitement hormonal substitutif (THS) ?",
-      "Consommez-vous régulièrement de l'alcool au-delà de 2 verres standard par jour ?",
-      "Fumez-vous actuellement, ou avez-vous déjà fumé des cigarettes ?",
-      "Votre niveau d'activité physique quotidienne est-il inférieur à 30 minutes par jour (ménage, marche, course, jardinage) ?",
-      "Évitez-vous les produits laitiers sans prendre de supplémentation en calcium ?",
-      "Passez-vous moins de 10 minutes par jour en plein air sans prendre de supplémentation en vitamine D ?"
+      "L’un de vos parents a-t-il eu une ostéoporose diagnostiquée, ou s’est-il cassé un os après une chute banale (de sa hauteur ou moins) ?",
+      "L’un de vos parents avait-il le haut du dos très voûté (« bosse de sorcière ») ?",
+      { "text": "Avez-vous 40 ans ou plus ?", "group": "age" },
+      "Vous êtes-vous déjà cassé un os à l’âge adulte après une chute sans gravité ?",
+      "Tombez-vous souvent (plus d’une fois au cours de l’année écoulée), ou avez-vous peur de tomber parce que vous vous sentez fragile ?",
+      "Après l’âge de 40 ans, avez-vous perdu plus de 3 cm de taille ?",
+      "Êtes-vous en dessous d’un poids normal (indice de masse corporelle, ou IMC, inférieur à 19 kg/m²) ?",
+      "Avez-vous déjà pris des corticoïdes par la bouche (prednisone ou cortisone, par exemple) pendant plus de 3 mois de suite ?",
+      "Vous a-t-on déjà diagnostiqué une polyarthrite rhumatoïde ?",
+      "Vous a-t-on déjà diagnostiqué une thyroïde trop active (hyperthyroïdie) ou des parathyroïdes trop actives (hyperparathyroïdie) ?",
+      "Si vous avez 45 ans ou plus : votre ménopause est-elle arrivée avant 45 ans ?",
+      "Vos règles se sont-elles déjà arrêtées pendant 12 mois de suite (en dehors d’une grossesse, de la ménopause ou d’une ablation de l’utérus) ?",
+      "Vous a-t-on retiré les ovaires avant 50 ans, sans traitement hormonal substitutif (THS) ensuite ?",
+      "Buvez-vous régulièrement plus de 2 verres standard d’alcool par jour ?",
+      "Fumez-vous, ou avez-vous déjà fumé ?",
+      "Bougez-vous moins de 30 minutes par jour (ménage, marche, course, jardinage) ?",
+      "Évitez-vous les produits laitiers sans prendre de calcium en complément ?",
+      "Passez-vous moins de 10 minutes par jour dehors sans prendre de vitamine D en complément ?"
     ]
   },
   "cvd": {
-    "eyebrow": "Évaluation du risque cardiovasculaire",
-    "title": "Liste des facteurs de risque cardiovasculaire",
-    "lead": "Fondé sur les principaux indicateurs cliniques établis par les recommandations de l'OMS. Cet outil fournit une synthèse qualitative de vos facteurs de risque à aborder avec votre médecin.",
+    "eyebrow": "Risque cardiovasculaire",
+    "title": "Vos facteurs de risque cardiovasculaire",
+    "lead": "Ce questionnaire s’appuie sur les principaux facteurs de risque retenus par l’OMS. Il ne calcule pas un risque chiffré : il dresse la liste des points à aborder avec votre médecin.",
     "type": "yesno",
     "questions": [
-      "Avez-vous 40 ans ou plus ?",
-      "Si vous avez mesuré votre tension artérielle, votre pression systolique a-t-elle dépassé 140 mmHg ?",
-      "Fumez-vous actuellement, ou avez-vous arrêté depuis moins d'un an ?",
-      "Avez-vous du diabète, ou un médecin vous a-t-il indiqué que votre glycémie était élevée ?",
-      "Un parent ou un membre de votre fratrie a-t-il eu une maladie cardiaque précoce ou un AVC (avant 55 ans chez un homme, avant 65 ans chez une femme) ?",
-      "Présentez-vous un surpoids ou une obésité ?",
-      "Avez-vous moins de 30 minutes d'activité physique par jour ?",
-      "Votre ménopause est-elle survenue prématurément (avant 45 ans), ou avez-vous subi une ablation chirurgicale des ovaires ?"
+      "Avez-vous 40 ans ou plus ?",
+      { "text": "Si vous avez mesuré votre tension, le chiffre le plus haut (la systolique) a-t-il dépassé 140 mmHg ?", "group": "major" },
+      "Fumez-vous, ou avez-vous arrêté il y a moins d’un an ?",
+      { "text": "Avez-vous du diabète, ou un médecin vous a-t-il dit que votre glycémie était élevée ?", "group": "major" },
+      "L’un de vos parents, frères ou sœurs a-t-il eu une maladie cardiaque ou un AVC à un âge précoce (avant 55 ans pour un homme, avant 65 ans pour une femme) ?",
+      "Êtes-vous en surpoids ou en situation d’obésité ?",
+      "Bougez-vous moins de 30 minutes par jour ?",
+      "Votre ménopause est-elle arrivée tôt (avant 45 ans), ou vous a-t-on retiré les ovaires ?"
     ]
   },
   "perinatal": {
-    "eyebrow": "Santé mentale périnatale et post-partum",
-    "title": "Dépression et anxiété post-partum (Whooley + GAD-2)",
-    "lead": "Outil de dépistage combiné évaluant les symptômes dépressifs post-partum (questions de Whooley) et l'anxiété (GAD-2), selon les recommandations cliniques du NICE britannique.",
+    "eyebrow": "Santé mentale après la naissance",
+    "title": "Dépression et anxiété après l’accouchement (Whooley + GAD-2)",
+    "lead": "Deux questionnaires courts réunis, comme le recommande le NICE britannique : l’un sur la dépression (questions de Whooley), l’autre sur l’anxiété (GAD-2).",
     "type": "yesno",
     "sections": [
       {
         "at": 0,
-        "title": "Dépistage de la dépression (Questions de Whooley)"
+        "title": "Dépression (questions de Whooley)"
       },
       {
         "at": 3,
-        "title": "Dépistage de l'anxiété (GAD-2)"
+        "title": "Anxiété (GAD-2)"
       }
     ],
     "questions": [
-      "Au cours du mois écoulé, avez-vous souvent été gênée par un sentiment de tristesse, de déprime ou de désespoir ?",
-      "Au cours du mois écoulé, avez-vous souvent été gênée par un manque d'intérêt ou de plaisir à faire les choses ?",
-      "Si vous avez répondu « Oui » à l'une des deux questions précédentes : S'agit-il d'une difficulté pour laquelle vous ressentez le besoin ou le souhait d'être aidée ?",
+      "Au cours du mois écoulé, avez-vous souvent été gênée par un sentiment de tristesse, de déprime ou de désespoir ?",
+      "Au cours du mois écoulé, avez-vous souvent été gênée par un manque d’intérêt ou de plaisir à faire les choses ?",
+      "Si vous avez répondu « Oui » à l’une des deux questions précédentes : est-ce quelque chose pour lequel vous aimeriez être aidée ?",
       {
-        "text": "Au cours des 2 dernières semaines, à quelle fréquence vous êtes-vous sentie nerveuse, anxieuse ou à cran ?",
+        "text": "Au cours des 2 dernières semaines, à quelle fréquence vous êtes-vous sentie nerveuse, anxieuse ou à cran ?",
         "options": [
           "Jamais",
           "Plusieurs jours",
@@ -603,7 +627,7 @@ export const SCREENING_TOOLS = {
         ]
       },
       {
-        "text": "Au cours des 2 dernières semaines, à quelle fréquence avez-vous été incapable de cesser de vous inquiéter ou de contrôler vos soucis ?",
+        "text": "Au cours des 2 dernières semaines, à quelle fréquence avez-vous été incapable de cesser de vous inquiéter ou de contrôler vos soucis ?",
         "options": [
           "Jamais",
           "Plusieurs jours",
@@ -614,189 +638,189 @@ export const SCREENING_TOOLS = {
     ]
   },
   "thyroid": {
-    "eyebrow": "Profil des symptômes thyroïdiens",
-    "title": "Liste de contrôle des symptômes thyroïdiens",
-    "lead": "Permet d'identifier si vos symptômes correspondent plutôt à un tableau clinique d'hypothyroïdie ou d'hyperthyroïdie afin d'orienter vos échanges avec votre médecin.",
+    "eyebrow": "Thyroïde",
+    "title": "Symptômes de la thyroïde",
+    "lead": "Pour voir si vos symptômes ressemblent plutôt à ceux d’une hypothyroïdie ou d’une hyperthyroïdie, et préparer la discussion avec votre médecin.",
     "type": "yesno",
     "sections": [
       {
         "at": 0,
-        "title": "Profil de symptômes d'hypothyroïdie (sous-activité)"
+        "title": "Signes d’hypothyroïdie (thyroïde trop lente)"
       },
       {
         "at": 8,
-        "title": "Profil de symptômes d'hyperthyroïdie (suractivité)"
+        "title": "Signes d’hyperthyroïdie (thyroïde trop active)"
       }
     ],
     "questions": [
       {
-        "text": "Ressentez-vous une fatigue persistante, inexpliquée ou un manque constant d'énergie ?",
+        "text": "Êtes-vous toujours fatiguée ou sans énergie, sans raison claire ?",
         "group": "hypo"
       },
       {
-        "text": "Avez-vous pris du poids sans modification de votre alimentation ni de votre activité physique ?",
+        "text": "Avez-vous pris du poids sans changer ni votre alimentation, ni votre activité physique ?",
         "group": "hypo"
       },
       {
-        "text": "Êtes-vous particulièrement sensible au froid par rapport à votre entourage ?",
+        "text": "Êtes-vous beaucoup plus frileuse que votre entourage ?",
         "group": "hypo"
       },
       {
-        "text": "Avez-vous la peau anormalement sèche ou une chute de cheveux accentuée ?",
+        "text": "Avez-vous la peau très sèche ou perdez-vous plus de cheveux que d’habitude ?",
         "group": "hypo"
       },
       {
-        "text": "Souffrez-vous d'une constipation persistante ?",
+        "text": "Êtes-vous constipée en permanence ?",
         "group": "hypo"
       },
       {
-        "text": "Vos règles sont-elles devenues plus abondantes ou irrégulières ?",
+        "text": "Vos règles sont-elles devenues plus abondantes ou irrégulières ?",
         "group": "hypo"
       },
       {
-        "text": "Éprouvez-vous une baisse de moral, un ralentissement intellectuel ou des troubles de mémoire ?",
+        "text": "Avez-vous le moral bas, l’esprit au ralenti ou des trous de mémoire ?",
         "group": "hypo"
       },
       {
-        "text": "Votre voix est-elle devenue rauque ou remarquez-vous un gonflement à la base du cou ?",
+        "text": "Votre voix est-elle devenue rauque, ou avez-vous un gonflement à la base du cou ?",
         "group": "hypo"
       },
       {
-        "text": "Avez-vous perdu du poids de manière inattendue sans suivre de régime ?",
+        "text": "Avez-vous maigri sans l’avoir cherché ?",
         "group": "hyper"
       },
       {
-        "text": "Ressentez-vous des palpitations ou un rythme cardiaque rapide au repos ?",
+        "text": "Avez-vous des palpitations ou le cœur qui bat vite au repos ?",
         "group": "hyper"
       },
       {
-        "text": "Avez-vous des tremblements fins des mains ou des contractions musculaires involontaires ?",
+        "text": "Vos mains tremblent-elles légèrement, ou vos muscles se contractent-ils tout seuls ?",
         "group": "hyper"
       },
       {
-        "text": "Vous sentez-vous inhabituellement nerveuse, irritable ou anxieuse ?",
+        "text": "Êtes-vous plus nerveuse, irritable ou anxieuse que d’habitude ?",
         "group": "hyper"
       },
       {
-        "text": "Supportez-vous mal la chaleur ou transpirez-vous de façon excessive ?",
+        "text": "Supportez-vous mal la chaleur, ou transpirez-vous beaucoup ?",
         "group": "hyper"
       },
       {
-        "text": "Vos règles sont-elles devenues nettement moins abondantes ou espacées ?",
+        "text": "Vos règles sont-elles devenues nettement moins abondantes ou espacées ?",
         "group": "hyper"
       },
       {
-        "text": "Avez-vous des difficultés chroniques à vous endormir ou à rester endormie ?",
+        "text": "Avez-vous depuis longtemps du mal à vous endormir ou à rester endormie ?",
         "group": "hyper"
       },
       {
-        "text": "Remarquez-vous un gonflement visible du cou ou des yeux saillants (exophtalmie) ?",
+        "text": "Avez-vous le cou visiblement gonflé ou les yeux qui ressortent (exophtalmie) ?",
         "group": "hyper"
       }
     ]
   },
   "breast": {
-    "eyebrow": "Signes d'alerte mammaires",
-    "title": "Liste des signes d'alerte au niveau des seins",
-    "lead": "Passe en revue les modifications mammaires cliniques nécessitant un examen médical physique et rapide.",
+    "eyebrow": "Santé des seins",
+    "title": "Seins : les signes d’alerte",
+    "lead": "Les changements des seins qui doivent être examinés rapidement par un médecin.",
     "type": "yesno",
     "questions": [
-      "Avez-vous remarqué une nouvelle grosseur, une boule ou un épaississement dans un sein ou sous l'aisselle ?",
-      "Avez-vous constaté un changement notable de taille ou de forme de l'un de vos seins ?",
-      "Avez-vous remarqué un plissement, une fossette ou un aspect en « peau d'orange » sur la peau de votre sein ?",
-      "Votre mamelon s'est-il récemment rétracté vers l'intérieur (invaginé) ou a-t-il changé d'orientation ?",
-      "Avez-vous un écoulement spontané (sanglant, clair ou ambré) provenant d'un seul mamelon sans pression ?",
-      "Présentez-vous une rougeur persistante, une éruption ou une desquamation de la peau du sein ou de l'aréole qui ne guérit pas ?",
-      "Ressentez-vous une douleur persistante et localisée en un point précis du sein qui ne varie pas avec votre cycle menstruel ?"
+      "Avez-vous remarqué une nouvelle boule ou une zone épaissie dans un sein ou sous le bras ?",
+      "L’un de vos seins a-t-il nettement changé de taille ou de forme ?",
+      "La peau d’un sein est-elle plissée, creusée ou d’aspect « peau d’orange » ?",
+      "L’un de vos mamelons est-il rentré récemment vers l’intérieur, ou a-t-il changé de direction ?",
+      "Un seul de vos mamelons coule-t-il tout seul, sans que vous le pressiez (liquide clair, ambré ou taché de sang) ?",
+      "La peau du sein ou de l’aréole est-elle rouge, irritée ou pèle-t-elle, sans que cela guérisse ?",
+      "Avez-vous une douleur permanente à un endroit précis du sein, qui ne varie pas avec votre cycle ?"
     ]
   },
   "uterine": {
-    "eyebrow": "Santé utérine et risque de saignement",
-    "title": "Saignements utérins anormaux et facteurs de risque",
-    "lead": "Distingue les saignements post-ménopausiques des saignements intermenstruels et évalue les facteurs de risque endométriaux.",
+    "eyebrow": "Utérus et saignements",
+    "title": "Saignements anormaux et facteurs de risque",
+    "lead": "Pour distinguer les saignements après la ménopause de ceux qui surviennent entre les règles, et repérer les facteurs de risque liés à l’endomètre.",
     "type": "yesno",
     "questions": [
       {
-        "text": "Si vous êtes ménopausée (absence de règles depuis 12 mois ou plus) : Avez-vous eu des saignements ou des traces de sang (spotting), même quelques gouttes ?",
+        "text": "Si vous êtes ménopausée (pas de règles depuis 12 mois ou plus) : avez-vous eu des saignements ou des traces de sang (spotting), même quelques gouttes ?",
         "group": "override_menopause"
       },
       {
-        "text": "Si vous n'êtes pas ménopausée : Avez-vous constaté des saignements ou du spotting récurrents entre vos règles habituelles ?",
+        "text": "Si vous n’êtes pas ménopausée : avez-vous régulièrement des saignements ou du spotting entre vos règles ?",
         "group": "override_intermenstrual"
       },
       {
-        "text": "Présentez-vous un surpoids ou une obésité ?",
+        "text": "Êtes-vous en surpoids ou en situation d’obésité ?",
         "group": "risk"
       },
       {
-        "text": "Avez-vous du diabète ?",
+        "text": "Avez-vous du diabète ?",
         "group": "risk"
       },
       {
-        "text": "Avez-vous un syndrome des ovaires polykystiques (SOPK) ?",
+        "text": "Avez-vous un syndrome des ovaires polykystiques (SOPK) ?",
         "group": "risk"
       },
       {
-        "text": "N'avez-vous jamais accouché ?",
+        "text": "Est-il vrai que vous n’avez jamais accouché ?",
         "group": "risk"
       },
       {
-        "text": "Prenez-vous actuellement ou avez-vous pris du tamoxifène ?",
+        "text": "Prenez-vous ou avez-vous pris du tamoxifène ?",
         "group": "risk"
       },
       {
-        "text": "Avez-vous des antécédents familiaux de cancer de l'utérus ou colorectal (syndrome de Lynch) ?",
+        "text": "Y a-t-il eu dans votre famille des cancers de l’utérus ou du côlon (syndrome de Lynch) ?",
         "group": "risk"
       }
     ]
   },
   "cervical": {
-    "eyebrow": "Dépistage du cancer du col de l'utérus",
-    "title": "Guide de planification du frottis et test HPV",
-    "lead": "Détermine votre intervalle de dépistage recommandé selon votre âge, vos antécédents sexuels, une éventuelle grossesse, une hystérectomie et les recommandations internationales.",
+    "eyebrow": "Cancer du col de l’utérus",
+    "title": "Quand faire un frottis ou un test HPV ?",
+    "lead": "Pour connaître le rythme de dépistage conseillé en France, selon votre âge, vos rapports sexuels passés, une grossesse en cours, une ablation de l’utérus et votre dernier test. Dans un autre pays, l’âge et le rythme peuvent être différents.",
     "type": "custom",
     "questions": [
       {
-        "text": "Quel est votre âge ?",
+        "text": "Quel est votre âge ?",
         "options": [
-          "Moins de 21 ans",
-          "De 21 à 29 ans",
-          "De 30 à 59 ans",
-          "60 ans ou plus"
+          "Moins de 25 ans",
+          "De 25 à 29 ans",
+          "De 30 à 65 ans",
+          "Plus de 65 ans"
         ]
       },
       {
-        "text": "Êtes-vous mariée ou avez-vous déjà eu des rapports sexuels ?",
+        "text": "Avez-vous déjà eu des rapports sexuels ?",
         "options": [
           "Oui",
           "Non"
         ]
       },
       {
-        "text": "Avez-vous subi une hystérectomie totale (ablation complète de l'utérus et du col) pour une affection non cancéreuse ?",
+        "text": "Vous a-t-on retiré l’utérus et le col (hystérectomie totale) pour une cause non cancéreuse ?",
         "options": [
           "Oui",
           "Non"
         ]
       },
       {
-        "text": "Êtes-vous actuellement enceinte ?",
+        "text": "Êtes-vous enceinte ?",
         "options": [
           "Oui",
           "Non"
         ]
       },
       {
-        "text": "À quand remonte votre dernier frottis ou test HPV ?",
+        "text": "À quand remonte votre dernier frottis ou test HPV ?",
         "options": [
-          "Jamais réalisé",
-          "Il y a moins d'un an",
+          "Je n’en ai jamais fait",
+          "Il y a moins d’un an",
           "Il y a 1 à 3 ans",
           "Il y a plus de 3 ans"
         ]
       },
       {
-        "text": "Avez-vous un système immunitaire affaibli (séropositivité VIH, greffe d'organe ou traitement immunosuppresseur) ?",
+        "text": "Votre système immunitaire est-il affaibli (VIH, greffe d’organe ou traitement immunosuppresseur) ?",
         "options": [
           "Oui",
           "Non"
@@ -805,38 +829,38 @@ export const SCREENING_TOOLS = {
     ]
   },
   "endo": {
-    "eyebrow": "Triage des douleurs pelviennes chroniques",
-    "title": "Évaluation des douleurs pelviennes et de l'endométriose (4D)",
-    "lead": "« Des règles très douloureuses ne sont pas normales. » Ces 6 questions évaluent les 4 tableaux classiques de douleur (les 4D : Dysménorrhée, Dyspareunie, Dyschésie, Dysurie) pour déterminer si une consultation spécialisée s'impose.",
+    "eyebrow": "Douleurs pelviennes chroniques",
+    "title": "Douleurs pelviennes et endométriose (4D)",
+    "lead": "Des règles très douloureuses ne sont pas normales. Ces 6 questions passent en revue les quatre douleurs typiques (les « 4D » : dysménorrhée, dyspareunie, dyschésie, dysurie), pour savoir s’il faut voir un spécialiste.",
     "type": "yesno",
     "sections": [
       {
         "at": 0,
-        "title": "Profils de douleurs liées au cycle"
+        "title": "Douleurs liées au cycle"
       },
       {
         "at": 4,
-        "title": "Douleurs persistantes et symptômes gastro-intestinaux"
+        "title": "Douleurs persistantes et symptômes digestifs"
       }
     ],
     "questions": [
-      "Vos douleurs menstruelles sont-elles si intenses que les antalgiques habituels ne suffisent pas à les calmer, vous obligeant à vous absenter du travail, des cours ou de vos activités quotidiennes ?",
-      "Ressentez-vous une douleur profonde, lancinante ou vive dans le bassin ou le bas-ventre pendant ou après un rapport sexuel ?",
-      "Pendant vos règles, ressentez-vous des douleurs vives, des élancements rectaux ou des efforts douloureux lors de la défécation ?",
-      "Pendant vos règles, ressentez-vous des brûlures, des spasmes de la vessie ou une pesanteur pelvienne en urinant (sans infection urinaire décelée) ?",
-      "En dehors de vos règles, ressentez-vous une douleur pelvienne chronique, un tiraillement dans l'aine ou une lourdeur du bas-ventre durant depuis plus de 6 mois ?",
-      "Présentez-vous un ballonnement abdominal soudain et marqué pendant vos règles (« Endo Belly »), des nausées, ou une alternance diarrhée/constipation cyclique ?"
+      "Vos règles sont-elles si douloureuses que les antidouleurs habituels ne suffisent pas et que vous devez manquer le travail, les cours ou vos activités ?",
+      "Avez-vous une douleur profonde, lancinante ou vive dans le bassin ou le bas-ventre pendant ou après un rapport sexuel ?",
+      "Pendant vos règles, avez-vous très mal en allant à la selle, des élancements dans le rectum ou besoin de forcer avec douleur ?",
+      "Pendant vos règles, avez-vous des brûlures, des spasmes de la vessie ou une pesanteur en urinant (sans infection urinaire) ?",
+      "En dehors de vos règles, avez-vous depuis plus de 6 mois une douleur pelvienne, un tiraillement dans l’aine ou une lourdeur dans le bas-ventre ?",
+      "Pendant vos règles, votre ventre gonfle-t-il soudainement et nettement (« endo belly »), avez-vous des nausées, ou une alternance de diarrhée et de constipation ?"
     ]
   },
   "isi": {
-    "eyebrow": "Évaluation de la qualité du sommeil",
-    "title": "Index de sévérité de l'insomnie (ISI)",
-    "lead": "Évaluez votre sommeil au cours des 2 dernières semaines. Les variations hormonales, le stress et l'hygiène de vie influent directement sur ce score.",
+    "eyebrow": "Qualité du sommeil",
+    "title": "Insomnie (ISI)",
+    "lead": "Pensez à votre sommeil des 2 dernières semaines. Les hormones, le stress et le mode de vie influencent directement ce score.",
     "type": "custom",
     "max": 28,
     "questions": [
       {
-        "text": "Difficulté d'endormissement :",
+        "text": "Difficulté d’endormissement :",
         "options": [
           "Aucune",
           "Légère",
@@ -846,7 +870,7 @@ export const SCREENING_TOOLS = {
         ]
       },
       {
-        "text": "Difficulté à maintenir le sommeil (réveils en milieu de nuit) :",
+        "text": "Difficulté à maintenir le sommeil (réveils en milieu de nuit) :",
         "options": [
           "Aucune",
           "Légère",
@@ -856,7 +880,7 @@ export const SCREENING_TOOLS = {
         ]
       },
       {
-        "text": "Problème de réveil trop précoce le matin (incapacité à se rendormir) :",
+        "text": "Problème de réveil trop précoce le matin (incapacité à se rendormir) :",
         "options": [
           "Aucun",
           "Léger",
@@ -866,7 +890,7 @@ export const SCREENING_TOOLS = {
         ]
       },
       {
-        "text": "À quel point êtes-vous satisfaite ou insatisfaite de votre sommeil actuel ?",
+        "text": "À quel point êtes-vous satisfaite ou insatisfaite de votre sommeil actuel ?",
         "options": [
           "Très satisfaite",
           "Satisfaite",
@@ -876,7 +900,7 @@ export const SCREENING_TOOLS = {
         ]
       },
       {
-        "text": "À quel point pensez-vous que vos difficultés de sommeil sont perceptibles par votre entourage quant à l'altération de votre qualité de vie ?",
+        "text": "À quel point pensez-vous que vos difficultés de sommeil sont perceptibles par votre entourage quant à l’altération de votre qualité de vie ?",
         "options": [
           "Pas du tout",
           "Un peu",
@@ -886,7 +910,7 @@ export const SCREENING_TOOLS = {
         ]
       },
       {
-        "text": "À quel point vos difficultés actuelles de sommeil vous inquiètent-elles ou vous perturbent-elles ?",
+        "text": "À quel point vos difficultés actuelles de sommeil vous inquiètent-elles ou vous perturbent-elles ?",
         "options": [
           "Pas du tout",
           "Un peu",
@@ -896,7 +920,7 @@ export const SCREENING_TOOLS = {
         ]
       },
       {
-        "text": "Dans quelle mesure vos difficultés de sommeil perturbent-elles votre fonctionnement quotidien (fatigue, concentration, humeur) ?",
+        "text": "Dans quelle mesure vos difficultés de sommeil perturbent-elles votre fonctionnement quotidien (fatigue, concentration, humeur) ?",
         "options": [
           "Pas du tout",
           "Un peu",
@@ -908,47 +932,47 @@ export const SCREENING_TOOLS = {
     ]
   },
   "threeiq": {
-    "eyebrow": "Santé vésicale et du plancher pelvien",
-    "title": "Questionnaire de diagnostic de l'incontinence (3IQ)",
-    "lead": "Les fuites urinaires involontaires sont fréquentes, très bien prises en charge, et vous n'avez pas à les tolérer. Ces 3 questions permettent de distinguer le type clinique d'incontinence.",
+    "eyebrow": "Vessie et périnée",
+    "title": "Quel type de fuites urinaires ? (3IQ)",
+    "lead": "Les fuites urinaires sont fréquentes, elles se soignent très bien et vous n’avez pas à les supporter. Ces 3 questions aident à savoir de quel type il s’agit.",
     "type": "custom",
     "questions": [
       {
-        "text": "Au cours des 3 derniers mois, avez-vous constaté des pertes ou fuites involontaires d'urine (même quelques gouttes) ?",
+        "text": "Au cours des 3 derniers mois, avez-vous eu des fuites d’urine (même quelques gouttes) ?",
         "options": [
           "Oui",
           "Non"
         ]
       },
       {
-        "text": "Dans quelles situations ces fuites surviennent-elles généralement ?",
+        "text": "En général, dans quelles situations avez-vous ces fuites ?",
         "options": [
-          "En toussant, éternuant, riant, sautant, faisant du sport ou soulevant une charge",
-          "Lors d'une envie soudaine et impérieuse d'uriner avant d'avoir pu atteindre les toilettes",
-          "Dans les deux situations (à l'effort physique comme en cas d'urgence soudaine)",
-          "Sans relation évidente avec l'effort ou l'urgence (ex. de manière continue ou pendant le sommeil)"
+          "En toussant, en éternuant, en riant, en sautant, en faisant du sport ou en soulevant une charge",
+          "Quand j’ai une envie soudaine et pressante, avant d’arriver aux toilettes",
+          "Dans les deux cas (à l’effort et sur une envie soudaine)",
+          "Sans lien clair avec l’effort ou l’envie (en continu ou pendant le sommeil, par exemple)"
         ]
       },
       {
-        "text": "La plupart du temps, dans quelle situation les fuites surviennent-elles le plus souvent ?",
+        "text": "Et le plus souvent ?",
         "options": [
-          "Surtout lors d'un effort physique, de toux, d'éternuement, de rire ou de changement de position",
-          "Surtout lors d'une envie pressante et incontrôlable d'uriner",
-          "Autant dans les deux situations",
-          "Aucune des situations ci-dessus / profil différent"
+          "Surtout à l’effort : toux, éternuement, rire ou changement de position",
+          "Surtout quand j’ai une envie pressante que je ne peux pas retenir",
+          "Autant dans les deux cas",
+          "Aucune de ces situations"
         ]
       }
     ]
   },
   "findrisc": {
     "eyebrow": "Risque de diabète de type 2",
-    "title": "Évaluation du risque de diabète FINDRISC",
-    "lead": "Le score finlandais validé de risque de diabète permettant d'estimer de façon non invasive votre probabilité de développer un diabète de type 2 sur 10 ans.",
+    "title": "Risque de diabète (FINDRISC)",
+    "lead": "Ce questionnaire finlandais validé estime, sans prise de sang, votre probabilité d’avoir un diabète de type 2 dans les 10 ans.",
     "type": "weighted",
     "max": 26,
     "questions": [
       {
-        "text": "Quel est votre âge ?",
+        "text": "Quel est votre âge ?",
         "options": [
           {
             "label": "Moins de 45 ans",
@@ -969,7 +993,7 @@ export const SCREENING_TOOLS = {
         ]
       },
       {
-        "text": "Quel est votre indice de masse corporelle (IMC) ?",
+        "text": "Quel est votre indice de masse corporelle (IMC) ?",
         "options": [
           {
             "label": "Moins de 25 kg/m²",
@@ -986,7 +1010,7 @@ export const SCREENING_TOOLS = {
         ]
       },
       {
-        "text": "Quel est votre tour de taille (mesuré au niveau du nombril) ?",
+        "text": "Quel est votre tour de taille (mesuré au niveau du nombril) ?",
         "options": [
           {
             "label": "Moins de 80 cm",
@@ -1003,7 +1027,7 @@ export const SCREENING_TOOLS = {
         ]
       },
       {
-        "text": "Pratiquez-vous au moins 30 minutes d'activité physique quotidienne ?",
+        "text": "Bougez-vous au moins 30 minutes par jour ?",
         "options": [
           {
             "label": "Oui",
@@ -1016,7 +1040,7 @@ export const SCREENING_TOOLS = {
         ]
       },
       {
-        "text": "Consommez-vous des légumes ou des fruits tous les jours ?",
+        "text": "Mangez-vous des légumes ou des fruits tous les jours ?",
         "options": [
           {
             "label": "Oui",
@@ -1029,7 +1053,7 @@ export const SCREENING_TOOLS = {
         ]
       },
       {
-        "text": "Avez-vous déjà pris régulièrement un traitement contre l'hypertension artérielle ?",
+        "text": "Avez-vous déjà pris régulièrement un traitement contre l’hypertension ?",
         "options": [
           {
             "label": "Non",
@@ -1042,7 +1066,7 @@ export const SCREENING_TOOLS = {
         ]
       },
       {
-        "text": "A-t-on déjà constaté chez vous une glycémie élevée (ex. lors d'un bilan de santé ou pendant une grossesse) ?",
+        "text": "A-t-on déjà trouvé chez vous un taux de sucre élevé dans le sang (lors d’un bilan de santé ou d’une grossesse, par exemple) ?",
         "options": [
           {
             "label": "Non",
@@ -1055,18 +1079,18 @@ export const SCREENING_TOOLS = {
         ]
       },
       {
-        "text": "Un membre de votre famille proche ou élargie a-t-il reçu un diagnostic de diabète ?",
+        "text": "Quelqu’un de votre famille proche ou élargie a-t-il un diabète ?",
         "options": [
           {
             "label": "Non",
             "points": 0
           },
           {
-            "label": "Oui : grand-parent, tante, oncle ou cousin germain",
+            "label": "Oui : grand-parent, tante, oncle, cousin germain ou cousine germaine",
             "points": 3
           },
           {
-            "label": "Oui : parent, frère/sœur ou enfant",
+            "label": "Oui : parent, frère, sœur ou enfant",
             "points": 5
           }
         ]
@@ -1077,31 +1101,31 @@ export const SCREENING_TOOLS = {
         "max": 6,
         "label": "Faible",
         "cls": "low",
-        "msg": "Votre risque estimé sur 10 ans est faible (1 personne sur 100). Maintenez un mode de vie équilibré."
+        "msg": "Votre risque sur 10 ans est faible (1 personne sur 100). Continuez à prendre soin de votre mode de vie."
       },
       {
         "max": 11,
         "label": "Légèrement élevé",
         "cls": "mild",
-        "msg": "Votre risque est légèrement accru (1 personne sur 25). Un contrôle périodique de votre glycémie à jeun est conseillé."
+        "msg": "Votre risque est un peu plus élevé (1 personne sur 25). Il est conseillé de contrôler votre glycémie à jeun de temps en temps."
       },
       {
         "max": 14,
         "label": "Modéré",
         "cls": "moderate",
-        "msg": "Votre risque est modéré (1 personne sur 6). Nous vous recommandons de discuter d'un dépistage par glycémie à jeun ou dosage de l'HbA1c avec votre médecin."
+        "msg": "Votre risque est modéré (1 personne sur 6). Parlez avec votre médecin d’un dépistage par glycémie à jeun ou par dosage de l’HbA1c."
       },
       {
         "max": 20,
         "label": "Élevé",
         "cls": "high",
-        "msg": "Votre risque est élevé (1 personne sur 3). Consultez votre médecin pour réaliser un bilan glycémique formel et recevoir des conseils préventifs sur votre mode de vie."
+        "msg": "Votre risque est élevé (1 personne sur 3). Consultez votre médecin pour faire un bilan de glycémie et recevoir des conseils sur votre mode de vie."
       },
       {
         "max": 26,
         "label": "Très élevé",
         "cls": "high",
-        "msg": "Votre risque est très élevé (1 personne sur 2). Prenez rapidement rendez-vous avec votre professionnel de santé pour un bilan diagnostique (glycémie à jeun ou HbA1c)."
+        "msg": "Votre risque est très élevé (1 personne sur 2). Prenez rapidement rendez-vous avec un professionnel de santé pour un bilan (glycémie à jeun ou HbA1c)."
       }
     ]
   }

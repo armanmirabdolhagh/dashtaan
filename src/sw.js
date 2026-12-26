@@ -6,10 +6,12 @@
 import { precacheAndRoute, createHandlerBoundToURL } from 'workbox-precaching';
 import { NavigationRoute, registerRoute } from 'workbox-routing';
 import { CacheFirst } from 'workbox-strategies';
-import { analyze, sanitizeDays, sanitizeVisits, sanitizeContraceptionHistory, sanitizeMenarcheApprox, sanitizePostpartumHistory, sanitizePregnancyHistory } from './engine.js';
+import { analyze, sanitizeDays, sanitizeNotifRead, sanitizeProfile, sanitizeVisits, sanitizeContraceptionHistory, sanitizeMenarcheApprox, sanitizePostpartumHistory, sanitizePregnancyHistory } from './engine.js';
 import { store } from './storage.js';
 import { sanitizeBreastChecks } from './breastCheck/breastCheck.js';
-import { setLocale } from './format.js';
+import { diff, setLocale, todayISO } from './format.js';
+import { notifItemsForToday } from './feed.js';
+import { profileProposals } from './profileControls.js';
 import { ensureBundle, registerBundleLoader, registerBundle, isBundleLoaded, t } from './i18n.js';
 import { SW_MESSAGES_FA } from './messages.sw.fa.js';
 import { makeCachedJsonLoader } from './swJsonLoader.js';
@@ -19,6 +21,7 @@ import msgsPsUrl from './messages/ps.json?url';
 import msgsEnUrl from './messages/en.json?url';
 import msgsEsUrl from './messages/es.json?url';
 import msgsFrUrl from './messages/fr.json?url';
+import msgsHyUrl from './messages/hy.json?url';
 
 // THE SERVICE WORKER'S locale loaders — `fetch`, not `import()`, and that is the entire reason this
 // file looks like this (2026-09-12).
@@ -43,6 +46,7 @@ registerBundleLoader('ps', swBundleLoader(msgsPsUrl));
 registerBundleLoader('en', swBundleLoader(msgsEnUrl));
 registerBundleLoader('es', swBundleLoader(msgsEsUrl));
 registerBundleLoader('fr', swBundleLoader(msgsFrUrl));
+registerBundleLoader('hy', swBundleLoader(msgsHyUrl));
 
 // THE PERSIAN FALLBACK — a generated SUBSET, statically imported (2026-09-13).
 //
@@ -89,6 +93,7 @@ import quotesPsUrl from './quotes/quotes.ps.json?url';
 import quotesEnUrl from './quotes/quotes.en.json?url';
 import quotesEsUrl from './quotes/quotes.es.json?url';
 import quotesFrUrl from './quotes/quotes.fr.json?url';
+import quotesHyUrl from './quotes/quotes.hy.json?url';
 const swQuotesLoader = url => {
   const load = makeCachedJsonLoader(url, { cachesApi: caches, fetchFn: fetch });
   return async () => ({ DAILY_QUOTES: (await load()).DAILY_QUOTES });
@@ -99,6 +104,7 @@ registerContentLoader('ps', swQuotesLoader(quotesPsUrl));
 registerContentLoader('en', swQuotesLoader(quotesEnUrl));
 registerContentLoader('es', swQuotesLoader(quotesEsUrl));
 registerContentLoader('fr', swQuotesLoader(quotesFrUrl));
+registerContentLoader('hy', swQuotesLoader(quotesHyUrl));
 import { notifEngine } from './notifications.js';
 import { pushSubscribeOptions, registerWithRelay, unregisterFromRelay } from './pushRelay.js';
 
@@ -131,7 +137,7 @@ registerRoute(({ url }) => /\/assets\/wiki\.[a-z]{2}-[A-Za-z0-9_-]+\.js$/.test(u
 // requests them. What keeps the background path working offline is `swJsonLoader.js` writing them
 // into this same cache (2026-10-06). The rule stays for any page-side fetch of the same assets.
 registerRoute(({ url }) => /\/assets\/(screening|messages|content|breastGuide)\.[a-z]{2}-[A-Za-z0-9_-]+\.js$/.test(url.pathname)
-    || /\/assets\/(ar|ur|ps|en|es|fr)-[A-Za-z0-9_-]+\.json$/.test(url.pathname),
+    || /\/assets\/(ar|ur|ps|en|es|fr|hy)-[A-Za-z0-9_-]+\.json$/.test(url.pathname),
   new CacheFirst({ cacheName: 'dashtan-locale-v1' }));
 
 // Yoga pose images — fetched on first view of the Games tab's YogaFlow screen, then cached forever
@@ -419,8 +425,13 @@ async function runBackgroundNotifCheck() {
   // reach as the co-occurrence alert had before background delivery was added for it.
   // breastChecks (added 2026-09-26): the same REAL archive App.jsx's heartbeat passes, so the
   // background reminder agrees with the open app about whether this window's check is done.
+  // bell (2026-12-23): the notification centre's cards, built as App.jsx builds them, so the push and the bell agree. The
+  // visit and breast-check cards are left out: they have their own pushes above.
+  const today = todayISO();
+  const cards = notifItemsForToday(a, days, today, false, profile.calSystem || 'jalali', notifSettings, profile.lastExport || 0,
+    profileProposals(sanitizeProfile(profile.profile), a, today, diff));
   await notifEngine.check(a, days, notifSettings, doctorVisits, profile.lastExport || 0, profile.lastOpenedAt || 0, null, false,
-    sanitizeBreastChecks(profile.breastChecks || []), profile.profileName || '');
+    sanitizeBreastChecks(profile.breastChecks || []), profile.profileName || '', { cards, read: sanitizeNotifRead(profile.notifRead || {}) });
 }
 
 self.addEventListener('periodicsync', (e) => {

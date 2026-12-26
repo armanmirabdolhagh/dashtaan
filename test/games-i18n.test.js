@@ -54,13 +54,13 @@ test('ListenPlayer: shows the track title and tagline, the play toggle, skip but
     onSelect: () => {}, onToggleFavorite: () => {}, onVolumeChange: () => {},
   });
   assert.equal(document.querySelector('.listen-title').textContent, 'باران');
-  assert.equal(document.querySelector('.listen-tagline').textContent, 'نفس کشیدن زیر باران');
+  assert.equal(document.querySelector('.listen-tagline').textContent, 'یه نفس عمیق زیر بارون');
   assert.equal(document.querySelector('.listen-toggle').getAttribute('aria-label'), 'پخش صدای پس‌زمینه');
   const [prev, next] = document.querySelectorAll('.listen-skip');
   assert.equal(prev.getAttribute('aria-label'), 'صدای قبلی');
   assert.equal(next.getAttribute('aria-label'), 'صدای بعدی');
-  assert.equal(document.querySelector('.listen-heart').getAttribute('aria-label'), 'افزودن به محبوب‌ها');
-  assert.equal(document.querySelector('.listen-volume').getAttribute('aria-label'), 'میزان صدا');
+  assert.equal(document.querySelector('.listen-heart').getAttribute('aria-label'), 'اضافه کردن به محبوب‌ها');
+  assert.equal(document.querySelector('.listen-volume').getAttribute('aria-label'), 'بلندی صدا');
   await act(async () => { root.unmount(); });
 });
 
@@ -82,7 +82,7 @@ test('ListenPlayer: skipping while stopped selects without playing; while playin
     sound: playing, track: 'rain', favorites: [], volume: 0.5,
     onSelect: id => selected.push(id), onToggleFavorite: () => {}, onVolumeChange: () => {},
   });
-  assert.equal(document.querySelector('.listen-toggle').getAttribute('aria-label'), 'توقف صدای پس‌زمینه');
+  assert.equal(document.querySelector('.listen-toggle').getAttribute('aria-label'), 'قطع صدای پس‌زمینه');
   await act2(async () => { document.querySelectorAll('.listen-skip')[1].click(); });
   assert.deepEqual(played, ['waves']);
   assert.deepEqual(selected, ['waves', 'piano'], 'a skip while playing goes through play(), not onSelect');
@@ -109,12 +109,12 @@ test('ListenPlayer: hearted tracks come first in skip order, and the heart repor
 
 // --- BreathingGuide -------------------------------------------------------------------------------
 
-test('BreathingGuide: shows آماده؟ before starting, tapping it starts, then توقف renders', async () => {
+test('BreathingGuide: shows برای شروع، گل رو لمس کن before starting, tapping it starts, then توقف renders', async () => {
   const { root, act } = await mountComponent('../src/games/BreathingGuide.jsx', 'BreathingGuide', {
     pattern: 'box', onPatternChange: () => {},
   });
-  assert.ok(document.body.textContent.includes('آماده؟'));
-  // The آماده؟ orb is the start control (2026-09-23) — there is no separate شروع button.
+  assert.ok(document.body.textContent.includes('برای شروع، گل رو لمس کن'));
+  // The برای شروع، گل رو لمس کن orb is the start control (2026-09-23) — there is no separate شروع button.
   assert.equal([...document.querySelectorAll('button')].find(b => b.textContent === 'شروع'), undefined);
   const orb = document.querySelector('.breathe-circle[role="button"]');
   assert.ok(orb, 'idle orb should be the start control');
@@ -194,17 +194,17 @@ test('GamesHub: the score reset button only appears with scores, and confirms be
   const { root, act } = await mountComponent('../src/games/GamesHub.jsx', 'GamesHub', {
     games: makeGamesState(), onUpdate: () => {},
   });
-  assert.equal([...document.querySelectorAll('button')].find(b => b.textContent.includes('ریست امتیازها')), undefined);
+  assert.equal([...document.querySelectorAll('button')].find(b => b.textContent.includes('صفر کردن امتیازها')), undefined);
   await act(async () => { root.unmount(); });
 
   let updated = false;
   const { root: root2, act: act2 } = await mountComponent('../src/games/GamesHub.jsx', 'GamesHub', {
     games: makeGamesState({ memory: { best: 12, pairs: 12 } }), onUpdate: () => { updated = true; },
   });
-  const resetBtn = [...document.querySelectorAll('button')].find(b => b.textContent.includes('ریست امتیازها'));
+  const resetBtn = [...document.querySelectorAll('button')].find(b => b.textContent.includes('صفر کردن امتیازها'));
   assert.ok(resetBtn, 'reset button should render once a score exists');
   await act2(async () => { resetBtn.click(); });
-  assert.ok(document.getElementById('confirm-dialog-text').textContent.includes('امتیاز بازی‌ها'), 'the dialog should carry the localized message');
+  assert.ok(document.getElementById('confirm-dialog-text').textContent.includes('امتیاز همهٔ بازی‌ها'), 'the dialog should carry the localized message');
   await act2(async () => { document.querySelector('.confirm-dialog-no').click(); });
   assert.equal(updated, false, 'declining the confirm should not call onUpdate');
   await act2(async () => { root2.unmount(); });
@@ -215,7 +215,7 @@ test('GamesHub: confirming the reset clears dots too, and keeps the memory board
   const { root, act } = await mountComponent('../src/games/GamesHub.jsx', 'GamesHub', {
     games: makeGamesState({ dots: { wins: 1, losses: 0, draws: 0 } }), onUpdate: p => { patch = p; },
   });
-  const resetBtn = [...document.querySelectorAll('button')].find(b => b.textContent.includes('ریست امتیازها'));
+  const resetBtn = [...document.querySelectorAll('button')].find(b => b.textContent.includes('صفر کردن امتیازها'));
   assert.ok(resetBtn, 'a dots record alone is enough to offer the reset');
   await act(async () => { resetBtn.click(); });
   await act(async () => { document.querySelector('.confirm-dialog-yes').click(); });
@@ -233,7 +233,7 @@ test('Grounding: steps through to the done message and دوباره restart butt
     assert.equal(nextBtn.getAttribute('aria-label'), 'حس بعدی');
     await act(async () => { nextBtn.click(); });
   }
-  assert.ok(document.body.textContent.includes('آفرین — الان بیشتر در لحظه حاضری.'));
+  assert.ok(document.body.textContent.includes('آفرین! حالا بیشتر توی همین لحظه‌ای.'));
   const restartBtn = [...document.querySelectorAll('button')].find(b => b.textContent === 'دوباره');
   assert.ok(restartBtn, 'restart button should render once done');
   await act(async () => { root.unmount(); });
@@ -245,7 +245,7 @@ test('MemoryMatch: renders the moves counter, grid aria-label, and face-down car
   const { root, act } = await mountComponent('../src/games/MemoryMatch.jsx', 'MemoryMatch', { best: 5, onBest: () => {} });
   assert.ok(document.body.textContent.includes('حرکت‌ها:'));
   assert.ok(document.body.textContent.includes('رکورد:'));
-  assert.equal(document.querySelector('.memory-grid').getAttribute('aria-label'), 'بازی کارت حافظه');
+  assert.equal(document.querySelector('.memory-grid').getAttribute('aria-label'), 'بازی حافظه با کارت');
   const card = document.querySelector('.memory-card');
   assert.equal(card.getAttribute('aria-label'), 'کارت بسته');
   await act(async () => { root.unmount(); });
@@ -255,12 +255,12 @@ test('MemoryMatch: renders the moves counter, grid aria-label, and face-down car
 
 test('SimonGame: shows the idle status and starts on شروع', async () => {
   const { root, act } = await mountComponent('../src/games/SimonGame.jsx', 'SimonGame', { best: 0, onBest: () => {} });
-  assert.ok(document.body.textContent.includes('الگوی رنگ و صدا را به خاطر بسپار و تکرارش کن'));
+  assert.ok(document.body.textContent.includes('رنگ‌ها و صداها رو به ترتیب یادت نگه دار و تکرار کن'));
   const startBtn = [...document.querySelectorAll('button')].find(b => b.textContent === 'شروع');
   assert.ok(startBtn, 'start button should render');
-  assert.equal(document.querySelector('.simon-pads').getAttribute('aria-label'), 'بازی دنباله‌ها');
+  assert.equal(document.querySelector('.simon-pads').getAttribute('aria-label'), 'بازی به خاطر بسپار');
   const pad = document.querySelector('.simon-btn');
-  assert.equal(pad.getAttribute('aria-label'), 'دکمه ۱');
+  assert.equal(pad.getAttribute('aria-label'), 'دکمهٔ ۱');
   assert.equal(document.querySelector('.simon-score-num').textContent, '۰');
   assert.equal(document.querySelector('.simon-score-label').textContent, 'امتیاز');
   await act(async () => { root.unmount(); });
@@ -283,7 +283,7 @@ test('TicTacToe: renders difficulty toggles, board aria-label, empty-cell labels
   assert.equal(document.querySelector('.ttt-board').getAttribute('aria-label'), 'بازی دوز');
   const cell = document.querySelector('.ttt-cell');
   assert.equal(cell.getAttribute('aria-label'), 'خالی');
-  assert.ok(document.body.textContent.includes('نوبت توست'));
+  assert.ok(document.body.textContent.includes('نوبت توئه'));
   assert.ok(document.body.textContent.includes('برد ۲ · باخت ۱ · مساوی ۰'));
   await act(async () => { root.unmount(); });
 });

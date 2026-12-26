@@ -214,10 +214,10 @@ test('the push text never names the body part, in any locale — even with hideC
   assert.equal(texts.length, 1);
   const BODY_WORDS = {
     fa: /سینه|پستان/, ar: /ثدي|صدر/, ur: /چھاتی|سینہ|پستان/, ps: /(^|\s)(تي|تی|تيو|تیو|سینه)(\s|$|\.)/,
-    en: /breast|chest/i, es: /pecho|mama/i, fr: /sein|poitrine/i,
+    en: /breast|chest/i, es: /pecho|mama/i, fr: /sein|poitrine/i, hy: /կուրծք|կրծք/i,
   };
   const bundles = { fa: M.MESSAGES_FA };
-  for (const l of ['ar', 'ur', 'ps', 'en', 'es', 'fr']) bundles[l] = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/messages', l + '.json'), 'utf8'));
+  for (const l of ['ar', 'ur', 'ps', 'en', 'es', 'fr', 'hy']) bundles[l] = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/messages', l + '.json'), 'utf8'));
   for (const [l, re] of Object.entries(BODY_WORDS)) {
     for (const k of ['notif.breastCheck.title', 'notif.breastCheck.body']) {
       assert.ok(bundles[l][k], `${l} ${k} exists`);
@@ -314,11 +314,11 @@ test('the guide has the same shape in every locale (keys, and the length of ever
   };
   const fa = await load('fa');
   assert.equal(fa.steps.length, 3, 'three steps; the page pairs illustrations with them by index');
-  for (const l of ['en', 'ar', 'ur', 'ps', 'es', 'fr']) {
+  for (const l of ['en', 'ar', 'ur', 'ps', 'es', 'fr', 'hy']) {
     assert.deepEqual(shape(await load(l)), shape(fa), `${l} must match the Persian guide's shape`);
   }
   // Every locale's guide must be non-empty prose, never a leftover key or placeholder.
-  for (const l of ['fa', 'en', 'ar', 'ur', 'ps', 'es', 'fr']) {
+  for (const l of ['fa', 'en', 'ar', 'ur', 'ps', 'es', 'fr', 'hy']) {
     const g = await load(l);
     const strings = JSON.stringify(g).match(/"[^"]*"/g);
     assert.ok(strings.every(s => !/\{\w+\}|TODO/.test(s)), l);

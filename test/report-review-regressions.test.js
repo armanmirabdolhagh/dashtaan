@@ -163,7 +163,7 @@ test('R3 control: with no temperatures there is no chart, nothing is omitted and
 });
 
 // ── B5 ─────────────────────────────────────────────────────────────────────────────────────────
-const UNEXPLAINED = 'چند نوبت لکه‌بینی خارج از زمان پریود';
+const UNEXPLAINED = 'چند بار خارج از زمان پریود لکه‌بینی';
 const POSTCOITAL = 'بعد از رابطهٔ جنسی چند بار خونریزی';
 const spotEps = [
   { classification: 'spotting', reason: 'spotting-only', start: '2026-04-14' },
@@ -280,7 +280,7 @@ test('B3 control: without the note the phase chip renders', async () => {
 });
 test('T1: the vaginal-symptom card carries the visit-prep line', async () => {
   const body = await insights({ vaginalSymptomNote: { pattern: 'premenstrual', count: 4 } }, text);
-  assert.ok(body.includes('۴۸ ساعت قبل از ویزیت'));
+  assert.ok(body.includes('۴۸ ساعت قبلش'));
 });
 
 // ── R4: the daily log covers two cycles and the pain table three; each omission is stated ──────

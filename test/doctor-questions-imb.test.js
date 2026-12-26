@@ -18,7 +18,7 @@ const { loadEngine } = require('./extract-engine.js');
 const api = loadEngine();
 
 // Substring unique to Priority 5's question copy.
-const P5 = 'لکه‌بینی خارج از زمان پریود';
+const P5 = 'چند بار خارج از زمان پریود لکه‌بینی';
 
 async function loadComponents() {
   const entry = `
@@ -194,5 +194,5 @@ test('perimenopause signal: no separate irregularity or hot-flash question', () 
   });
   assert.ok(qs.some(x => x.q.includes('پیرایائسگی')), 'the transition question fires');
   assert.ok(!qs.some(x => x.q.includes('FSH')), 'no FSH/LH irregularity question');
-  assert.ok(!qs.some(x => x.q.includes('گرگرفتگی‌هایی خارج از روزهای پریود')), 'no separate hot-flash question');
+  assert.ok(!qs.some(x => x.q.includes('خارج از روزهای پریود هم گرگرفتگی')), 'no separate hot-flash question');
 });

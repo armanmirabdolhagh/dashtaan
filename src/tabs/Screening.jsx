@@ -47,10 +47,12 @@ import React, { useEffect, useRef, useState } from 'react';
 import { t } from '../i18n.js';
 import { toLocaleDigits, fmtDate } from '../format.js';
 import { getLocale, baseLanguage } from '../locale-core.js';
-import { IcoChevronLeft, IcoDrop, IcoHeart, IcoInfo, IcoMoon, IcoTrash } from '../icons.jsx';
+import { IcoChevronLeft, IcoClock, IcoDrop, IcoHeart, IcoInfo, IcoMoon, IcoTrash } from '../icons.jsx';
 // Pure, no-React helpers — see the file's own header for why they live apart from this component
 // (importable directly by a plain node:test file, and by scripts, with no esbuild/jsdom needed).
-import { SCREEN_GROUP_TOOLS, toolCard } from '../screening/screeningMeta.js';
+import { SCREEN_GROUP_TOOLS, isScreeningWithheld, toolCard } from '../screening/screeningMeta.js';
+import { ExperimentalBadge } from '../ExperimentalBadge.jsx';
+import { showsTranslationBadge } from '../translationReview.js';
 import { SCREENING_RESULT_TOOL_IDS, SCREENING_BAND_KEYS, resultsForTool } from '../screening/screeningResults.js';
 
 // Tools whose scoring comes entirely from data ON the tool (max/cutoff/bands) — the likert family.
@@ -213,6 +215,18 @@ function FlaggedList({ items }) {
   return <ul className="qz-flagged-list">{items.map((x, i) => <li key={i}>{x}</li>)}</ul>;
 }
 
+// countBands' band — by how many she flagged, with one exception (2026-12-22): diabetes and high blood
+// pressure are major risk factors on their own (ESC 2021), so either one alone never reads as low risk.
+// It takes the middle band with `majorMsg`, a sentence written for one factor. Which questions are major
+// is marked in the DATA (group 'major'), never by position.
+function countBandFor(rule, flaggedCount, hasMajor) {
+  const { bands, majorMsg } = rule;
+  const at = bands.findIndex(b => flaggedCount <= b.max);
+  const band = bands[at] || bands[bands.length - 1];
+  if (at !== 0 || !hasMajor) return band;
+  return { ...bands[1], msg: majorMsg || bands[1].msg };
+}
+
 // Result for the two data-expressible yes/no shapes. Every sentence here is the website's, carried
 // in YESNO_RESULT — none of it is written in the app.
 function YesNoResult({ cfg, values }) {
@@ -221,7 +235,7 @@ function YesNoResult({ cfg, values }) {
   const n = flagged.length;
 
   if (rule.shape === 'countBands') {
-    const band = rule.bands.find(b => n <= b.max) || rule.bands[rule.bands.length - 1];
+    const band = countBandFor(rule, n, flaggedInGroup(cfg, values, 'major').length > 0);
     return (
       <>
         <div className={'qz-band qz-band-' + band.cls}>
@@ -245,6 +259,10 @@ function YesNoResult({ cfg, values }) {
       </>
     );
   }
+  // IOF: every woman over 40 answers yes to the age question, so age alone never suggests a scan. Any other
+  // yes, beside it or instead of it, still does.
+  const ageOnly = n === 1 && flaggedInGroup(cfg, values, 'age').length === 1;
+  const flaggedMsg = (ageOnly && rule.ageOnlyMsg) || rule.flaggedMsg;
   return (
     <>
       {rule.overrideNote
@@ -253,7 +271,7 @@ function YesNoResult({ cfg, values }) {
         ? <div className="qz-support-note" role="note">{rule.overrideNote}</div>
         : <div className="qz-band qz-band-mild">{t('screening.result.yesCount', { n })}</div>}
       <FlaggedList items={flagged} />
-      {rule.flaggedMsg && <p className="note" style={{ lineHeight: 1.9 }}>{rule.flaggedMsg}</p>}
+      {flaggedMsg && <p className="note" style={{ lineHeight: 1.9 }}>{flaggedMsg}</p>}
     </>
   );
 }
@@ -266,8 +284,9 @@ function flaggedInGroup(cfg, values, group) {
 }
 
 // thyroid — an unscored PATTERN check, not a validated score: it counts hypo- and hyper- symptoms
-// separately and names whichever pattern dominates at >=4. Ported as an explicit function because
-// that logic is genuinely per-tool; only the copy comes from the extract.
+// separately and lists whichever group dominates at >=4. Ported as an explicit function because
+// that logic is genuinely per-tool; only the copy comes from the extract. Since 2026-12-22 the copy no longer
+// says which thyroid problem the list "looks like": symptom counts cannot show that, a TSH test can.
 function ThyroidResult({ cfg, values }) {
   const r = cfg.__perTool;
   const hypo = flaggedInGroup(cfg, values, 'hypo');
@@ -333,12 +352,16 @@ function UterineResult({ cfg, values }) {
 // The two are reported separately because they can disagree — postpartum anxiety is roughly as
 // common as postpartum depression and routinely gets less attention, which is the website's own
 // stated reason for showing both. Merging them into one score would hide exactly that case.
+const GAD2_CUTOFF = 3;
+function perinatalFlags(values) {
+  const depYes = values[0] === 0 || values[1] === 0;      // isYes
+  const anxietyScore = (values[3] || 0) + (values[4] || 0);
+  return { depYes, anxietyScore, anxietyFlag: anxietyScore >= GAD2_CUTOFF };
+}
 function PerinatalResult({ cfg, values }) {
   const r = cfg.__perTool;
-  const depYes = values[0] === 0 || values[1] === 0;      // isYes
+  const { depYes, anxietyScore, anxietyFlag } = perinatalFlags(values);
   const helpWanted = values[2] === 0;
-  const anxietyScore = (values[3] || 0) + (values[4] || 0);
-  const anxietyFlag = anxietyScore >= 3;
   return (
     <>
       <div className={'qz-band qz-band-' + (depYes ? 'moderate' : 'low')}>
@@ -380,6 +403,19 @@ function PerinatalResult({ cfg, values }) {
 // two 'moderate' outcomes — stress incontinence and urge incontinence — whose treatment advice has
 // nothing in common. Matching on the class would have handed one woman the other's plan, with a
 // correctly-coloured band and a plausible page. Each rule below therefore names its own outcomes.
+// endo only: two sentences that must fit what she reported (2026-12-22). The high band's lead opens with severe
+// period pain, which three other yeses can reach without; and bloating with no pain at all is not «a pain that
+// must not be ignored». A branch without these fields (every other tool) always shows its own lead.
+const ENDO_PERIOD_PAIN = 0;
+const ENDO_BLOATING = 5;
+function branchLead(branch, values) {
+  const yes = i => values[i] === 0;
+  if (branch.leadNoPeriodPain && !yes(ENDO_PERIOD_PAIN)) return branch.leadNoPeriodPain;
+  const onlyBloating = yes(ENDO_BLOATING) && values.filter(v => v === 0).length === 1;
+  if (branch.leadBloatingOnly && onlyBloating) return branch.leadBloatingOnly;
+  return branch.lead;
+}
+
 function BranchedResult({ cfg, values, at, showScore }) {
   const r = cfg.__perTool;
   const flagged = r.flaggedHeading ? flaggedOf(cfg, values) : [];
@@ -392,7 +428,7 @@ function BranchedResult({ cfg, values, at, showScore }) {
           ? t('screening.result.score', { total, max: cfg.max, band: branch.title })
           : branch.title}
       </div>
-      <p className="note" style={{ lineHeight: 1.9 }}>{branch.lead}</p>
+      <p className="note" style={{ lineHeight: 1.9 }}>{branchLead(branch, values)}</p>
       {flagged.length > 0 && (
         <div style={{ marginTop: 'var(--sm)' }}>
           <div className="qz-subhead">{r.flaggedHeading}</div>
@@ -421,7 +457,13 @@ function endoBand(values, flaggedCount) {
 
 // hmb — heavy flow is items 1-3 (any), prolonged duration item 4, life impact item 5, anaemia
 // symptoms item 6. The HIGH band needs heavy flow AND anaemia symptoms together, which is the
-// combination meaning blood loss has already cost her iron stores; either alone reaches moderate.
+// combination meaning blood loss has already cost her iron stores. Heavy flow alone reaches moderate.
+//
+// ITEM 6 ALONE HAS ITS OWN RESULT (2026-12-26, the maintainers). It used to read as low, which told a woman with
+// severe fatigue or breathlessness that nothing pointed to low iron. Not moderate either: its title says
+// her bleeding may be heavy, and she reported none. FIGO 2023: ferritin testing is for every woman of
+// reproductive age, and low iron has causes other than heavy periods. LAST in the list on purpose: saved
+// results store a key by position, so an insertion would rename every "low" already on her phone.
 //
 // ITEM 5 WAS UNSCORED UNTIL 2026-09-01, on the website and therefore here. Researched and fixed in
 // both, together, so the two can never give one woman different answers:
@@ -458,8 +500,9 @@ function endoBand(values, flaggedCount) {
 // `count >= 2` is now effectively unreachable — every item except 6 has its own path, so any pair
 // containing one of them already fired. Left in place: it mirrors the website line for line, and
 // removing live-looking logic to tidy up is how a rule quietly changes.
-const HMB_BRANCH = { high: 0, moderate: 1, low: 2 };
-function hmbBand(values, flaggedCount) {
+const HMB_BRANCH = { high: 0, moderate: 1, low: 2, symptomsOnly: 3 };
+function hmbBand(cfg, values) {
+  const flaggedCount = flaggedOf(cfg, values).length;
   const yes = i => values[i] === 0;
   const heavyFlow = yes(0) || yes(1) || yes(2);
   const longDuration = yes(3);
@@ -467,7 +510,7 @@ function hmbBand(values, flaggedCount) {
   const anaemia = yes(5);
   if (heavyFlow && anaemia) return HMB_BRANCH.high;
   if (heavyFlow || longDuration || lifeImpact || flaggedCount >= 2) return HMB_BRANCH.moderate;
-  return HMB_BRANCH.low;
+  return anaemia ? HMB_BRANCH.symptomsOnly : HMB_BRANCH.low;
 }
 
 // isi — a plain banded sum, but the bands are the instrument's own published cutoffs (0-7, 8-14,
@@ -568,22 +611,40 @@ function psstBranch(values) {
   return PSST_BRANCH.mild;
 }
 
+// Two results carry a raised risk of self-harm that their own questions never ask about: a positive after-birth
+// screen (Whooley + GAD-2) and a PMDD pattern on PSST. The app cannot detect it there, so it says so (2026-12-23, S8).
+function needsSelfHarmReminder(cfg, values) {
+  if (cfg.id === 'psst') return psstBranch(values) === PSST_BRANCH.pmdd;
+  if (cfg.id !== 'perinatal') return false;
+  const { depYes, anxietyFlag } = perinatalFlags(values);
+  return depYes || anxietyFlag;
+}
+
 // cervical — an ELIGIBILITY chain, and the only tool here whose answer is "should you be tested,
-// and when" rather than a severity. Its nine outcomes are evaluated STRICTLY IN ORDER and each one
+// and when" rather than a severity. Its outcomes are evaluated STRICTLY IN ORDER and each one
 // is a hard override on everything below it, exactly as the website's builder documents. Reordering
 // them is not a refactor: a pregnant woman over 30 must reach the deferral, not the "you are
 // probably due" advice she would meet one line later.
+//
+// READS ANSWERS BY POSITION. Until 2026-12-23 the Urdu and Pashto files asked different questions in another order,
+// and this read «not pregnant» as «my cervix was removed». A new language must ask these six, in this order.
+// The age options are read by position too, so a language may set its own country's ages: French uses
+// under 25 / 25-29 / 30-65 / over 65 (HAS, INCa; the maintainers 2026-12-24). The names below keep the original ages.
 const CERVICAL_STEP = {
   hysterectomyExempt: 0,   // cervix removed for a benign reason — no screening at any age
   neverSexuallyActive: 1,
   pregnant: 2,             // DEFERRED, not exempt — unlike step 0
   under21: 3,
   immunocompromised: 4,    // earlier start and shorter intervals
-  over59: 5,               // may stop after three consecutive negatives
-  age21to29: 6,
-  dueForTest: 7,
-  upToDate: 8,
+  over59NeverTested: 5,    // stopping does not apply to her: ask about a test (2026-12-22)
+  over59TestedLongAgo: 6,  // may have stopped correctly, so never told she is overdue
+  over59: 7,               // may stop after three consecutive negatives
+  age21to29: 8,
+  dueForTest: 9,
+  upToDate: 10,
 };
+const CERVICAL_AGE = { under21: 0, from21to29: 1, over59: 3 };
+const CERVICAL_LAST_TEST = { never: 0, over3YearsAgo: 3 };
 function cervicalBranch(values) {
   const yes = i => values[i] === 0;
   const age = values[0];
@@ -591,11 +652,16 @@ function cervicalBranch(values) {
   if (yes(2)) return CERVICAL_STEP.hysterectomyExempt;
   if (!yes(1)) return CERVICAL_STEP.neverSexuallyActive;
   if (yes(3)) return CERVICAL_STEP.pregnant;
-  if (age === 0) return CERVICAL_STEP.under21;
+  if (age === CERVICAL_AGE.under21) return CERVICAL_STEP.under21;
   if (yes(5)) return CERVICAL_STEP.immunocompromised;
-  if (age === 3) return CERVICAL_STEP.over59;
-  if (age === 1) return CERVICAL_STEP.age21to29;
-  if (lastTest === 0 || lastTest === 3) return CERVICAL_STEP.dueForTest;
+  const neverTested = lastTest === CERVICAL_LAST_TEST.never;
+  const testedLongAgo = lastTest === CERVICAL_LAST_TEST.over3YearsAgo;
+  if (age === CERVICAL_AGE.over59) {
+    if (neverTested) return CERVICAL_STEP.over59NeverTested;
+    return testedLongAgo ? CERVICAL_STEP.over59TestedLongAgo : CERVICAL_STEP.over59;
+  }
+  if (age === CERVICAL_AGE.from21to29) return CERVICAL_STEP.age21to29;
+  if (neverTested || testedLongAgo) return CERVICAL_STEP.dueForTest;
   return CERVICAL_STEP.upToDate;
 }
 
@@ -639,7 +705,7 @@ function summarizeResult(cfg, values) {
   }
   if (id === 'isi') return { totalScore: total, band: key(isiBand(total)) };
   if (id === 'endo') return { totalScore: null, band: key(endoBand(values, flaggedOf(cfg, values).length)) };
-  if (id === 'hmb') return { totalScore: null, band: key(hmbBand(values, flaggedOf(cfg, values).length)) };
+  if (id === 'hmb') return { totalScore: null, band: key(hmbBand(cfg, values)) };
   if (id === 'threeiq') return { totalScore: null, band: key(threeIqBranch(values)) };
   if (id === 'psst') return { totalScore: null, band: key(psstBranch(values)) };
   const rule = cfg.__yesno;
@@ -770,6 +836,14 @@ function SavedHistory({ cfg, results, calSystem, onDelete, onRestore, onClose })
   );
 }
 
+// GAD-7 at 8-9 (`nearCutoff` on the tool): just under its cutoff of 10, "lower range" reads as all clear.
+// The cutoff itself stays 10, and 8-9 is never called a disorder (Plummer 2016). PHQ-9 has no nearCutoff.
+function likertMessage(cfg, total) {
+  const { aboveCutoff, nearCutoff, belowCutoff } = cfg.__result;
+  if (total >= cfg.cutoff) return aboveCutoff;
+  return cfg.nearCutoff != null && total >= cfg.nearCutoff && nearCutoff ? nearCutoff : belowCutoff;
+}
+
 function Result({ cfg, values, onRestart, onClose, onOpenBreastCheck, onSave, onUndo }) {
   const total = values.reduce((n, v) => n + (v || 0), 0);
   const band = bandFor(cfg, total);
@@ -779,7 +853,7 @@ function Result({ cfg, values, onRestart, onClose, onOpenBreastCheck, onSave, on
       {cfg.id === 'endo'
         ? <BranchedResult cfg={cfg} values={values} at={endoBand(values, flaggedOf(cfg, values).length)} />
         : cfg.id === 'hmb'
-        ? <BranchedResult cfg={cfg} values={values} at={hmbBand(values, flaggedOf(cfg, values).length)} />
+        ? <BranchedResult cfg={cfg} values={values} at={hmbBand(cfg, values)} />
         : cfg.id === 'threeiq'
         ? <BranchedResult cfg={cfg} values={values} at={threeIqBranch(values)} />
         : cfg.id === 'psst'
@@ -803,7 +877,7 @@ function Result({ cfg, values, onRestart, onClose, onOpenBreastCheck, onSave, on
           message bundle. */}
       {LIKERT_READY.includes(cfg.id) && (
         <p className="note" style={{ lineHeight: 1.9 }}>
-          {total >= cfg.cutoff ? cfg.__result.aboveCutoff : cfg.__result.belowCutoff}
+          {likertMessage(cfg, total)}
         </p>
       )}
       {/* Repeated at the result, not only mid-quiz: a positive self-harm answer is the one thing
@@ -812,6 +886,15 @@ function Result({ cfg, values, onRestart, onClose, onOpenBreastCheck, onSave, on
         <div className="qz-support-note" role="note">
           <p style={{ margin: 0, lineHeight: 1.9 }}>{cfg.__selfHarmNote}</p>
         </div>
+      )}
+      {needsSelfHarmReminder(cfg, values) && (
+        <div className="qz-support-note" role="note">
+          <p style={{ margin: 0, lineHeight: 1.9 }}>{t('screening.result.selfHarmNotAsked')}</p>
+        </div>
+      )}
+      {/* On every after-birth result, a clear one included: postpartum psychosis is not what the tool screens for. */}
+      {cfg.id === 'perinatal' && (
+        <p className="note" style={{ lineHeight: 1.9 }}>{t('screening.result.afterBirthConfusion')}</p>
       )}
       {/* App-side, not website copy (2026-09-26): the breast checklist's own result tells her to
           check herself monthly, and the app has the guide and the reminder for exactly that. The
@@ -881,11 +964,15 @@ function Quiz({ cfg, onClose, onOpenBreastCheck, onSave, onUndo }) {
           CSS comment on .screen-page-head/.qz-compact-head for the .cycle-headline-block/.eyebrow
           misuse this replaced. */}
       {step === 0 && !done ? (
-        <div className="screen-page-head">
-          {cfg.eyebrow && <div className="screen-eyebrow">{cfg.eyebrow}</div>}
-          <div className="screen-title" role="heading" aria-level="1">{cfg.title}</div>
-          <p className="note" style={{ marginTop: 6, marginBottom: 0, lineHeight: 1.9 }}>{cfg.lead}</p>
-        </div>
+        <>
+          <div className="screen-page-head">
+            {cfg.eyebrow && <div className="screen-eyebrow">{cfg.eyebrow}</div>}
+            <div className="screen-title" role="heading" aria-level="1">{cfg.title}</div>
+            <p className="note" style={{ marginTop: 6, marginBottom: 0, lineHeight: 1.9 }}>{cfg.lead}</p>
+          </div>
+          {/* First question only, never on the result: translationReview.js says why. */}
+          {showsTranslationBadge() && <ExperimentalBadge/>}
+        </>
       ) : (
         <div className="qz-compact-head" role="heading" aria-level="1">{cfg.title}</div>
       )}
@@ -912,7 +999,10 @@ function Screening({ locale, onOpenBreastCheck, results, calSystem, onSaveResult
   const [filter, setFilter] = useState('all');
   const lang = baseLanguage(locale || getLocale());
 
+  const withheld = isScreeningWithheld(lang);
+
   useEffect(() => {
+    if (withheld) return undefined;
     let alive = true;
     const load = lang === 'ar'
       ? import('../screening/screening.ar.js')
@@ -926,7 +1016,9 @@ function Screening({ locale, onOpenBreastCheck, results, calSystem, onSaveResult
               ? import('../screening/screening.es.js')
               : lang === 'fr'
                 ? import('../screening/screening.fr.js')
-                : import('../screening/screening.fa.js');
+                : lang === 'hy'
+                  ? import('../screening/screening.hy.js')
+                  : import('../screening/screening.fa.js');
     load.then(m => {
       if (!alive) return;
       // The self-harm note travels with the tool so the quiz never has to reach back into the
@@ -955,8 +1047,19 @@ function Screening({ locale, onOpenBreastCheck, results, calSystem, onSaveResult
       setTools(withNote);
     }).catch(() => { if (alive) setFailed(true); });
     return () => { alive = false; };
-  }, [lang]);
+  }, [lang, withheld]);
 
+  // Said in words rather than shown as an empty list, which would read as a broken page.
+  if (withheld) {
+    return (
+      <div className="tab-content">
+        <div className="screen-page-head">
+          <div className="screen-title" role="heading" aria-level="1">{t('screening.page.title')}</div>
+          <p className="note" style={{ marginTop: 6, lineHeight: 1.9 }}>{t('screening.page.withheldNote')}</p>
+        </div>
+      </div>
+    );
+  }
   if (failed) return <div className="tab-content"><p className="note">{t('screening.page.loadError')}</p></div>;
   if (!tools) return <div className="tab-content"><p className="note">{t('screening.page.loading')}</p></div>;
   if (openId && tools[openId]) {
@@ -1045,7 +1148,7 @@ function Screening({ locale, onOpenBreastCheck, results, calSystem, onSaveResult
                       <span className="screen-tool-meta">
                         {tools[id].__code && <span className="screen-tool-badge">{tools[id].__code}</span>}
                         <span className="screen-tool-badge">{t('screening.tool.meta.questions', { n: tools[id].questions.length })}</span>
-                        <span className="screen-tool-badge">{t('screening.tool.meta.minutes', { n: tools[id].__minutes })}</span>
+                        <span className="screen-tool-badge badge-time"><IcoClock size={12} aria-hidden="true"/>{t('screening.tool.meta.minutes', { n: tools[id].__minutes })}</span>
                       </span>
                       {mine.length > 0 && (
                         <span className="screen-row-status screen-saved-last">{savedSummaryText(tools[id], mine[0], calSystem, true)}</span>

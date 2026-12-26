@@ -96,10 +96,17 @@ function extract(file, carried = {}) {
   // The likert4 result copy, lifted VERBATIM out of buildLikert4Result rather than rewritten in
   // the app. A first pass invented its own wording here and the maintainers caught it: the website's copy is
   // the reviewed copy, and paraphrasing a screening result is a clinical edit, not a style choice.
+  //
+  // A sentence shown only for some answers is a NAMED variable on the website. It is read by that name and
+  // cut from the body before the other strings are taken in order, so it can never shift them.
+  const namedPattern = name => new RegExp(`var ${name} = '((?:[^'\\\\]|\\\\.)*)';`);
+  const named = (body, name) => ((namedPattern(name).exec(body) || [])[1] || '').replace(/\\'/g, "'");
+  const without = (body, ...names) => names.reduce((rest, name) => rest.replace(namedPattern(name), ''), body);
   const fn = src.slice(src.indexOf('function buildLikert4Result'));
-  const strs = [...fn.slice(0, fn.indexOf('function buildIofResult')).matchAll(/'((?:[^'\\]|\\.)*)'/g)]
+  const likertBody = fn.slice(0, fn.indexOf('function buildIofResult'));
+  const strs = [...without(likertBody, 'nearMsg').matchAll(/'((?:[^'\\]|\\.)*)'/g)]
     .map(m => m[1]).filter(x => x.length > 30);
-  const likert4 = { aboveCutoff: strs[0] || '', belowCutoff: strs[1] || '' };
+  const likert4 = { aboveCutoff: strs[0] || '', nearCutoff: named(likertBody, 'nearMsg'), belowCutoff: strs[1] || '' };
 
   // ---- yes/no result rules -------------------------------------------------------------------
   // The eight yes/no tools do NOT share a result shape: cvd bands by count, breast/iof treat any
@@ -125,11 +132,13 @@ function extract(file, carried = {}) {
   const longStrings = body => [...body.matchAll(/'((?:[^'\\]|\\.)*)'/g)]
     .map(m => clean(m[1])).filter(x => x.length > 40);
 
-  const iof = longStrings(fnBody('buildIofResult'));
+  const iofBody = fnBody('buildIofResult');
+  const iof = longStrings(without(iofBody, 'ageOnlyMsg'));
   const cvdBody = fnBody('buildCvdResult');
-  const cvdMsgs = longStrings(cvdBody);
+  const cvdMsgs = longStrings(without(cvdBody, 'majorMsg'));
   const yesno = {
-    iof:    { shape: 'anyYes', emptyMsg: iof[0] || '', flaggedMsg: iof[1] || '' },
+    // ageOnlyMsg: shown when the only yes is the question in group 'age'.
+    iof:    { shape: 'anyYes', emptyMsg: iof[0] || '', flaggedMsg: iof[1] || '', ageOnlyMsg: named(iofBody, 'ageOnlyMsg') },
     // breast's empty state is ONE string holding both the band label and the sentence
     // ('<span …>هیچ‌کدوم</span><p>الان …</p>'), so stripping tags glues them together. Split on the
     // span boundary before cleaning rather than after.
@@ -151,6 +160,8 @@ function extract(file, carried = {}) {
               bands: [{ max: 1, cls: 'low', msg: cvdMsgs[0] || '' },
                       { max: 3, cls: 'moderate', msg: cvdMsgs[1] || '' },
                       { max: 99, cls: 'high', msg: cvdMsgs[2] || '' }],
+              // Shown with the middle band when the only yes is a question in group 'major'.
+              majorMsg: named(cvdBody, 'majorMsg'),
               extra: cvdMsgs[3] || '' },
   };
   // thyroid and uterine are ported as explicit functions in the app (Screening.jsx), not as a
@@ -234,16 +245,16 @@ function extract(file, carried = {}) {
     const raw = [...body.matchAll(/'((?:[^'\\]|\\.)*)'/g)].map(m => m[1]);
     const pick = anchor => clean(raw.find(x => x.includes(anchor)) || '');
     const out = {
-      depLabel: (pick('غربالگریِ افسردگی') || '').replace(/^[^\u0600-\u06FF]+/, ''),
-      depPositive: 'مثبت', depNegative: 'منفی',
-      depYesMsg: pick('افسردگیِ پس از زایمان شایعه'),
-      helpWantedClause: pick('دلت می‌خواد براش کمک بگیری'),
+      depLabel: (pick('نشونه‌های افسردگی') || '').replace(/^[^\u0600-\u06FF]+/, ''),
+      depPositive: 'باید بررسی بشه', depNegative: 'دیده نشد',
+      depYesMsg: pick('افسردگی پس از زایمان شایعه'),
+      helpWantedClause: pick('دلت می‌خواد کمک بگیری'),
       phq9Suggestion: pick('PHQ-9 رو هم'),
       depNoMsg: pick('نشونهٔ نگران‌کننده‌ای نداد'),
-      anxLabel: (pick('غربالگریِ اضطراب') || '').replace(/^[^\u0600-\u06FF]+/, ''),
+      anxLabel: (pick('نمرهٔ اضطراب (') || '').replace(/^[^\u0600-\u06FF]+/, ''),
       anxOfSix: 'از ۶',
-      anxHighMsg: pick('اضطرابِ پس از زایمان'),
-      anxLowMsg: pick('نمرهٔ اضطرابت در محدودهٔ کمیه'),
+      anxHighMsg: pick('اضطراب پس از زایمان'),
+      anxLowMsg: pick('نمرهٔ اضطرابت کمه'),
       bothClearMsg: pick('اگه هر زمان حس کردی حالت خوب نیست'),
     };
     // All-or-nothing: a missing anchor means the website changed and the mapping is no longer
@@ -292,7 +303,8 @@ function extract(file, carried = {}) {
         const k = rest.indexOf(m, 10); return k < 0 ? rest.length : k;
       }));
       const strs = [...rest.slice(0, endIdx).matchAll(/'((?:[^'\\]|\\.)*)'/g)]
-        .map(m => clean(m[1])).filter(x => x.length > 20);
+        .map(m => clean(m[1])).slice(1).filter(Boolean);   // [0] is the class; no length filter: it
+      // dropped a short title («PMS متوسط تا شدید») and moved every line up one place (2026-12-24)
       if (strs.length < 3) return null;
       branches.push({ cls, title: strs[0], lead: strs[1], steps: strs.slice(2) });
     }
@@ -312,6 +324,11 @@ function extract(file, carried = {}) {
     return { branches, flaggedHeading: heads[0], stepsHeading: heads[1] };
   };
   const endoFa = branchedTool('buildEndoResult');
+  if (endoFa) {
+    const endoBody = fnBody('buildEndoResult');
+    endoFa.branches.find(b => b.cls === 'high').leadNoPeriodPain = named(endoBody, 'leadNoPeriodPain');
+    endoFa.branches.find(b => b.cls === 'moderate').leadBloatingOnly = named(endoBody, 'leadBloatingOnly');
+  }
   place('endo', endoFa);
   const hmbFa = branchedTool('buildHmbResult');
   place('hmb', hmbFa);
@@ -323,9 +340,9 @@ function extract(file, carried = {}) {
   place('psst', psstFa);
 
   // ---- cervical: a PRIORITY OVERRIDE CHAIN, not a band ladder (fa only) ------------------------
-  // Nine branches evaluated in order, each a hard override on everything beneath it — the website's
-  // own comment says so. Only THREE of them set a band; the other six render a bare paragraph. That
-  // asymmetry is content, not styling: the band reads «نیازی به تستِ الان نیست», so attaching it to
+  // Eleven branches evaluated in order, each a hard override on everything beneath it — the website's
+  // own comment says so. Only some of them set a band; the rest render a bare paragraph. That
+  // asymmetry is content, not styling: the band reads «الان تست لازم نداری», so attaching it to
   // a branch that says she is due for a smear would put a flat contradiction on one screen.
   //
   // Walked as an ordered stream of assignments rather than sliced per branch, because a branch here

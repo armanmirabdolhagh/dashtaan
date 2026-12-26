@@ -76,7 +76,7 @@ test('backupNudgeAlert: after 9am, carries action openBackup and localized actio
   const backupItem = items.find(it => it.id === 'backupNudgeAlert');
   assert.ok(backupItem, 'backupNudgeAlert must be generated when stale/never exported');
   assert.equal(backupItem.action, 'openBackup');
-  assert.equal(backupItem.actionLabel, 'پشتیبان‌گیری');
+  assert.equal(backupItem.actionLabel, 'گرفتن پشتیبان');
 });
 
 test('backupNudgeAlert: before 9am it is withheld — the quiet-hours rule, asserted not assumed', async () => {

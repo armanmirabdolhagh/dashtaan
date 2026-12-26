@@ -10,7 +10,7 @@ const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
-const LOCALES = ['fa', 'en', 'ar', 'es', 'fr', 'ur', 'ps'];
+const LOCALES = ['fa', 'en', 'ar', 'es', 'fr', 'ur', 'ps', 'hy'];
 const SYNTH_ONLY = ['noise'];
 
 const player = read('src/games/AmbientPlayer.jsx');

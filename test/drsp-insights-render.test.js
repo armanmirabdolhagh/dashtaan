@@ -105,13 +105,13 @@ test('Insights DRSP section: no-pattern item gets its own descriptive line, insu
   // §9a — item 9 ('کاهش علاقه', no-pattern) gets a per-item descriptive line using the reviewed
   // anchor words: premMean=2 -> 'ناچیز', postMean=1 -> 'اصلاً'.
   assert.ok(text.includes('کاهش علاقه'), 'no-pattern item label must appear');
-  assert.ok(text.includes('معمولاً پیش از پریود (خونریزی) در حد «ناچیز»'), 'typical premenstrual level must read از the correct anchor word');
-  assert.ok(text.includes('بعد از پریود (پایان خونریزی) در حد «اصلاً»'), 'typical postmenstrual level must read the correct anchor word');
-  assert.ok(/بر پایهٔ به طور میانگین .+ روز ثبت پیش از پریود \(خونریزی\)/.test(text), 'day-count secondary line must render with the reviewed (non-ZWNJ) spacing');
+  assert.ok(text.includes('معمولاً قبل از پریود در حد «ناچیز»'), 'typical premenstrual level must read از the correct anchor word');
+  assert.ok(text.includes('بعد از پایان خونریزی در حد «اصلاً»'), 'typical postmenstrual level must read the correct anchor word');
+  assert.ok(/به‌طور میانگین بر پایهٔ .+ روز ثبت قبل از پریود/.test(text), 'day-count secondary line must render with the reviewed (non-ZWNJ) spacing');
 
   // §9b, Option B — item 13 was never rated, so it's permanently 'insufficient'; the aggregate
   // nudge (one line, no item named) must appear.
-  assert.ok(text.includes('این چرخه به فرم کامل‌تری نیاز داره'), 'aggregate coverage nudge must appear when at least one item is still insufficient');
+  assert.ok(text.includes('برای این سیکل هنوز نمی‌شه چیزی گفت'), 'aggregate coverage nudge must appear when at least one item is still insufficient');
   assert.ok(!text.includes('هوس غذایی'), 'Option B is the aggregate framing -- the specific short item must NOT be named');
 
   // item 1 ('احساس افسردگی') should be a genuine 'pattern' -- sanity check the existing bucket
@@ -189,7 +189,7 @@ test('Insights DRSP section: no progress line once a real verdict exists for at 
 // Small helper: the fixed non-numeric portion of insights.drsp.progressPrem's Persian template,
 // used as an absence marker independent of whichever numbers would have been interpolated.
 function t_progressPremFragment() {
-  return 'روزهای ثبت‌شدهٔ پیش از پریود';
+  return 'روزهای ثبت‌شده قبل از پریود';
 }
 
 test('Insights DRSP section: no coverage nudge when every item has enough data', async () => {
@@ -213,7 +213,7 @@ test('Insights DRSP section: no coverage nudge when every item has enough data',
   const a = engine.analyze(days, 'track', 'regular');
   const { root } = await mountInsights(a);
   const text = document.body.textContent;
-  assert.ok(!text.includes('این چرخه به فرم کامل‌تری نیاز داره'), 'no aggregate nudge once every scored item has enough data');
+  assert.ok(!text.includes('برای این سیکل هنوز نمی‌شه چیزی گفت'), 'no aggregate nudge once every scored item has enough data');
   await act2(root);
 });
 
@@ -223,7 +223,7 @@ test('Insights DRSP section: a pattern shows the safety line', async () => {
   engine.setToday('2028-01-01');
   const a = engine.analyze(buildCohort('2026-01-01', 5), 'track', 'regular');
   const { root } = await mountInsights(a);
-  assert.ok(document.body.textContent.includes('فکر آسیب زدن به خودت'));
+  assert.ok(document.body.textContent.includes('آسیب زدن به خودت فکر می‌کنی'));
   await act2(root);
 });
 
@@ -231,7 +231,7 @@ test('Insights DRSP section: no safety line while every item is still insufficie
   engine.setToday('2028-01-01');
   const a = engine.analyze(buildTwoCycleInsufficientCohort('2027-10-01'), 'track', 'regular');
   const { root } = await mountInsights(a);
-  assert.ok(!document.body.textContent.includes('فکر آسیب زدن به خودت'));
+  assert.ok(!document.body.textContent.includes('آسیب زدن به خودت فکر می‌کنی'));
   await act2(root);
 });
 
@@ -247,6 +247,6 @@ test('Insights: a DRSP-judged symptom does not also appear as a chip pattern', a
   const text = document.body.textContent;
   assert.ok(text.includes('نوسانات خلقی'), 'sanity: DRSP item 5 renders');
   assert.ok(!text.includes('نوسان خلق'.concat('در')) && !/نوسان خلق(?!ی|ات)/.test(text.replace(/نوسانات خلقی/g, '')), 'the chip twin must not render');
-  assert.ok(text.includes('آکنه'), 'an unrelated chip pattern still renders');
+  assert.ok(text.includes('جوش'), 'an unrelated chip pattern still renders');
   await act2(root);
 });

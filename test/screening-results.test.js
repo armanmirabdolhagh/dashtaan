@@ -24,7 +24,7 @@ const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const SR = require(path.join(ROOT, 'src', 'screening', 'screeningResults.js'));
 const { extractProfileFields } = require(path.join(ROOT, 'src', 'backupProfile.js'));
 const { MAX_ARCHIVE_RECORDS } = require(path.join(ROOT, 'src', 'engine.js'));
-const LOCALES = ['fa', 'ar', 'ur', 'ps', 'en', 'es', 'fr'];
+const LOCALES = ['fa', 'ar', 'ur', 'ps', 'en', 'es', 'fr', 'hy'];
 
 const good = (o = {}) => ({ id: 'r1', toolId: 'gad7', date: '2026-12-01', totalScore: 12, band: 'moderate', ...o });
 
@@ -288,8 +288,8 @@ test('no network and no notification path touches saved screening results', () =
 // ── the claim matches the code ─────────────────────────────────────────────────────────────
 test('privacy text: the in-app policy, PRIVACY.fa.md, PRIVACY.md and the banner all say saving needs her tap', () => {
   const { MESSAGES_FA } = require(path.join(ROOT, 'src', 'messages.fa.js'));
-  assert.match(MESSAGES_FA['privacyPolicy.dialog.screeningParagraph'], /فقط وقتی خودتان «ذخیره» را بزنید/);
-  assert.match(MESSAGES_FA['screening.page.savedOnTapNote'], /مگر خودت زیرش «ذخیره» را بزنی/);
+  assert.match(MESSAGES_FA['privacyPolicy.dialog.screeningParagraph'], /فقط وقتی خودت «ذخیره» رو بزنی/);
+  assert.match(MESSAGES_FA['screening.page.savedOnTapNote'], /مگه خودت زیرش «ذخیره» رو بزنی/);
   assert.match(read('src/components.jsx'), /t\('privacyPolicy\.dialog\.screeningParagraph'\)/, 'the paragraph is rendered');
   assert.match(read('PRIVACY.fa.md'), /نتیجهٔ غربالگری هم ذخیره نمی‌شود، مگر این‌که خودتان زیر آن «ذخیره» را بزنید/, 'PRIVACY.fa.md (Persian) covers it');
   assert.match(read('PRIVACY.md'), /A screening result\s+is stored only if you tap «Save»/, 'PRIVACY.md (English) covers it');
@@ -304,10 +304,10 @@ test('save copy: no locale says the saved score is ONLY on this phone, and each 
   const { MESSAGES_FA } = require(path.join(ROOT, 'src', 'messages.fa.js'));
   const KEYS = ['screening.save.explain', 'screening.save.done', 'screening.page.savedOnTapNote', 'screening.history.note'];
   const ONLY = { fa: /فقط روی همین گوشی/, en: /only on this phone/i, ar: /الهاتف فقط/, es: /solo en este teléfono/i,
-    fr: /(seulement|uniquement) sur ce téléphone/i, ur: /صرف اسی فون/, ps: /یوازې په همدې موبایل/ };
-  const BACKUP = { fa: /پشتیبان/, en: /backup/i, ar: /احتياطي/, es: /copia de seguridad/i, fr: /sauvegarde/i, ur: /بیک اپ/, ps: /بیک اپ/ };
+    fr: /(seulement|uniquement) sur ce téléphone/i, ur: /صرف اسی فون/, ps: /یوازې په همدې موبایل/, hy: /միայն այս հեռախոսում/i };
+  const BACKUP = { fa: /پشتیبان/, en: /backup/i, ar: /احتياطي/, es: /copia de seguridad/i, fr: /sauvegarde/i, ur: /بیک اپ/, ps: /بیک اپ/, hy: /պահուստային/ };
   const bundles = { fa: MESSAGES_FA };
-  for (const l of ['en', 'ar', 'es', 'fr', 'ur', 'ps']) bundles[l] = JSON.parse(read(`src/messages/${l}.json`));
+  for (const l of ['en', 'ar', 'es', 'fr', 'ur', 'ps', 'hy']) bundles[l] = JSON.parse(read(`src/messages/${l}.json`));
   for (const [l, b] of Object.entries(bundles)) {
     for (const k of KEYS) {
       assert.ok(Object.hasOwn(b, k), `${l} ${k} missing`);
@@ -321,7 +321,7 @@ test('save copy: no locale says the saved score is ONLY on this phone, and each 
   // (es/fr/ur/ps added 2026-12-21; before that they said the wipe erases these, full stop).
   const NOT_BACKUPS = { fa: /نه از فایل‌های پشتیبانی/, en: /not from backup files/, ar: /لا من ملفات النسخ الاحتياطية/,
     es: /no de las copias de seguridad/, fr: /pas des fichiers de sauvegarde/, ur: /ان بیک اپ فائلوں سے نہیں/,
-    ps: /نه له هغو بیک اپ فایلونو/ };
+    ps: /نه له هغو بیک اپ فایلونو/, hy: /ոչ այն պահուստային ֆայլերից/ };
   for (const [l, b] of Object.entries(bundles)) {
     assert.match(b['screening.history.note'], NOT_BACKUPS[l], `${l} history note must not promise the wipe reaches backups`);
   }

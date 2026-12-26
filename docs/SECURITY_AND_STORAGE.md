@@ -257,3 +257,19 @@ removes them.
     what makes doing without it affordable.
 - Vectors: `test/passphrase-dialog.test.js`, whose first vector reads the source, because "no
   `prompt(` survives" is a claim no rendered test can make.
+
+### Decoy and lock changes (2026-12-23, fix list P2–P16)
+
+- **Decoy no longer gives itself away in five places:** the Calendar sentence that appeared only in pregnancy or after birth; an article left
+  open when the web app locks; the read-alert history; the help page about the second PIN; «شروع دوباره», which is absent under decoy and refused
+  inside the action. Tests: `test/decoy-and-lock-regressions.test.js`, `test/quick-lock.test.js`.
+- ⚠️ **Still open, for the coercion specialist:** the lock section is absent from Settings under decoy, and that absence is a clue. **Do not describe
+  decoy as protection from a controlling partner** until a specialist has tested it.
+- **Wrong PINs wait:** four free tries, then 30 s, 1 min, 5 min, then 15 min each. Same steps in `src/pinDelay.js`, `core/PinDelay.kt` and
+  `Model/PinDelay.swift`; the count is cleared by the right PIN, the decoy PIN and a wipe. The first tries are free on purpose: under pressure she must
+  reach decoy at once. On the web it slows a person, not someone who can edit browser storage.
+- **What the lock does not do is now said on screen:** the web lock does not encrypt; on Android and iPhone the decoy copy is protected by the
+  phone's key, not her PIN.
+- **Android backup:** the text waits in `PendingExport`, outside the screen, so a rotation no longer leaves an empty file; a failed write says so.
+- **iPhone:** a failed save now shows `app.alert.saveFailed`.
+- **"Delete everything" does not delete backup files.** The confirmation already says so; whether the button's name misleads is open.

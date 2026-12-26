@@ -130,7 +130,9 @@ test('conservative (prevent): likely days solid, the rest dashed up to the day b
   assert.equal(fertileDayKind(a, cd(15)), 'likely');
   assert.equal(fertileDayKind(a, cd(25)), 'unconfirmed');
   assert.equal(fertileDayKind(a, cd(9)), 'likely', 'the calendar start, not the later first-mucus day (2026-12-05)');
-  assert.equal(fertileDayKind(a, cd(8)), null);
+  assert.equal(fertileDayKind(a, cd(8)), 'unconfirmed', 'fewer than six cycles: open from day 6 (2026-12-23, E6)');
+  assert.equal(fertileDayKind(a, cd(6)), 'unconfirmed');
+  assert.equal(fertileDayKind(a, cd(5)), null);
 });
 
 test('conservative: the avoid tick and a missing mode both keep the window open', () => {
@@ -182,15 +184,17 @@ test('wiring: App.jsx and sw.js both pass intents as analyze()’s 11th argument
 // fails the track/conceive line; dropping the `basis === 'calendar'` test (dashing confirmed and
 // contraception windows too) fails the confirmed and contraception lines; calling calendar days
 // 'unconfirmed' in fertileDayKind fails the feed line.
-test('calendar-only window: dashed whole for a user avoiding pregnancy, same width, the high-chance card unchanged', () => {
+// Same width until 2026-12-23 (E6): it now covers every day not known to be infertile. The estimate inside it is unchanged.
+test('calendar-only window: dashed whole for a user avoiding pregnancy, day 6 to the day before the period, the high-chance card unchanged', () => {
   for (const [goal, extra] of [['prevent', []], ['track', withIntents(['avoid'])]]) {
     const a = analyzeOn(10, cycleDays(), goal, extra);
     assert.equal(a.ovulationStatus, 'early', 'fixture sanity: nothing logged but periods');
     const w = currentFertileWindow(a);
     assert.equal(w.basis, 'calendar');
-    assert.deepEqual([w.start, w.end, w.unconfirmed, w.unconfirmedFrom], [a.fertileStart, a.fertileEnd, true, a.fertileStart], `${goal}: whole window, engine width`);
+    assert.deepEqual([w.start, w.end, w.unconfirmed, w.unconfirmedFrom], [cd(6), add(a.nextStart, -1), true, cd(6)], `${goal}: whole window`);
+    assert.deepEqual([w.estimateStart, w.estimateEnd], [a.fertileStart, a.fertileEnd], `${goal}: the estimate is the engine's`);
     const { fertile, fertileUnconfirmed } = forecastWindows(a);
-    for (let iso = a.fertileStart; iso <= a.fertileEnd; iso = add(iso, 1)) {
+    for (let iso = w.start; iso <= w.end; iso = add(iso, 1)) {
       assert.ok(fertile.has(iso) && fertileUnconfirmed.has(iso), `${goal}: ${iso} drawn dashed`);
     }
     assert.equal(fertileDayKind(a, a.fertileStart), 'likely', 'it IS the estimate — only the estimate is unconfirmed');
@@ -226,9 +230,9 @@ test('prevent + temperatures this cycle + no shift yet: the window stays open to
   assert.equal(w.heldForShift, true, 'so the copy can say no shift yet, not "you logged signs"');
 });
 
-test('the same window closes on the calendar without temperatures, outside prevent, or once confirmed (controls)', () => {
+test('without temperatures it stays open too (E6); outside prevent, or once confirmed, it closes on the calendar (controls)', () => {
   const base = { hasData: true, fertileStart: '2026-03-10', fertileEnd: '2026-03-15', nextStart: '2026-03-29', ovulationStatus: 'early' };
-  assert.equal(currentFertileWindow({ ...base, fertileWindowMode: 'conservative', bbtLoggedThisCycle: 0 }).end, '2026-03-15');
+  assert.equal(currentFertileWindow({ ...base, fertileWindowMode: 'conservative', bbtLoggedThisCycle: 0 }).end, '2026-03-28');
   assert.equal(currentFertileWindow({ ...base, fertileWindowMode: 'conservative', bbtLoggedThisCycle: 0 }).heldForShift, false);
   assert.equal(currentFertileWindow({ ...base, fertileWindowMode: 'estimate', bbtLoggedThisCycle: 4 }).end, '2026-03-15');
   assert.equal(currentFertileWindow({ ...base, ovulationStatus: 'confirmed', fertileWindowMode: 'conservative', bbtLoggedThisCycle: 9 }).end, '2026-03-15');

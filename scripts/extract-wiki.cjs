@@ -148,6 +148,9 @@ function parseArticle(file, id) {
   // — item counts still looked plausible, which is why this was only caught by diffing the
   // extracted text back against the source. Do not tighten this pattern.
   for (const d of b.matchAll(/<details\b[^>]*class="faq-item"[^>]*>([\s\S]*?)<\/details>/g)) {
+    // A question marked data-website-only is not shipped in the app: every language's article must have the same
+    // questions in the same order, and these exist in Persian only. Translate them, then drop the mark.
+    if (/^<details\b[^>]*\bdata-website-only\b/.test(d[0])) continue;
     const q = strip(/<summary[^>]*>([\s\S]*?)<\/summary>/.exec(d[1])[1]);
     // `d[1]` is the DETAILS block's inner content with the outer `</details>` tag already stripped
     // by the enclosing matchAll (it's captured non-greedy up to that tag). The original pattern's

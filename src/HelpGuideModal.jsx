@@ -258,7 +258,8 @@ export const HELP_SCREENS = [
       },
       {
         selector: '.settings-row-lock, [data-setting="lock"]',
-        titleKey: 'helpGuide.screens.data.step3.title',
+        hiddenUnderDecoy: true,
+                titleKey: 'helpGuide.screens.data.step3.title',
         descKey: 'helpGuide.screens.data.step3.desc',
         tipKey: 'helpGuide.screens.data.step3.tip',
       },
@@ -404,16 +405,23 @@ export const HELP_SCREENS = [
   },
 ];
 
-export function HelpGuideModal({ initialScreen = 'calendar', onClose }) {
+/** The help screens, without the steps that name the decoy PIN while the decoy view is open (2026-12-23, fix list P6). */
+export function helpScreensFor(isDecoy) {
+  if (!isDecoy) return HELP_SCREENS;
+  return HELP_SCREENS.map(screen => ({ ...screen, steps: screen.steps.filter(step => !step.hiddenUnderDecoy) }));
+}
+
+export function HelpGuideModal({ initialScreen = 'calendar', onClose, isDecoy = false }) {
+  const screens = helpScreensFor(isDecoy);
   const trap = useFocusTrap(true, onClose);
   const [selectedScreenId, setSelectedScreenId] = useState(() => {
-    const exists = HELP_SCREENS.some(s => s.id === initialScreen);
+    const exists = screens.some(s => s.id === initialScreen);
     return exists ? initialScreen : 'calendar';
   });
   const [currentStep, setCurrentStep] = useState(1);
   const chipsScrollRef = useRef(null);
 
-  const activeScreen = HELP_SCREENS.find(s => s.id === selectedScreenId) || HELP_SCREENS[0];
+  const activeScreen = screens.find(s => s.id === selectedScreenId) || screens[0];
   const steps = activeScreen.steps || [];
   const totalSteps = steps.length || 1;
   const currentStepData = steps[currentStep - 1] || steps[0] || {};
@@ -508,7 +516,7 @@ export function HelpGuideModal({ initialScreen = 'calendar', onClose }) {
 
           {/* Screen Switcher Chips */}
           <div className="help-switcher-chips" ref={chipsScrollRef} role="tablist" aria-label={t('helpGuide.modal.screenSwitcherAriaLabel')}>
-            {HELP_SCREENS.map(s => {
+            {screens.map(s => {
               const SIcon = s.icon;
               const isActive = s.id === selectedScreenId;
               return (

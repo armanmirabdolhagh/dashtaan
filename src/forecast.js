@@ -61,9 +61,9 @@ function estimatedFertileEnd(a) {
 
 /**
  * The CURRENT cycle's fertile window as every surface should show it, or null:
- *   { start, end, estimateEnd, open, mode, basis, unconfirmed, unconfirmedFrom }
+ *   { start, end, estimateStart, estimateEnd, open, mode, basis, unconfirmed, unconfirmedFrom, heldForShift }
  *
- * `start..estimateEnd` are the days she is LIKELY fertile. `start..end` are the days not yet known to
+ * `estimateStart..estimateEnd` are the days she is LIKELY fertile. `start..end` are the days not yet known to
  * be infertile. `unconfirmedFrom..end` is the part the calendar and the Insights gauge draw dashed
  * (`unconfirmed` says whether there is one). `basis` is what the window rests on: 'temperature'
  * (a confirmed shift), 'signs' (mucus/LH seen, no shift) or 'calendar' (nothing logged — cycle
@@ -89,8 +89,37 @@ function estimatedFertileEnd(a) {
  *   'conservative' keeps the 2026-09-25 behaviour, and now also says which part is only unconfirmed.
  *   'estimate' closes the window at estimatedFertileEnd(): her own signs, else the calendar.
  * A missing or unknown mode is treated as conservative — the wider window is the safe failure.
+ *
+ * 2026-12-23 (fix list E6): in conservative mode EVERY day not known to be infertile is in the window, whatever she
+ * logs. The calendar-only window used to close at its own estimate, and simulated women avoiding a pregnancy saw 10%
+ * (regular) to 69% (irregular) of their truly fertile days unmarked after one logged cycle. It now runs to the day
+ * before the predicted period, and through today once that date has passed; and until CALENDAR_RULE_MIN_CYCLES cycles
+ * are known, or while her cycles vary beyond the medical limit, it opens on cycle day 6 (Sensiplan: the first five days
+ * are the only ones taken as infertile without a history). `estimateStart..estimateEnd` still holds the likely days.
  * Display-only: the engine's fertileStart/fertileEnd/phase are unchanged.
  */
+// The calendar rule needs this many cycles before its first infertile days can be trusted (Knaus-Ogino's minimum).
+const CALENDAR_RULE_MIN_CYCLES = 6;
+const FIRST_UNPROTECTED_DAY_OFFSET = 5;   // cycle day 6
+
+function todayOf(a) {
+  return a.nextStart && Number.isFinite(a.daysToNext) ? addISO(a.nextStart, -a.daysToNext) : null;
+}
+
+// Where a conservative window opens: the engine's own start, or cycle day 6 while her history cannot support a later one.
+function conservativeStart(a) {
+  const historyTooThin = !Array.isArray(a.cycleIntervals) || a.cycleIntervals.length < CALENDAR_RULE_MIN_CYCLES;
+  if (!a.lastStart || !(historyTooThin || a.isHighlyIrregular)) return a.fertileStart;
+  const daySix = addISO(a.lastStart, FIRST_UNPROTECTED_DAY_OFFSET);
+  return daySix < a.fertileStart ? daySix : a.fertileStart;
+}
+
+// The last day a conservative window must cover: the day before the predicted period, or today once that has passed.
+function lastUnconfirmedDay(a) {
+  const lastBeforePeriod = a.nextStart ? addISO(a.nextStart, -1) : null;
+  return laterIso(lastBeforePeriod, a.predictionPending ? todayOf(a) : null);
+}
+
 export function currentFertileWindow(a) {
   if (!a || !a.hasData || a.predictionsSuspended || !a.fertileStart || !a.fertileEnd) return null;
   const open = a.ovulationStatus === 'pending';
@@ -100,26 +129,23 @@ export function currentFertileWindow(a) {
     const basis = a.ovulationStatus === 'early' ? 'calendar' : 'temperature';
     // Not on an intact hormonal method (ovulationStatus 'contraception'): there is no natural cycle
     // to confirm, and the note's "log your morning temperature" would be wrong advice there.
-    const unconfirmedFrom = (basis === 'calendar' && mode === 'conservative') ? a.fertileStart : null;
-    // 2026-11-15, a deliberate product decision: a user avoiding pregnancy who takes her temperature this cycle is
-    // relying on the shift to tell her when the fertile days are over. Until it confirms ovulation the
-    // calendar's end of the window is a guess, and the backtest showed the days around a late
-    // ovulation painted as not fertile. So the window stays open to the day before the predicted
-    // period, the same rule a 'pending' window already follows. Without temperatures there is no shift
-    // to wait for, and the calendar window is unchanged.
-    const holdForShift = basis === 'calendar' && mode === 'conservative' && (a.bbtLoggedThisCycle || 0) > 0;
-    const end = holdForShift ? laterIso(a.fertileEnd, lastBeforePeriod) : a.fertileEnd;
-    // heldForShift tells the copy which reason to give: she logged temperatures, not signs.
-    return { start: a.fertileStart, end, estimateEnd: a.fertileEnd, open: false, mode,
-      basis, unconfirmed: unconfirmedFrom != null, unconfirmedFrom, heldForShift: holdForShift };
+    // Held open on cycle length alone too since 2026-12-23 (E6, above); until then only for a woman who logged
+    // temperatures this cycle (2026-11-15). heldForShift still tells the copy which reason to give: she logs
+    // temperatures, so "log your temperature" would be wrong advice.
+    const holdOpen = basis === 'calendar' && mode === 'conservative';
+    const heldForShift = holdOpen && (a.bbtLoggedThisCycle || 0) > 0;
+    const start = holdOpen ? conservativeStart(a) : a.fertileStart;
+    const end = holdOpen ? laterIso(a.fertileEnd, lastUnconfirmedDay(a)) : a.fertileEnd;
+    return { start, end, estimateStart: a.fertileStart, estimateEnd: a.fertileEnd, open: false, mode,
+      basis, unconfirmed: holdOpen, unconfirmedFrom: holdOpen ? start : null, heldForShift };
   }
   const capped = iso => (lastBeforePeriod && iso > lastBeforePeriod ? lastBeforePeriod : iso);
   const estimateEnd = laterIso(a.fertileStart, capped(estimatedFertileEnd(a)));
   const end = mode === 'estimate'
     ? estimateEnd
-    : laterIso(laterIso(estimateEnd, a.fertileEnd), lastBeforePeriod);
+    : laterIso(laterIso(estimateEnd, a.fertileEnd), lastUnconfirmedDay(a));
   const unconfirmedFrom = end > estimateEnd ? addISO(estimateEnd, 1) : null;
-  return { start: a.fertileStart, end, estimateEnd, open: true, mode,
+  return { start: mode === 'estimate' ? a.fertileStart : conservativeStart(a), end, estimateStart: a.fertileStart, estimateEnd, open: true, mode,
     basis: 'signs', unconfirmed: unconfirmedFrom != null, unconfirmedFrom, heldForShift: false };
 }
 
@@ -131,7 +157,18 @@ export function currentFertileWindow(a) {
  * only the copy that asserts a high chance of pregnancy does.
  */
 /**
- * True on the day the fertile window OPENS while she is bleeding (2026-12-05, after worklist item 2a
+ * The fertile-window dates the headline may count down to (2026-12-23). For a woman avoiding pregnancy the estimate's own
+ * dates read as "safe until then" and "safe after that" beside a calendar that marks those days possibly fertile. So she
+ * gets the window's real start, and no end while it is unconfirmed.
+ */
+export function fertileCountdownDates(a) {
+  const w = currentFertileWindow(a);
+  if (!w || !w.unconfirmed) return { start: a.fertileStart, end: a.fertileEnd };
+  return { start: w.start, end: null };
+}
+
+/**
+ * True on the day the fertile window OPENS while she is bleeding (2026-12-05, the maintainers, after worklist item 2a
  * removed the day-8 floor): in a short cycle the window can start on a period day. The card and the push
  * then use `feed.alert.fertileAlert.textOnPeriod`. Only the first day — that text says «از امروز». "Bleeding"
  * is the engine's own `phase === 'menstrual'`, which also covers a period running past her average.
@@ -185,11 +222,29 @@ export function fertilityClaimApplies(a) {
 export function claimablePhase(a) {
   if (phaseClaimBlocked(a)) return null;
   if (a.contraception) return a.phase === 'menstrual' ? 'menstrual' : null;
+  // 'ovulation' is never told (2026-12-25): the engine reaches it only on data dated ahead of today, and it would say
+  // ovulation has happened. Its texts are deleted, so null is the only safe answer; phaseCardKey has the fertile days.
+  if (a.phase === 'ovulation') return null;
   // An overdue period is not PMS (2026-10-05, clinical fuzz): the engine's phase chain reads
   // daysToNext<=pmsDays, which stays true once daysToNext goes negative, and the alert then said
   // «-۳ روز تا پریود». Being late is its own state; no phase claim is the honest one.
   if (a.phase === 'pms' && a.daysToNext < 0) return null;
+  // The same while the prediction is pending (2026-12-23, E4): the engine floors its date at today there, so daysToNext
+  // never goes negative and a new user still read "PMS" on day 96.
+  if (a.phase === 'pms' && (daysPastExpectedDate(a, todayOf(a)) ?? 0) >= 1) return null;
+  if (a.phase === 'follicular' && !follicularClaimHolds(a)) return null;
   return a.phase || null;
+}
+
+/**
+ * "Follicular" is the engine's name for every day whose ovulation is not confirmed, so without temperatures it covered
+ * days 8, 15 and 22 alike (2026-12-23, E7). It can be SAID only before ovulation could have happened by her own cycle
+ * lengths, or while enough temperatures are logged to show it has not.
+ */
+function follicularClaimHolds(a) {
+  if (!Number.isFinite(a.cycleDay) || !a.calendarFertileOffsets) return true;
+  const temperatureShowsNoShift = (a.bbtLoggedThisCycle || 0) > 0 && !a.lowAdherence;
+  return temperatureShowsNoShift || a.cycleDay - 1 <= a.calendarFertileOffsets.from;
 }
 
 /**
@@ -211,18 +266,30 @@ export function pmsClaimApplies(a) {
   return !phaseClaimBlocked(a) && !a.contraception;
 }
 
+/**
+ * True while a bleed that ended a year or more without one is recent (engine.js bleedAfterLongGapFor, 2026-12-22).
+ * That bleed needs a doctor, not a date for "the next period" or a phase built from it. Only when she logged through the
+ * gap: a woman who just stopped opening the app keeps her predictions and is asked instead.
+ * The current fertile window is NOT held: hiding it is the unsafe direction for someone avoiding a pregnancy.
+ */
+export function longGapHoldsPrediction(a) {
+  return !!(a && a.bleedAfterLongGap && a.bleedAfterLongGap.loggedThroughout);
+}
+
 function phaseClaimBlocked(a) {
   // recentPregnancyEnd (2026-10-04, case 22): weeks after a pregnancy ends there is no PMS to be in.
-  return !a || !!a.predictionsSuspended || !!a.noPeriodNote || !!a.unusuallyLongCycle || !!a.injectableLate || !!a.recentPregnancyEnd;
+  return !a || !!a.predictionsSuspended || !!a.noPeriodNote || !!a.noPeriodAskNote || !!a.unusuallyLongCycle || !!a.injectableLate || !!a.recentPregnancyEnd || longGapHoldsPrediction(a);
 }
 
 /**
  * Whether the app may give her a next-period DATE. Not on the contraceptive injection, active or
  * late: bleeding on it does not follow a cycle, so «حدود ۲۰ روز دیگه تا پریود بعدی» built from a
  * 90-day mean is invented (2026-10-04, survey case 25). Pregnancy and postpartum are gated separately
- * (predictionsSuspended) wherever a date is shown.
+ * (predictionsSuspended) wherever a date is shown. Not after a year without bleeding either
+ * (longGapHoldsPrediction).
  */
 export function periodDateApplies(a) {
+  if (longGapHoldsPrediction(a)) return false;
   return !(a && a.contraceptionMethod === 'injectable' && (a.contraceptionActive || a.injectableLate));
 }
 
@@ -239,10 +306,34 @@ export function inCurrentFertileWindow(a, iso) {
  * (2026-10-08). A calendar-basis window is dashed but every day of it is 'likely' — it IS the
  * estimate; what is unconfirmed is the estimate itself, which the calendar note says.
  */
+/**
+ * May the app bring up fertility unprompted? Shared by the bell's fertile alerts (feed.js) and phaseCardKey. Not on a hormonal
+ * method (unless a missed dose or emergency contraception re-opened the risk), not while an injection is late, and not to a
+ * developmentally-normal adolescent who only tracks: her own goal choice (prevent/conceive) lifts that.
+ */
+export function fertilityPromptApplies(a) {
+  return fertilityClaimApplies(a) && !a.injectableLate
+    && !(a.developmentallyNormal && (a.trackingGoal || 'track') === 'track');
+}
+
+/**
+ * The card under the calendar (content-core.js MICRO_INSIGHTS): 'fertile' on the days the calendar paints as likely fertile,
+ * otherwise the phase she may be told. The engine never reports an 'ovulation' phase while it could still be news
+ * (test/fertile-alert.test.js), so the card says "fertile days, an estimate" and never that ovulation has happened.
+ * Stricter than the alert: nothing while a phase may not be claimed, and never on a hormonal method, even after a missed
+ * dose, because "close to ovulation" describes a natural cycle. Bleeding days keep the period card; the dashed
+ * days (fertileDayKind 'unconfirmed') have their own note above it.
+ */
+export function phaseCardKey(a, today) {
+  const phase = claimablePhase(a);
+  const isLikelyFertile = !phaseClaimBlocked(a) && !a.contraception && fertilityPromptApplies(a) && fertileDayKind(a, today) === 'likely';
+  return isLikelyFertile && phase !== 'menstrual' ? 'fertile' : phase;
+}
+
 export function fertileDayKind(a, iso) {
   const w = currentFertileWindow(a);
   if (!w || iso < w.start || iso > w.end) return null;
-  return iso <= w.estimateEnd ? 'likely' : 'unconfirmed';
+  return iso >= w.estimateStart && iso <= w.estimateEnd ? 'likely' : 'unconfirmed';
 }
 
 /**
@@ -256,6 +347,26 @@ export function fertileDayKind(a, iso) {
 export function daysPastExpectedDate(a, today) {
   if (!a || !a.predictionPending || !a.lastStart || !Number.isFinite(a.cycleLength) || !today) return null;
   return diff(addISO(a.lastStart, a.cycleLength), today);
+}
+
+// Enough of her own cycles, steady enough, to name a day from cycle length alone.
+const STEADY_MIN_CYCLES = 3;
+
+/**
+ * Days until the period date the app may put in a reminder, or null when it may not name a day (2026-12-23, E2).
+ * A confirmed shift gives one, as before. So does a steady calendar: until now a woman who logs only her periods never
+ * had a single day on which the reminder could fire, even after ten perfect cycles. "Steady" is the engine's own
+ * verdict (not irregular, regular or fairly regular, STEADY_MIN_CYCLES cycles). Measured from the EXPECTED date, never
+ * from the pending nextStart, which is floored at today and would repeat "today" every morning she is late.
+ */
+export function reminderDaysToNext(a, today) {
+  if (!a || !periodDateApplies(a)) return null;
+  if (!a.predictionPending) return a.daysToNext;
+  const steady = !a.isHighlyIrregular && (a.regularity === 'regular' || a.regularity === 'fairlyRegular')
+    && Array.isArray(a.cycleIntervals) && a.cycleIntervals.length >= STEADY_MIN_CYCLES
+    && !a.emergencyContraceptionActive && !a.contraception;
+  const past = steady ? daysPastExpectedDate(a, today) : null;
+  return past == null ? null : -past;
 }
 
 /**
@@ -303,6 +414,7 @@ export function forecastWindows(a) {
   const current = tint ? currentFertileWindow(a) : null;
   if (current) addRange(fertile, current.start, current.end);
   if (current && current.unconfirmed) addRange(fertileUnconfirmed, current.unconfirmedFrom, current.end);
+  if (longGapHoldsPrediction(a)) return { predictedPeriod, fertile, fertileUnconfirmed, pms };
   const { from, to } = a.calendarFertileOffsets;
   // No cycle-0 PMS band once the expected date has passed without a period (2026-12-05): nextStart is
   // floored at today then, so the band would sit on the days she has just lived, sliding back one day

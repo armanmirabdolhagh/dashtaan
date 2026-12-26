@@ -18,7 +18,7 @@ const INTERNATIONAL = {
   unicef: 'children', sos: 'children', tnc: 'nature', rainforest: 'nature', ocean: 'nature',
   unwomen: 'women', w4w: 'women', malala: 'women',
 };
-const LOCALES = { fa: IRAN, ar: INTERNATIONAL, ur: INTERNATIONAL, ps: INTERNATIONAL, en: INTERNATIONAL, es: INTERNATIONAL, fr: INTERNATIONAL };
+const LOCALES = { fa: IRAN, ar: INTERNATIONAL, ur: INTERNATIONAL, ps: INTERNATIONAL, en: INTERNATIONAL, es: INTERNATIONAL, fr: INTERNATIONAL, hy: INTERNATIONAL };
 
 const content = fs.readFileSync(path.join(ROOT, 'src/games/gamesContent.jsx'), 'utf8');
 const linksBlock = content.match(/const ORG_LINKS = \{([\s\S]*?)\n\};/)[1];
@@ -77,8 +77,8 @@ test('CarePage: one list in group order, a donate link on every card, Instagram 
   assert.equal(document.querySelector('h3, .care-group-title'), null, 'no group headings');
   const cards = [...document.querySelectorAll('.care-card')];
   assert.deepEqual(cards.map(card => card.querySelector('.care-name').textContent), [
-    'پناهگاه حیوانات وفا', 'پناهگاه حیوانات رسا', 'موسسه خیریه آتنا', 'انجمن یوزپلنگ ایرانی',
-    'مؤسسه خیریه محک', 'مؤسسه حمایت از کودکان بی‌پناه «کمک»',
+    'پناهگاه حیوانات وفا', 'پناهگاه حیوانات رسا', 'مؤسسهٔ خیریهٔ آتنا', 'انجمن یوزپلنگ ایرانی',
+    'مؤسسهٔ خیریهٔ محک', 'مؤسسهٔ حمایت از کودکان بی‌پناه «کمک»',
   ]);
   assert.equal(cards.length, Object.keys(IRAN).length);
   for (const card of cards) {
@@ -91,8 +91,8 @@ test('CarePage: one list in group order, a donate link on every card, Instagram 
     }
   }
   const byName = name => cards.find(card => card.querySelector('.care-name').textContent === name);
-  assert.equal(byName('مؤسسه خیریه محک').querySelector('.care-donate').getAttribute('href'), 'https://mahak-charity.org/online-payment/');
-  assert.equal(byName('مؤسسه خیریه محک').querySelector('.care-handle').getAttribute('href'), 'https://www.instagram.com/mahakcharity/');
-  assert.equal(byName('مؤسسه حمایت از کودکان بی‌پناه «کمک»').querySelector('.care-handle'), null, 'no unverified Instagram link');
+  assert.equal(byName('مؤسسهٔ خیریهٔ محک').querySelector('.care-donate').getAttribute('href'), 'https://mahak-charity.org/online-payment/');
+  assert.equal(byName('مؤسسهٔ خیریهٔ محک').querySelector('.care-handle').getAttribute('href'), 'https://www.instagram.com/mahakcharity/');
+  assert.equal(byName('مؤسسهٔ حمایت از کودکان بی‌پناه «کمک»').querySelector('.care-handle'), null, 'no unverified Instagram link');
   await act(async () => { root.unmount(); });
 });

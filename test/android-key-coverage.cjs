@@ -23,6 +23,7 @@ const LAZY = 'A lazy-loaded web chunk; Android reads bundled assets synchronousl
 
 module.exports = {
   // ── pwaOnly ────────────────────────────────────────────────────────────────────────────────
+  'lockSettings.panel.webLimit': { status: 'pwaOnly', why: "The web app's own limit: its data sits unencrypted in browser storage. The native stores are covered by lockSettings.decoy.deviceCopyNote and the privacy policy." },
   'settings.launcherIcon.descWeb': { status: 'pwaOnly', why: "The web app's icon row (src/appIcon.js): a web app can only change the icon used the next time it is added to the home screen; the native rows change the icon itself and have their own descriptions." },
   'installBanner.*': { status: 'pwaOnly', why: 'Installing the web app to the home screen.' },
   'installRow.*': { status: 'pwaOnly', why: 'Installing the web app to the home screen.' },
@@ -82,4 +83,6 @@ module.exports = {
   // ── computed ───────────────────────────────────────────────────────────────────────────────
   'lockSettings.decoy.desc.bold': { status: 'computed', source: 'I18n.t("$key.bold")', why: "SettingsScreen.kt's bold() fills {bold}." },
   'lockSettings.panel.warningBox.bold': { status: 'computed', source: 'I18n.t("$key.bold")', why: "SettingsScreen.kt's bold() fills {bold}." },
+
+  // Armenian (2026-12-23) is offered by the web app only.
 };

@@ -15,34 +15,60 @@
 // «دیده‌شده‌ها» after the underlying data changes and the item can no longer be re-derived.
 import React from 'react';
 import { fmtDate } from './format.js';
-import { IcoBell, IcoCheck, IcoInsight, IcoMoon, IcoNote, IcoSun } from './icons.jsx';
+import { IcoBell, IcoBriefcase, IcoCal, IcoCheck, IcoDrop, IcoInsight, IcoMoon, IcoNote, IcoOvulation, IcoPill, IcoPms, IcoSun, IcoThermo } from './icons.jsx';
 import { t } from './i18n.js';
 import { isNotifRead } from './feed.js';
 
 const ICONS = { insight: IcoInsight, moon: IcoMoon, sun: IcoSun, bell: IcoBell, note: IcoNote };
 
-function NotifCenter({ items, notifRead, onMarkRead, calSystem, onAction }) {
+// What a card is ABOUT, by its id (2026-12-25). feed.js marks most of them `insight`, so nearly every
+// card wore the Insights tab's bar chart. Kept here, not in feed.js: it is only a picture, and that
+// field is pinned to the native apps' feed. An id that is not listed keeps feed.js's icon.
+const SUBJECT_ICONS = {
+  phase: IcoCal, missingData: IcoCal, predictionPending: IcoCal, unusuallyLongCycle: IcoCal, noPeriodAsk: IcoCal, noPeriodLong: IcoCal,
+  periodAlert: IcoDrop, blood_color_period: IcoDrop, blood_color_spotting: IcoDrop, bleedAfterLongGap: IcoDrop,
+  pmsAlert: IcoPms, fertileAlert: IcoOvulation, fertileUnconfirmed: IcoOvulation,
+  contraception: IcoPill, injectableLate: IcoPill, missedDoseNoBleed: IcoPill, emergencyPillLate: IcoPill,
+  bbt_action: IcoThermo, lowAdherence: IcoThermo, doctorVisit: IcoBriefcase,
+};
+const iconFor = it => SUBJECT_ICONS[it.key.split(':')[1]] || ICONS[it.icon] || IcoInsight;
+
+// The read list keeps each alert's title and text for a week, as she saw them. Under decoy those words can name her
+// pregnancy or her method (2026-12-23, fix list P5), so there it holds only today's decoy items, in their own words.
+function readHistory(items, notifRead, isDecoy) {
+  if (isDecoy) return items.filter(it => notifRead[it.key]);
+  return Object.entries(notifRead).map(([key, e]) => ({ key, ...e })).sort((x, y) => y.t - x.t);
+}
+
+// `onOpenArticle` is null under decoy; `adolescent` swaps the pregnancy-test article for the one about the first years.
+function NotifCenter({ items, notifRead, onMarkRead, calSystem, onAction, isDecoy, onOpenArticle, adolescent }) {
   const unread = items.filter(it => !isNotifRead(it, notifRead));
   // Read history, newest first. Includes items read earlier today plus up to 7 prior days
   // (older entries are pruned by sanitizeNotifRead on every save/load).
-  const old = Object.entries(notifRead)
-    .map(([key, e]) => ({ key, ...e }))
-    .sort((x, y) => y.t - x.t);
+  const old = readHistory(items, notifRead, isDecoy);
 
   const card = (it, isOld) => {
-    const Ic = ICONS[it.icon] || IcoInsight;
+    const Ic = iconFor(it);
     return (
       <article key={it.key} className={'ncard ncard-' + (isOld ? 'old' : it.tone)}>
         {!isOld && <span className="ncard-bubble" aria-hidden="true"><Ic size={18}/></span>}
-        {!isOld && (
-          <button type="button" className="ncard-check" aria-label={t('notifCenter.action.markReadAriaLabel')}
-            onClick={() => onMarkRead(it)}><IcoCheck size={18}/></button>
-        )}
         <div className="ncard-title">{it.title}</div>
         <div className="ncard-text">{it.text}</div>
         {!isOld && it.action && onAction && (
           <button type="button" className="btn-sm btn btn-ghost ncard-action" onClick={() => onAction(it.action)}>
             {it.actionLabel || t('notifCenter.action.view')}
+          </button>
+        )}
+        {!isOld && it.lateArticle && onOpenArticle && (
+          <button type="button" className="btn-sm btn btn-ghost ncard-action"
+            onClick={() => onOpenArticle(adolescent ? 'puberty-menarche' : 'pregnancy-tests')}>
+            {adolescent ? t('wikiMoment.late.pubertyLink') : t('wikiMoment.late.pregnancyLink')}
+          </button>
+        )}
+        {/* A tick alone looked like a status, not a button (2026-12-25): it says what it does. */}
+        {!isOld && (
+          <button type="button" className="ncard-check" onClick={() => onMarkRead(it)}>
+            <IcoCheck size={16} aria-hidden="true"/>{t('notifCenter.action.markReadAriaLabel')}
           </button>
         )}
         {isOld && <div className="ncard-date">{fmtDate(it.key.slice(0, 10), calSystem)}</div>}

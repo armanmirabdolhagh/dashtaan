@@ -105,7 +105,7 @@ test('C: the pregnancy is not a cycle and the bleed that ended it is not a perio
 
 // ── I: Insights' last-three summary ────────────────────────────────────────────────────────────
 const summary3 = a => render(M.Insights, { a, days: lossDays, today: TODAY, onTabSwitch: () => {}, calSystem: 'jalali', drspEnabled: false },
-  doc => (doc.body.textContent.match(/خلاصه ۳ سیکل اخیر([۰-۹]+)روز · سیکل/) || [])[1], 'تحلیل کامل سیکل');
+  doc => (doc.body.textContent.match(/خلاصهٔ ۳ سیکل اخیر([۰-۹]+)روز · سیکل/) || [])[1], 'تحلیل کامل سیکل');
 test('I: after a pregnancy loss the last-three average is her real cycles (27,28,29 -> 28), not 19', async () => {
   assert.equal(await summary3(loss), '۲۸');
 });
@@ -119,13 +119,13 @@ const yearOf = () => 1405;
 test('Y: two periods in the year are two periods, and the first is the first', () => {
   const days = { ...flowDays('2026-09-05', 4), ...flowDays('2026-10-03', 1) };
   const brief = M.generateYearMedicalBrief(analyze(days), days, 1405, yearOf, 'gregorian', TODAY);
-  assert.ok(brief.summary.includes('۲ دوره'), brief.summary);
-  assert.ok(brief.summary.includes('میانگین طول قاعدگی ۴ روز'), 'the running period (1 day so far) is not averaged in: ' + brief.summary);
+  assert.ok(brief.summary.includes('۲ پریود'), brief.summary);
+  assert.ok(brief.summary.includes('میانگین طول پریود ۴ روز'), 'the running period (1 day so far) is not averaged in: ' + brief.summary);
 });
 test('Y control: one period in the year is one period', () => {
   const days = flowDays('2026-10-03', 1);
   const brief = M.generateYearMedicalBrief(analyze(days), days, 1405, yearOf, 'gregorian', TODAY);
-  assert.ok(!brief || brief.summary.includes('۱ دوره'), brief && brief.summary);
+  assert.ok(!brief || brief.summary.includes('۱ پریود'), brief && brief.summary);
 });
 
 // ── T: report temperature tiles ────────────────────────────────────────────────────────────────

@@ -14,7 +14,7 @@ import { registerBundle, t } from '../src/i18n.js';
 import { setLocale, getLocale } from '../src/locale-core.js';
 
 const ROOT = new URL('..', import.meta.url);
-export const LOCALES = ['fa', 'ar', 'ur', 'ps', 'en', 'es', 'fr'];
+export const LOCALES = ['fa', 'ar', 'ur', 'ps', 'en', 'es', 'fr', 'hy'];
 export const TARGET_DIRS = ['android-native/app/src/main/assets/i18n', 'ios-native/Dashtan/Resources/i18n'];
 export const GOLDEN = 'test/fixtures/native-parity/i18n-golden.json';
 const COUNTS = [0, 1, 2, 3, 11, 100, 1000000];

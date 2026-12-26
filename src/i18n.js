@@ -102,7 +102,7 @@ export function registerBundleLoader(locale, loader) {
 // before any entry point has registered anything, and a picker that grows as loaders arrive would
 // show one language on first paint. This list is the app's answer to "what can I switch to";
 // BUNDLE_LOADERS is the answer to "how do I fetch it", and they are different questions.
-const SHIPPED_LOCALES = ['fa', 'ar', 'ur', 'ps', 'en', 'es', 'fr'];
+const SHIPPED_LOCALES = ['fa', 'ar', 'ur', 'ps', 'en', 'es', 'fr', 'hy'];
 
 // Loaded bundles. Starts with Persian only; `ensureBundle()` fills the rest in as they are needed.
 //

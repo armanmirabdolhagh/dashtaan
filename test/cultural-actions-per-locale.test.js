@@ -16,7 +16,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const SRC = path.join(__dirname, '..', 'src');
-const LOCALES = ['ar', 'en', 'es', 'fr', 'ps', 'ur'];
+const LOCALES = ['ar', 'en', 'es', 'fr', 'ps', 'ur', 'hy'];
 const load = loc => JSON.parse(fs.readFileSync(path.join(SRC, 'messages', `${loc}.json`), 'utf8'));
 
 // Derived from the catalog, not hardcoded: a fifth cultural action added tomorrow is covered

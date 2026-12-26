@@ -127,9 +127,9 @@ test('HelpGuideModal: renders initial screen and advances through steps', async 
   const { root, act } = await mountHelpGuide({ initialScreen: 'calendar', onClose: () => { closed = true; } });
   try {
     // Initial step: Step 1 of Calendar
-    assert.ok(document.body.textContent.includes('تقویم و وضعیت چرخه'));
-    assert.ok(document.body.textContent.includes('وضعیت و پیش‌بینی فاز چرخه'));
-    assert.ok(document.body.textContent.includes('نکتهٔ کاربردی') || document.body.textContent.includes('نکته کاربردی'));
+    assert.ok(document.body.textContent.includes('تقویم'));
+    assert.ok(document.body.textContent.includes('الان کجای سیکلی؟'));
+    assert.ok(document.body.textContent.includes('خوبه بدونی') || document.body.textContent.includes('نکته کاربردی'));
 
     // Click Next button
     const nextBtn = document.querySelector('.help-btn-next');
@@ -138,8 +138,8 @@ test('HelpGuideModal: renders initial screen and advances through steps', async 
 
     // Now on Step 2 (Fast Log)
     // The fast-log step was removed 2026-10-11 with the headline pill; step 2 is the day editor.
-    assert.ok(document.body.textContent.includes('ویرایشگر کامل روز'));
-    assert.ok(document.body.textContent.includes('مشاهدهٔ تور از ابتدا') || document.body.textContent.includes('شروع از اول')); // Replay button appears
+    assert.ok(document.body.textContent.includes('ثبت هر روز'));
+    assert.ok(document.body.textContent.includes('دیدن راهنما روی صفحه') || document.body.textContent.includes('شروع از اول')); // Replay button appears
 
     // Click Prev button
     const prevBtn = document.querySelector('.help-btn-prev');
@@ -147,13 +147,13 @@ test('HelpGuideModal: renders initial screen and advances through steps', async 
     await act(async () => { prevBtn.click(); });
 
     // Back on Step 1
-    assert.ok(document.body.textContent.includes('وضعیت و پیش‌بینی فاز چرخه'));
+    assert.ok(document.body.textContent.includes('الان کجای سیکلی؟'));
 
     // Advance to step 4 (last step of calendar)
     await act(async () => { nextBtn.click(); });
     await act(async () => { nextBtn.click(); });
     await act(async () => { nextBtn.click(); });
-    assert.ok(document.body.textContent.includes('پنجرهٔ باروری و راهنمای رنگ‌ها'));
+    assert.ok(document.body.textContent.includes('روزهای باروری و معنی رنگ‌ها'));
 
     // Next on last step completes and closes
     await act(async () => { nextBtn.click(); });
@@ -167,19 +167,19 @@ test('HelpGuideModal: keyboard navigation (ArrowLeft next, ArrowRight prev, Esca
   let closed = false;
   const { root, act } = await mountHelpGuide({ initialScreen: 'calendar', onClose: () => { closed = true; } });
   try {
-    assert.ok(document.body.textContent.includes('قابلیت ۱ از ۳'));
+    assert.ok(document.body.textContent.includes('۱ از ۳'));
 
     // ArrowLeft moves next in RTL
     await act(async () => {
       window.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'ArrowLeft' }));
     });
-    assert.ok(document.body.textContent.includes('قابلیت ۲ از ۳'));
+    assert.ok(document.body.textContent.includes('۲ از ۳'));
 
     // ArrowRight moves back in RTL
     await act(async () => {
       window.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'ArrowRight' }));
     });
-    assert.ok(document.body.textContent.includes('قابلیت ۱ از ۳'));
+    assert.ok(document.body.textContent.includes('۱ از ۳'));
 
     // Escape closes modal
     await act(async () => {
@@ -215,20 +215,20 @@ test('HelpGuideModal: switching screens updates content and resets to step 1', a
   const { root, act } = await mountHelpGuide({ initialScreen: 'calendar', onClose: () => {} });
   try {
     // Switch to Insights
-    const insightsChip = Array.from(document.querySelectorAll('.help-chip')).find(el => el.textContent.includes('تحلیل و بینش‌ها'));
+    const insightsChip = Array.from(document.querySelectorAll('.help-chip')).find(el => el.textContent.trim() === 'تحلیل');
     assert.ok(insightsChip);
     await act(async () => { insightsChip.click(); });
 
     // Screen should switch to Insights, Step 1
-    assert.ok(document.body.textContent.includes('میانگین و پایداری دوره‌ها'));
+    assert.ok(document.body.textContent.includes('سیکلت معمولاً چقدره؟'));
 
     // Switch to Games
-    const gamesChip = Array.from(document.querySelectorAll('.help-chip')).find(el => el.textContent.includes('استراحت و آرامش'));
+    const gamesChip = Array.from(document.querySelectorAll('.help-chip')).find(el => el.textContent.includes('استراحت'));
     assert.ok(gamesChip);
     await act(async () => { gamesChip.click(); });
 
     // Screen should switch to Games, Step 1
-    assert.ok(document.body.textContent.includes('راهنمای تنفس آرام‌بخش'));
+    assert.ok(document.body.textContent.includes('تمرین تنفس'));
   } finally {
     await act(async () => { root.unmount(); });
   }
@@ -243,7 +243,7 @@ test('HelpGuideModal: replay button resets step to 1', async () => {
     // Advance to step 2 and step 3
     await act(async () => { nextBtn.click(); });
     await act(async () => { nextBtn.click(); });
-    assert.ok(document.body.textContent.includes('نمودار دمای پایهٔ بدن (BBT)') || document.body.textContent.includes('نمودار دمای پایه بدن'));
+    assert.ok(document.body.textContent.includes('نمودار دمای پایه (BBT)') || document.body.textContent.includes('نمودار دمای پایه بدن'));
 
     // Click Replay link
     const replayLink = document.querySelector('.help-replay-link');
@@ -251,7 +251,7 @@ test('HelpGuideModal: replay button resets step to 1', async () => {
     await act(async () => { replayLink.click(); });
 
     // Should reset to step 1
-    assert.ok(document.body.textContent.includes('میانگین و پایداری دوره‌ها'));
+    assert.ok(document.body.textContent.includes('سیکلت معمولاً چقدره؟'));
   } finally {
     await act(async () => { root.unmount(); });
   }
@@ -289,7 +289,7 @@ test('SpotlightTour: renders coachmark card, steps through, and closes', async (
     // Should render step 1 of calendar
     assert.ok(document.querySelector('.spotlight-overlay'));
     assert.ok(document.querySelector('.spotlight-card'));
-    assert.ok(document.body.textContent.includes('وضعیت و پیش‌بینی فاز چرخه'));
+    assert.ok(document.body.textContent.includes('الان کجای سیکلی؟'));
     assert.deepEqual(spotlightStep(), { step: 1, total: 3 });
 
     // Advance to step 2
@@ -299,7 +299,7 @@ test('SpotlightTour: renders coachmark card, steps through, and closes', async (
 
     // Now on step 2
     // The fast-log step was removed 2026-10-11 with the headline pill; step 2 is the day editor.
-    assert.ok(document.body.textContent.includes('ویرایشگر کامل روز'));
+    assert.ok(document.body.textContent.includes('ثبت هر روز'));
     assert.deepEqual(spotlightStep(), { step: 2, total: 3 });
 
     // Progress segments double as step tabs: tapping the first one jumps back to step 1.

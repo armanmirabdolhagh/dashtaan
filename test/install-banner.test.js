@@ -48,7 +48,7 @@ test('InstallBanner: android mode renders the install prompt and button', async 
 
 test('InstallBanner: ios mode renders both numbered steps with the bold icons intact', async () => {
   const { root, act } = await mountInstallBanner({ mode: 'ios', onInstall: () => {}, onDismiss: () => {} });
-  assert.ok(document.body.textContent.includes('نصب روی صفحه اصلی:'), 'ios intro should render');
+  assert.ok(document.body.textContent.includes('نصب روی صفحهٔ اصلی:'), 'ios intro should render');
   assert.ok(document.body.textContent.includes('۱. دکمهٔ'), 'step 1 lead-in should render');
   assert.ok(document.body.textContent.includes('۲. گزینهٔ'), 'step 2 lead-in should render');
   assert.ok(document.body.textContent.includes('Add to Home Screen'), 'the bold Add to Home Screen fragment should render');
@@ -59,7 +59,7 @@ test('InstallBanner: ios mode renders both numbered steps with the bold icons in
 
 test('InstallBanner: ios-safari fallback mode names Safari explicitly', async () => {
   const { root, act } = await mountInstallBanner({ mode: 'ios-safari', onInstall: () => {}, onDismiss: () => {} });
-  assert.ok(document.body.textContent.includes('در مرورگر'), 'fallback text should render');
+  assert.ok(document.body.textContent.includes('توی مرورگر'), 'fallback text should render');
   const bolds = [...document.querySelectorAll('b')].map(b => b.textContent);
   assert.ok(bolds.includes('Safari'), 'Safari should render bolded');
   await act(async () => { root.unmount(); });

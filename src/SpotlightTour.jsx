@@ -2,7 +2,7 @@
 // Highlights on-screen UI targets dynamically with smooth spotlight cutouts and floating RTL tooltips.
 import React, { useState, useEffect, useRef, useCallback, useLayoutEffect } from 'react';
 import { useFocusTrap, scrollIntoViewSafe } from './lib.js';
-import { HELP_SCREENS } from './HelpGuideModal.jsx';
+import { helpScreensFor } from './HelpGuideModal.jsx';
 import { t } from './i18n.js';
 import { toLocaleDigits } from './format.js';
 import { arrowKeyStep } from './locale-core.js';
@@ -31,14 +31,15 @@ export function findTargetElement(selectorStr) {
   return null;
 }
 
-export function SpotlightTour({ screenId = 'calendar', onClose, onOpenCatalog }) {
+export function SpotlightTour({ screenId = 'calendar', onClose, onOpenCatalog, isDecoy = false }) {
   const trap = useFocusTrap(true, onClose);
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [targetRect, setTargetRect] = useState(null);
   const cardRef = useRef(null);
   const [cardHeight, setCardHeight] = useState(220);
 
-  const screenData = HELP_SCREENS.find(s => s.id === screenId) || HELP_SCREENS[0];
+  const screens = helpScreensFor(isDecoy);
+  const screenData = screens.find(s => s.id === screenId) || screens[0];
   const steps = screenData.steps || [];
   const totalSteps = steps.length;
   const safeIndex = Math.min(currentStepIndex, Math.max(0, totalSteps - 1));

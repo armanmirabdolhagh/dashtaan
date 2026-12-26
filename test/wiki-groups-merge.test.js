@@ -47,6 +47,6 @@ test('a group is recognised by its articles even when its first article changes'
 test('a brand-new group with no headings fails loudly, naming the locales — no silent Persian fallback', () => {
   assert.throws(
     () => mergeGroupTitles([{ ids: ['new'], title: 'تازه' }], [], []),
-    err => /تازه/.test(err.message) && /ar, ur, ps, en, es, fr/.test(err.message),
+    err => /تازه/.test(err.message) && /ar, ur, ps, en, es, fr, hy/.test(err.message),
   );
 });

@@ -1,11 +1,9 @@
 // Golden vectors for the wiki-outside-its-tab features the native apps port (2026-11-01):
 //   node scripts/native-parity-personal-golden.mjs
 // writes test/fixtures/native-parity/personal-golden.json with
-//   - per rich-golden patient: engine.js `latenessContext` and `opkStartDay`, whether Calendar shows the
-//     card (`lateCardOnCalendar`), and what the rendered
-//     PersonalAnswers.jsx `LatenessNote` shows her in Persian (its paragraphs, its link, and which
-//     article the link opens: the pregnancy-test article, or the puberty article for a girl in her
-//     first years of periods), or null when the card renders nothing;
+//   - per rich-golden patient: engine.js `latenessContext` and `opkStartDay`, `readsAsAdolescent` (which
+//     article a long-cycle card links to), and what the rendered PersonalAnswers.jsx `LatenessNote`
+//     shows her in Persian, or null when the card renders nothing;
 //   - the danger-sign check's outcome rule (dangerCheck.js `dangerOutcome`) for no sign, each sign,
 //     every pair, every sign at once, and an unknown sign, on every path.
 // The sign table itself reaches the apps as data (content/dangerCheck.json, scripts/native-content.mjs).
@@ -39,13 +37,11 @@ const norm = s => s.replace(/\s+/g, ' ').trim();
 
 /** What LatenessNote renders, or null when it renders nothing. */
 function lateNote({ React, renderToStaticMarkup, PA }, a, today, lifeStage) {
-  const html = renderToStaticMarkup(React.createElement(PA.LatenessNote, { a, today, lifeStage, onOpenArticle: () => {} }));
+  const html = renderToStaticMarkup(React.createElement(PA.LatenessNote, { a, today, lifeStage }));
   if (!html) return null;
   const doc = new JSDOM(`<body>${html}</body>`).window.document;
   return {
     paragraphs: [...doc.querySelectorAll('.personal-answer-body p')].map(p => norm(p.textContent)),
-    link: norm(doc.querySelector('button')?.textContent || ''),
-    article: PA.readsAsAdolescent(a, lifeStage) ? 'puberty-menarche' : 'pregnancy-tests',
   };
 }
 
@@ -72,10 +68,8 @@ export async function buildPersonalGolden() {
     const a = E.analyze(c.days, i.trackingGoal, i.cycleStage, i.perimenopauseFlag, i.postpartum, i.pregnantSince,
       i.contraceptionState, i.contraceptionEvents, i.menarcheApprox, i.pregnancyHistory, i.intents);
     const { lifeStage } = profileFor(c, today, E.addISO);
-    // lateCard (2026-12-05): whether Calendar shows the card at all (PersonalAnswers.jsx lateCardOnCalendar,
-    // ported as WikiMoments.showsLateCard). `late` stays the article's card, which is unconditional.
     return { seed: c.seed, lifeStage, lateness: E.latenessContext(a, today), late: lateNote(pwa, a, today, lifeStage), opk: E.opkStartDay(a),
-      lateCard: PA.lateCardOnCalendar(a) };
+      adolescent: PA.readsAsAdolescent(a, lifeStage) };
   });
   return JSON.stringify({ generatedBy: 'scripts/native-parity-personal-golden.mjs', today, cases, danger: dangerVectors(D) }, null, 1) + '\n';
 }

@@ -3,72 +3,72 @@
 
 export const SCREENING_CARDS = {
   "phq9": {
-    "title": "Detección de depresión (PHQ-9)",
-    "desc": "9 preguntas breves para evaluar el estado de ánimo y la anhedonia durante las últimas 2 semanas."
+    "title": "Depresión (PHQ-9)",
+    "desc": "9 preguntas cortas sobre tu ánimo y tus ganas de hacer cosas en las últimas 2 semanas."
   },
   "gad7": {
-    "title": "Detección de ansiedad (GAD-7)",
-    "desc": "7 preguntas breves para evaluar la preocupación generalizada y la tensión somática."
+    "title": "Ansiedad (GAD-7)",
+    "desc": "7 preguntas cortas sobre la preocupación y la tensión en las últimas 2 semanas."
   },
   "iof": {
     "title": "Riesgo de osteoporosis (IOF)",
-    "desc": "18 preguntas de sí/no de la Fundación Internacional de Osteoporosis."
+    "desc": "18 preguntas de sí o no de la Fundación Internacional de Osteoporosis."
   },
   "cvd": {
-    "title": "Lista de factores de riesgo cardiovascular",
-    "desc": "Evaluación de la presión arterial, tabaquismo, diabetes y antecedentes familiares."
+    "title": "Riesgo cardiovascular",
+    "desc": "Tensión arterial, tabaco, diabetes y antecedentes familiares."
   },
   "perinatal": {
     "title": "Salud mental posparto",
-    "desc": "Evaluación posparto combinada de depresión (Whooley) y ansiedad (GAD-2)."
+    "desc": "Preguntas sobre depresión (Whooley) y ansiedad (GAD-2) después del parto."
   },
   "thyroid": {
-    "title": "Lista de control de síntomas tiroideos",
-    "desc": "Reconocimiento de patrones clínicos de síntomas de hipotiroidismo vs. hipertiroidismo."
+    "title": "Síntomas de tiroides",
+    "desc": "Síntomas de una tiroides que trabaja de menos (hipotiroidismo) o de más (hipertiroidismo)."
   },
   "breast": {
     "title": "Señales de alerta en las mamas",
-    "desc": "Lista de señales de alerta en las mamas que requieren revisión médica presencial."
+    "desc": "Señales en las mamas por las que debe verte un médico."
   },
   "uterine": {
-    "title": "Salud uterina y riesgo de sangrado",
-    "desc": "Patrones de sangrado anormal y factores de riesgo para cáncer de endometrio."
+    "title": "Útero y sangrado",
+    "desc": "Sangrados fuera de lo normal y factores de riesgo de cáncer de endometrio."
   },
   "cervical": {
-    "title": "Guía de tiempos para Papanicolaou y VPH",
-    "desc": "Determinación de intervalos de cribado según la edad, antecedentes y guías clínicas."
+    "title": "Citología (Papanicolaou) y VPH: cuándo te toca",
+    "desc": "Cada cuánto conviene hacerte la prueba según tu edad y tus antecedentes."
   },
   "findrisc": {
     "title": "Riesgo de diabetes tipo 2 (FINDRISC)",
-    "desc": "Puntuación validada no invasiva del riesgo de desarrollar diabetes tipo 2 a 10 años."
+    "desc": "Calcula, sin análisis, tu riesgo de tener diabetes tipo 2 en los próximos 10 años."
   },
   "padfinder": {
-    "title": "Buscador y guía de toallas sanitarias",
-    "desc": "6 preguntas para evaluar el flujo, la sensibilidad de la piel y el corte de la ropa interior."
+    "title": "Encuentra tu compresa (toalla sanitaria)",
+    "desc": "6 preguntas sobre tu sangrado, tu piel y tu ropa interior."
   },
   "psst": {
     "title": "Síntomas premenstruales (PSST)",
-    "desc": "19 preguntas para evaluar SPM moderado/grave y Trastorno Disfórico Premenstrual."
+    "desc": "19 preguntas sobre el SPM de moderado a grave y el trastorno disfórico premenstrual (TDPM)."
   },
   "hmb": {
     "title": "Sangrado menstrual abundante (HMB)",
-    "desc": "6 preguntas clínicas para evaluar el flujo excesivo y el riesgo de anemia."
+    "desc": "6 preguntas para saber si sangras demasiado y si hay riesgo de anemia."
   },
   "mrs": {
     "title": "Escala de valoración de la menopausia (MRS)",
-    "desc": "11 ítems que evalúan la transición somática, psicológica y urogenital."
+    "desc": "11 preguntas sobre los síntomas físicos, psicológicos y urogenitales."
   },
   "endo": {
     "title": "Dolor pélvico y endometriosis (4D)",
-    "desc": "6 preguntas para el triaje del dolor cíclico crónico, dispareunia y disquecia."
+    "desc": "6 preguntas sobre el dolor de regla, en las relaciones sexuales y al defecar u orinar."
   },
   "isi": {
     "title": "Índice de severidad del insomnio (ISI)",
-    "desc": "7 preguntas para evaluar el inicio y mantenimiento del sueño y el deterioro diurno."
+    "desc": "7 preguntas sobre cómo te duermes, cómo duermes y cómo te afecta durante el día."
   },
   "threeiq": {
-    "title": "Triaje de incontinencia urinaria (3IQ)",
-    "desc": "3 preguntas para diferenciar la incontinencia de esfuerzo, de urgencia y mixta."
+    "title": "Pérdidas de orina (3IQ)",
+    "desc": "3 preguntas para saber si ocurren por esfuerzo, por urgencia o por las dos cosas."
   }
 };
 
@@ -77,24 +77,26 @@ export const YESNO_SCALE = [
   "No"
 ];
 
-export const SELF_HARM_NOTE = "Si tienes pensamientos de hacerte daño o sientes que estarías mejor muerta, por favor toma estos sentimientos con seriedad. Esto no es un signo de debilidad: comunícate de inmediato con un médico, psicólogo o un profesional de la salud de confianza. Pedir ayuda es un paso esencial y no estás sola.";
+export const SELF_HARM_NOTE = "Si tienes pensamientos de hacerte daño o sientes que estarías mejor muerta, tómatelo en serio, por favor. No es una señal de debilidad. Habla cuanto antes con un médico, un psicólogo u otro profesional de la salud; contárselo a alguien en quien confíes también es un paso importante. Si crees que podrías hacerte daño ahora mismo, llama al número de emergencias de tu país o ve a urgencias. No estás sola.";
 
 export const LIKERT4_RESULT = {
-  "aboveCutoff": "Esta puntuación indica síntomas significativos que ameritan una consulta con un médico, psicólogo o profesional de la salud.",
-  "belowCutoff": "Tu puntuación se encuentra en el rango bajo. No obstante, si te sientes angustiada o abrumada, siempre es recomendable consultar con un profesional de la salud."
+  "aboveCutoff": "Esta puntuación indica síntomas importantes: conviene que consultes a un médico, un psicólogo u otro profesional de la salud.",
+  "nearCutoff": "Tus síntomas son leves. Hablar con alguien puede ayudar: una persona de confianza, un médico o un psicólogo.",
+  "belowCutoff": "Tu puntuación es baja. Aun así, si estás angustiada o no puedes más, siempre es buena idea hablar con un profesional de la salud."
 };
 
 export const YESNO_RESULT = {
   "iof": {
     "shape": "anyYes",
-    "emptyMsg": "No reportaste factores de riesgo clínicos importantes para osteoporosis. Continúa cuidando tu salud ósea mediante una nutrición equilibrada y ejercicios de fortalecimiento.",
-    "flaggedMsg": "Según las guías de la IOF, responder \"Sí\" no significa que tengas osteoporosis: señala factores de riesgo clínicos que vale la pena comentar con tu médico para determinar si es conveniente realizar una densitometría ósea (DEXA)."
+    "emptyMsg": "No has marcado ningún factor de riesgo importante de osteoporosis. Sigue cuidando tus huesos con una alimentación equilibrada y ejercicio de fuerza.",
+    "flaggedMsg": "Según la IOF, responder «Sí» no significa que tengas osteoporosis: señala factores de riesgo que vale la pena comentar con tu médico, para decidir si conviene hacer una densitometría ósea (DEXA).",
+    "ageOnlyMsg": "La edad por sí sola no es motivo para pedir una densitometría ósea. Las guías de EE. UU. la recomiendan a todas las mujeres a partir de los 65 años, y antes, después de la menopausia, si hay otros factores de riesgo."
   },
   "breast": {
     "shape": "anyYes",
-    "overrideNote": "Si presentas alguna de estas señales de alerta, sin importar cuántas sean, programa pronto una revisión física presencial con un médico. La mayoría de los cambios en las mamas son benignos, pero requieren una evaluación clínica oportuna.",
-    "emptyBandLabel": "Sin señales de alerta reportadas",
-    "emptyMsg": "No se reportaron señales inmediatas de alerta. Continúa con tu autoexploración mamaria mensual habitual, preferiblemente entre 3 y 5 días después de que finalice tu menstruación."
+    "overrideNote": "Si tienes alguna de estas señales, aunque sea solo una, pide pronto cita para que un médico te examine. La mayoría de los cambios en las mamas son benignos, pero hay que revisarlos a tiempo.",
+    "emptyBandLabel": "Sin señales de alerta",
+    "emptyMsg": "No has marcado ninguna señal de alerta. Sigue con tu autoexploración mensual, mejor entre 3 y 5 días después de que termine la regla."
   },
   "cvd": {
     "shape": "countBands",
@@ -102,19 +104,20 @@ export const YESNO_RESULT = {
       {
         "max": 1,
         "cls": "low",
-        "msg": "Tu perfil actual indica factores de riesgo mínimos. Sigue siendo recomendable realizar controles periódicos de rutina de la presión arterial y el perfil lipídico."
+        "msg": "Según tus respuestas, tienes pocos factores de riesgo. Esto no sustituye medir de verdad la tensión arterial y el colesterol: conviene revisarlos de vez en cuando."
       },
       {
         "max": 3,
         "cls": "moderate",
-        "msg": "Presentas varios factores de riesgo. Es aconsejable que un médico revise formalmente tu presión arterial, perfil lipídico y glucosa en sangre."
+        "msg": "Tienes varios factores de riesgo. Conviene que un médico te revise la tensión arterial, el colesterol y el azúcar en sangre."
       },
       {
         "max": 99,
         "cls": "high",
-        "msg": "Se identificaron múltiples factores de riesgo cardiovascular. Programa una cita con tu profesional de la salud para una evaluación cardiovascular integral."
+        "msg": "Tienes muchos factores de riesgo cardiovascular. Pide cita cuanto antes con tu médico y hazte pruebas de tensión arterial, colesterol y azúcar en sangre."
       }
     ],
+    "majorMsg": "Este factor, por sí solo, ya es importante para tu corazón. Conviene que te revisen la tensión arterial, el azúcar y el colesterol, y que comentes los resultados con un médico.",
     "extra": ""
   }
 };
@@ -123,205 +126,225 @@ export const PER_TOOL_RESULT = {
   "thyroid": {
     "hypoLabel": "Síntomas de hipotiroidismo,",
     "hyperLabel": "Síntomas de hipertiroidismo",
-    "hypoMsg": "El patrón de tus síntomas coincide predominantemente con una tiroides hipoactiva (hipotiroidismo). Se recomienda consultar con tu médico sobre un análisis de sangre sencillo de TSH.",
-    "hyperMsg": "El patrón de tus síntomas coincide predominantemente con una tiroides hiperactiva (hipertiroidismo). Se recomienda consultar con tu médico para evaluar la TSH y las hormonas tiroideas.",
-    "noneMsg": "No se identificó un patrón definido de síntomas tiroideos. Si los síntomas persisten, un análisis de sangre rutinario de TSH puede descartar desequilibrios tiroideos subclínicos."
+    "hypoMsg": "Estos síntomas tienen muchas causas. Un análisis de sangre sencillo de TSH puede comprobar si la tiroides tiene que ver; vale la pena comentarlo con tu médico.",
+    "hyperMsg": "Estos síntomas tienen muchas causas. Un análisis de sangre sencillo de TSH puede comprobar si la tiroides tiene que ver; vale la pena comentarlo con tu médico.",
+    "noneMsg": "Tus respuestas no apuntan claramente a la tiroides. Si los síntomas siguen, un análisis de sangre de TSH puede descartar una alteración que todavía no dé señales claras."
   },
   "uterine": {
-    "menoOverride": "Cualquier sangrado o manchado vaginal después de la menopausia (12 meses o más sin menstruación) debe ser evaluado siempre de forma inmediata por un ginecólogo. Por favor, no demores la consulta médica.",
-    "intermenstrualNote": "Un manchado intermenstrual ocasional durante la ovulación puede ser fisiológico. Sin embargo, si el sangrado entre periodos es recurrente, abundante o se acompaña de dolor pélvico, programa un examen ginecológico clínico.",
-    "riskMsg": "Menciona estos factores de riesgo a tu ginecólogo durante tu próximo control de rutina.",
-    "riskLabel": "Factores de riesgo clínicos",
-    "emptyLabel": "Sin sangrado anormal ni factores de riesgo mayores",
-    "emptyMsg": "No se reportaron sangrados anormales ni factores de riesgo clínicos mayores."
+    "menoOverride": "Cualquier sangrado o manchado después de la menopausia (12 meses o más sin regla) tiene que valorarlo siempre un ginecólogo, y cuanto antes. Por favor, no lo dejes para más adelante.",
+    "intermenstrualNote": "Manchar un poco durante la ovulación puede ser normal. Pero si el sangrado entre reglas se repite, ha empezado hace poco, es abundante o viene con dolor pélvico, pide cita para una revisión ginecológica.",
+    "riskMsg": "Coméntale estos factores de riesgo a tu ginecólogo en tu próxima revisión.",
+    "riskLabel": "Factores de riesgo",
+    "emptyLabel": "Sin sangrado anormal ni factores de riesgo importantes",
+    "emptyMsg": "No has marcado ningún sangrado anormal ni factores de riesgo importantes."
   },
   "endo": {
     "branches": [
       {
         "cls": "high",
-        "title": "Alta sospecha clínica de endometriosis / adenomiosis",
-        "lead": "El dolor menstrual severo que no responde a los AINE habituales, combinado con dolor pélvico fuera del periodo (dispareunia, defecación dolorosa o dolor al orinar), es un fuerte indicador clínico de endometriosis. El diagnóstico suele retrasarse varios años (los estudios describen promedios de unos 4 a 12 años); una evaluación especializada previene sufrimientos innecesarios.",
+        "title": "Señales que conviene revisar por posible endometriosis o adenomiosis",
+        "lead": "El dolor de regla intenso que no se calma con los antiinflamatorios habituales, junto con dolor pélvico en otros momentos (en las relaciones sexuales, al defecar o al orinar), es un indicio clínico fuerte de endometriosis. El diagnóstico suele retrasarse varios años (los estudios describen promedios de unos 4 a 12 años); una valoración especializada evita sufrimiento innecesario.",
+        "leadNoPeriodPain": "Los síntomas que marcaste, juntos, son un buen motivo para que un médico valore si hay endometriosis. El diagnóstico suele retrasarse varios años (los estudios describen promedios de unos 4 a 12 años); una valoración especializada evita sufrimiento innecesario.",
         "steps": [
-          "Consulta con especialista en endometriosis: Busca atención con un ginecólogo especialista en cirugía ginecológica mínimamente invasiva (MIGS) o endometriosis.",
-          "Mapeo pélvico especializado: La ecografía abdominal estándar suele pasar por alto las lesiones profundas infiltrantes. Solicita una ecografía transvaginal especializada para endometriosis o una resonancia magnética pélvica con protocolo de endometriosis.",
-          "Manejo médico: Conversa sobre terapia con progestágenos o anticonceptivos orales combinados continuos para controlar el dolor (estos tratamientos alivian los síntomas, pero no se ha demostrado que detengan la progresión de la enfermedad), en combinación con fisioterapia especializada del suelo pélvico."
+          "Un especialista en endometriosis: busca un ginecólogo especializado en endometriosis o en cirugía ginecológica mínimamente invasiva (MIGS).",
+          "Una prueba de imagen específica: la ecografía abdominal normal suele pasar por alto las lesiones profundas. Pide una ecografía transvaginal especializada en endometriosis o una resonancia pélvica con protocolo de endometriosis.",
+          "Tratamiento: pregunta por los progestágenos o los anticonceptivos orales combinados tomados de forma continua para controlar el dolor (alivian los síntomas, pero no se ha demostrado que frenen el avance de la enfermedad), junto con fisioterapia especializada del suelo pélvico."
         ]
       },
       {
         "cls": "moderate",
-        "title": "Señales de alerta de dolor pélvico presentes",
-        "lead": "Reportaste síntomas característicos de dolor pélvico crónico. Aunque no son definitivos de endometriosis, el dolor pélvico crónico amerita una valoración clínica.",
+        "title": "Síntomas que vale la pena comentar con un médico",
+        "lead": "Marcaste síntomas propios del dolor pélvico crónico. No bastan para decir que hay endometriosis, pero un dolor pélvico crónico merece que lo valore un médico.",
+        "leadBloatingOnly": "La hinchazón, las náuseas o los cambios intestinales alrededor de la regla son frecuentes y por sí solos no apuntan a endometriosis. Si te molestan o aparece también dolor, coméntalo en tu próxima consulta.",
         "steps": [
-          "Diario del dolor: Registra en tu calendario de Dashtaan el momento y la intensidad del dolor en relación con las fases de tu ciclo.",
-          "Revisión clínica: Consulta con tu ginecólogo sobre el uso proactivo de AINE (iniciando naproxeno 24 a 48 horas antes del inicio del sangrado) y una evaluación mediante ecografía pélvica."
+          "Apunta el dolor: registra en Dashtaan cuándo aparece y con qué intensidad a lo largo de tu ciclo.",
+          "Consulta: habla con tu ginecólogo sobre tomar un antiinflamatorio antes de que empiece el dolor (naproxeno, de 24 a 48 horas antes del sangrado) y sobre hacerte una ecografía pélvica."
         ]
       },
       {
         "cls": "low",
-        "title": "Sin señales de alerta mayores de dolor pélvico",
-        "lead": "Tus respuestas no muestran los patrones clínicos típicos de dolor pélvico crónico o endometriosis.",
+        "title": "Sin señales de alarma de dolor pélvico",
+        "lead": "Tus respuestas no encajan con lo típico del dolor pélvico crónico ni de la endometriosis.",
         "steps": [
-          "Seguimiento habitual: Vuelve a evaluar si en ciclos futuros presentas dolor menstrual que limite tus actividades."
+          "Más adelante: repite el cuestionario si en algún ciclo tienes un dolor repentino, un dolor que te impide hacer tu vida normal o uno que no se calma con analgésicos."
         ]
       }
     ],
-    "flaggedHeading": "Síntomas de dolor reportados:",
-    "stepsHeading": "Próximos pasos recomendados:"
+    "flaggedHeading": "Lo que marcaste:",
+    "stepsHeading": "Qué hacer ahora:"
   },
   "hmb": {
     "branches": [
       {
         "cls": "high",
-        "title": "Patrón de sangrado menstrual abundante + riesgo elevado de anemia",
-        "lead": "Tus respuestas indican una pérdida de sangre superior a los parámetros biológicos normales, lo que probablemente agota las reservas corporales de hierro. El sangrado abundante tiene tratamiento médico y no debe normalizarse ni sobrellevarse en silencio.",
+        "title": "Sangrado abundante y riesgo alto de anemia",
+        "lead": "Tus respuestas indican que pierdes más sangre de lo normal, y eso probablemente está agotando tus reservas de hierro. El sangrado abundante tiene tratamiento: no hay que verlo como normal ni aguantarlo en silencio.",
         "steps": [
-          "Análisis de laboratorio esenciales: Solicita una biometría hemática completa (hemograma) y una prueba de ferritina sérica para evaluar la deficiencia de hierro.",
-          "Ecografía pélvica: Ecografía pélvica para evaluar causas estructurales (miomas uterinos, pólipos o adenomiosis).",
-          "Revisión del tratamiento: Consulta las opciones de manejo médico (ácido tranexámico, AINE durante la menstruación o un DIU hormonal).",
-        "Antecedentes de sangrado: si tus reglas son abundantes desde la primera, o has sangrado mucho tras una extracción dental, una cirugía o un parto, te salen moretones con facilidad o tienes sangrados de nariz largos, o un familiar tiene un trastorno de la coagulación, pregunta si hace falta una prueba de coagulación."
+          "Análisis de sangre: pide un hemograma completo y la ferritina para ver si te falta hierro.",
+          "Ecografía pélvica: para ver si hay una causa en el útero (miomas, pólipos o adenomiosis).",
+          "Tratamiento: pregunta qué opciones tienes (ácido tranexámico, antiinflamatorios durante la regla o un DIU hormonal).",
+        "Antecedentes de sangrado: si tus reglas son abundantes desde la primera, si has sangrado mucho tras una extracción dental, una cirugía o un parto, si te salen moretones con facilidad o te sangra la nariz durante mucho rato, o si alguien de tu familia tiene un trastorno de la coagulación, pregunta si hace falta una prueba de coagulación."
         ]
       },
       {
         "cls": "moderate",
-        "title": "Sospecha de menorragia / flujo abundante",
-        "lead": "El volumen o la duración de tu sangrado superan los promedios habituales y ameritan una revisión en tu próxima consulta ginecológica.",
+        "title": "Posible sangrado abundante",
+        "lead": "Sangras más de lo habitual, durante más días, o tanto que te impide trabajar, hacer ejercicio o hacer tu vida diaria. En cualquiera de los casos, coméntalo en tu próxima consulta ginecológica.",
         "steps": [
-          "Pruebas de laboratorio: Revisa tus niveles de ferritina y hemoglobina para prevenir una deficiencia crónica de hierro.",
-          "Diario menstrual: Registra el número de toallas o tampones completamente empapados por ciclo para contar con datos clínicos precisos.",
-        "Antecedentes de sangrado: si tus reglas son abundantes desde la primera, o has sangrado mucho tras una extracción dental, una cirugía o un parto, te salen moretones con facilidad o tienes sangrados de nariz largos, o un familiar tiene un trastorno de la coagulación, pregunta si hace falta una prueba de coagulación."
+          "Análisis de sangre: revisa la ferritina y la hemoglobina para evitar que te falte hierro de forma crónica.",
+          "Lleva la cuenta: anota cuántas compresas (toallas) o tampones empapas del todo en cada regla, para tener datos precisos.",
+        "Antecedentes de sangrado: si tus reglas son abundantes desde la primera, si has sangrado mucho tras una extracción dental, una cirugía o un parto, si te salen moretones con facilidad o te sangra la nariz durante mucho rato, o si alguien de tu familia tiene un trastorno de la coagulación, pregunta si hace falta una prueba de coagulación."
         ]
       },
       {
         "cls": "low",
-        "title": "Volumen de sangrado dentro del rango normal",
-        "lead": "Tu patrón de sangrado no indica una pérdida excesiva de sangre ni un riesgo elevado de anemia.",
+        "title": "Tu sangrado está dentro de lo normal",
+        "lead": "Por tus respuestas, no parece que pierdas demasiada sangre ni que tengas un riesgo alto de anemia.",
         "steps": [
-          "Cuidado habitual: Mantén una ingesta adecuada de hierro y vitamina C en tu alimentación."
+          "Lo de siempre: sigue tomando suficiente hierro y vitamina C en tu alimentación."
+        ]
+      },
+      {
+        "cls": "moderate",
+        "title": "Tu sangrado no parece abundante, pero conviene revisar tus síntomas",
+        "lead": "El cansancio intenso, el mareo, la debilidad, la palidez o la falta de aire pueden tener muchas causas. Una es la falta de hierro, que puede aparecer aunque tus reglas no sean abundantes.",
+        "steps": [
+          "Análisis de sangre: pide un hemograma completo y la ferritina, que puede mostrar que te falta hierro antes de que llegues a tener anemia.",
+          "Si los resultados son normales: pide que busquen otras causas, sobre todo si los síntomas continúan.",
+          "No esperes: si te desmayas, te duele el pecho o te falta el aire incluso en reposo, busca atención de urgencia enseguida."
         ]
       }
     ],
-    "flaggedHeading": "Síntomas reportados:",
-    "stepsHeading": "Próximos pasos recomendados:"
+    "flaggedHeading": "Lo que marcaste:",
+    "stepsHeading": "Qué hacer ahora:"
   },
   "isi": {
     "branches": [
       {
         "cls": "low",
-        "title": "Sin insomnio clínicamente significativo",
-        "lead": "Tu calidad de sueño y el tiempo necesario para quedarte dormida se encuentran dentro del rango saludable normal.",
+        "title": "Sin insomnio significativo",
+        "lead": "Duermes bien y tardas en dormirte lo que se considera normal.",
         "steps": [
-          "Mantener la higiene del sueño: Conserva horarios regulares para acostarte y levantarte, tanto entre semana como los fines de semana.",
-          "Ambiente oscuro y fresco: Procura que tu habitación permanezca oscura para optimizar la síntesis de melatonina."
+          "Horarios: acuéstate y levántate siempre a la misma hora, también los fines de semana.",
+          "Habitación a oscuras: así tu cuerpo produce mejor la melatonina."
         ]
       },
       {
         "cls": "mild",
-        "title": "Insomnio subclínico / leve",
-        "lead": "Presentas alteraciones leves del sueño. Ajustes tempranos en la higiene del sueño pueden evitar que evolucione a un insomnio crónico.",
+        "title": "Insomnio leve",
+        "lead": "Tienes problemas leves de sueño. Con algunos cambios de hábitos ahora puedes evitar que se vuelvan crónicos.",
         "steps": [
-          "Límite de cafeína: Evita la cafeína (café, bebidas energéticas, chocolate negro) después de las 2:00 PM.",
-          "Regla de los 20 minutos: Si pasas más de 20 minutos despierta en la cama, sal de la habitación y lee con luz tenue hasta sentir sueño.",
-          "Control de la luz azul: Apaga pantallas y dispositivos móviles al menos 1 hora antes de dormir."
+          "Cafeína: evítala (café, bebidas energéticas, chocolate negro) después de las 14:00.",
+          "Los 20 minutos: si llevas más de 20 minutos despierta en la cama, sal de la habitación y lee con poca luz hasta que te entre sueño.",
+          "Pantallas: apágalas al menos 1 hora antes de dormir."
         ]
       },
       {
         "cls": "moderate",
-        "title": "Insomnio clínico moderado",
-        "lead": "La mala calidad del sueño está afectando de forma evidente tu energía, concentración y estado de ánimo durante el día. Se recomienda una valoración clínica.",
+        "title": "Insomnio moderado",
+        "lead": "Dormir mal está afectando claramente a tu energía, tu concentración y tu ánimo durante el día. Conviene que lo valore un médico.",
         "steps": [
-          "Evaluar vínculos endocrinos: En las mujeres, el insomnio a menudo se relaciona con la caída de progesterona en la fase lútea tardía, sofocos vasomotores de la menopausia o ansiedad. Considera responder los cuestionarios GAD-7 o MRS.",
-          "Terapia cognitivo-conductual para el insomnio (TCC-I): El estándar de oro clínico para restablecer la arquitectura del sueño sin generar dependencia farmacológica.",
-          "Evaluación médica: Consulta con tu médico la conveniencia de medir ferritina, magnesio y descartar apnea del sueño."
+          "Hormonas: en las mujeres, el insomnio a menudo tiene que ver con la bajada de progesterona al final de la fase lútea, los sofocos de la menopausia o la ansiedad. Quizá te sirva responder también el GAD-7 o el MRS.",
+          "Terapia cognitivo-conductual para el insomnio (TCC-I): es el tratamiento de referencia para volver a dormir bien sin depender de medicamentos.",
+          "Médico: pregunta si conviene medir la ferritina y el magnesio y descartar una apnea del sueño."
         ]
       },
       {
         "cls": "high",
-        "title": "Insomnio clínico grave",
-        "lead": "La alteración severa del sueño genera una sobrecarga importante sobre tu salud física y mental, por lo que requiere seguimiento médico directo.",
+        "title": "Insomnio grave",
+        "lead": "Dormir tan mal es una carga importante para tu salud física y mental, y necesita seguimiento médico.",
         "steps": [
-          "Consulta con especialista: Agenda una evaluación con un médico especialista en sueño o un psiquiatra.",
-          "Evitar la automedicación: El uso no supervisado de sedantes de venta libre altera la arquitectura del sueño profundo y de la fase REM, impidiendo un descanso reparador.",
-          "Control de estímulos: Escribe tus preocupaciones antes de acostarte para reducir la rumiación cognitiva nocturna."
+          "Especialista: pide cita con un médico especialista en sueño o un psiquiatra.",
+          "No te automediques: los sedantes sin receta, tomados sin control, alteran el sueño profundo y la fase REM, y no te dejan descansar de verdad.",
+          "Vacía la cabeza: escribe lo que te preocupa antes de acostarte, para darle menos vueltas por la noche."
         ]
       }
     ],
     "flaggedHeading": "",
-    "stepsHeading": "Próximos pasos recomendados:"
+    "stepsHeading": "Qué hacer ahora:"
   },
   "psst": {
     "branches": [
       {
         "cls": "high",
-        "title": "Patrón compatible con Trastorno Disfórico Premenstrual (TDPM)",
-        "lead": "Los síntomas reportados son severos y provocan un deterioro funcional significativo en la fase lútea premenstrual. El TDPM es una condición neurobiológica reconocida que responde favorablemente a tratamientos médicos específicos.",
+        "title": "Compatible con un trastorno disfórico premenstrual (TDPM)",
+        "lead": "Tus síntomas son intensos y te afectan mucho en los días antes de la regla. El TDPM es un trastorno neurobiológico reconocido y responde bien a tratamientos médicos específicos.",
         "steps": [
-          "Registro diario: Rellena el formulario diario DRSP en Dashtaan durante al menos 2 ciclos seguidos. El diagnóstico de TDPM necesita registros diarios y prospectivos, y Dashtaan resume a partir de ellos el patrón premenstrual para tu médico.",
-          "Consulta con especialista: Comenta estos hallazgos con un ginecólogo o psiquiatra. Los tratamientos de primera línea incluyen ISRS (a diario o solo en la segunda mitad del ciclo) o supresión hormonal dirigida.",
-          "Intervenciones en el estilo de vida: Reduce el consumo de cafeína, azúcares refinados y sodio durante la semana previa al periodo, junto con magnesio y vitamina B6 bajo supervisión clínica (no más de 100 mg de vitamina B6 al día; las dosis altas prolongadas pueden dañar los nervios)."
+          "Registro diario: rellena el formulario DRSP en Dashtaan durante al menos 2 ciclos seguidos. Para diagnosticar un TDPM hacen falta registros hechos día a día, y Dashtaan resume con ellos el patrón premenstrual para tu médico.",
+          "Especialista: habla de esto con un ginecólogo o un psiquiatra. Los tratamientos de primera línea incluyen los ISRS (a diario o solo en la segunda mitad del ciclo) o una supresión hormonal específica.",
+          "Hábitos: la semana antes de la regla, reduce la cafeína, el azúcar refinado y la sal. El magnesio, solo con supervisión médica. No tomes dosis altas de vitamina B6: sin indicación médica, menos de 12 mg al día en total, contando los alimentos. Las dosis altas durante mucho tiempo pueden dañar los nervios."
         ]
       },
       {
         "cls": "moderate",
-        "title": "Síndrome Premenstrual (SPM) de moderado a grave",
-        "lead": "Tus síntomas anímicos y físicos durante la fase premenstrual son notorios e interfieren visiblemente con tus actividades cotidianas.",
+        "title": "SPM de moderado a grave",
+        "lead": "Tus síntomas físicos y de ánimo antes de la regla son claros y afectan a tu vida diaria.",
         "steps": [
-          "Ajustes nutricionales: Prioriza carbohidratos complejos para estabilizar los niveles de glucosa en sangre durante la fase lútea.",
-          "Suplementación: Ensayos clínicos respaldan el uso diario de calcio (1000–1200 mg) y vitamina B6 (no más de 100 mg al día) para reducir la intensidad de los síntomas físicos y anímicos del SPM.",
-          "Revisión clínica: Si los síntomas empeoran o afectan tu desempeño laboral, consulta a tu ginecólogo."
+          "Alimentación: en la fase lútea, da prioridad a los carbohidratos complejos para mantener estable el azúcar en sangre.",
+          "Suplementos: el calcio diario (1000–1200 mg) puede aliviar los síntomas del SPM. No tomes dosis altas de vitamina B6: sin indicación médica, menos de 12 mg al día en total, contando los alimentos.",
+          "Consulta: si los síntomas empeoran o afectan a tu trabajo, habla con tu ginecólogo."
         ]
       },
       {
         "cls": "low",
-        "title": "Síntomas premenstruales leves o sin relevancia clínica",
-        "lead": "Tus cambios premenstruales se encuentran dentro del rango fisiológico habitual, sin causar alteraciones mayores.",
+        "title": "Síntomas premenstruales leves",
+        "lead": "Lo que notas antes de la regla está dentro de lo habitual y no te altera demasiado.",
         "steps": [
-          "Autocuidado habitual: Da prioridad al sueño regular, la hidratación y el ejercicio moderado durante la fase lútea tardía."
+          "Cuídate: los últimos días antes de la regla, da prioridad a dormir con regularidad, beber agua y hacer ejercicio moderado."
         ]
       }
     ],
     "flaggedHeading": "",
-    "stepsHeading": "Próximos pasos recomendados:"
+    "stepsHeading": "Qué hacer ahora:"
   },
   "cervical": {
     "chain": [
       {
         "cls": "low",
-        "msg": "Al haber tenido una histerectomía total con extirpación del cuello uterino por causas benignas, por lo general ya no se requiere el cribado cervical de rutina. Consulta con tu médico ante cualquier síntoma en el futuro."
+        "msg": "Si te quitaron el útero y el cuello uterino (histerectomía total) y no fue por un cáncer ni por una lesión precancerosa grave, por lo general ya no necesitas el cribado de cuello uterino. Si más adelante tienes algún sangrado o manchado inesperado, consúltalo aparte con tu médico."
       },
       {
         "cls": null,
-        "msg": "El cribado de cáncer de cuello uterino suele estar indicado únicamente para personas con antecedentes de relaciones sexuales. Inicia el cribado una vez comiences tu vida sexual o según las pautas clínicas."
+        "msg": "La edad para empezar el cribado no depende de si has tenido relaciones sexuales: las guías lo empiezan a los 21 años. Si nunca las has tenido, tu riesgo es muy bajo; habla con un médico sobre cuándo empezar."
       },
       {
         "cls": "low",
-        "msg": "El cribado cervical rutinario generalmente se pospone hasta las 6 a 12 semanas posteriores al parto, a menos que tu obstetra indique lo contrario."
+        "msg": "El cribado de cuello uterino suele esperar hasta 6 a 12 semanas después del parto, salvo que tu obstetra te diga otra cosa."
       },
       {
         "cls": null,
-        "msg": "No se recomienda el cribado antes de los 21 años, independientemente de los antecedentes sexuales."
+        "msg": "No se recomienda el cribado antes de los 21 años, hayas tenido o no relaciones sexuales."
       },
       {
         "cls": null,
-        "msg": "Las personas con afecciones que debilitan el sistema inmunitario requieren un cribado cervical más temprano y frecuente. Consulta con tu médico para establecer un protocolo individualizado."
+        "msg": "Si tienes una enfermedad que debilita las defensas, necesitas empezar antes con el cribado de cuello uterino y hacértelo más a menudo. Decide con tu médico cada cuánto."
       },
       {
         "cls": null,
-        "msg": "Continúa con el cribado habitual hasta los 65 años. A partir de los 65, si tus pruebas anteriores han sido normales (por ejemplo, tres citologías negativas seguidas), normalmente se puede dejar el cribado; decídelo con tu médico."
+        "msg": "Solo se puede dejar el cribado después de varias pruebas regulares con resultado normal. Como nunca te has hecho ninguna, pregunta a un médico o a una matrona."
       },
       {
         "cls": null,
-        "msg": "Las pautas clínicas estándar recomiendan citología (Papanicolaou) cada 3 años para personas de entre 21 y 29 años."
+        "msg": "Sigue con el cribado habitual hasta los 65 años. A partir de esa edad, si tus pruebas anteriores han sido normales (por ejemplo, tres citologías negativas seguidas), normalmente se puede dejar; decídelo con tu médico. Si no te hiciste pruebas regulares con resultado normal, pregunta si te toca una."
       },
       {
         "cls": null,
-        "msg": "Según tu edad y el intervalo desde tu última prueba, es probable que te corresponda una prueba de Papanicolaou o un cotest con VPH. Programa una cita con tu profesional de la salud."
+        "msg": "Sigue con el cribado habitual hasta los 65 años. A partir de esa edad, si tus pruebas anteriores han sido normales (por ejemplo, tres citologías negativas seguidas), normalmente se puede dejar; decídelo con tu médico."
       },
       {
         "cls": null,
-        "msg": "Tu cribado de cuello uterino parece estar al día. Confirma con tu médico la fecha de tu próximo control recomendado."
+        "msg": "Entre los 21 y los 29 años, las guías recomiendan una citología (Papanicolaou) cada 3 años. Si sangras después de las relaciones sexuales o entre reglas, no esperes al cribado: tiene que verte un médico."
+      },
+      {
+        "cls": null,
+        "msg": "Por tu edad y el tiempo que ha pasado desde la última, es probable que te toque una citología (Papanicolaou), sola o junto con la prueba del VPH. Pide cita."
+      },
+      {
+        "cls": null,
+        "msg": "Parece que tienes al día el cribado de cuello uterino. Confirma con tu médico cuándo te toca la próxima prueba."
       }
     ],
-    "bandLabel": "No se requiere prueba inmediata"
+    "bandLabel": "Ahora no te toca ninguna prueba"
   }
 };
 
@@ -329,7 +352,7 @@ export const SCREENING_TOOLS = {
   "psst": {
     "eyebrow": "Síndrome premenstrual y TDPM",
     "title": "Cuestionario de Detección de Síntomas Premenstruales (PSST)",
-    "lead": "¿Experimentas estos síntomas en los días previos a tu periodo (fase lútea) y desaparecen poco después de comenzar el sangrado? Evalúa su intensidad durante tus ciclos recientes.",
+    "lead": "¿Tienes estos síntomas los días antes de la regla (fase lútea) y desaparecen poco después de que empiece el sangrado? Valora su intensidad en tus últimos ciclos.",
     "type": "custom",
     "options": [
       "Ninguno / Muy leve",
@@ -476,6 +499,7 @@ export const SCREENING_TOOLS = {
     ],
     "max": 21,
     "cutoff": 10,
+    "nearCutoff": 8,
     "bands": [
       {
         "max": 4,
@@ -511,7 +535,7 @@ export const SCREENING_TOOLS = {
   "hmb": {
     "eyebrow": "Evaluación de pérdida de sangre menstrual",
     "title": "Detección de Sangrado Menstrual Abundante (HMB)",
-    "lead": "Un sangrado menstrual que interrumpe tu vida cotidiana o causa fatiga profunda no es normal. Estas 6 preguntas (basadas en guías clínicas de ACOG y CDC) evalúan si tu pérdida de sangre amerita una valoración médica.",
+    "lead": "Una regla que te impide hacer tu vida diaria o te deja agotada no es normal. Estas 6 preguntas (basadas en las guías de ACOG y CDC) ayudan a saber si conviene que un médico valore tu sangrado.",
     "type": "yesno",
     "sections": [
       {
@@ -524,23 +548,23 @@ export const SCREENING_TOOLS = {
       }
     ],
     "questions": [
-      "Durante tus días de mayor flujo, ¿necesitas cambiarte la toalla o el tampón cada 1 a 2 horas porque está completamente empapado?",
-      "¿Utilizas doble protección (p. ej., tampón y toalla al mismo tiempo) o te despiertas por la noche para cambiarte de protección y evitar manchas?",
-      "¿Expulsas coágulos de sangre grandes (mayores de 2,5 cm o del tamaño de una moneda)?",
-      "¿Tu sangrado menstrual dura habitualmente más de 7 días?",
-      "¿Te impide la menstruación trabajar, hacer ejercicio o llevar a cabo tus actividades sociales habituales?",
-      "¿Sientes fatiga profunda, mareos, debilidad física, palidez o dificultad para respirar con un esfuerzo leve durante o después de tu periodo?"
+      "Los días que más sangras, ¿tienes que cambiarte la compresa (toalla) o el tampón cada 1 o 2 horas porque está completamente empapado?",
+      "¿Usas doble protección (por ejemplo, tampón y compresa a la vez, o dos compresas) o te despiertas por la noche para cambiarte y no manchar?",
+      "¿Expulsas coágulos grandes (de más de 2,5 cm o como una moneda)?",
+      "¿La regla te suele durar más de 7 días?",
+      "¿La regla te impide trabajar, hacer ejercicio o hacer tu vida social?",
+      "Durante la regla o después, ¿tienes mucho cansancio, mareo, debilidad, palidez o te falta el aire con un esfuerzo pequeño?"
     ]
   },
   "iof": {
     "eyebrow": "Evaluación del riesgo de osteoporosis",
     "title": "Test de Riesgo de Osteoporosis en Un Minuto (IOF)",
-    "lead": "18 preguntas de sí/no desarrolladas por la Fundación Internacional de Osteoporosis (IOF). Responder \"sí\" no significa que tengas osteoporosis, pero resalta factores de riesgo clínicamente relevantes.",
+    "lead": "18 preguntas de sí o no de la Fundación Internacional de Osteoporosis (IOF). Responder «sí» no significa que tengas osteoporosis, pero señala factores de riesgo importantes.",
     "type": "yesno",
     "questions": [
       "¿A alguno de tus padres le diagnosticaron osteoporosis o se fracturó un hueso tras una caída leve (desde su propia altura o menos)?",
       "¿Alguno de tus padres tenía «joroba de viuda» (curvatura pronunciada de la columna vertebral)?",
-      "¿Tienes 40 años de edad o más?",
+      { "text": "¿Tienes 40 años de edad o más?", "group": "age" },
       "¿Te has fracturado alguna vez un hueso tras una caída leve durante tu vida adulta?",
       "¿Te caes con frecuencia (más de una vez en el último año) o temes caerte debido a debilidad o fragilidad física?",
       "Después de los 40 años, ¿has perdido más de 3 cm (1,2 pulgadas) de estatura?",
@@ -555,19 +579,19 @@ export const SCREENING_TOOLS = {
       "¿Fumas actualmente o has fumado cigarrillos alguna vez?",
       "¿Tu nivel de actividad física diaria es inferior a 30 minutos al día (tareas del hogar, caminar, correr, jardinería)?",
       "¿Evitas la leche o los productos lácteos sin tomar suplementos de calcio?",
-      "¿Pasa menos de 10 minutos al día al aire libre sin tomar suplementos de vitamina D?"
+      "¿Pasas menos de 10 minutos al día al aire libre sin tomar suplementos de vitamina D?"
     ]
   },
   "cvd": {
     "eyebrow": "Evaluación del riesgo cardiovascular",
     "title": "Lista de Factores de Riesgo Cardiovascular",
-    "lead": "Basada en los principales indicadores clínicos de riesgo establecidos por las guías de la OMS. Esta herramienta ofrece un resumen cualitativo de factores de riesgo para comentar con tu médico.",
+    "lead": "Se basa en los principales factores de riesgo de las guías de la OMS. No calcula un porcentaje; te da un resumen para comentar con tu médico.",
     "type": "yesno",
     "questions": [
       "¿Tienes 40 años de edad o más?",
-      "Si te has medido la presión arterial, ¿tu presión sistólica ha superado los 140 mmHg?",
+      { "text": "Si te has medido la presión arterial, ¿tu presión sistólica ha superado los 140 mmHg?", "group": "major" },
       "¿Fumas actualmente o dejaste de fumar hace menos de un año?",
-      "¿Tienes diabetes o te ha indicado un médico que tus niveles de azúcar en sangre están elevados?",
+      { "text": "¿Tienes diabetes o te ha indicado un médico que tus niveles de azúcar en sangre están elevados?", "group": "major" },
       "¿Algún progenitor o hermano/a tuvo una enfermedad cardíaca prematura o un accidente cerebrovascular (antes de los 55 años en hombres o antes de los 65 en mujeres)?",
       "¿Tienes sobrepeso u obesidad?",
       "¿Realizas menos de 30 minutos de actividad física al día?",
@@ -577,7 +601,7 @@ export const SCREENING_TOOLS = {
   "perinatal": {
     "eyebrow": "Detección de salud mental posparto",
     "title": "Depresión y Ansiedad Posparto (Whooley + GAD-2)",
-    "lead": "Herramienta de cribado combinada que evalúa síntomas depresivos posparto (preguntas de Whooley) y ansiedad (GAD-2), según lo recomendado por las guías clínicas británicas NICE.",
+    "lead": "Combina dos cuestionarios cortos para después del parto: uno sobre depresión (preguntas de Whooley) y otro sobre ansiedad (GAD-2), como recomiendan las guías británicas NICE.",
     "type": "yesno",
     "sections": [
       {
@@ -616,7 +640,7 @@ export const SCREENING_TOOLS = {
   "thyroid": {
     "eyebrow": "Patrones de síntomas tiroideos",
     "title": "Lista de Control de Síntomas Tiroideos",
-    "lead": "Identifica si los síntomas que reportas coinciden predominantemente con patrones clínicos de hipotiroidismo o hipertiroidismo para orientar la conversación sobre pruebas de laboratorio con tu médico.",
+    "lead": "No es una puntuación médica oficial: solo te ayuda a ver si tus síntomas se parecen más a los de una tiroides lenta (hipotiroidismo) o acelerada (hipertiroidismo), para hablar con tu médico sobre qué análisis hacer.",
     "type": "yesno",
     "sections": [
       {
@@ -630,7 +654,7 @@ export const SCREENING_TOOLS = {
     ],
     "questions": [
       {
-        "text": "¿Experimentas fatiga persistente e inexplicable o baja energía?",
+        "text": "¿Tienes un cansancio constante, sin explicación, o poca energía?",
         "group": "hypo"
       },
       {
@@ -638,59 +662,59 @@ export const SCREENING_TOOLS = {
         "group": "hypo"
       },
       {
-        "text": "¿Sientes frío más fácilmente que las personas a tu alrededor?",
+        "text": "¿Tienes frío más a menudo que la gente que te rodea?",
         "group": "hypo"
       },
       {
-        "text": "¿Tienes la piel inusualmente seca o mayor caída del cabello?",
+        "text": "¿Tienes la piel más seca de lo normal o se te cae más el pelo?",
         "group": "hypo"
       },
       {
-        "text": "¿Padeces de estreñimiento persistente?",
+        "text": "¿Tienes estreñimiento a menudo?",
         "group": "hypo"
       },
       {
-        "text": "¿Tus periodos menstruales se han vuelto más abundantes o irregulares?",
+        "text": "¿Tus reglas se han vuelto más abundantes o irregulares?",
         "group": "hypo"
       },
       {
-        "text": "¿Experimentas desánimo, lentitud mental o sensación de niebla en la memoria?",
+        "text": "¿Te notas desanimada, lenta para pensar o con la memoria nublada?",
         "group": "hypo"
       },
       {
-        "text": "¿Notas tu voz claramente ronca o tienes hinchazón en la parte frontal del cuello?",
+        "text": "¿Tienes la voz claramente ronca o hinchazón en la parte delantera del cuello?",
         "group": "hypo"
       },
       {
-        "text": "¿Has perdido peso de forma inesperada y sin hacer dieta?",
+        "text": "¿Has perdido peso sin esperarlo y sin hacer dieta?",
         "group": "hyper"
       },
       {
-        "text": "¿Sientes palpitaciones cardíacas o un pulso acelerado en reposo?",
+        "text": "¿Tienes palpitaciones o el pulso acelerado en reposo?",
         "group": "hyper"
       },
       {
-        "text": "¿Experimentas temblor en las manos o debilidad/temblor muscular?",
+        "text": "¿Te tiemblan las manos o tienes debilidad o temblor en los músculos?",
         "group": "hyper"
       },
       {
-        "text": "¿Te sientes inusualmente nerviosa, irritable o ansiosa?",
+        "text": "¿Estás más nerviosa, irritable o ansiosa de lo normal?",
         "group": "hyper"
       },
       {
-        "text": "¿Tienes intolerancia al calor o sudas en exceso?",
+        "text": "¿Llevas mal el calor o sudas demasiado?",
         "group": "hyper"
       },
       {
-        "text": "¿Tus periodos menstruales se han vuelto notablemente más ligeros o infrecuentes?",
+        "text": "¿Tus reglas se han vuelto claramente más ligeras o menos frecuentes?",
         "group": "hyper"
       },
       {
-        "text": "¿Padeces dificultad crónica para conciliar o mantener el sueño?",
+        "text": "¿Te cuesta desde hace tiempo dormirte o mantener el sueño?",
         "group": "hyper"
       },
       {
-        "text": "¿Tienes hinchazón visible en el cuello u ojos saltones / prominentes?",
+        "text": "¿Tienes una hinchazón visible en el cuello o los ojos saltones?",
         "group": "hyper"
       }
     ]
@@ -698,7 +722,7 @@ export const SCREENING_TOOLS = {
   "breast": {
     "eyebrow": "Señales de alerta en las mamas",
     "title": "Lista de Control de Señales de Alerta en las Mamas",
-    "lead": "Evalúa cambios clínicos específicos en las mamas que requieren una revisión física presencial y oportuna por parte de un médico.",
+    "lead": "Estos son los cambios en las mamas por los que debe examinarte un médico sin tardar.",
     "type": "yesno",
     "questions": [
       "¿Has notado un bulto nuevo o engrosamiento en la mama o en la zona de la axila?",
@@ -711,17 +735,17 @@ export const SCREENING_TOOLS = {
     ]
   },
   "uterine": {
-    "eyebrow": "Salud uterina y riesgo de sangrado",
+    "eyebrow": "Útero y sangrado",
     "title": "Lista de Control de Sangrado Uterino Anormal y Factores de Riesgo",
-    "lead": "Diferencia el sangrado posmenopáusico del sangrado intermenstrual y evalúa factores de riesgo clínicos para el endometrio.",
+    "lead": "Distingue el sangrado después de la menopausia del sangrado entre reglas, y repasa los factores de riesgo del endometrio.",
     "type": "yesno",
     "questions": [
       {
-        "text": "En caso de posmenopausia (12+ meses sin menstruación): ¿Has presentado algún sangrado o manchado, aunque hayan sido solo unas pocas gotas?",
+        "text": "Si ya has pasado la menopausia (12 meses o más sin regla): ¿has tenido algún sangrado o manchado, aunque fueran solo unas gotas?",
         "group": "override_menopause"
       },
       {
-        "text": "En caso de premenopausia: ¿Has presentado sangrado o manchado recurrente entre tus periodos menstruales regulares?",
+        "text": "Si todavía tienes la regla: ¿has sangrado o manchado varias veces entre una regla y otra?",
         "group": "override_intermenstrual"
       },
       {
@@ -753,7 +777,7 @@ export const SCREENING_TOOLS = {
   "cervical": {
     "eyebrow": "Cribado de cáncer de cuello uterino",
     "title": "Guía de Tiempos para Papanicolaou y Detección de VPH",
-    "lead": "Determina el intervalo de cribado recomendado según tu edad, antecedentes sexuales, embarazo, histerectomía y guías internacionales.",
+    "lead": "Te dice cada cuánto conviene hacerte la prueba según tu edad, tus relaciones sexuales, un embarazo o una histerectomía, y las guías internacionales.",
     "type": "custom",
     "questions": [
       {
@@ -773,23 +797,23 @@ export const SCREENING_TOOLS = {
         ]
       },
       {
-        "text": "¿Te han realizado una histerectomía total (extirpación completa del cuello uterino) por una condición no cancerosa?",
+        "text": "¿Te han hecho una histerectomía total (te quitaron también el cuello uterino) por una causa que no era un cáncer ni una lesión precancerosa grave?",
         "options": [
           "Sí",
           "No"
         ]
       },
       {
-        "text": "¿Estás embarazada actualmente?",
+        "text": "¿Estás embarazada ahora?",
         "options": [
           "Sí",
           "No"
         ]
       },
       {
-        "text": "¿Cuándo fue tu prueba de Papanicolaou o de VPH más reciente?",
+        "text": "¿Cuándo te hiciste la última citología (Papanicolaou) o prueba del VPH?",
         "options": [
-          "Nunca me he realizado una",
+          "Nunca me la he hecho",
           "Hace menos de 1 año",
           "Hace 1 a 3 años",
           "Hace más de 3 años"
@@ -805,9 +829,9 @@ export const SCREENING_TOOLS = {
     ]
   },
   "endo": {
-    "eyebrow": "Triaje de dolor pélvico crónico",
-    "title": "Triaje de Dolor Pélvico y Endometriosis (4D)",
-    "lead": "«El dolor menstrual severo no es normal». Estas 6 preguntas clasifican las cuatro presentaciones clásicas de dolor (las 4D: Dismenorrea, Dispareunia, Disquecia y Disuria) para determinar si se amerita una valoración especializada.",
+    "eyebrow": "Dolor pélvico crónico",
+    "title": "Dolor pélvico y endometriosis (4D)",
+    "lead": "«Un dolor de regla intenso no es normal». Estas 6 preguntas repasan los cuatro tipos clásicos de dolor (las 4D: dismenorrea, dispareunia, disquecia y disuria) para saber si conviene que te vea un especialista.",
     "type": "yesno",
     "sections": [
       {
@@ -820,18 +844,18 @@ export const SCREENING_TOOLS = {
       }
     ],
     "questions": [
-      "¿Tu dolor menstrual es tan intenso que los analgésicos habituales no logran calmarlo, obligándote a faltar al trabajo, la escuela o tus actividades cotidianas?",
-      "¿Sientes un dolor punzante o profundo en la pelvis o la parte baja del abdomen durante o después de las relaciones sexuales?",
-      "Durante tu periodo, ¿sientes dolor intenso, punzadas en el recto o dolor al defecar?",
-      "Durante tu periodo, ¿sientes ardor, espasmos en la vejiga o presión pélvica al orinar (con análisis de infección urinaria negativos)?",
-      "Fuera de tu periodo, ¿sientes dolor pélvico crónico, dolor en la ingle o pesadez en el bajo vientre que haya durado más de 6 meses?",
-      "¿Experimentas hinchazón abdominal súbita y severa durante tu periodo («panza de endo» / «Endo Belly»), náuseas o diarrea/estreñimiento cíclicos?"
+      "¿El dolor de regla es tan intenso que los analgésicos habituales no lo calman y te obliga a faltar al trabajo, a clase o a tus actividades?",
+      "¿Sientes un dolor punzante o profundo en la pelvis o el bajo vientre durante o después de las relaciones sexuales?",
+      "Con la regla, ¿sientes un dolor intenso o punzadas en el recto, o dolor al defecar?",
+      "Con la regla, ¿sientes ardor, espasmos en la vejiga o presión en la pelvis al orinar (sin que los análisis muestren infección de orina)?",
+      "Fuera de la regla, ¿tienes dolor pélvico constante, dolor en la ingle o pesadez en el bajo vientre desde hace más de 6 meses?",
+      "¿Se te hincha el vientre de golpe y mucho con la regla (lo que se conoce como «endo belly»), o tienes náuseas, diarrea o estreñimiento que van y vienen con el ciclo?"
     ]
   },
   "isi": {
     "eyebrow": "Evaluación de la calidad del sueño",
     "title": "Índice de Severidad del Insomnio (ISI)",
-    "lead": "Evalúa tus patrones de sueño durante las últimas 2 semanas. Los cambios hormonales, el estrés y la higiene del sueño influyen directamente en estas puntuaciones.",
+    "lead": "Piensa en cómo has dormido las últimas 2 semanas. Los cambios hormonales, el estrés y los hábitos de sueño influyen directamente en el resultado.",
     "type": "custom",
     "max": 28,
     "questions": [
@@ -910,7 +934,7 @@ export const SCREENING_TOOLS = {
   "threeiq": {
     "eyebrow": "Salud de la vejiga y del suelo pélvico",
     "title": "Cuestionario de 3 Preguntas sobre Incontinencia Urinaria (3IQ)",
-    "lead": "Las pérdidas involuntarias de orina son frecuentes, altamente tratables y no son algo con lo que tengas que resignarte a vivir. Estas 3 preguntas diferencian el tipo clínico de incontinencia.",
+    "lead": "Las pérdidas de orina son frecuentes, casi siempre tienen buen tratamiento y no tienes que resignarte a vivir con ellas. Estas 3 preguntas ayudan a saber de qué tipo son.",
     "type": "custom",
     "questions": [
       {
@@ -943,7 +967,7 @@ export const SCREENING_TOOLS = {
   "findrisc": {
     "eyebrow": "Riesgo de diabetes tipo 2",
     "title": "Evaluación de Riesgo de Diabetes FINDRISC",
-    "lead": "La escala validada finlandesa de riesgo de diabetes estima de manera no invasiva tu probabilidad a 10 años de desarrollar diabetes tipo 2.",
+    "lead": "Esta escala finlandesa validada calcula, sin necesidad de análisis, la probabilidad de que tengas diabetes tipo 2 en los próximos 10 años.",
     "type": "weighted",
     "max": 26,
     "bands": [
@@ -951,31 +975,31 @@ export const SCREENING_TOOLS = {
         "max": 6,
         "label": "Bajo",
         "cls": "low",
-        "msg": "Tu riesgo estimado a 10 años es bajo (1 de cada 100). Mantén un estilo de vida saludable."
+        "msg": "Tu riesgo a 10 años es bajo (1 de cada 100). Sigue cuidándote."
       },
       {
         "max": 11,
         "label": "Ligeramente elevado",
         "cls": "mild",
-        "msg": "Tu riesgo está ligeramente elevado (1 de cada 25). Vale la pena revisar periódicamente tu glucosa en ayunas."
+        "msg": "Tu riesgo es algo más alto de lo normal (1 de cada 25). Vale la pena revisar de vez en cuando tu glucosa en ayunas."
       },
       {
         "max": 14,
         "label": "Moderado",
         "cls": "moderate",
-        "msg": "Tu riesgo es moderado (1 de cada 6). Te recomendamos comentar con tu médico un control de glucosa en ayunas o de hemoglobina glucosilada (HbA1c)."
+        "msg": "Tu riesgo es moderado (1 de cada 6). Pregunta a tu médico por un análisis de glucosa en ayunas o de hemoglobina glucosilada (HbA1c)."
       },
       {
         "max": 20,
         "label": "Alto",
         "cls": "high",
-        "msg": "Tu riesgo es alto (1 de cada 3). Por favor consulta a tu médico para una prueba formal de glucosa y orientación preventiva sobre tu estilo de vida."
+        "msg": "Tu riesgo es alto (1 de cada 3). Consulta a tu médico para hacerte un análisis de glucosa y recibir consejos de prevención."
       },
       {
         "max": 26,
         "label": "Muy alto",
         "cls": "high",
-        "msg": "Tu riesgo es muy alto (1 de cada 2). Programa oportunamente pruebas diagnósticas (glucosa en ayunas o HbA1c) con tu profesional de la salud."
+        "msg": "Tu riesgo es muy alto (1 de cada 2). Pide pronto cita con tu médico para hacerte pruebas (glucosa en ayunas o HbA1c)."
       }
     ],
     "questions": [

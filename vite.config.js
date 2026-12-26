@@ -300,7 +300,7 @@ export default defineConfig({
         // stay precached, because she is on the first screen offline too; the tap drawings are a
         // hidden extra, so install time does not pay for them. Until one has loaded once, that tap
         // plays the ordinary jump instead (NarengiMascot.jsx).
-        globIgnores: ['**/char-tap.*.js', '**/wiki.??-*.js', '**/screening.??-*.js', '**/messages.??-*.js', '**/assets/{ar,ur,ps,en,es,fr}-*.json', '**/assets/pose-*.webp', '**/assets/quotes.??-*.json', '**/content.??-*.js', '**/breastGuide.{ar,ur,ps,en,es,fr}-*.js'],
+        globIgnores: ['**/char-tap.*.js', '**/wiki.??-*.js', '**/screening.??-*.js', '**/messages.??-*.js', '**/assets/{ar,ur,ps,en,es,fr,hy}-*.json', '**/assets/pose-*.webp', '**/assets/quotes.??-*.json', '**/content.??-*.js', '**/breastGuide.{ar,ur,ps,en,es,fr,hy}-*.js'],
         // ⚠️ `buildPlugins` MUST be nested here, inside `injectManifest` — NOT at the VitePWA top
         // level (2026-09-13). vite-plugin-pwa destructures it from `options.injectManifest`, and an
         // unknown key at the top level is silently discarded: no warning, no error, the build

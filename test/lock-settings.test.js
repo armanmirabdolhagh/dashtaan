@@ -55,7 +55,7 @@ test('LockSettings: disabled state shows the enable action, and enabling reveals
   await mountLockSettings({ lock: null, setLock: noop, ping: noop, isDecoy: false, onClose: noop });
   const { act } = globalThis.__probe;
   assert.equal(document.querySelectorAll('input[type=password]').length, 0, 'no PIN fields before enabling');
-  await clickText(act, 'فعال');
+  await clickText(act, 'روشن کردن قفل');
   assert.equal(document.querySelectorAll('input[type=password]').length, 2, 'enable flow shows PIN + repeat, masked');
 });
 
@@ -65,7 +65,7 @@ test('LockSettings: the decoy PIN uses masked inputs, not a native prompt()', as
   // The distinct decoy card is present for an enabled lock.
   assert.ok(document.querySelector('.lock-card-decoy'), 'the decoy card renders when the lock is enabled');
   assert.ok(document.querySelector('.lock-status-icon.is-on'), 'the status icon reflects the enabled state');
-  await clickText(act, 'تنظیم رمز فریب');
+  await clickText(act, 'گذاشتن رمز فریب');
   assert.equal(document.querySelectorAll('input[type=password]').length, 2, 'decoy flow shows two masked inputs');
   assert.equal(global.promptCalls(), 0, 'the decoy flow must never call the native prompt()');
 });
@@ -93,7 +93,7 @@ test('LockSettings: a decoy PIN equal to the real PIN is refused; a different on
   const pings = [], saved = [];
   await mountLockSettings({ lock, setLock: l => saved.push(l), ping: m => pings.push(m), isDecoy: false, onClose: noop });
   const { act } = globalThis.__probe;
-  await clickText(act, 'تنظیم رمز فریب');
+  await clickText(act, 'گذاشتن رمز فریب');
   const [d1, d2] = document.querySelectorAll('input[type=password]');
   await typeInto(act, d1, '1234'); await typeInto(act, d2, '1234');
   await act(async () => { await clickText(act, 'ذخیره'); await new Promise(r => setTimeout(r, 1500)); });
@@ -111,7 +111,7 @@ test('LockSettings: Persian and Arabic-Indic digits are converted, not dropped',
   // Negative control: the pre-fix onlyDigits leaves this field empty.
   await mountLockSettings({ lock: null, setLock: noop, ping: noop, isDecoy: false, onClose: noop });
   const { act } = globalThis.__probe;
-  await clickText(act, 'فعال');
+  await clickText(act, 'روشن کردن قفل');
   const [p1, p2] = document.querySelectorAll('input[type=password]');
   await typeInto(act, p1, '۱۲۳۴');
   await typeInto(act, p2, '١٢٣٤');
@@ -128,7 +128,7 @@ test('LockSettings: while a PIN is hashing the save button is disabled, so a sec
   const saved = [];
   await mountLockSettings({ lock, setLock: l => saved.push(l), ping: noop, isDecoy: false, onClose: noop });
   const { act } = globalThis.__probe;
-  await clickText(act, 'تنظیم رمز فریب');
+  await clickText(act, 'گذاشتن رمز فریب');
   const [d1, d2] = document.querySelectorAll('input[type=password]');
   await typeInto(act, d1, '5678'); await typeInto(act, d2, '5678');
   const save = [...document.querySelectorAll('button')].find(b => b.textContent.includes('ذخیره'));

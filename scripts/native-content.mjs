@@ -40,7 +40,7 @@ async function buildSearchGolden(wikiByLocale) {
 
 export async function buildFiles() {
   const { WIKI_GROUPS } = await import('../src/wiki/wiki.groups.js');
-  const { SCREEN_GROUP_TOOLS, toolCard } = await import('../src/screening/screeningMeta.js');
+  const { SCREEN_GROUP_TOOLS, isScreeningWithheld, toolCard } = await import('../src/screening/screeningMeta.js');
   const files = {};
   const per = {};
   const wikiByLocale = {};
@@ -84,10 +84,11 @@ export async function buildFiles() {
     per[`screening.${l}.json`] = stable({
       tools: scr.SCREENING_TOOLS, cards: scr.SCREENING_CARDS, selfHarmNote: scr.SELF_HARM_NOTE,
       likert4Result: scr.LIKERT4_RESULT, yesNoResult: scr.YESNO_RESULT, yesNoScale: scr.YESNO_SCALE,
-      perToolResult: scr.PER_TOOL_RESULT,
+      perToolResult: scr.PER_TOOL_RESULT, withheld: isScreeningWithheld(l),
     });
   }
-  per['wiki.groups.json'] = stable(WIKI_GROUPS);
+  // Only the languages the native apps ship: Armenian (2026-12-24) is on the web only.
+  per['wiki.groups.json'] = stable(WIKI_GROUPS.map(({ ids, title }) => ({ ids, title: Object.fromEntries(Object.entries(title).filter(([language]) => LOCALES.includes(language))) })));
   // Which articles a girl in her first years of periods sees (src/wiki/wikiAudience.js, an
   // allowlist): one list for all three apps.
   const audience = await import('../src/wiki/wikiAudience.js');

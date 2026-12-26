@@ -91,7 +91,7 @@ async function mountDialog(mode) {
   });
   // Open the «پشتیبان رمزنگاری‌شده» accordion, then the export or restore button inside it.
   await act(async () => { document.querySelector('.data-row-encrypted .data-row-head').click(); });
-  const label = mode === 'export' ? 'دریافت فایل رمزنگاری‌شده' : 'بازیابی از فایل رمزنگاری‌شده';
+  const label = mode === 'export' ? 'ساختن فایل رمزدار' : 'برگردوندن داده‌ها از فایل رمزدار';
   const btn = [...document.querySelectorAll('.data-row-encrypted button')].find(b => b.textContent.includes(label));
   assert.ok(btn, `could not find the ${mode} button`);
   // Restore picks the FILE first since 2026-09-25 (the same flow as an encrypted file chosen through
@@ -130,7 +130,7 @@ test('PD3: export refuses a mismatch, and refuses a weak passphrase, without cal
     el.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
   };
   const action = () => [...document.querySelectorAll('.drawer button')]
-    .find(b => b.textContent.includes('ساختن فایل رمزنگاری‌شده'));
+    .find(b => b.textContent.includes('ساختن فایل رمزدار'));
 
   // Mismatch: caught before the strength rule, because "you typed two different things" is the
   // more useful message even when the first one was also too weak.
@@ -165,7 +165,7 @@ test('PD4: restore asks ONCE and validates nothing — old weak backups must sti
   });
   await act(async () => {
     [...document.querySelectorAll('.drawer button')]
-      .find(b => b.textContent.includes('بازیابی از فایل رمزنگاری‌شده')).click();   // file is now chosen FIRST (2026-09-25)
+      .find(b => b.textContent.includes('برگردوندن داده‌ها از فایل رمزدار')).click();   // file is now chosen FIRST (2026-09-25)
   });
   // Accepted: the dialog closed rather than showing a strength complaint.
   assert.ok(!document.body.textContent.includes('حداقل ۱۰ کاراکتر'),

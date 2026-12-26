@@ -49,8 +49,8 @@ test('a different title is a different card, even with the same id', async () =>
 
 test('safety reminders and everything not on the list keep their daily cadence', async () => {
   const { isNotifRead, STANDING_NOTIF_IDS } = await load();
-  assert.deepEqual([...STANDING_NOTIF_IDS].sort(), ['backupNudgeAlert', 'contraception', 'highlyIrregular', 'lowAdherence']);
-  for (const id of ['preventWarning', 'missingData', 'injectableLate', 'possiblePregnancy', 'pregnancyDanger', 'periodAlert']) {
+  assert.deepEqual([...STANDING_NOTIF_IDS].sort(), ['backupNudgeAlert', 'contraception', 'fertileUnconfirmed', 'highlyIrregular', 'lowAdherence', 'missedDoseNoBleed']);
+  for (const id of ['preventWarning', 'missingData', 'injectableLate', 'possiblePregnancy', 'emergencyPillLate', 'noPeriodAsk', 'pregnancyDanger', 'periodAlert']) {
     assert.equal(isNotifRead(item('2026-10-11', id), readOn('2026-10-10', id)), false, `${id} must come back daily`);
   }
 });

@@ -47,13 +47,13 @@ test('LockScreen: renders the dialog title, subtitle, aria-label and unlock butt
   const { root, act } = await mountLockScreen({ lock: LOCK, onUnlock: () => {} });
   const dialog = document.querySelector('[role="dialog"]');
   assert.equal(dialog.getAttribute('aria-label'), 'قفل برنامه');
-  assert.ok(document.body.textContent.includes('دشتان قفل است'), 'title should render');
-  assert.ok(document.body.textContent.includes('برای ورود، رمز عبور را وارد کنید'), 'subtitle should render');
-  const unlockBtn = [...document.querySelectorAll('button')].find(b => b.textContent === 'باز کردن برنامه');
+  assert.ok(document.body.textContent.includes('دشتان قفله'), 'title should render');
+  assert.ok(document.body.textContent.includes('رمزت رو وارد کن'), 'subtitle should render');
+  const unlockBtn = [...document.querySelectorAll('button')].find(b => b.textContent === 'باز کردن');
   assert.ok(unlockBtn, 'unlock button should render');
   // axe 2026-11-15: the PIN field had no accessible name. It is named by the visible subtitle.
   const pinField = document.querySelector('input[type="password"]');
-  assert.equal(document.getElementById(pinField.getAttribute('aria-labelledby'))?.textContent, 'برای ورود، رمز عبور را وارد کنید');
+  assert.equal(document.getElementById(pinField.getAttribute('aria-labelledby'))?.textContent, 'رمزت رو وارد کن');
   await act(async () => { root.unmount(); });
 });
 
@@ -65,14 +65,14 @@ test('LockScreen: submitting a wrong PIN shows the error text and clears the fie
     setter.call(input, '1234');
     input.dispatchEvent(new window.Event('input', { bubbles: true }));
   });
-  const unlockBtn = [...document.querySelectorAll('button')].find(b => b.textContent === 'باز کردن برنامه');
+  const unlockBtn = [...document.querySelectorAll('button')].find(b => b.textContent === 'باز کردن');
   // hashPin runs a real 600k-iteration PBKDF2 (src/lib.js) — give it real wall-clock time to
   // resolve and trigger the re-render, not just a microtask-queue turn.
   await act(async () => {
     unlockBtn.click();
     await new Promise(r => setTimeout(r, 500));
   });
-  assert.ok(document.body.textContent.includes('رمز عبور نادرست است'), 'error text should render on a wrong PIN');
+  assert.ok(document.body.textContent.includes('رمز اشتباهه'), 'error text should render on a wrong PIN');
   await act(async () => { root.unmount(); });
 });
 

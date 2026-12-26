@@ -55,7 +55,7 @@ test('FastLogPanel: shows the title, save-on-tap note, and a real control label'
   const { root, act } = await mount(baseProps);
   const body = document.body.textContent;
   assert.ok(body.includes('ثبت سریع امروز'));
-  assert.ok(body.includes('خودکار ذخیره می‌شه.'));
+  assert.ok(body.includes('خودش ذخیره می‌شه.'));
   assert.ok(body.includes('خونریزی')); // flow control's CONTROL_LABEL_KEYS resolution
   assert.ok(!body.includes('باز کردن ثبت کامل روز'), 'the full-log link was removed 2026-10-11');
   await act(async () => { root.unmount(); });
@@ -64,7 +64,7 @@ test('FastLogPanel: shows the title, save-on-tap note, and a real control label'
 test('FastLog: BBT control shows the real unit hint when tracking goal wants ovulation precision', async () => {
   const props = { ...baseProps, a: { phase: 'menstrual', trackingGoal: 'prevent' }, entry: { flow: 'medium', bbt: 36.5 } };
   const { root, act } = await mount(props);
-  assert.ok(document.body.textContent.includes('سانتی‌گراد، قبل از بلند شدن'));
+  assert.ok(document.body.textContent.includes('سانتی‌گراد، قبل از بلند شدن از تخت'));
   await act(async () => { root.unmount(); });
 });
 
@@ -73,9 +73,9 @@ test('FastLog: legacy-user setup footer shows real text and the goalLabel suffix
   const { root, act } = await mount(props);
   const body = document.body.textContent;
   assert.ok(body.includes('این‌ها رو از تنظیمات قبلیت حدس زدیم'));
-  assert.ok(body.includes('تو قبل از اضافه شدن سؤال‌های پروفایل شروع کرده بودی'));
+  assert.ok(body.includes('قبل از اضافه شدن سؤال‌های پروفایل از برنامه استفاده می‌کردی'));
   assert.ok(body.includes('«پیشگیری»'), 'goalLabel suffix should name the tracking goal');
-  assert.ok(body.includes('تکمیل پروفایل من'));
+  assert.ok(body.includes('کامل کردن پروفایل من'));
   await act(async () => { root.unmount(); });
 });
 

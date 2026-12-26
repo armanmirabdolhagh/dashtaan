@@ -86,3 +86,15 @@ test('CSS: the peek body does not scroll and only pans horizontally', () => {
   const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'index.css'), 'utf8');
   assert.match(css, /\.day-sheet\.is-peek \.day-sheet-body\{overflow-y:hidden;touch-action:pan-x\}/);
 });
+
+// Guard (2026-12-25): opening a fold-away card (PBAC, BBT guide, ...) at the top edge of the
+// scrolling body must not jump her to the card's end. Chrome's scroll anchoring did exactly that
+// (PBAC at 360x640: scrollTop 790 -> 1845). jsdom does no layout, so this reads the CSS source:
+// the BASE .day-sheet-body rule must switch anchoring off on the scroller itself.
+// Negative control (verified): deleting `overflow-anchor:none` from that rule fails this vector.
+test('CSS: the day sheet body opts out of scroll anchoring', () => {
+  const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'index.css'), 'utf8');
+  const base = css.match(/(?:^|\n)\.day-sheet-body\{[^}]*\}/);
+  assert.ok(base, 'base .day-sheet-body rule not found');
+  assert.match(base[0], /overflow-anchor:none/);
+});

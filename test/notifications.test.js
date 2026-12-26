@@ -57,14 +57,14 @@ test('load notifications.js', async () => {
 
 test('backupNudgeBody: never-exported (staleDays===null) gets its own wording, with no day count at all', () => {
   const body = M.backupNudgeBody(null);
-  assert.match(body, /هنوز هیچ فایل پشتیبانی نگرفته/, 'distinct never-exported message');
+  assert.match(body, /هنوز هیچ فایل پشتیبانی نگرفتی/, 'distinct never-exported message');
   assert.ok(!/[0-9۰-۹]/.test(body), 'no stray day count when there is nothing to count');
 });
 
 test('backupNudgeBody: reflects the REAL elapsed day count, not a hardcoded 60 — regression for the 2026-08-10 report', () => {
-  assert.match(M.backupNudgeBody(61), /۶۱ روز گذشته/);
-  assert.match(M.backupNudgeBody(90), /۹۰ روز گذشته/);
-  assert.match(M.backupNudgeBody(200), /۲۰۰ روز گذشته/);
+  assert.match(M.backupNudgeBody(61), /۶۱ روز از آخرین پشتیبانت گذشته/);
+  assert.match(M.backupNudgeBody(90), /۹۰ روز از آخرین پشتیبانت گذشته/);
+  assert.match(M.backupNudgeBody(200), /۲۰۰ روز از آخرین پشتیبانت گذشته/);
   // the bug: every one of these used to literally render "بیش از ۶۰ روز گذشته" regardless of input
   assert.ok(!/بیش از ۶۰/.test(M.backupNudgeBody(90)), '90-day-stale body must not still say "over 60"');
   assert.ok(!/بیش از ۶۰/.test(M.backupNudgeBody(200)), '200-day-stale body must not still say "over 60"');
@@ -93,8 +93,8 @@ test('backupNudgeBody: localized in all supported languages', async () => {
 
     // Spanish
     M.setLocale('es');
-    assert.match(M.backupNudgeBody(null), /Aún no has creado ningún archivo de copia de seguridad/);
-    assert.match(M.backupNudgeBody(61), /Han pasado 61 días desde la última copia de seguridad/);
+    assert.match(M.backupNudgeBody(null), /Todavía no has hecho ninguna copia de seguridad/);
+    assert.match(M.backupNudgeBody(61), /Han pasado 61 días desde tu última copia de seguridad/);
 
     // Arabic
     M.setLocale('ar');
@@ -397,24 +397,24 @@ test('personalizedPhaseSymptom: the identical pattern still personalizes when de
 test('phaseAlertCopy: falls back to generic wording for a developmentallyNormal user, never naming the symptom', () => {
   const a = { ...patternsFixture(), developmentallyNormal: true };
   const pms = M.phaseAlertCopy('notif.pmsAlert.title', 'notif.pmsAlert.body.generic', 'notif.pmsAlert.body.personalized', a);
-  assert.equal(pms.body, 'شما وارد بازهٔ پیش از قاعدگی شده‌اید. نوسانات فیزیکی و خلقی در این بازه طبیعی است.');
+  assert.equal(pms.body, 'احتمالاً روزهای پیش از پریودت شروع شده. یه ورزش ملایم یا چند حرکت کششی ممکنه این روزها حالت رو بهتر کنه.');
   assert.ok(!pms.body.includes('گرفتگی'), 'must not forecast the symptom to a developmentally-normal user');
 });
 
-test('phaseAlertCopy: generic branch is byte-identical to the pre-existing hardcoded pms_alert/period_alert text — verbatim-move regression', () => {
+test('phaseAlertCopy: generic branch: the exact pms_alert and period_alert words', () => {
   const noData = {};
   const period = M.phaseAlertCopy('notif.periodAlert.title', 'notif.periodAlert.body.generic', 'notif.periodAlert.body.personalized', noData);
-  assert.equal(period.title, 'پیش‌بینی قاعدگی');
-  assert.equal(period.body, 'سیکل قاعدگی شما احتمالاً فردا آغاز می‌شود. در صورت نیاز، ملزومات بهداشتی را آماده کنید.');
+  assert.equal(period.title, 'پریودت نزدیکه');
+  assert.equal(period.body, 'پریودت احتمالاً فردا شروع می‌شه. اگه لازمه، پد یا تامپون دم دستت بذار.');
   const pms = M.phaseAlertCopy('notif.pmsAlert.title', 'notif.pmsAlert.body.generic', 'notif.pmsAlert.body.personalized', noData);
   assert.equal(pms.title, 'ورود به فاز پیش از قاعدگی (PMS)');
-  assert.equal(pms.body, 'شما وارد بازهٔ پیش از قاعدگی شده‌اید. نوسانات فیزیکی و خلقی در این بازه طبیعی است.');
+  assert.equal(pms.body, 'احتمالاً روزهای پیش از پریودت شروع شده. یه ورزش ملایم یا چند حرکت کششی ممکنه این روزها حالت رو بهتر کنه.');
 });
 
 test('phaseAlertCopy: personalized branch names the symptom and includes its self-care tip', () => {
   const pms = M.phaseAlertCopy('notif.pmsAlert.title', 'notif.pmsAlert.body.generic', 'notif.pmsAlert.body.personalized', patternsFixture());
-  assert.match(pms.body, /گرفتگی عضلانی/, 'must name the actual symptom label');
-  assert.match(pms.body, /گرمای موضعی/, 'must include the symptom.tip.cramps self-care line');
+  assert.match(pms.body, /گرفتگی زیر شکم/, 'must name the actual symptom label');
+  assert.match(pms.body, /گرم کردن شکم/, 'must include the symptom.tip.cramps self-care line');
 });
 
 // notifEngine.check() integration — same withFireSpy shape as the rest of this file, but capturing
@@ -432,8 +432,8 @@ test('notifEngine.check: pms_alert fires personalized text once the cycle bar is
     await M.notifEngine.check(a, {}, { ...baseSettings, pms: true }, [], null, null);
     const call = fired.find(f => f.id === 'pms_alert');
     assert.ok(call, 'pms_alert should have fired');
-    assert.match(call.body, /گرفتگی عضلانی/);
-    assert.match(call.body, /گرمای موضعی/);
+    assert.match(call.body, /گرفتگی زیر شکم/);
+    assert.match(call.body, /گرم کردن شکم/);
   })
 );
 
@@ -444,7 +444,7 @@ test('notifEngine.check: pms_alert falls back to the generic text below the cycl
     await M.notifEngine.check(a, {}, { ...baseSettings, pms: true }, [], null, null);
     const call = fired.find(f => f.id === 'pms_alert');
     assert.ok(call);
-    assert.equal(call.body, 'شما وارد بازهٔ پیش از قاعدگی شده‌اید. نوسانات فیزیکی و خلقی در این بازه طبیعی است.');
+    assert.equal(call.body, 'احتمالاً روزهای پیش از پریودت شروع شده. یه ورزش ملایم یا چند حرکت کششی ممکنه این روزها حالت رو بهتر کنه.');
   })
 );
 
@@ -454,7 +454,7 @@ test('notifEngine.check: period_alert fires personalized text once the cycle bar
     await M.notifEngine.check(a, {}, { ...baseSettings, period: true }, [], null, null);
     const call = fired.find(f => f.id === 'period_alert');
     assert.ok(call);
-    assert.match(call.body, /گرفتگی عضلانی/);
+    assert.match(call.body, /گرفتگی زیر شکم/);
   })
 );
 
@@ -483,7 +483,7 @@ test('notifEngine.check: pms_alert STILL fires for a developmentallyNormal user,
     await M.notifEngine.check(a, {}, { ...baseSettings, pms: true }, [], null, null);
     const call = fired.find(f => f.id === 'pms_alert');
     assert.ok(call, 'the alert itself (bleeding/PMS timing) must still reach her — §4.3 explicitly keeps this half, "predictions of bleeding are useful"');
-    assert.equal(call.body, 'شما وارد بازهٔ پیش از قاعدگی شده‌اید. نوسانات فیزیکی و خلقی در این بازه طبیعی است.', 'must be the generic body, never the personalized symptom forecast');
+    assert.equal(call.body, 'احتمالاً روزهای پیش از پریودت شروع شده. یه ورزش ملایم یا چند حرکت کششی ممکنه این روزها حالت رو بهتر کنه.', 'must be the generic body, never the personalized symptom forecast');
   })
 );
 
@@ -516,7 +516,7 @@ test('notifEngine.check: ovulation_alert on a short cycle\'s first period day us
     await M.notifEngine.check(a, days, { ...baseSettings, ovulation: true }, [], null, null);
     const call = fired.find(f => f.id === 'ovulation_alert');
     assert.ok(call, 'the push fires on the first day of the window, bleeding or not');
-    assert.match(call.body, /^بازهٔ باروریت از امروز شروع شده، با اینکه پریودی\./, 'the bleeding-day variant');
+    assert.match(call.body, /^روزهای باروریت از امروز شروع شده، با اینکه پریودی\./, 'the bleeding-day variant');
   })
 );
 
@@ -539,7 +539,7 @@ test('notifEngine.check: ovulation_alert for an irregular, calendar-only prevent
     await M.notifEngine.check(a, days, { ...baseSettings, ovulation: true }, [], null, null);
     const call = fired.find(f => f.id === 'ovulation_alert');
     assert.ok(call, 'the push fires');
-    assert.match(call.body, /^سیکل‌هات طولِ خیلی متفاوتی دارن،/, 'the irregular variant');
+    assert.match(call.body, /^طول سیکل‌هات خیلی با هم فرق داره،/, 'the irregular variant');
   })
 );
 
@@ -570,7 +570,7 @@ test('notifEngine.check: ovulation_alert on a first fertile day that is NOT a pe
     await M.notifEngine.check({ ...fertileToday(), phase: 'follicular' }, {}, { ...baseSettings, ovulation: true }, [], null, null);
     const call = fired.find(f => f.id === 'ovulation_alert');
     assert.ok(call);
-    assert.match(call.body, /^بازهٔ باروریت شروع شده؛/);
+    assert.match(call.body, /^روزهای باروریت شروع شده؛/);
   })
 );
 

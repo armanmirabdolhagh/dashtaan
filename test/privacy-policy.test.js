@@ -53,7 +53,7 @@ test('PrivacyPolicy: renders the dialog with the correct title and aria-label', 
 
 test('PrivacyPolicy: the no-collection claim renders intact', async () => {
   const { root, act } = await mountPrivacyPolicy();
-  assert.ok(document.body.textContent.includes('دشتان هیچ داده‌ی سیکل یا سلامتی‌ای از شما جمع‌آوری، ذخیره یا ارسال نمی‌کند'),
+  assert.ok(document.body.textContent.includes('دشتان هیچ دادهٔ سیکل یا سلامتی‌ای از تو جمع‌آوری، ذخیره یا ارسال نمی‌کنه'),
     'the core no-collection claim must render verbatim');
   await act(async () => { root.unmount(); });
 });
@@ -62,8 +62,8 @@ test('PrivacyPolicy: all six list-item claims render, each with its bold label i
   const { root, act } = await mountPrivacyPolicy();
   const items = [...document.querySelectorAll('li')].filter(li => !li.closest('.crisis-lines')); // the help lines are their own list
   assert.equal(items.length, 6, 'exactly six privacy claims should render');
-  const labels = ['بدون حساب کاربری', 'بدون اتصال اینترنتی برای کارکرد اصلی برنامه', 'همه‌چیز فقط روی همین گوشی',
-    'بدون ردیابی یا تحلیل رفتار', 'گزارش خطا فقط روی خود دستگاه', 'محتوای اعلان‌ها از روی صفحه‌قفل قابل پنهان‌سازی‌ست'];
+  const labels = ['بدون حساب کاربری', 'بدون نیاز به اینترنت برای کار اصلی برنامه', 'همه‌چیز فقط روی همین گوشی',
+    'بدون ردیابی یا تحلیل رفتار', 'گزارش خطا فقط روی خود دستگاه', 'پنهان بودن متن اعلان‌ها روی صفحهٔ قفل'];
   labels.forEach((label, i) => {
     assert.ok(items[i].querySelector('b').textContent === label, `item ${i} label mismatch: got "${items[i].querySelector('b').textContent}"`);
   });
@@ -78,7 +78,7 @@ test('PrivacyPolicy: the push-relay disclosure names the server and states it ca
   // rendered perfectly. Pinning copy proves it reaches the screen, never that it is true. The three
   // vectors at the bottom of this file are the ones that compare it against App.jsx.
   assert.ok(text.includes('اعلان پس‌زمینه از طریق سرور (روشن به‌طور پیش‌فرض)'), 'push-relay section title must render');
-  assert.ok(text.includes('تنها قابلیت دشتان که با یک سرور حرف می‌زند'), 'the "only feature that talks to a server" claim must render');
+  assert.ok(text.includes('تنها قابلیت دشتان که با یک سرور حرف می‌زنه'), 'the "only feature that talks to a server" claim must render');
   assert.ok(text.includes('Cloudflare'), 'the relay provider must be named');
   await act(async () => { root.unmount(); });
 });

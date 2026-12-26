@@ -30,6 +30,7 @@ import { I, IcoHintMark, IcoInfoMark, IcoContextQuestion, IcoEcPill, IcoWarning,
 import { ENERGY_LEVELS, MUCUS_TYPES, SYMPTOM_SHEET_GROUPS, SYMPTOMS, SYMPTOMS_PERIOD, SYMPTOMS_PMS, SYMPTOMS_POSTPERIOD, poolSymptoms, sortByUsage } from './symptoms.jsx';
 import { DRSP_ITEMS, DRSP_SCALE, DRSP_BY_SCREEN, DRSP_ID_TO_N, DRSP_DOMAIN_LABEL_KEYS, DRSP_DOMAIN_ORDER, DRSP_CORE_IDS, summarizeDrspItems, drspDoctorTier } from './drsp.jsx';
 import { haptic, hashPin, scrollIntoViewSafe, useFocusTrap } from './lib.js';
+import { clearPinTries, formatWait, pinWaitLeft, recordWrongPin } from './pinDelay.js';
 import { t } from './i18n.js';
 import { bbtFieldState, bbtNextStored, bbtNormalize } from './bbtEntry.js';
 import { CRISIS_LINES, CRISIS_LINE_SYMPTOMS, crisisLinesShown } from './crisisLines.js';
@@ -137,12 +138,19 @@ function LockScreen({lock,onUnlock,onDecoy}){
   const[pin,setPin]=useState('');
   const[err,setErr]=useState(false);
   const trap=useFocusTrap(true);
+  const[waitLeft,setWaitLeft]=useState(pinWaitLeft);
+  useEffect(()=>{
+    if(!waitLeft) return undefined;
+    const timer=setTimeout(()=>setWaitLeft(pinWaitLeft()),Math.min(1000,waitLeft));
+    return ()=>clearTimeout(timer);
+  },[waitLeft]);
+  const matches=async(hash,salt)=>!!hash && await hashPin(pin,salt)===hash;
   const submit=async()=>{
-    if(!pin) return;
-    const h=await hashPin(pin, lock.salt);
-    if(h===lock.hash){ setErr(false); onUnlock(); }
-    else if(lock.decoyHash){ const dh=await hashPin(pin,lock.decoySalt||lock.salt); if(dh===lock.decoyHash){ setErr(false); if(onDecoy)onDecoy(); else onUnlock(); } else { setErr(true); setPin(''); } }
-    else { setErr(true); setPin(''); }
+    if(!pin||pinWaitLeft()) return;
+    if(await matches(lock.hash,lock.salt)){ clearPinTries(); setErr(false); onUnlock(); return; }
+    if(await matches(lock.decoyHash,lock.decoySalt||lock.salt)){ clearPinTries(); setErr(false); (onDecoy||onUnlock)(); return; }
+    recordWrongPin();
+    setErr(true); setPin(''); setWaitLeft(pinWaitLeft());
   };
   return (
     <div ref={trap} role="dialog" aria-modal="true" aria-label={t('lockScreen.dialog.ariaLabel')} style={{position:'fixed',inset:0,background:'var(--bg)',display:'flex',flexDirection:'column',
@@ -157,8 +165,9 @@ function LockScreen({lock,onUnlock,onDecoy}){
         value={pin} maxLength={12}
         onChange={e=>{setErr(false);setPin(toLatinDigits(e.target.value).replace(/\D/g,''));}}
         onKeyDown={e=>{if(e.key==='Enter')submit();}}/>
-      {err && <div style={{fontSize:12,color:'var(--warning)'}}>{t('lockScreen.dialog.errorText')}</div>}
-      <button className="btn" style={{width:180}} onClick={submit}>{t('lockScreen.dialog.unlockButton')}</button>
+      {err && !waitLeft && <div style={{fontSize:12,color:'var(--warning)'}}>{t('lockScreen.dialog.errorText')}</div>}
+      {waitLeft>0 && <div className="lock-wait" role="status" style={{fontSize:12,color:'var(--warning)',textAlign:'center'}}>{t('lockScreen.dialog.waitText',{time:toLocaleDigits(formatWait(waitLeft))})}</div>}
+      <button className="btn" style={{width:180}} onClick={submit} disabled={waitLeft>0}>{t('lockScreen.dialog.unlockButton')}</button>
     </div>
   );
 }
@@ -1543,7 +1552,9 @@ function BleedClassificationCard({iso, episode, onLog}){
   // real users before native-speaker + clinician review.
   // postpartum-lochia (added 2026-07-30): same DRAFT/unreviewed status.
   const isLochia = episode.reason==='postpartum-lochia';
+  const confirmed = episode.reason==='confirmed'; // she said so (days[start].isPeriod, 2026-12-23)
   const reasonText = manual ? t('bleed.classification.reason.manual')
+    : confirmed ? t('bleed.classification.reason.confirmed')
     : episode.reason==='spotting-only' ? t('bleed.classification.reason.spotting_only')
     : episode.reason==='ovulation-anchored' ? t('bleed.classification.reason.ovulation_anchored')
     : episode.reason==='fertile-signal' ? t('bleed.classification.reason.fertile_signal')
@@ -1591,7 +1602,7 @@ function BleedClassificationCard({iso, episode, onLog}){
         <span aria-hidden="true" style={{fontSize:11,color:'var(--text-dim)',display:'inline-block',transform:open?'rotate(180deg)':'none',transition:'transform .15s'}}>⌄</span>
       </div>
       {open && <>
-        <div style={{fontSize:12,color:'var(--text-dim)'}}>{reasonText} {t('bleed.classification.reason_suffix')}</div>
+        <div style={{fontSize:12,color:'var(--text-dim)'}}>{reasonText}{confirmed ? '' : ` ${t('bleed.classification.reason_suffix')}`}</div>
         {/* Color-education aside — reuses the classification already computed above, no new
             field/state. Copy reviewed and approved by a clinician 2026-07-04 — this comment
             is the record; edits need re-review. See AGENTS.md's clinical-copy rule. */}
@@ -1601,7 +1612,15 @@ function BleedClassificationCard({iso, episode, onLog}){
             : t('bleed.classification.colorNote.spotting')}
         </div>
 
-        {isPeriod && !manual && (
+        {(confirmed || (!isPeriod && !manual && !isLochia)) && (
+          <div style={{marginTop:10,paddingTop:10,borderTop:'1px solid var(--line)'}}>
+            <button className="bleed-confirm-btn" onClick={e=>{e.stopPropagation();onLog(episode.start,{isPeriod:!confirmed});}}
+              style={{fontSize:12,color:'var(--oxide)',background:'none',border:'none',cursor:'pointer',fontFamily:'var(--fa)',textDecoration:'underline',padding:0}}>
+              {confirmed ? t('bleed.classification.unconfirmButton') : t('bleed.classification.confirmButton')}
+            </button>
+          </div>
+        )}
+        {isPeriod && !manual && !confirmed && (
           <div style={{marginTop:10,paddingTop:10,borderTop:'1px solid var(--line)'}}>
             <button onClick={e=>{e.stopPropagation();onLog(episode.start,{notPeriod:true});}}
               style={{fontSize:12,color:'var(--text-dim)',background:'none',border:'none',cursor:'pointer',fontFamily:'var(--fa)',textDecoration:'underline',padding:0}}>
@@ -2013,7 +2032,7 @@ function PainCard({ iso, data, onLog }){
 
       <div>
         <div style={{fontSize:12,color:'var(--text-dim)',marginBottom:5}}>{t('painCard.note.label')}</div>
-        <input type="text" className="field-text" dir="rtl" maxLength={80}
+        <input type="text" className="field-text" maxLength={80}
           placeholder={t('painCard.note.placeholder')}
           value={pain.note||''}
           onChange={e=>setPain({note:e.target.value||null})}
@@ -2961,7 +2980,7 @@ function DayEditor({iso,label,showDate=true,onSectionOpen,data,entry,episode,pro
       <div className="editor-section day-note">
         <label className="day-note-title" htmlFor={`day-note-${iso}`}>{t('dayEditor.notes.title')}</label>
         <div className="day-note-box">
-          <textarea id={`day-note-${iso}`} className="day-note-input" rows={3} placeholder={t('dayEditor.notes.placeholder')} value={noteVal} onChange={e=>onNoteChange(e.target.value)} onBlur={saveNote} dir="rtl" aria-label={t('dayEditor.notes.ariaLabel')}/>
+          <textarea id={`day-note-${iso}`} className="day-note-input" rows={3} placeholder={t('dayEditor.notes.placeholder')} value={noteVal} onChange={e=>onNoteChange(e.target.value)} onBlur={saveNote} aria-label={t('dayEditor.notes.ariaLabel')}/>
           <button type="button" className="day-note-save" aria-label={t('dayEditor.notes.saveAriaLabel')} onClick={saveNote}>
             <IcoCheck size={18} aria-hidden="true"/>
           </button>

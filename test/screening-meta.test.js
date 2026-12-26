@@ -113,13 +113,12 @@ const RECALL_TOKENS = {
   fa: { weeks: '۲ هفته', month: 'ماه', threeMonths: '۳ ماه' },
   en: { weeks: '2 weeks', month: 'month', threeMonths: '3 months' },
   ar: { weeks: 'الأسبوعين', month: 'الشهر', threeMonths: 'الأشهر الثلاثة' },
-  ur: { weeks: 'دو ہفتوں', month: null, threeMonths: 'تین مہینوں' },
-  ps: { weeks: 'دوو اونیو', month: null, threeMonths: 'دریو میاشتو' },
+  ur: { weeks: 'دو ہفتوں', month: 'مہینے', threeMonths: 'تین مہینوں' },
+  ps: { weeks: 'دوو اونیو', month: 'میاشت', threeMonths: 'دریو میاشتو' },
   es: { weeks: '2 semanas', month: 'mes', threeMonths: '3 meses' },
   fr: { weeks: '2 dernières semaines', month: 'mois', threeMonths: '3 derniers mois' },
+  hy: { weeks: '2 շաբաթվա', month: 'ամսում', threeMonths: '3 ամսում' },
 };
-// Urdu and Pashto ship a different perinatal tool (not Whooley/GAD-2): no recall window to anchor.
-const NO_PERINATAL = ['ur', 'ps'];
 
 test('screening meta: every language has the timeframe anchor for the same tools, and only those', async () => {
   const { TIMEFRAME, TIMEFRAME_BY_LANG } = await import(METAJS);
@@ -127,7 +126,7 @@ test('screening meta: every language has the timeframe anchor for the same tools
     'a screening language without a TIMEFRAME_BY_LANG entry loses the anchor');
   assert.equal(TIMEFRAME_BY_LANG.fa, TIMEFRAME, 'the reviewed Persian table is the fa entry, not a copy');
   for (const [lang, table] of Object.entries(TIMEFRAME_BY_LANG)) {
-    const expected = Object.keys(TIMEFRAME).filter(id => !(id === 'perinatal' && NO_PERINATAL.includes(lang)));
+    const expected = Object.keys(TIMEFRAME);
     assert.deepEqual(Object.keys(table).sort(), expected.sort(), `${lang}: wrong set of tools`);
     for (const id of expected) assert.ok(table[id].trim(), `${lang}.${id}: empty`);
   }
@@ -139,20 +138,12 @@ test('screening meta: each language\'s line names its tool\'s own recall window'
     const table = TIMEFRAME_BY_LANG[lang];
     for (const id of ['phq9', 'gad7', 'isi']) assert.ok(table[id].includes(tok.weeks), `${lang}.${id} must say 2 weeks: "${table[id]}"`);
     assert.ok(table.threeiq.includes(tok.threeMonths), `${lang}.threeiq must say 3 months: "${table.threeiq}"`);
-    if (tok.month) assert.ok(table.perinatal.includes(tok.month), `${lang}.perinatal must say month (Whooley): "${table.perinatal}"`);
+    assert.ok(table.perinatal.includes(tok.month), `${lang}.perinatal must say month (Whooley): "${table.perinatal}"`);
   }
 });
 
-test('screening meta: Urdu and Pashto perinatal have no anchor because their tool names no recall window', async () => {
+test('screening meta: toolCard shows the reader her own language\'s timeframe', async () => {
   const { TIMEFRAME_BY_LANG, toolCard } = await import(METAJS);
-  for (const lang of NO_PERINATAL) {
-    const mod = await import(METAJS.replace('screeningMeta.js', `screening.${lang}.js`));
-    const text = JSON.stringify(mod.SCREENING_TOOLS.perinatal.questions);
-    // Fixture guard: if a Whooley version ships for this language, give it its line instead.
-    assert.ok(!/ماه|مہین|میاشت|ہفت|اونۍ|اونیو/.test(text), `${lang} perinatal now names a recall window; add its TIMEFRAME_BY_LANG line`);
-    assert.equal(TIMEFRAME_BY_LANG[lang].perinatal, undefined);
-    assert.equal(toolCard('perinatal', lang, mod).timeframe, null);
-  }
   const en = await import(METAJS.replace('screeningMeta.js', 'screening.en.js'));
   assert.equal(toolCard('gad7', 'en', en).timeframe, TIMEFRAME_BY_LANG.en.gad7, 'toolCard reads the reader\'s own language');
 });

@@ -409,13 +409,14 @@ function detectThermalShift(days, start, end){
         return { shiftConfirmedOn:e.date, ovulationDate:addISO(a.date,-1), strength:'weak', coverline:cover, firstHigh:a.date, rule:'lowThirdValue', baselineDates:baseline.map(r=>r.date) };
     }
 
-    // --- Exception 2 (transient drop): first elevated, exactly one of the next three dips to/below cover,
-    //     disregard it, require a 4th elevated reading at least 0.2 above the coverline (mutually exclusive w/ Ex.1) ---
+    // --- Exception 2 (transient drop): first elevated, exactly one of the NEXT TWO dips to/below cover;
+    //     that reading is disregarded and the 4th must itself be at least 0.2 above the coverline
+    //     (mutually exclusive w/ Ex.1). Until 2026-12-22 the dip could be the 4th reading and the +0.2
+    //     could come from any of the three, so 36.4/36.6/36.4/36.2 and 36.4/36.2/36.6/36.4 over a 36.3
+    //     coverline both confirmed. Provenance §AI. ---
     if(!baseWeak && a&&b&&c&&e && a.temp>cover && diff(a.date,e.date)<=6){
-      const seq=[b,c,e];
-      const dips=seq.filter(r=>r.temp<=cover).length;
-      const elevatedQualify=seq.some(r=>r.temp>=cover+0.2);
-      if(dips===1 && elevatedQualify)
+      const dips=[b,c].filter(r=>r.temp<=cover).length;
+      if(dips===1 && e.temp>=cover+0.2)
         return { shiftConfirmedOn:e.date, ovulationDate:addISO(a.date,-1), strength:'weak', coverline:cover, firstHigh:a.date, rule:'transientDrop', baselineDates:baseline.map(r=>r.date) };
     }
   }
@@ -677,6 +678,7 @@ const INJECTABLE_LAPSE_DAYS = 112; // ~16 weeks: a buffer past DMPA/Depo's ~13-w
 // days of backup contraception (barrier/abstinence) if she gets the shot. So 112d is where the
 // USSPR's own "you need backup now" window would have already run out — the point past which this
 // engine treats her as having likely missed the shot entirely, not just run late within it.
+// (E8, 2026-12-23) A FLOOR, not the end: see emergencyContraceptionActiveFor.
 const EC_EFFECT_WINDOW_DAYS = 7; // covers both UPA's >=5-day ovulation delay and either type's
 // off-cycle-bleeding window — one conservative figure, not per-type-tuned (see
 // docs/MENSTRUAL_SCIENCE_REFERENCES.md's EC addendum).
@@ -839,9 +841,35 @@ function contraceptionActiveInfo(contraceptionMethod, contraceptionSince, contra
 }
 
 // emergencyContraceptionActive (see EC_EFFECT_WINDOW_DAYS above). Same sharing rationale.
-function emergencyContraceptionActiveFor(emergencyContraception, t){
+// Until her next period starts, however long that takes (2026-12-23, E8). A fixed window let confidence jump from 50%
+// to 80% on day 8, while after ulipristal 18.5% of women bleed more than 7 days late and 4% more than 20 (EU product
+// information). `starts` are her accepted period starts; without them (nothing logged yet) no period can have ended it.
+function emergencyContraceptionActiveFor(emergencyContraception, t, starts=[]){
   const takenOn = emergencyContraception?.takenOn ?? null;
-  return !!takenOn && diff(takenOn, t) >= 0 && diff(takenOn, t) <= EC_EFFECT_WINDOW_DAYS;
+  if(!takenOn || diff(takenOn, t) < 0) return false;
+  return diff(takenOn, t) <= EC_EFFECT_WINDOW_DAYS || !starts.some(s=>s>takenOn);
+}
+// Her period is more than a week late after an emergency pill: time for a test (2026-12-23, E8; the leaflets' own
+// advice). Not before a test can be trusted, 3 weeks after the sex.
+const EC_LATE_PERIOD_DAYS=7;
+const PREGNANCY_TEST_RELIABLE_DAYS=21;
+function emergencyPillLateNoteFor({ takenOn, active, lastStart, cycleLength, today, excluded }){
+  if(excluded || !active || !takenOn || !lastStart) return null;
+  const daysLate = diff(addISO(lastStart, cycleLength), today);
+  if(daysLate <= EC_LATE_PERIOD_DAYS || diff(takenOn, today) < PREGNANCY_TEST_RELIABLE_DAYS) return null;
+  return { daysLate };
+}
+// No bleeding for a whole pack after a missed pill, patch or ring (2026-12-23, E9). Every missed-period note is off on a
+// hormonal method, rightly: bleeding can stop by design. A missed dose is what changes that, so this is tied to it.
+// Not on the injection (its own late alert) or an IUD/implant (no dose to miss).
+const MISSED_DOSE_NO_BLEED_DAYS=28;
+const MISSED_DOSE_NOTE_MAX_DAYS=180;
+function missedDoseNoBleedNoteFor({ days, method, contraceptionActive, loggedOn, today, excluded }){
+  if(excluded || !contraceptionActive || method!=='shortActing' || !loggedOn) return null;
+  const daysSince = diff(loggedOn, today);
+  if(daysSince < MISSED_DOSE_NO_BLEED_DAYS || daysSince > MISSED_DOSE_NOTE_MAX_DAYS) return null;
+  const bledSince = Object.keys(days).some(d=>d>loggedOn && d<=today && days[d]?.flow);
+  return bledSince ? null : { daysSince };
 }
 
 // missedDoseActive (see MISSED_DOSE_WINDOW_DAYS above), including the no-dose exclusion (an IUD or
@@ -1036,6 +1064,15 @@ function recentPregnancyEndFor(episodes, pregnantSince, postpartumSince, today){
 // hormonal contraception (can stop bleeding by design), breastfeeding (lactational amenorrhoea),
 // and self-reported perimenopause (a >=60-day gap is an expected STRAW+10 marker there, with its own
 // copy). After an ended pregnancy the clock starts at endedOn, not at the pre-pregnancy period.
+// Bleed classification and irregularity limits (2026-12-23, constants provenance record §AK).
+const MIN_ON_SCHEDULE_PERIOD_DAYS=2;      // one light day stays spotting unless she says otherwise
+const ON_SCHEDULE_TOLERANCE_DAYS=7;       // FIGO's own 7-day cycle-to-cycle variation
+const FIGO_SHORTEST_CYCLE_DAYS=24;        // FIGO 2018 normal frequency starts at 24 days
+const COLD_START_SPOTTING_MAX_DAYS=2;
+const MAX_AVERAGED_CYCLE_DAYS=120;
+const VERY_LONG_CYCLE_DAYS=90;            // PCOS guideline 2023: any one cycle over 90 days
+const FIRST_YEAR_DAYS=365;
+const VARIABILITY_WINDOW_CYCLES=12;
 const NO_PERIOD_DAYS_REGULAR=90;
 const NO_PERIOD_DAYS_IRREGULAR=180;
 const NO_PERIOD_ACTIVITY_WINDOW=30;
@@ -1049,6 +1086,16 @@ function noPeriodNoteFor({ days, lastStart, today, irregular, developmentallyNor
   if(!activeEveryBlock(days, anchor, today, daysSince)) return null;
   return { daysSince, threshold };
 }
+// The same absence for a woman who logged little or nothing meanwhile (2026-12-23, E4). The gate above kept a woman who
+// logs only her periods from ever hearing about a missed one. Her gap is not evidence, so this ASKS: she reads it only
+// after opening the app again.
+function noPeriodAskNoteFor({ lastStart, today, irregular, developmentallyNormal, excluded, pregnancyEpisodes, noPeriodNote }){
+  if(excluded || noPeriodNote || !lastStart) return null;
+  const endedAfter = pregnancyEpisodes.map(ep=>ep.endedOn).filter(d=>d>lastStart).sort().pop();
+  const daysSince = diff(endedAfter || lastStart, today);
+  const threshold = (irregular && !developmentallyNormal) ? NO_PERIOD_DAYS_IRREGULAR : NO_PERIOD_DAYS_REGULAR;
+  return daysSince < threshold ? null : { daysSince };
+}
 // Every NO_PERIOD_ACTIVITY_WINDOW-day block from `anchor` to `today` holds a logged day of any kind.
 function activeEveryBlock(days, anchor, today, daysSince){
   const logged = Object.keys(days).filter(d=>days[d] && d>anchor && d<=today);
@@ -1057,6 +1104,45 @@ function activeEveryBlock(days, anchor, today, daysSince){
     if(!logged.some(d=>d>lo && d<=hi)) return false;
   }
   return true;
+}
+// bleedAfterLongGapFor (added 2026-12-22) — a bleed that starts LONG_GAP_BLEED_DAYS or more after the last
+// logged bleeding. Twelve months without a period is the definition of menopause after the fact, and any
+// bleeding after that needs assessing (NICE NG12; about 9% have endometrial cancer, Clarke 2018). Until now
+// the engine called such a bleed a period and predicted the next one. The app stores no age and must not
+// guess a cause: a year-long gap needs a doctor at any age (PCOS and other causes of absent periods too).
+//
+// `loggedThroughout` is noPeriodNote's activity gate over the gap: true means she logged through it, so the
+// gap is real; false means she may simply have stopped opening the app, so the card ASKS and no prediction
+// is held (forecast.js longGapHoldsPrediction).
+//
+// Silent while something explains the gap: pregnancy, postpartum or breastfeeding now; a birth or an ended
+// pregnancy around the gap; a hormonal method at any time during it. 🔴 NOT silent for perimenopause or
+// hormone therapy: bleeding after a bleed-free spell on HRT needs an ultrasound referral (British Menopause
+// Society, June 2026).
+// ❌ LONG_GAP_CARD_DAYS=90 is Dashtan's own: long enough to book a visit, and where noPeriodNote takes over.
+const LONG_GAP_BLEED_DAYS=365;
+const LONG_GAP_CARD_DAYS=90;
+const BIRTH_BEFORE_GAP_DAYS=42;   // = lochia's upper bound: her last bleed before the gap may be lochia
+function hormonalMethodDuring(episodes, from, to){
+  return episodes.some(({method, since, stoppedAt})=>
+    suppressesOvulation(method) && (!since || since<=to) && (!stoppedAt || stoppedAt>=from));
+}
+function bleedAfterLongGapFor({ days, bleedEpisodes, today, excluded, births, pregnancyEpisodes, contraceptionEpisodes }){
+  if(excluded) return null;
+  for(let i=bleedEpisodes.length-1; i>0; i--){
+    const startedOn = bleedEpisodes[i].start;
+    const sinceStart = diff(startedOn, today);
+    if(sinceStart > LONG_GAP_CARD_DAYS) return null;
+    const lastBleedOn = bleedEpisodes[i-1].end;
+    const gapDays = diff(lastBleedOn, startedOn);
+    if(sinceStart<0 || gapDays<LONG_GAP_BLEED_DAYS) continue;
+    const bornAround = births.some(d=>d>=addISO(lastBleedOn,-BIRTH_BEFORE_GAP_DAYS) && d<=startedOn);
+    const pregnantAround = pregnancyEpisodes.some(ep=>ep.since<=startedOn && ep.endedOn>=lastBleedOn);
+    if(bornAround || pregnantAround || hormonalMethodDuring(contraceptionEpisodes, lastBleedOn, startedOn)) return null;
+    const dayBefore = addISO(startedOn,-1);
+    return { startedOn, gapDays, loggedThroughout: activeEveryBlock(days, lastBleedOn, dayBefore, diff(lastBleedOn, dayBefore)) };
+  }
+  return null;
 }
 // perimenopausePregnancyNoteFor (added 2026-11-15, a deliberate product decision). In perimenopause noPeriodNote is
 // silent on purpose and `unusuallyLongCycle` needs three logged starts, so a woman with one or two
@@ -1087,7 +1173,7 @@ function perimenopausePregnancyNoteFor({ days, starts, today, excluded, pregnanc
   if(!activeEveryBlock(days, anchor, today, daysSince)) return null;
   return { daysSince };
 }
-// postcoitalBleedNoteFor (added 2026-09-24) — bleeding that is not a period, starting on a day she
+// bleedAroundSexNotesFor (postcoitalBleedNoteFor until 2026-12-23; added 2026-09-24) — bleeding that is not a period, starting on a day she
 // logged sex or the day after. Bleeding after sex needs assessment (NICE CKS: postcoital bleeding —
 // cervical causes, chlamydia and other STIs); one episode after first sex, friction or dryness is
 // common and harmless, so it takes POSTCOITAL_MIN_EPISODES separate episodes, at least
@@ -1100,7 +1186,8 @@ function perimenopausePregnancyNoteFor({ days, starts, today, excluded, pregnanc
 const POSTCOITAL_MIN_EPISODES=2;
 const POSTCOITAL_EPISODE_GAP=14;
 const POSTCOITAL_LOOKBACK_DAYS=365;
-function postcoitalBleedNoteFor(days, bleedEpisodes, today){
+const POSTCOITAL_CHANCE_LIMIT=0.05;
+function bleedAroundSexNotesFor(days, bleedEpisodes, today){
   const hadSex = iso => days[iso]?.sex?.happened === true;
   const hits = [];
   // adjacentStarts (2026-10-02): EVERY sex-adjacent non-period episode, including the ones the gap
@@ -1115,7 +1202,44 @@ function postcoitalBleedNoteFor(days, bleedEpisodes, today){
     if(hits.length && diff(hits[hits.length-1], ep.start) < POSTCOITAL_EPISODE_GAP) continue;
     hits.push(ep.start);
   }
-  return hits.length >= POSTCOITAL_MIN_EPISODES ? { episodes: hits.length, lastOn: hits[hits.length-1], adjacentStarts } : null;
+  if(hits.length < POSTCOITAL_MIN_EPISODES) return { postcoital: null, betweenPeriods: null };
+  // Counting alone fires by chance (2026-12-23, E10): with sex twice a week about half of all days are the day of sex or
+  // the day after, and 68% of simulated women with four unrelated spotting days a year got this note. So the count is
+  // compared with what chance gives for HER days. When it does not stand out, the bleeding itself still matters, so
+  // she gets the neutral note instead. Never raise POSTCOITAL_MIN_EPISODES to quiet this.
+  const others = [];
+  for(const ep of bleedEpisodes){
+    if(ep.classification==='period' || ep.reason==='postpartum-lochia' || adjacentStarts.includes(ep.start)) continue;
+    if(diff(ep.start, today) > POSTCOITAL_LOOKBACK_DAYS) continue;
+    if(others.length && diff(others[others.length-1], ep.start) < POSTCOITAL_EPISODE_GAP) continue;
+    others.push(ep.start);
+  }
+  const episodes = hits.length + others.length;
+  const standsOut = chanceOfAtLeast(hits.length, episodes, shareOfDaysAfterSex(days, bleedEpisodes, today, hadSex)) <= POSTCOITAL_CHANCE_LIMIT;
+  return standsOut
+    ? { postcoital: { episodes: hits.length, lastOn: hits[hits.length-1], adjacentStarts }, betweenPeriods: null }
+    : { postcoital: null, betweenPeriods: { episodes } };
+}
+// How much of her time outside periods is the day of sex or the day after: the rate chance alone would give.
+function shareOfDaysAfterSex(days, bleedEpisodes, today, hadSex){
+  const oldest = addISO(today, -POSTCOITAL_LOOKBACK_DAYS);
+  const firstLogged = Object.keys(days).filter(d=>days[d]).sort()[0] || today;
+  const from = firstLogged > oldest ? firstLogged : oldest;
+  const inPeriod = iso => bleedEpisodes.some(e=>e.classification==='period' && iso>=e.start && iso<=e.end);
+  let total=0, exposed=0;
+  for(let iso=from; iso<=today; iso=addISO(iso,1)){
+    if(inPeriod(iso)) continue;
+    total++;
+    if(hadSex(iso) || hadSex(addISO(iso,-1))) exposed++;
+  }
+  return total ? exposed/total : 0;
+}
+// Binomial upper tail: the chance of k or more of n episodes landing on such days if they were unrelated.
+function chanceOfAtLeast(k, n, p){
+  let below=0, term=Math.pow(1-p, n);
+  if(p>=1) return 1;
+  for(let i=0;i<k;i++){ below+=term; term*=((n-i)/(i+1))*(p/(1-p)); }
+  return 1-below;
 }
 // offPeriodPainNoteFor (added 2026-09-24) — pelvic pain that keeps coming back AWAY from her
 // periods. Chronic pelvic pain is defined as non-cyclic pain lasting 6 months or more (RCOG Green-top
@@ -1225,7 +1349,7 @@ function analyze(days, trackingGoal='track', cycleStage=null, perimenopauseFlag=
     // bleeding — most pregnant users and a new mother before her period returns — and the unbounded
     // breastfeeding branch is safe only because the second check exists. Kotlin and Swift already
     // echoed pregnantSince; all three now echo both.
-    return {hasData:false,cycleLength:28,periodLength:5,cycleLengthMeasured:false,periodLengthMeasured:false,pregnancyDangerSign:pregnancyDangerSignFor(days, !!pregnantSince, t0),injectableLate:injectableLateFor(contraceptionMethod, contraceptionSince, contraceptionStoppedAtRaw, t0),cycleLengthBand:null,pregnancyEndBleedStarts:[],starts:[],loggedCount:0,pmsStart:null,pmsDays:5,regularity:'unknown',regularityStd:null,isHighlyIrregular:false,irregularityReasons:[],cycleStage,developmentallyNormal:developmentallyNormal0,bleedEpisodes:[],postpartumActive:false,breastfeeding:exclusivelyBreastfeeding,lamLikelyEffective:null,pregnantActive:!!pregnantSince,pregnantSince,postpartumSince,predictionsSuspended:!!pregnantSince,recentPregnancyEnd,noPeriodNote:null,perimenopausePregnancyNote:null,postcoitalBleedNote:null,offPeriodPainNote:null,heavyFlowNote:null,unusuallyLongCycle:false,contraception:contraceptionActive0&&suppressesOvulation(contraceptionMethod),contraceptionMethod,contraceptionActive:contraceptionActive0,contraceptionSince,contraceptionStoppedAt:stoppedAt0,justStoppedContraception:false,emergencyContraceptionActive:emergencyContraceptionActive0,emergencyContraceptionTakenOn:emergencyContraception?.takenOn??null,emergencyContraceptionType:emergencyContraception?.type??null,missedDoseActive:missedDoseActive0,missedDoseManuallyActive:missedDoseManuallyActive0,missedDoseLoggedOn:missedDose?.loggedOn??null,pbacMenorrhagiaSignal:false,latestPbacTotal:null,pbacHeavyBleedContext:null,pbacMenorrhagiaNearMenarche:false,mucusCorroboratesShift:null,mucusPeakDate:null,lhSurgeDate:null,fertileWindowMode:fertileWindowModeFor({trackingGoal,intents,missedDoseActive:missedDoseActive0,emergencyContraceptionActive:emergencyContraceptionActive0})};
+    return {hasData:false,cycleLength:28,periodLength:5,cycleLengthMeasured:false,periodLengthMeasured:false,pregnancyDangerSign:pregnancyDangerSignFor(days, !!pregnantSince, t0),injectableLate:injectableLateFor(contraceptionMethod, contraceptionSince, contraceptionStoppedAtRaw, t0),cycleLengthBand:null,pregnancyEndBleedStarts:[],starts:[],loggedCount:0,pmsStart:null,pmsDays:5,regularity:'unknown',regularityStd:null,isHighlyIrregular:false,irregularityReasons:[],cycleStage,developmentallyNormal:developmentallyNormal0,bleedEpisodes:[],postpartumActive:false,breastfeeding:exclusivelyBreastfeeding,lamLikelyEffective:null,pregnantActive:!!pregnantSince,pregnantSince,postpartumSince,predictionsSuspended:!!pregnantSince,recentPregnancyEnd,noPeriodNote:null,noPeriodAskNote:null,emergencyPillLateNote:null,missedDoseNoBleedNote:null,betweenPeriodsBleedNote:null,bleedAfterLongGap:null,perimenopausePregnancyNote:null,postcoitalBleedNote:null,offPeriodPainNote:null,heavyFlowNote:null,unusuallyLongCycle:false,contraception:contraceptionActive0&&suppressesOvulation(contraceptionMethod),contraceptionMethod,contraceptionActive:contraceptionActive0,contraceptionSince,contraceptionStoppedAt:stoppedAt0,justStoppedContraception:false,emergencyContraceptionActive:emergencyContraceptionActive0,emergencyContraceptionTakenOn:emergencyContraception?.takenOn??null,emergencyContraceptionType:emergencyContraception?.type??null,missedDoseActive:missedDoseActive0,missedDoseManuallyActive:missedDoseManuallyActive0,missedDoseLoggedOn:missedDose?.loggedOn??null,pbacMenorrhagiaSignal:false,latestPbacTotal:null,pbacHeavyBleedContext:null,pbacMenorrhagiaNearMenarche:false,mucusCorroboratesShift:null,mucusPeakDate:null,lhSurgeDate:null,fertileWindowMode:fertileWindowModeFor({trackingGoal,intents,missedDoseActive:missedDoseActive0,emergencyContraceptionActive:emergencyContraceptionActive0})};
   }
 
   // Pass 1: group logged flow days into RAW clusters wherever two logged bleeding days are the
@@ -1459,6 +1583,7 @@ function analyze(days, trackingGoal='track', cycleStage=null, perimenopauseFlag=
         nearOvulation: Math.abs(diff(shift.ovulationDate, start))<=2,
       };
     };
+    const nextRunIsHeavier = idx => !!runs[idx+1]?.some(d=>(FLOW_RANK[days[d].flow]??0)>=FLOW_RANK.medium);
     const eps=[]; let lastAcceptedStart=null; const acceptedLens=[]; const acceptedGaps=[];
     for(let idx=0; idx<runs.length; idx++){
       const run=runs[idx];
@@ -1467,7 +1592,9 @@ function analyze(days, trackingGoal='track', cycleStage=null, perimenopauseFlag=
       const hasReal=runHasRealFlow(run);
       const maxRank=Math.max(...run.map(d=>FLOW_RANK[days[d].flow]??0));
       let classification, reason;
-      if(!hasReal){
+      // Her own answer beats every rule below (2026-12-23, E3): «this was my period» on the bleed card.
+      if(run.some(d=>days[d]&&days[d].isPeriod===true)){ classification='period'; reason='confirmed'; }
+      else if(!hasReal){
         // A run with no light/medium/heavy day is ALWAYS spotting — that verdict is not in
         // question here and is deliberately hard-locked below. What changed 2026-08-17 is the
         // REASON.
@@ -1553,7 +1680,17 @@ function analyze(days, trackingGoal='track', cycleStage=null, perimenopauseFlag=
           const tooSoon = acceptedGaps.length>0 && lastAcceptedStart!=null
             && diff(lastAcceptedStart,start)<Math.min(...acceptedGaps);
           const lengthUnknown = ongoing && baseline!=null && !tooSoon;
-          const brief = lengthUnknown ? false : (baseline!=null ? len<baseline : len<=1);
+          // A shorter, lighter period that arrives when her period is due IS her period (2026-12-23, E3). FIGO sets
+          // an upper limit for length (8 days) and no lower one, so after four 5-day periods a 3-day light one was
+          // erased and the app said the next was due now. Off schedule, "shorter than her usual" still means spotting.
+          const gapSinceLast = lastAcceptedStart!=null ? diff(lastAcceptedStart,start) : null;
+          const onSchedule = gapSinceLast!=null && len>=MIN_ON_SCHEDULE_PERIOD_DAYS
+            && gapSinceLast >= (acceptedGaps.length ? median(acceptedGaps)-ON_SCHEDULE_TOLERANCE_DAYS : FIGO_SHORTEST_CYCLE_DAYS);
+          // Before any period of hers is known, two light days followed by a real flow are not her first period: they
+          // made a false 25-day cycle (2026-12-23, E11). Real flow within days is the premenstrual-precursor rule's.
+          const coldStartSpotting = len<=1
+            || (len<=COLD_START_SPOTTING_MAX_DAYS && nextRunIsHeavier(idx) && !followedByRealFlowSoon(idx, end));
+          const brief = lengthUnknown ? false : (baseline!=null ? len<baseline && !onSchedule : coldStartSpotting);
           if(lightOnly && (brief||corroborated)){
             classification='spotting';
             reason = corroborated ? 'fertile-signal' : (baseline!=null ? 'personal-baseline' : 'personal-baseline-coldstart');
@@ -1653,14 +1790,13 @@ function analyze(days, trackingGoal='track', cycleStage=null, perimenopauseFlag=
   // trusting a small personal sample.
   const MIN_LUTEAL_OBS_FOR_PERSONALIZATION=3; // below this, use POP_LUTEAL_DEFAULT outright —
   // don't even attempt personalization off 1-2 noisy observations.
-  const LUTEAL_SHRINKAGE_K=(3.0*3.0)/(2.8*2.8); // ≈1.148. Derived from the variance ratio
-  // (within-woman SD / between-woman SD)^2 — the principled k for this shrinkage, NOT a generic
-  // default. 3.0d = Henry et al. 2024's median within-woman luteal-phase SD (694 cycles/53 women);
-  // 2.8d = Najmabadi et al. 2020 pooled between-woman luteal-phase SD (3,324 cycles/581 women).
-  // Caveat: these two SDs come from different studies with different anchors, so k≈1.15 is
-  // itself approximate — but "derived from the variance ratio in our own sources" is a defensible
-  // number where a flatter default (e.g. k=4, which would put only 43% weight on a 3-observation
-  // personal estimate vs k≈1.15's 72%) is not.
+  const LUTEAL_SHRINKAGE_K=(3.0*3.0)/(2.8*2.8); // ≈1.148. ⚠️ Its derivation was WRONG (corrected
+  // 2026-12-23; the value is unchanged). k should be within-woman variance / between-woman variance.
+  // The 3.0 taken from Henry et al. 2024 is that paper's median within-woman VARIANCE, i.e. an SD of
+  // ≈1.7 days, and was used here as an SD. The 2.8 taken from Najmabadi et al. 2020 is the SD over all
+  // cycles, so it mixes between- and within-woman variation. The right k could be lower or higher
+  // than this, depending on the study used; the effect is about half a day at most in ordinary
+  // cases, so the value waits for a statistician (constants provenance record §AK).
   function shrunkPersonalLuteal(obs){
     if(obs.length<MIN_LUTEAL_OBS_FOR_PERSONALIZATION) return POP_LUTEAL_DEFAULT;
     const w=obs.length/(obs.length+LUTEAL_SHRINKAGE_K); // weight on the personal estimate
@@ -1959,10 +2095,16 @@ function analyze(days, trackingGoal='track', cycleStage=null, perimenopauseFlag=
     ...starts.filter(s=>contraceptionHistoryExclusions.some(ex=>isHormonalEraStart(ex, s)))]);
   const rawIntervals=[];
   const rawIntervalStarts=[]; // the start of the cycle each rawIntervals entry measures
+  const beyondAverage=[]; // cycles too long for any average (E5, 2026-12-23): kept for the irregularity check only
   for(let i=1;i<starts.length;i++){
     if(isTransitionInterval(i)) continue;
-    const dd=diff(starts[i-1],starts[i]); if(dd>=15&&dd<=120){ rawIntervals.push(dd); rawIntervalStarts.push(starts[i-1]); }
+    const dd=diff(starts[i-1],starts[i]); if(dd>=15&&dd<=MAX_AVERAGED_CYCLE_DAYS){ rawIntervals.push(dd); rawIntervalStarts.push(starts[i-1]); }
+    else if(dd>MAX_AVERAGED_CYCLE_DAYS && i>=starts.length-VARIABILITY_WINDOW_CYCLES) beyondAverage.push({length:dd, start:starts[i-1],
+      logged:days[starts[i-1]]?.noMissedPeriod===true || activeEveryBlock(days, starts[i-1], starts[i], dd)});
   }
+  // One such gap with nothing logged in it may only mean she stopped opening the app, so it proves nothing. Two do,
+  // and so does one she logged through or confirmed.
+  const realLongCycles = beyondAverage.filter(c=>c.logged || beyondAverage.length>=2).map(c=>c.length);
   // skippedIntervalFlags/statsIntervals (2026-09-06, see detectSkippedIntervals's own comment
   // above): a parallel, STATS-ONLY view of rawIntervals with likely-skipped-log intervals removed.
   // `rawIntervals` itself is left completely untouched below — cycleHistory (raw display) and
@@ -2066,7 +2208,7 @@ function analyze(days, trackingGoal='track', cycleStage=null, perimenopauseFlag=
   // emergencyContraceptionActiveFor(). Deliberately independent of contraceptionMethod/
   // contraceptionActive — she can take EC whether or not she's on any ongoing method.
   const ecTakenOn = emergencyContraception?.takenOn ?? null;
-  const emergencyContraceptionActive = emergencyContraceptionActiveFor(emergencyContraception, t);
+  const emergencyContraceptionActive = emergencyContraceptionActiveFor(emergencyContraception, t, starts);
 
   // Missed dose (added 2026-08-02) — NOT a stop, so contraceptionState/contraceptionActive are
   // untouched; this only matters while she's already marked active. MISSED_DOSE_WINDOW_DAYS's own
@@ -2160,6 +2302,29 @@ function analyze(days, trackingGoal='track', cycleStage=null, perimenopauseFlag=
     const cycleRange=Math.max(...varRecent)-Math.min(...varRecent);
     const varBand = figoVarBand(menarcheApprox, t0, developmentallyNormal);
     if(!irregularitySuppressed && cycleRange>varBand) irregularityReasons.push('variability');
+  }
+  // The same limit on the UNFILTERED cycles (2026-12-23, E1). iqr() drops a minority of long cycles before the check
+  // above sees them, so ten 28-day cycles with three 40-day ones read "regular", unflagged, at 80% confidence.
+  // One cycle outside the limit is still treated as a one-off (illness, stress): it stops the word "regular" and
+  // nothing more. Two or more are a pattern, and are flagged.
+  const unfilteredRecent=statsIntervals.slice(-VARIABILITY_WINDOW_CYCLES);
+  let exceedsVariabilityLimit=false, repeatedOutliers=false;
+  if(unfilteredRecent.length>=3){
+    const limit=figoVarBand(menarcheApprox, t0, developmentallyNormal);
+    const typical=median(unfilteredRecent);
+    exceedsVariabilityLimit=Math.max(...unfilteredRecent)-Math.min(...unfilteredRecent)>limit;
+    repeatedOutliers=exceedsVariabilityLimit && unfilteredRecent.filter(v=>Math.abs(v-typical)>limit).length>=2;
+    if(repeatedOutliers && !irregularitySuppressed && !irregularityReasons.includes('variability')) irregularityReasons.push('variability');
+  }
+  // A single cycle over 90 days counts as irregular from one year after the first period (international PCOS
+  // guideline 2023, recommendation 1.1.1; 2026-12-23, E5). It is a reason to see a doctor, never a diagnosis.
+  const pastFirstYear = menarcheApprox ? diff(`${menarcheApprox}-01`, t0)>=FIRST_YEAR_DAYS : !developmentallyNormal;
+  const cyclesOver90 = [...statsIntervals.slice(-VARIABILITY_WINDOW_CYCLES).filter(v=>v>VERY_LONG_CYCLE_DAYS), ...realLongCycles];
+  if(!irregularitySuppressed && pastFirstYear && cyclesOver90.length && !irregularityReasons.length){
+    const allCycles=[...statsIntervals.slice(-VARIABILITY_WINDOW_CYCLES), ...realLongCycles];
+    const mostlyLong=median(allCycles)>38;
+    irregularityReasons.push(mostlyLong ? 'length' : 'variability');
+    if(mostlyLong) cycleLengthBand='long';
   }
   if(irregularityReasons.includes('variability')) cycleLengthBand=null;
   // FIX 5: cycleStage as a decaying cold-start prior (see the param comment on `analyze`, above).
@@ -2584,14 +2749,34 @@ function analyze(days, trackingGoal='track', cycleStage=null, perimenopauseFlag=
   const offPeriodPainNote = predictionsSuspended ? null : offPeriodPainNoteFor(days, bleedEpisodes, t);
   // heavyFlowNote (added 2026-09-30) — see heavyFlowNoteFor's comment at module scope.
   const heavyFlowNote = predictionsSuspended ? null : heavyFlowNoteFor(days, bleedEpisodes);
-  // postcoitalBleedNote (added 2026-09-24) — see postcoitalBleedNoteFor's comment at module scope.
-  const postcoitalBleedNote = postcoitalBleedNoteFor(days, bleedEpisodes, t);
+  // postcoitalBleedNote (added 2026-09-24) — see bleedAroundSexNotesFor's comment at module scope.
+  const { postcoital: postcoitalBleedNote, betweenPeriods: betweenPeriodsBleedNote } = bleedAroundSexNotesFor(days, bleedEpisodes, t);
   // noPeriodNote (added 2026-09-24) — see noPeriodNoteFor's comment at module scope.
   const noPeriodNote = noPeriodNoteFor({
     days, lastStart, today: t, irregular: isHighlyIrregular,
     developmentallyNormal,
     excluded: predictionsSuspended || contraception || exclusivelyBreastfeeding || perimenopauseFlag,
     pregnancyEpisodes,
+  });
+  // noPeriodAskNote / emergencyPillLateNote / missedDoseNoBleedNote (2026-12-23) — see their functions at module scope.
+  const noPeriodAskNote = noPeriodAskNoteFor({
+    lastStart, today: t, irregular: isHighlyIrregular, developmentallyNormal, noPeriodNote,
+    excluded: predictionsSuspended || contraception || exclusivelyBreastfeeding || perimenopauseFlag,
+    pregnancyEpisodes,
+  });
+  const emergencyPillLateNote = emergencyPillLateNoteFor({
+    takenOn: ecTakenOn, active: emergencyContraceptionActive, lastStart, cycleLength, today: t,
+    excluded: predictionsSuspended || contraception || exclusivelyBreastfeeding,
+  });
+  const missedDoseNoBleedNote = missedDoseNoBleedNoteFor({
+    days, method: contraceptionMethod, contraceptionActive, loggedOn: missedDoseLoggedOn, today: t, excluded: predictionsSuspended,
+  });
+  // bleedAfterLongGap (added 2026-12-22) — see bleedAfterLongGapFor's comment at module scope.
+  const bleedAfterLongGap = bleedAfterLongGapFor({
+    days, bleedEpisodes, today: t, pregnancyEpisodes,
+    excluded: predictionsSuspended || contraception || exclusivelyBreastfeeding,
+    births: [postpartumSince, ...postpartumHistory.map(ep=>ep.since)].filter(Boolean),
+    contraceptionEpisodes: [{method:contraceptionMethod, since:contraceptionSince, stoppedAt:contraceptionStoppedAt}, ...contraceptionHistory],
   });
 
   // ---- prediction ----
@@ -2887,6 +3072,9 @@ function analyze(days, trackingGoal='track', cycleStage=null, perimenopauseFlag=
   if(regularityStd!=null){
     regularity=regularityStd<=2?'regular':regularityStd<=4?'fairlyRegular':'irregular';
   }
+  // Never "regular" beyond the medical limit (E1), nor with a cycle over 90 days in the record (E5).
+  if(repeatedOutliers || realLongCycles.length) regularity='irregular';
+  else if(exceedsVariabilityLimit && regularity==='regular') regularity='fairlyRegular';
 
   // FIX 4: honest confidence — high ONLY inside a confirmed luteal window; low while ovulation is pending for irregular users
   //
@@ -3505,6 +3693,7 @@ function analyze(days, trackingGoal='track', cycleStage=null, perimenopauseFlag=
   // difference between CONSECUTIVE cycle lengths (Harlow et al. 2012, STRAW+10 the ASRM-endorsed
   // 2012 revision — cited in this file's own perimenopauseFlag comment already).
   const PERIMENOPAUSE_AMENORRHEA_DAYS=60; // STRAW+10 late-transition: an interval of amenorrhea >=60d.
+  const PERIMENOPAUSE_RECURRENCE_CYCLES=10; // ✅ SOURCED: STRAW+10, "recurrence within 10 cycles"
   const PERIMENOPAUSE_QUALIFYING_PAIRS=2; // recurrence bar for the early signal — ✅ SOURCED
   // (corrected 2026-09-04, research pass 4 of 2026-09-04): STRAW+10's own stage -2 definition
   // requires the >=7d consecutive-cycle-length difference to recur, "persistence... defined as
@@ -3528,9 +3717,9 @@ function analyze(days, trackingGoal='track', cycleStage=null, perimenopauseFlag=
     // above) — no extra filtering needed here beyond the confounder gate on the CONCLUSION, the
     // same split isHighlyIrregular's irregularitySuppressed already uses (data stays, the
     // INTERPRETATION is what's suppressed).
-    const recentRaw=rawIntervals.slice(-6); // ⚠️ UNSOURCED (corrected 2026-09-04, RESEARCH_4 §3):
-    // mirrors `recent`'s own window above, but STRAW+10's own recurrence window for this criterion
-    // is 10 cycles, not 6 — conservative direction (under- not over-detects), not yet widened.
+    // STRAW+10's own window: the >=7-day difference between consecutive cycles recurs within 10 cycles (Harlow 2012).
+    // It was 6 until 2026-12-23 (E15), which missed women and caused no false alarms.
+    const recentRaw=rawIntervals.slice(-PERIMENOPAUSE_RECURRENCE_CYCLES);
     let qualifyingDeltaPairs=0;
     for(let i=1;i<recentRaw.length;i++){
       if(Math.abs(recentRaw[i]-recentRaw[i-1])>=PERIMENOPAUSE_CONSECUTIVE_DELTA_DAYS) qualifyingDeltaPairs++;
@@ -4258,7 +4447,7 @@ function analyze(days, trackingGoal='track', cycleStage=null, perimenopauseFlag=
     // routinely outlasts the postpartum window, and the day that window expires is not the day an
     // herb becomes appropriate to volunteer.
     breastfeeding: exclusivelyBreastfeeding,
-    pregnantActive, pregnantSince, predictionsSuspended, unusuallyLongCycle, perimenopausePregnancyNote, recentPregnancyEnd, noPeriodNote, postcoitalBleedNote, offPeriodPainNote, heavyFlowNote,
+    pregnantActive, pregnantSince, predictionsSuspended, unusuallyLongCycle, perimenopausePregnancyNote, recentPregnancyEnd, noPeriodNote, noPeriodAskNote, emergencyPillLateNote, missedDoseNoBleedNote, bleedAfterLongGap, postcoitalBleedNote, betweenPeriodsBleedNote, offPeriodPainNote, heavyFlowNote,
     contraceptionMethod, contraceptionActive, contraceptionSince, contraceptionStoppedAt, justStoppedContraception,
     emergencyContraceptionActive, emergencyContraceptionTakenOn: ecTakenOn, emergencyContraceptionType: emergencyContraception?.type ?? null,
     missedDoseActive, missedDoseManuallyActive, missedDoseLoggedOn,
@@ -4376,7 +4565,7 @@ function hasLoggedDay(entry){
   if(entry.drsp&&Object.keys(entry.drsp).length) return true;
   if(entry.pbac) return true; // sanitizeEntry only keeps this key when at least one count > 0
   if(entry.sex&&typeof entry.sex.happened==='boolean') return true;
-  if(entry.notPeriod===true) return true;
+  if(entry.notPeriod===true || entry.isPeriod===true) return true;
   if(typeof entry.notes==='string'&&entry.notes.trim().length) return true;
   return false;
 }
@@ -4501,6 +4690,7 @@ function sanitizeEntry(e){
   if(Array.isArray(e.disturbances)) o.disturbances=e.disturbances.filter(s=>typeof s==='string'&&_DISTURB_SET.has(s));
   if(e.hormonalContraception===true) o.hormonalContraception=true;
   if(e.notPeriod===true) o.notPeriod=true; // Task 2: optional, reversible "this wasn't a real period" override
+  if(e.isPeriod===true && e.notPeriod!==true) o.isPeriod=true; // 2026-12-23: «this was my period», the reverse of notPeriod
   if(e.noMissedPeriod===true) o.noMissedPeriod=true; // 2026-10-28: she confirmed the cycle starting here had no unlogged period
   // Sexual activity. `happened` must be a strict boolean to keep the field at all. `protected`
   // is only meaningful when happened===true AND it's a strict boolean; otherwise it's forced to

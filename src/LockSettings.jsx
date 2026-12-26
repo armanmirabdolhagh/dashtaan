@@ -93,7 +93,7 @@ function LockSettings({ lock, setLock, ping, isDecoy, onClose, inline = false })
       )}
 
       <div className="notif-desc notif-page-intro">
-        {t('lockSettings.panel.desc')}
+        {t('lockSettings.panel.desc')} {t('lockSettings.panel.webLimit')}
       </div>
 
       {/* Primary status card: a scannable lock icon + on/off state, then the relevant action. */}
