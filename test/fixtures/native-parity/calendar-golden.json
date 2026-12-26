@@ -19421,6 +19421,153 @@
    "iso": "2026-08-24",
    "plain": "11 rabia al awal",
    "withYear": "11 rabia al awal 1448"
+  },
+  {
+   "locale": "hy",
+   "calSystem": "jalali",
+   "iso": "2026-10-23",
+   "plain": "1 Աբան",
+   "withYear": "1 Աբան 1405"
+  },
+  {
+   "locale": "hy",
+   "calSystem": "jalali",
+   "iso": "2026-03-21",
+   "plain": "1 Ֆարվարդին",
+   "withYear": "1 Ֆարվարդին 1405"
+  },
+  {
+   "locale": "hy",
+   "calSystem": "jalali",
+   "iso": "2025-01-01",
+   "plain": "12 Դեյ",
+   "withYear": "12 Դեյ 1403"
+  },
+  {
+   "locale": "hy",
+   "calSystem": "jalali",
+   "iso": "2024-02-29",
+   "plain": "10 Էսֆանդ",
+   "withYear": "10 Էսֆանդ 1402"
+  },
+  {
+   "locale": "hy",
+   "calSystem": "jalali",
+   "iso": "2030-07-15",
+   "plain": "24 Թիր",
+   "withYear": "24 Թիր 1409"
+  },
+  {
+   "locale": "hy",
+   "calSystem": "jalali",
+   "iso": "1999-12-31",
+   "plain": "10 Դեյ",
+   "withYear": "10 Դեյ 1378"
+  },
+  {
+   "locale": "hy",
+   "calSystem": "jalali",
+   "iso": "2026-08-24",
+   "plain": "2 Շահրիվար",
+   "withYear": "2 Շահրիվար 1405"
+  },
+  {
+   "locale": "hy",
+   "calSystem": "gregorian",
+   "iso": "2026-10-23",
+   "plain": "23 հոկտեմբեր",
+   "withYear": "23 հոկտեմբեր 2026"
+  },
+  {
+   "locale": "hy",
+   "calSystem": "gregorian",
+   "iso": "2026-03-21",
+   "plain": "21 մարտ",
+   "withYear": "21 մարտ 2026"
+  },
+  {
+   "locale": "hy",
+   "calSystem": "gregorian",
+   "iso": "2025-01-01",
+   "plain": "1 հունվար",
+   "withYear": "1 հունվար 2025"
+  },
+  {
+   "locale": "hy",
+   "calSystem": "gregorian",
+   "iso": "2024-02-29",
+   "plain": "29 փետրվար",
+   "withYear": "29 փետրվար 2024"
+  },
+  {
+   "locale": "hy",
+   "calSystem": "gregorian",
+   "iso": "2030-07-15",
+   "plain": "15 հուլիս",
+   "withYear": "15 հուլիս 2030"
+  },
+  {
+   "locale": "hy",
+   "calSystem": "gregorian",
+   "iso": "1999-12-31",
+   "plain": "31 դեկտեմբեր",
+   "withYear": "31 դեկտեմբեր 1999"
+  },
+  {
+   "locale": "hy",
+   "calSystem": "gregorian",
+   "iso": "2026-08-24",
+   "plain": "24 օգոստոս",
+   "withYear": "24 օգոստոս 2026"
+  },
+  {
+   "locale": "hy",
+   "calSystem": "hijri",
+   "iso": "2026-10-23",
+   "plain": "12 Jumada I",
+   "withYear": "12 Jumada I 1448"
+  },
+  {
+   "locale": "hy",
+   "calSystem": "hijri",
+   "iso": "2026-03-21",
+   "plain": "2 Shawwal",
+   "withYear": "2 Shawwal 1447"
+  },
+  {
+   "locale": "hy",
+   "calSystem": "hijri",
+   "iso": "2025-01-01",
+   "plain": "1 Rajab",
+   "withYear": "1 Rajab 1446"
+  },
+  {
+   "locale": "hy",
+   "calSystem": "hijri",
+   "iso": "2024-02-29",
+   "plain": "19 Shaʻban",
+   "withYear": "19 Shaʻban 1445"
+  },
+  {
+   "locale": "hy",
+   "calSystem": "hijri",
+   "iso": "2030-07-15",
+   "plain": "14 Rabiʻ I",
+   "withYear": "14 Rabiʻ I 1452"
+  },
+  {
+   "locale": "hy",
+   "calSystem": "hijri",
+   "iso": "1999-12-31",
+   "plain": "23 Ramadan",
+   "withYear": "23 Ramadan 1420"
+  },
+  {
+   "locale": "hy",
+   "calSystem": "hijri",
+   "iso": "2026-08-24",
+   "plain": "11 Rabiʻ I",
+   "withYear": "11 Rabiʻ I 1448"
   }
  ],
  "titles": [
@@ -19498,6 +19645,17 @@
    },
    "hijri": {
     "label": "joumada al oula",
+    "year": "1448"
+   }
+  },
+  {
+   "locale": "hy",
+   "gregorian": {
+    "label": "հոկտեմբեր 2026",
+    "year": null
+   },
+   "hijri": {
+    "label": "Jumada I",
     "year": "1448"
    }
   }

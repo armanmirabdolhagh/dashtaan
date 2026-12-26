@@ -1,0 +1,3299 @@
+{
+ "generatedBy": "scripts/native-parity-bell-push-golden.mjs",
+ "cards": [
+  {
+   "id": "periodAlert",
+   "tone": "info",
+   "title": "periodAlert",
+   "text": "periodAlert: text"
+  },
+  {
+   "id": "pmsAlert",
+   "tone": "info",
+   "title": "pmsAlert",
+   "text": "pmsAlert: text"
+  },
+  {
+   "id": "fertileAlert",
+   "tone": "info",
+   "title": "fertileAlert",
+   "text": "fertileAlert: text"
+  },
+  {
+   "id": "fertileUnconfirmed",
+   "tone": "info",
+   "title": "fertileUnconfirmed",
+   "text": "fertileUnconfirmed: text"
+  },
+  {
+   "id": "dailyLogAlert",
+   "tone": "info",
+   "title": "dailyLogAlert",
+   "text": "dailyLogAlert: text"
+  },
+  {
+   "id": "backupNudgeAlert",
+   "tone": "info",
+   "title": "backupNudgeAlert",
+   "text": "backupNudgeAlert: text"
+  },
+  {
+   "id": "doctorVisit",
+   "tone": "info",
+   "title": "doctorVisit",
+   "text": "doctorVisit: text"
+  },
+  {
+   "id": "breastCheck",
+   "tone": "info",
+   "title": "breastCheck",
+   "text": "breastCheck: text"
+  },
+  {
+   "id": "noPeriodAsk",
+   "tone": "info",
+   "title": "noPeriodAsk",
+   "text": "noPeriodAsk: text"
+  },
+  {
+   "id": "preventWarning",
+   "tone": "info",
+   "title": "preventWarning",
+   "text": "preventWarning: text"
+  },
+  {
+   "id": "profileMissing",
+   "tone": "info",
+   "title": "profileMissing",
+   "text": "profileMissing: text"
+  },
+  {
+   "id": "phase",
+   "tone": "plain",
+   "title": "phase",
+   "text": "phase: text"
+  },
+  {
+   "id": "insomnia_nudge",
+   "tone": "plain",
+   "title": "insomnia_nudge",
+   "text": "insomnia_nudge: text"
+  },
+  {
+   "id": "cognitive_load",
+   "tone": "plain",
+   "title": "cognitive_load",
+   "text": "cognitive_load: text"
+  },
+  {
+   "id": "physical_friction",
+   "tone": "plain",
+   "title": "physical_friction",
+   "text": "physical_friction: text"
+  },
+  {
+   "id": "bbt_action",
+   "tone": "plain",
+   "title": "bbt_action",
+   "text": "bbt_action: text"
+  },
+  {
+   "id": "blood_color_period",
+   "tone": "plain",
+   "title": "blood_color_period",
+   "text": "blood_color_period: text"
+  },
+  {
+   "id": "blood_color_spotting",
+   "tone": "plain",
+   "title": "blood_color_spotting",
+   "text": "blood_color_spotting: text"
+  },
+  {
+   "id": "daily_quote",
+   "tone": "plain",
+   "title": "daily_quote",
+   "text": "daily_quote: text"
+  }
+ ],
+ "announce": [
+  {
+   "on": [],
+   "phase": "luteal",
+   "developmentallyNormal": false,
+   "ids": []
+  },
+  {
+   "on": [
+    "period"
+   ],
+   "phase": "menstrual",
+   "developmentallyNormal": false,
+   "ids": [
+    "noPeriodAsk",
+    "preventWarning",
+    "profileMissing",
+    "phase",
+    "blood_color_period",
+    "blood_color_spotting"
+   ]
+  },
+  {
+   "on": [
+    "pms"
+   ],
+   "phase": "menstrual",
+   "developmentallyNormal": false,
+   "ids": [
+    "noPeriodAsk",
+    "preventWarning",
+    "profileMissing"
+   ]
+  },
+  {
+   "on": [
+    "ovulation"
+   ],
+   "phase": "menstrual",
+   "developmentallyNormal": false,
+   "ids": [
+    "fertileUnconfirmed",
+    "noPeriodAsk",
+    "preventWarning",
+    "profileMissing",
+    "bbt_action"
+   ]
+  },
+  {
+   "on": [
+    "coOccurrence"
+   ],
+   "phase": "menstrual",
+   "developmentallyNormal": false,
+   "ids": [
+    "noPeriodAsk",
+    "preventWarning",
+    "profileMissing",
+    "insomnia_nudge",
+    "cognitive_load",
+    "physical_friction"
+   ]
+  },
+  {
+   "on": [
+    "period"
+   ],
+   "phase": "follicular",
+   "developmentallyNormal": false,
+   "ids": [
+    "noPeriodAsk",
+    "preventWarning",
+    "profileMissing",
+    "blood_color_period",
+    "blood_color_spotting"
+   ]
+  },
+  {
+   "on": [
+    "pms"
+   ],
+   "phase": "follicular",
+   "developmentallyNormal": false,
+   "ids": [
+    "noPeriodAsk",
+    "preventWarning",
+    "profileMissing"
+   ]
+  },
+  {
+   "on": [
+    "ovulation"
+   ],
+   "phase": "follicular",
+   "developmentallyNormal": false,
+   "ids": [
+    "fertileUnconfirmed",
+    "noPeriodAsk",
+    "preventWarning",
+    "profileMissing",
+    "phase",
+    "bbt_action"
+   ]
+  },
+  {
+   "on": [
+    "coOccurrence"
+   ],
+   "phase": "follicular",
+   "developmentallyNormal": false,
+   "ids": [
+    "noPeriodAsk",
+    "preventWarning",
+    "profileMissing",
+    "insomnia_nudge",
+    "cognitive_load",
+    "physical_friction"
+   ]
+  },
+  {
+   "on": [
+    "period"
+   ],
+   "phase": "ovulation",
+   "developmentallyNormal": false,
+   "ids": [
+    "noPeriodAsk",
+    "preventWarning",
+    "profileMissing",
+    "blood_color_period",
+    "blood_color_spotting"
+   ]
+  },
+  {
+   "on": [
+    "pms"
+   ],
+   "phase": "ovulation",
+   "developmentallyNormal": false,
+   "ids": [
+    "noPeriodAsk",
+    "preventWarning",
+    "profileMissing"
+   ]
+  },
+  {
+   "on": [
+    "ovulation"
+   ],
+   "phase": "ovulation",
+   "developmentallyNormal": false,
+   "ids": [
+    "fertileUnconfirmed",
+    "noPeriodAsk",
+    "preventWarning",
+    "profileMissing",
+    "bbt_action"
+   ]
+  },
+  {
+   "on": [
+    "coOccurrence"
+   ],
+   "phase": "ovulation",
+   "developmentallyNormal": false,
+   "ids": [
+    "noPeriodAsk",
+    "preventWarning",
+    "profileMissing",
+    "insomnia_nudge",
+    "cognitive_load",
+    "physical_friction"
+   ]
+  },
+  {
+   "on": [
+    "period"
+   ],
+   "phase": "luteal",
+   "developmentallyNormal": false,
+   "ids": [
+    "noPeriodAsk",
+    "preventWarning",
+    "profileMissing",
+    "blood_color_period",
+    "blood_color_spotting"
+   ]
+  },
+  {
+   "on": [
+    "pms"
+   ],
+   "phase": "luteal",
+   "developmentallyNormal": false,
+   "ids": [
+    "noPeriodAsk",
+    "preventWarning",
+    "profileMissing"
+   ]
+  },
+  {
+   "on": [
+    "ovulation"
+   ],
+   "phase": "luteal",
+   "developmentallyNormal": false,
+   "ids": [
+    "fertileUnconfirmed",
+    "noPeriodAsk",
+    "preventWarning",
+    "profileMissing",
+    "phase",
+    "bbt_action"
+   ]
+  },
+  {
+   "on": [
+    "coOccurrence"
+   ],
+   "phase": "luteal",
+   "developmentallyNormal": false,
+   "ids": [
+    "noPeriodAsk",
+    "preventWarning",
+    "profileMissing",
+    "insomnia_nudge",
+    "cognitive_load",
+    "physical_friction"
+   ]
+  },
+  {
+   "on": [
+    "period"
+   ],
+   "phase": "pms",
+   "developmentallyNormal": false,
+   "ids": [
+    "noPeriodAsk",
+    "preventWarning",
+    "profileMissing",
+    "blood_color_period",
+    "blood_color_spotting"
+   ]
+  },
+  {
+   "on": [
+    "pms"
+   ],
+   "phase": "pms",
+   "developmentallyNormal": false,
+   "ids": [
+    "noPeriodAsk",
+    "preventWarning",
+    "profileMissing"
+   ]
+  },
+  {
+   "on": [
+    "ovulation"
+   ],
+   "phase": "pms",
+   "developmentallyNormal": false,
+   "ids": [
+    "fertileUnconfirmed",
+    "noPeriodAsk",
+    "preventWarning",
+    "profileMissing",
+    "bbt_action"
+   ]
+  },
+  {
+   "on": [
+    "coOccurrence"
+   ],
+   "phase": "pms",
+   "developmentallyNormal": false,
+   "ids": [
+    "noPeriodAsk",
+    "preventWarning",
+    "profileMissing",
+    "insomnia_nudge",
+    "cognitive_load",
+    "physical_friction"
+   ]
+  },
+  {
+   "on": [
+    "period",
+    "pms",
+    "ovulation",
+    "coOccurrence"
+   ],
+   "phase": "luteal",
+   "developmentallyNormal": true,
+   "ids": [
+    "fertileUnconfirmed",
+    "noPeriodAsk",
+    "preventWarning",
+    "profileMissing",
+    "physical_friction",
+    "blood_color_period",
+    "blood_color_spotting"
+   ]
+  }
+ ],
+ "texts": [
+  {
+   "due": [
+    {
+     "id": "unusuallyLongCycle",
+     "tone": "info",
+     "title": "این سیکل غیرمعمول طولانی شده",
+     "text": "این سیکل غیرمعمول طولانی شده: text"
+    }
+   ],
+   "title": "این سیکل غیرمعمول طولانی شده",
+   "body": "این سیکل غیرمعمول طولانی شده: text"
+  },
+  {
+   "due": [
+    {
+     "id": "unusuallyLongCycle",
+     "tone": "info",
+     "title": "این سیکل غیرمعمول طولانی شده",
+     "text": "این سیکل غیرمعمول طولانی شده: text"
+    },
+    {
+     "id": "phase",
+     "tone": "plain",
+     "title": "فاز فولیکولار",
+     "text": "فاز فولیکولار: text"
+    }
+   ],
+   "title": "دشتان",
+   "body": "این سیکل غیرمعمول طولانی شده\nفاز فولیکولار"
+  }
+ ],
+ "runs": [
+  {
+   "name": "an unread card: days 0, 3 and 7, then silence",
+   "steps": [
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-01",
+     "due": [
+      "unusuallyLongCycle"
+     ],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-01",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-02",
+     "due": [],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-02",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-03",
+     "due": [],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-03",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-04",
+     "due": [
+      "unusuallyLongCycle"
+     ],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-04",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-05",
+     "due": [],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-05",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-06",
+     "due": [],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-06",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-07",
+     "due": [],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-07",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-08",
+     "due": [
+      "unusuallyLongCycle"
+     ],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-08",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-09",
+     "due": [],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-09",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-10",
+     "due": [],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-10",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-11",
+     "due": [],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-11",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-12",
+     "due": [],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-12",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-13",
+     "due": [],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-13",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-14",
+     "due": [],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-14",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-15",
+     "due": [],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-15",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-16",
+     "due": [],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-16",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-17",
+     "due": [],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-17",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-18",
+     "due": [],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-18",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-19",
+     "due": [],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-19",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-20",
+     "due": [],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-20",
+       "read": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "read on day 1: no more",
+   "steps": [
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-01",
+     "due": [
+      "unusuallyLongCycle"
+     ],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-01",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      }
+     ],
+     "read": {
+      "2026-03-02:unusuallyLongCycle": {
+       "title": "این سیکل غیرمعمول طولانی شده"
+      }
+     },
+     "today": "2026-03-02",
+     "due": [],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-02",
+       "read": true
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      }
+     ],
+     "read": {
+      "2026-03-02:unusuallyLongCycle": {
+       "title": "این سیکل غیرمعمول طولانی شده"
+      }
+     },
+     "today": "2026-03-03",
+     "due": [],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-03",
+       "read": true
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      }
+     ],
+     "read": {
+      "2026-03-02:unusuallyLongCycle": {
+       "title": "این سیکل غیرمعمول طولانی شده"
+      }
+     },
+     "today": "2026-03-04",
+     "due": [],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-04",
+       "read": true
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      }
+     ],
+     "read": {
+      "2026-03-02:unusuallyLongCycle": {
+       "title": "این سیکل غیرمعمول طولانی شده"
+      }
+     },
+     "today": "2026-03-05",
+     "due": [],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-05",
+       "read": true
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      }
+     ],
+     "read": {
+      "2026-03-02:unusuallyLongCycle": {
+       "title": "این سیکل غیرمعمول طولانی شده"
+      }
+     },
+     "today": "2026-03-06",
+     "due": [],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-06",
+       "read": true
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      }
+     ],
+     "read": {
+      "2026-03-02:unusuallyLongCycle": {
+       "title": "این سیکل غیرمعمول طولانی شده"
+      }
+     },
+     "today": "2026-03-07",
+     "due": [],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-07",
+       "read": true
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      }
+     ],
+     "read": {
+      "2026-03-02:unusuallyLongCycle": {
+       "title": "این سیکل غیرمعمول طولانی شده"
+      }
+     },
+     "today": "2026-03-08",
+     "due": [],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-08",
+       "read": true
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      }
+     ],
+     "read": {
+      "2026-03-02:unusuallyLongCycle": {
+       "title": "این سیکل غیرمعمول طولانی شده"
+      }
+     },
+     "today": "2026-03-09",
+     "due": [],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-09",
+       "read": true
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      }
+     ],
+     "read": {
+      "2026-03-02:unusuallyLongCycle": {
+       "title": "این سیکل غیرمعمول طولانی شده"
+      }
+     },
+     "today": "2026-03-10",
+     "due": [],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-10",
+       "read": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "read in the app before it was ever announced: never",
+   "steps": [
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      }
+     ],
+     "read": {
+      "2026-02-28:unusuallyLongCycle": {
+       "title": "این سیکل غیرمعمول طولانی شده"
+      }
+     },
+     "today": "2026-03-01",
+     "due": [],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-01",
+       "read": true
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      }
+     ],
+     "read": {
+      "2026-02-28:unusuallyLongCycle": {
+       "title": "این سیکل غیرمعمول طولانی شده"
+      }
+     },
+     "today": "2026-03-02",
+     "due": [],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-02",
+       "read": true
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      }
+     ],
+     "read": {
+      "2026-02-28:unusuallyLongCycle": {
+       "title": "این سیکل غیرمعمول طولانی شده"
+      }
+     },
+     "today": "2026-03-03",
+     "due": [],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-03",
+       "read": true
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      }
+     ],
+     "read": {
+      "2026-02-28:unusuallyLongCycle": {
+       "title": "این سیکل غیرمعمول طولانی شده"
+      }
+     },
+     "today": "2026-03-04",
+     "due": [],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-04",
+       "read": true
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      }
+     ],
+     "read": {
+      "2026-02-28:unusuallyLongCycle": {
+       "title": "این سیکل غیرمعمول طولانی شده"
+      }
+     },
+     "today": "2026-03-05",
+     "due": [],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-05",
+       "read": true
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      }
+     ],
+     "read": {
+      "2026-02-28:unusuallyLongCycle": {
+       "title": "این سیکل غیرمعمول طولانی شده"
+      }
+     },
+     "today": "2026-03-06",
+     "due": [],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-06",
+       "read": true
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      }
+     ],
+     "read": {
+      "2026-02-28:unusuallyLongCycle": {
+       "title": "این سیکل غیرمعمول طولانی شده"
+      }
+     },
+     "today": "2026-03-07",
+     "due": [],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-07",
+       "read": true
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      }
+     ],
+     "read": {
+      "2026-02-28:unusuallyLongCycle": {
+       "title": "این سیکل غیرمعمول طولانی شده"
+      }
+     },
+     "today": "2026-03-08",
+     "due": [],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-08",
+       "read": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "a tip: once",
+   "steps": [
+    {
+     "cards": [
+      {
+       "id": "phase",
+       "tone": "plain",
+       "title": "فاز فولیکولار",
+       "text": "فاز فولیکولار: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-01",
+     "due": [
+      "phase"
+     ],
+     "state": {
+      "2986089995": {
+       "since": "2026-03-01",
+       "last": "2026-03-01",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "phase",
+       "tone": "plain",
+       "title": "فاز فولیکولار",
+       "text": "فاز فولیکولار: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-02",
+     "due": [],
+     "state": {
+      "2986089995": {
+       "since": "2026-03-01",
+       "last": "2026-03-02",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "phase",
+       "tone": "plain",
+       "title": "فاز فولیکولار",
+       "text": "فاز فولیکولار: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-03",
+     "due": [],
+     "state": {
+      "2986089995": {
+       "since": "2026-03-01",
+       "last": "2026-03-03",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "phase",
+       "tone": "plain",
+       "title": "فاز فولیکولار",
+       "text": "فاز فولیکولار: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-04",
+     "due": [],
+     "state": {
+      "2986089995": {
+       "since": "2026-03-01",
+       "last": "2026-03-04",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "phase",
+       "tone": "plain",
+       "title": "فاز فولیکولار",
+       "text": "فاز فولیکولار: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-05",
+     "due": [],
+     "state": {
+      "2986089995": {
+       "since": "2026-03-01",
+       "last": "2026-03-05",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "phase",
+       "tone": "plain",
+       "title": "فاز فولیکولار",
+       "text": "فاز فولیکولار: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-06",
+     "due": [],
+     "state": {
+      "2986089995": {
+       "since": "2026-03-01",
+       "last": "2026-03-06",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "phase",
+       "tone": "plain",
+       "title": "فاز فولیکولار",
+       "text": "فاز فولیکولار: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-07",
+     "due": [],
+     "state": {
+      "2986089995": {
+       "since": "2026-03-01",
+       "last": "2026-03-07",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "phase",
+       "tone": "plain",
+       "title": "فاز فولیکولار",
+       "text": "فاز فولیکولار: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-08",
+     "due": [],
+     "state": {
+      "2986089995": {
+       "since": "2026-03-01",
+       "last": "2026-03-08",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "phase",
+       "tone": "plain",
+       "title": "فاز فولیکولار",
+       "text": "فاز فولیکولار: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-09",
+     "due": [],
+     "state": {
+      "2986089995": {
+       "since": "2026-03-01",
+       "last": "2026-03-09",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "phase",
+       "tone": "plain",
+       "title": "فاز فولیکولار",
+       "text": "فاز فولیکولار: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-10",
+     "due": [],
+     "state": {
+      "2986089995": {
+       "since": "2026-03-01",
+       "last": "2026-03-10",
+       "read": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "a prevention card, back with every cycle, in another language: once ever",
+   "steps": [
+    {
+     "cards": [
+      {
+       "id": "preventWarning",
+       "tone": "signal",
+       "title": "یادآوری",
+       "text": "یادآوری: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-01",
+     "due": [
+      "preventWarning"
+     ],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-03-01",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "preventWarning",
+       "tone": "signal",
+       "title": "یادآوری",
+       "text": "یادآوری: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-02",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-03-02",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "preventWarning",
+       "tone": "signal",
+       "title": "یادآوری",
+       "text": "یادآوری: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-03",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-03-03",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "preventWarning",
+       "tone": "signal",
+       "title": "یادآوری",
+       "text": "یادآوری: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-04",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-03-04",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "preventWarning",
+       "tone": "signal",
+       "title": "یادآوری",
+       "text": "یادآوری: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-05",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-03-05",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "preventWarning",
+       "tone": "signal",
+       "title": "یادآوری",
+       "text": "یادآوری: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-06",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-03-06",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "preventWarning",
+       "tone": "signal",
+       "title": "یادآوری",
+       "text": "یادآوری: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-07",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-03-07",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "preventWarning",
+       "tone": "signal",
+       "title": "یادآوری",
+       "text": "یادآوری: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-08",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-03-08",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "preventWarning",
+       "tone": "signal",
+       "title": "یادآوری",
+       "text": "یادآوری: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-09",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-03-09",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "preventWarning",
+       "tone": "signal",
+       "title": "یادآوری",
+       "text": "یادآوری: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-10",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-03-10",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "preventWarning",
+       "tone": "signal",
+       "title": "یادآوری",
+       "text": "یادآوری: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-11",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-03-11",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "preventWarning",
+       "tone": "signal",
+       "title": "یادآوری",
+       "text": "یادآوری: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-12",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-03-12",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "preventWarning",
+       "tone": "signal",
+       "title": "یادآوری",
+       "text": "یادآوری: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-13",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-03-13",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "preventWarning",
+       "tone": "signal",
+       "title": "یادآوری",
+       "text": "یادآوری: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-14",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-03-14",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [],
+     "read": {},
+     "today": "2026-03-15",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-03-14",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [],
+     "read": {},
+     "today": "2026-03-16",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-03-14",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [],
+     "read": {},
+     "today": "2026-03-17",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-03-14",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [],
+     "read": {},
+     "today": "2026-03-18",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-03-14",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [],
+     "read": {},
+     "today": "2026-03-19",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-03-14",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [],
+     "read": {},
+     "today": "2026-03-20",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-03-14",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [],
+     "read": {},
+     "today": "2026-03-21",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-03-14",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [],
+     "read": {},
+     "today": "2026-03-22",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-03-14",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [],
+     "read": {},
+     "today": "2026-03-23",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-03-14",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [],
+     "read": {},
+     "today": "2026-03-24",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-03-14",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [],
+     "read": {},
+     "today": "2026-03-25",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-03-14",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [],
+     "read": {},
+     "today": "2026-03-26",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-03-14",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [],
+     "read": {},
+     "today": "2026-03-27",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-03-14",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [],
+     "read": {},
+     "today": "2026-03-28",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-03-14",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "preventWarning",
+       "tone": "signal",
+       "title": "Reminder",
+       "text": "Reminder: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-29",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-03-29",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "preventWarning",
+       "tone": "signal",
+       "title": "Reminder",
+       "text": "Reminder: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-30",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-03-30",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "preventWarning",
+       "tone": "signal",
+       "title": "Reminder",
+       "text": "Reminder: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-31",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-03-31",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "preventWarning",
+       "tone": "signal",
+       "title": "Reminder",
+       "text": "Reminder: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-04-01",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-04-01",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "preventWarning",
+       "tone": "signal",
+       "title": "Reminder",
+       "text": "Reminder: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-04-02",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-04-02",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "preventWarning",
+       "tone": "signal",
+       "title": "Reminder",
+       "text": "Reminder: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-04-03",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-04-03",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "preventWarning",
+       "tone": "signal",
+       "title": "Reminder",
+       "text": "Reminder: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-04-04",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-04-04",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "preventWarning",
+       "tone": "signal",
+       "title": "Reminder",
+       "text": "Reminder: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-04-05",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-04-05",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "preventWarning",
+       "tone": "signal",
+       "title": "Reminder",
+       "text": "Reminder: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-04-06",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-04-06",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "preventWarning",
+       "tone": "signal",
+       "title": "Reminder",
+       "text": "Reminder: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-04-07",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-04-07",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "preventWarning",
+       "tone": "signal",
+       "title": "Reminder",
+       "text": "Reminder: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-04-08",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-04-08",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "preventWarning",
+       "tone": "signal",
+       "title": "Reminder",
+       "text": "Reminder: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-04-09",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-04-09",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "preventWarning",
+       "tone": "signal",
+       "title": "Reminder",
+       "text": "Reminder: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-04-10",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-04-10",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "preventWarning",
+       "tone": "signal",
+       "title": "Reminder",
+       "text": "Reminder: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-04-11",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-04-11",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [],
+     "read": {},
+     "today": "2026-04-12",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-04-11",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [],
+     "read": {},
+     "today": "2026-04-13",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-04-11",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [],
+     "read": {},
+     "today": "2026-04-14",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-04-11",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [],
+     "read": {},
+     "today": "2026-04-15",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-04-11",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [],
+     "read": {},
+     "today": "2026-04-16",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-04-11",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [],
+     "read": {},
+     "today": "2026-04-17",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-04-11",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [],
+     "read": {},
+     "today": "2026-04-18",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-04-11",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [],
+     "read": {},
+     "today": "2026-04-19",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-04-11",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [],
+     "read": {},
+     "today": "2026-04-20",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-04-11",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [],
+     "read": {},
+     "today": "2026-04-21",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-04-11",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [],
+     "read": {},
+     "today": "2026-04-22",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-04-11",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [],
+     "read": {},
+     "today": "2026-04-23",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-04-11",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [],
+     "read": {},
+     "today": "2026-04-24",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-04-11",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [],
+     "read": {},
+     "today": "2026-04-25",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-04-11",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "preventWarning",
+       "tone": "signal",
+       "title": "Reminder",
+       "text": "Reminder: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-04-26",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-04-26",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "preventWarning",
+       "tone": "signal",
+       "title": "Reminder",
+       "text": "Reminder: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-04-27",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-04-27",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "preventWarning",
+       "tone": "signal",
+       "title": "Reminder",
+       "text": "Reminder: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-04-28",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-04-28",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "preventWarning",
+       "tone": "signal",
+       "title": "Reminder",
+       "text": "Reminder: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-04-29",
+     "due": [],
+     "state": {
+      "2156506788": {
+       "since": "2026-03-01",
+       "last": "2026-04-29",
+       "read": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "gone three days and back: the same news",
+   "steps": [
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-01",
+     "due": [
+      "unusuallyLongCycle"
+     ],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-01",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [],
+     "read": {},
+     "today": "2026-03-02",
+     "due": [],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-01",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [],
+     "read": {},
+     "today": "2026-03-03",
+     "due": [],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-01",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [],
+     "read": {},
+     "today": "2026-03-04",
+     "due": [],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-01",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-05",
+     "due": [],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-05",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-06",
+     "due": [],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-06",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-07",
+     "due": [],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-07",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-08",
+     "due": [
+      "unusuallyLongCycle"
+     ],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-08",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-09",
+     "due": [],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-09",
+       "read": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "gone eight days and back: new again",
+   "steps": [
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-01",
+     "due": [
+      "unusuallyLongCycle"
+     ],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-01",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [],
+     "read": {},
+     "today": "2026-03-02",
+     "due": [],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-01",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [],
+     "read": {},
+     "today": "2026-03-03",
+     "due": [],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-01",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [],
+     "read": {},
+     "today": "2026-03-04",
+     "due": [],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-01",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [],
+     "read": {},
+     "today": "2026-03-05",
+     "due": [],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-01",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [],
+     "read": {},
+     "today": "2026-03-06",
+     "due": [],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-01",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [],
+     "read": {},
+     "today": "2026-03-07",
+     "due": [],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-01",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [],
+     "read": {},
+     "today": "2026-03-08",
+     "due": [],
+     "state": {}
+    },
+    {
+     "cards": [],
+     "read": {},
+     "today": "2026-03-09",
+     "due": [],
+     "state": {}
+    },
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-10",
+     "due": [
+      "unusuallyLongCycle"
+     ],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-10",
+       "last": "2026-03-10",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-11",
+     "due": [],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-10",
+       "last": "2026-03-11",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-12",
+     "due": [],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-10",
+       "last": "2026-03-12",
+       "read": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "a second card later gets its own days",
+   "steps": [
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-01",
+     "due": [
+      "unusuallyLongCycle"
+     ],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-01",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-02",
+     "due": [],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-02",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-03",
+     "due": [],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-03",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-04",
+     "due": [
+      "unusuallyLongCycle"
+     ],
+     "state": {
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-04",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      },
+      {
+       "id": "missedDoseNoBleed",
+       "tone": "info",
+       "title": "missedDoseNoBleed",
+       "text": "missedDoseNoBleed: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-05",
+     "due": [
+      "missedDoseNoBleed"
+     ],
+     "state": {
+      "54004678": {
+       "since": "2026-03-05",
+       "last": "2026-03-05",
+       "read": false
+      },
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-05",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      },
+      {
+       "id": "missedDoseNoBleed",
+       "tone": "info",
+       "title": "missedDoseNoBleed",
+       "text": "missedDoseNoBleed: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-06",
+     "due": [],
+     "state": {
+      "54004678": {
+       "since": "2026-03-05",
+       "last": "2026-03-06",
+       "read": false
+      },
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-06",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      },
+      {
+       "id": "missedDoseNoBleed",
+       "tone": "info",
+       "title": "missedDoseNoBleed",
+       "text": "missedDoseNoBleed: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-07",
+     "due": [],
+     "state": {
+      "54004678": {
+       "since": "2026-03-05",
+       "last": "2026-03-07",
+       "read": false
+      },
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-07",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      },
+      {
+       "id": "missedDoseNoBleed",
+       "tone": "info",
+       "title": "missedDoseNoBleed",
+       "text": "missedDoseNoBleed: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-08",
+     "due": [
+      "unusuallyLongCycle",
+      "missedDoseNoBleed"
+     ],
+     "state": {
+      "54004678": {
+       "since": "2026-03-05",
+       "last": "2026-03-08",
+       "read": false
+      },
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-08",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      },
+      {
+       "id": "missedDoseNoBleed",
+       "tone": "info",
+       "title": "missedDoseNoBleed",
+       "text": "missedDoseNoBleed: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-09",
+     "due": [],
+     "state": {
+      "54004678": {
+       "since": "2026-03-05",
+       "last": "2026-03-09",
+       "read": false
+      },
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-09",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      },
+      {
+       "id": "missedDoseNoBleed",
+       "tone": "info",
+       "title": "missedDoseNoBleed",
+       "text": "missedDoseNoBleed: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-10",
+     "due": [],
+     "state": {
+      "54004678": {
+       "since": "2026-03-05",
+       "last": "2026-03-10",
+       "read": false
+      },
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-10",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      },
+      {
+       "id": "missedDoseNoBleed",
+       "tone": "info",
+       "title": "missedDoseNoBleed",
+       "text": "missedDoseNoBleed: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-11",
+     "due": [],
+     "state": {
+      "54004678": {
+       "since": "2026-03-05",
+       "last": "2026-03-11",
+       "read": false
+      },
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-11",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "unusuallyLongCycle",
+       "tone": "info",
+       "title": "این سیکل غیرمعمول طولانی شده",
+       "text": "این سیکل غیرمعمول طولانی شده: text"
+      },
+      {
+       "id": "missedDoseNoBleed",
+       "tone": "info",
+       "title": "missedDoseNoBleed",
+       "text": "missedDoseNoBleed: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-12",
+     "due": [
+      "missedDoseNoBleed"
+     ],
+     "state": {
+      "54004678": {
+       "since": "2026-03-05",
+       "last": "2026-03-12",
+       "read": false
+      },
+      "1293870387": {
+       "since": "2026-03-01",
+       "last": "2026-03-12",
+       "read": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "the same id under another title is another card",
+   "steps": [
+    {
+     "cards": [
+      {
+       "id": "highlyIrregular",
+       "tone": "signal",
+       "title": "a",
+       "text": "a: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-01",
+     "due": [
+      "highlyIrregular"
+     ],
+     "state": {
+      "3424244425": {
+       "since": "2026-03-01",
+       "last": "2026-03-01",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "highlyIrregular",
+       "tone": "signal",
+       "title": "b",
+       "text": "b: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-02",
+     "due": [
+      "highlyIrregular"
+     ],
+     "state": {
+      "3424244425": {
+       "since": "2026-03-01",
+       "last": "2026-03-01",
+       "read": false
+      },
+      "3424244426": {
+       "since": "2026-03-02",
+       "last": "2026-03-02",
+       "read": false
+      }
+     }
+    },
+    {
+     "cards": [
+      {
+       "id": "highlyIrregular",
+       "tone": "signal",
+       "title": "b",
+       "text": "b: text"
+      }
+     ],
+     "read": {},
+     "today": "2026-03-03",
+     "due": [],
+     "state": {
+      "3424244425": {
+       "since": "2026-03-01",
+       "last": "2026-03-01",
+       "read": false
+      },
+      "3424244426": {
+       "since": "2026-03-02",
+       "last": "2026-03-03",
+       "read": false
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

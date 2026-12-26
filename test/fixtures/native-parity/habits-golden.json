@@ -4225,12 +4225,12 @@
     "8": [
      "wind_down_routine",
      "power_nap",
-     "bedtime_shift_nudge"
+     "cultural_iron_meal"
     ],
     "21": [
      "wind_down_routine",
      "power_nap",
-     "bedtime_shift_nudge"
+     "cultural_iron_meal"
     ]
    }
   },
@@ -4872,14 +4872,14 @@
    },
    "actions": {
     "8": [
-     "cultural_relax_tea",
      "grip_strength",
-     "cultural_energy_snack"
+     "cultural_iron_meal",
+     "nature_time"
     ],
     "21": [
-     "cultural_relax_tea",
      "grip_strength",
-     "cultural_energy_snack"
+     "cultural_iron_meal",
+     "nature_time"
     ]
    }
   },
@@ -6652,14 +6652,14 @@
    },
    "actions": {
     "8": [
+     "cultural_iron_meal",
      "omega3_focus",
-     "metabolic_protein_fiber_first",
-     "magnesium_boost"
+     "grip_strength"
     ],
     "21": [
+     "cultural_iron_meal",
      "omega3_focus",
-     "metabolic_protein_fiber_first",
-     "magnesium_boost"
+     "grip_strength"
     ]
    }
   },
@@ -7302,12 +7302,12 @@
    "actions": {
     "8": [
      "grip_strength",
-     "cultural_energy_snack",
+     "cultural_iron_meal",
      "nature_time"
     ],
     "21": [
      "grip_strength",
-     "cultural_energy_snack",
+     "cultural_iron_meal",
      "nature_time"
     ]
    }
@@ -7470,12 +7470,12 @@
     "8": [
      "walk_20min",
      "gentle_stretch",
-     "pelvic_diaphragmatic_breathing"
+     "biomechanic_joint_stability"
     ],
     "21": [
      "walk_20min",
      "gentle_stretch",
-     "pelvic_diaphragmatic_breathing"
+     "biomechanic_joint_stability"
     ]
    }
   },

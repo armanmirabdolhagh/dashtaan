@@ -93,7 +93,8 @@
    "input": {
     "trackingGoal": "prevent"
    },
-   "key": "feed.alert.fertileAlert.textIrregular"
+   "key": "feed.alert.fertileAlert.textIrregular",
+   "card": "fertile"
   },
   {
    "name": "irregular, prevent, nothing logged, cycle day 10",
@@ -187,7 +188,8 @@
    "input": {
     "trackingGoal": "prevent"
    },
-   "key": "feed.alert.fertileAlert.textIrregular"
+   "key": "feed.alert.fertileAlert.textIrregular",
+   "card": "fertile"
   },
   {
    "name": "irregular, prevent, temperature logged, cycle day 5",
@@ -279,24 +281,13 @@
     },
     "2026-09-03": {
      "bbt": 36.4
-    },
-    "2026-09-04": {
-     "bbt": 36.4
-    },
-    "2026-09-05": {
-     "bbt": 36.4
-    },
-    "2026-09-06": {
-     "bbt": 36.4
-    },
-    "2026-09-07": {
-     "bbt": 36.4
     }
    },
    "input": {
     "trackingGoal": "prevent"
    },
-   "key": "feed.alert.fertileAlert.textIrregularLogging"
+   "key": "feed.alert.fertileAlert.textIrregularLogging",
+   "card": "fertile"
   },
   {
    "name": "irregular, prevent, temperature logged, cycle day 10",
@@ -405,7 +396,8 @@
    "input": {
     "trackingGoal": "prevent"
    },
-   "key": "feed.alert.fertileAlert.textIrregularLogging"
+   "key": "feed.alert.fertileAlert.textIrregularLogging",
+   "card": "fertile"
   },
   {
    "name": "irregular, prevent, mucus logged, cycle day 9",
@@ -502,7 +494,8 @@
    "input": {
     "trackingGoal": "prevent"
    },
-   "key": "feed.alert.fertileAlert.text"
+   "key": "feed.alert.fertileAlert.text",
+   "card": "fertile"
   },
   {
    "name": "irregular, track, cycle day 12",
@@ -596,7 +589,8 @@
    "input": {
     "trackingGoal": "track"
    },
-   "key": "feed.alert.fertileAlert.text"
+   "key": "feed.alert.fertileAlert.text",
+   "card": "fertile"
   },
   {
    "name": "regular, prevent, cycle day 9",
@@ -690,7 +684,1087 @@
    "input": {
     "trackingGoal": "prevent"
    },
-   "key": "feed.alert.fertileAlert.text"
+   "key": "feed.alert.fertileAlert.text",
+   "card": "fertile"
+  },
+  {
+   "name": "regular, track, cycle day 2",
+   "today": "2026-08-31",
+   "days": {
+    "2026-03-15": {
+     "flow": "medium"
+    },
+    "2026-03-16": {
+     "flow": "medium"
+    },
+    "2026-03-17": {
+     "flow": "medium"
+    },
+    "2026-03-18": {
+     "flow": "medium"
+    },
+    "2026-04-12": {
+     "flow": "medium"
+    },
+    "2026-04-13": {
+     "flow": "medium"
+    },
+    "2026-04-14": {
+     "flow": "medium"
+    },
+    "2026-04-15": {
+     "flow": "medium"
+    },
+    "2026-05-10": {
+     "flow": "medium"
+    },
+    "2026-05-11": {
+     "flow": "medium"
+    },
+    "2026-05-12": {
+     "flow": "medium"
+    },
+    "2026-05-13": {
+     "flow": "medium"
+    },
+    "2026-06-08": {
+     "flow": "medium"
+    },
+    "2026-06-09": {
+     "flow": "medium"
+    },
+    "2026-06-10": {
+     "flow": "medium"
+    },
+    "2026-06-11": {
+     "flow": "medium"
+    },
+    "2026-07-06": {
+     "flow": "medium"
+    },
+    "2026-07-07": {
+     "flow": "medium"
+    },
+    "2026-07-08": {
+     "flow": "medium"
+    },
+    "2026-07-09": {
+     "flow": "medium"
+    },
+    "2026-08-02": {
+     "flow": "medium"
+    },
+    "2026-08-03": {
+     "flow": "medium"
+    },
+    "2026-08-04": {
+     "flow": "medium"
+    },
+    "2026-08-05": {
+     "flow": "medium"
+    },
+    "2026-08-30": {
+     "flow": "medium"
+    },
+    "2026-08-31": {
+     "flow": "medium"
+    }
+   },
+   "input": {
+    "trackingGoal": "track"
+   },
+   "key": "feed.alert.fertileAlert.text",
+   "card": "menstrual"
+  },
+  {
+   "name": "regular, track, cycle day 6",
+   "today": "2026-09-04",
+   "days": {
+    "2026-03-15": {
+     "flow": "medium"
+    },
+    "2026-03-16": {
+     "flow": "medium"
+    },
+    "2026-03-17": {
+     "flow": "medium"
+    },
+    "2026-03-18": {
+     "flow": "medium"
+    },
+    "2026-04-12": {
+     "flow": "medium"
+    },
+    "2026-04-13": {
+     "flow": "medium"
+    },
+    "2026-04-14": {
+     "flow": "medium"
+    },
+    "2026-04-15": {
+     "flow": "medium"
+    },
+    "2026-05-10": {
+     "flow": "medium"
+    },
+    "2026-05-11": {
+     "flow": "medium"
+    },
+    "2026-05-12": {
+     "flow": "medium"
+    },
+    "2026-05-13": {
+     "flow": "medium"
+    },
+    "2026-06-08": {
+     "flow": "medium"
+    },
+    "2026-06-09": {
+     "flow": "medium"
+    },
+    "2026-06-10": {
+     "flow": "medium"
+    },
+    "2026-06-11": {
+     "flow": "medium"
+    },
+    "2026-07-06": {
+     "flow": "medium"
+    },
+    "2026-07-07": {
+     "flow": "medium"
+    },
+    "2026-07-08": {
+     "flow": "medium"
+    },
+    "2026-07-09": {
+     "flow": "medium"
+    },
+    "2026-08-02": {
+     "flow": "medium"
+    },
+    "2026-08-03": {
+     "flow": "medium"
+    },
+    "2026-08-04": {
+     "flow": "medium"
+    },
+    "2026-08-05": {
+     "flow": "medium"
+    },
+    "2026-08-30": {
+     "flow": "medium"
+    },
+    "2026-08-31": {
+     "flow": "medium"
+    },
+    "2026-09-01": {
+     "flow": "medium"
+    },
+    "2026-09-02": {
+     "flow": "medium"
+    }
+   },
+   "input": {
+    "trackingGoal": "track"
+   },
+   "key": "feed.alert.fertileAlert.text",
+   "card": "follicular"
+  },
+  {
+   "name": "regular, track, cycle day 13",
+   "today": "2026-09-11",
+   "days": {
+    "2026-03-15": {
+     "flow": "medium"
+    },
+    "2026-03-16": {
+     "flow": "medium"
+    },
+    "2026-03-17": {
+     "flow": "medium"
+    },
+    "2026-03-18": {
+     "flow": "medium"
+    },
+    "2026-04-12": {
+     "flow": "medium"
+    },
+    "2026-04-13": {
+     "flow": "medium"
+    },
+    "2026-04-14": {
+     "flow": "medium"
+    },
+    "2026-04-15": {
+     "flow": "medium"
+    },
+    "2026-05-10": {
+     "flow": "medium"
+    },
+    "2026-05-11": {
+     "flow": "medium"
+    },
+    "2026-05-12": {
+     "flow": "medium"
+    },
+    "2026-05-13": {
+     "flow": "medium"
+    },
+    "2026-06-08": {
+     "flow": "medium"
+    },
+    "2026-06-09": {
+     "flow": "medium"
+    },
+    "2026-06-10": {
+     "flow": "medium"
+    },
+    "2026-06-11": {
+     "flow": "medium"
+    },
+    "2026-07-06": {
+     "flow": "medium"
+    },
+    "2026-07-07": {
+     "flow": "medium"
+    },
+    "2026-07-08": {
+     "flow": "medium"
+    },
+    "2026-07-09": {
+     "flow": "medium"
+    },
+    "2026-08-02": {
+     "flow": "medium"
+    },
+    "2026-08-03": {
+     "flow": "medium"
+    },
+    "2026-08-04": {
+     "flow": "medium"
+    },
+    "2026-08-05": {
+     "flow": "medium"
+    },
+    "2026-08-30": {
+     "flow": "medium"
+    },
+    "2026-08-31": {
+     "flow": "medium"
+    },
+    "2026-09-01": {
+     "flow": "medium"
+    },
+    "2026-09-02": {
+     "flow": "medium"
+    }
+   },
+   "input": {
+    "trackingGoal": "track"
+   },
+   "key": "feed.alert.fertileAlert.text",
+   "card": "fertile"
+  },
+  {
+   "name": "regular, track, cycle day 26",
+   "today": "2026-09-24",
+   "days": {
+    "2026-03-15": {
+     "flow": "medium"
+    },
+    "2026-03-16": {
+     "flow": "medium"
+    },
+    "2026-03-17": {
+     "flow": "medium"
+    },
+    "2026-03-18": {
+     "flow": "medium"
+    },
+    "2026-04-12": {
+     "flow": "medium"
+    },
+    "2026-04-13": {
+     "flow": "medium"
+    },
+    "2026-04-14": {
+     "flow": "medium"
+    },
+    "2026-04-15": {
+     "flow": "medium"
+    },
+    "2026-05-10": {
+     "flow": "medium"
+    },
+    "2026-05-11": {
+     "flow": "medium"
+    },
+    "2026-05-12": {
+     "flow": "medium"
+    },
+    "2026-05-13": {
+     "flow": "medium"
+    },
+    "2026-06-08": {
+     "flow": "medium"
+    },
+    "2026-06-09": {
+     "flow": "medium"
+    },
+    "2026-06-10": {
+     "flow": "medium"
+    },
+    "2026-06-11": {
+     "flow": "medium"
+    },
+    "2026-07-06": {
+     "flow": "medium"
+    },
+    "2026-07-07": {
+     "flow": "medium"
+    },
+    "2026-07-08": {
+     "flow": "medium"
+    },
+    "2026-07-09": {
+     "flow": "medium"
+    },
+    "2026-08-02": {
+     "flow": "medium"
+    },
+    "2026-08-03": {
+     "flow": "medium"
+    },
+    "2026-08-04": {
+     "flow": "medium"
+    },
+    "2026-08-05": {
+     "flow": "medium"
+    },
+    "2026-08-30": {
+     "flow": "medium"
+    },
+    "2026-08-31": {
+     "flow": "medium"
+    },
+    "2026-09-01": {
+     "flow": "medium"
+    },
+    "2026-09-02": {
+     "flow": "medium"
+    }
+   },
+   "input": {
+    "trackingGoal": "track"
+   },
+   "key": "feed.alert.fertileAlert.text",
+   "card": "pms"
+  },
+  {
+   "name": "regular, track, temperatures confirm ovulation, cycle day 13",
+   "today": "2026-09-11",
+   "days": {
+    "2026-03-15": {
+     "flow": "medium"
+    },
+    "2026-03-16": {
+     "flow": "medium"
+    },
+    "2026-03-17": {
+     "flow": "medium"
+    },
+    "2026-03-18": {
+     "flow": "medium"
+    },
+    "2026-04-12": {
+     "flow": "medium"
+    },
+    "2026-04-13": {
+     "flow": "medium"
+    },
+    "2026-04-14": {
+     "flow": "medium"
+    },
+    "2026-04-15": {
+     "flow": "medium"
+    },
+    "2026-05-10": {
+     "flow": "medium"
+    },
+    "2026-05-11": {
+     "flow": "medium"
+    },
+    "2026-05-12": {
+     "flow": "medium"
+    },
+    "2026-05-13": {
+     "flow": "medium"
+    },
+    "2026-06-08": {
+     "flow": "medium"
+    },
+    "2026-06-09": {
+     "flow": "medium"
+    },
+    "2026-06-10": {
+     "flow": "medium"
+    },
+    "2026-06-11": {
+     "flow": "medium"
+    },
+    "2026-07-06": {
+     "flow": "medium"
+    },
+    "2026-07-07": {
+     "flow": "medium"
+    },
+    "2026-07-08": {
+     "flow": "medium"
+    },
+    "2026-07-09": {
+     "flow": "medium"
+    },
+    "2026-08-02": {
+     "flow": "medium"
+    },
+    "2026-08-03": {
+     "flow": "medium"
+    },
+    "2026-08-04": {
+     "flow": "medium"
+    },
+    "2026-08-05": {
+     "flow": "medium"
+    },
+    "2026-08-30": {
+     "flow": "medium"
+    },
+    "2026-08-31": {
+     "flow": "medium"
+    },
+    "2026-09-01": {
+     "flow": "medium"
+    },
+    "2026-09-02": {
+     "flow": "medium"
+    },
+    "2026-09-03": {
+     "bbt": 36.4
+    },
+    "2026-09-04": {
+     "bbt": 36.4
+    },
+    "2026-09-05": {
+     "bbt": 36.4
+    },
+    "2026-09-06": {
+     "bbt": 36.4
+    },
+    "2026-09-07": {
+     "bbt": 36.4
+    },
+    "2026-09-08": {
+     "bbt": 36.4
+    },
+    "2026-09-09": {
+     "bbt": 36.4
+    },
+    "2026-09-10": {
+     "bbt": 36.4
+    },
+    "2026-09-11": {
+     "bbt": 36.4
+    }
+   },
+   "input": {
+    "trackingGoal": "track"
+   },
+   "key": "feed.alert.fertileAlert.text",
+   "card": "fertile"
+  },
+  {
+   "name": "regular, track, temperatures confirm ovulation, cycle day 20",
+   "today": "2026-09-18",
+   "days": {
+    "2026-03-15": {
+     "flow": "medium"
+    },
+    "2026-03-16": {
+     "flow": "medium"
+    },
+    "2026-03-17": {
+     "flow": "medium"
+    },
+    "2026-03-18": {
+     "flow": "medium"
+    },
+    "2026-04-12": {
+     "flow": "medium"
+    },
+    "2026-04-13": {
+     "flow": "medium"
+    },
+    "2026-04-14": {
+     "flow": "medium"
+    },
+    "2026-04-15": {
+     "flow": "medium"
+    },
+    "2026-05-10": {
+     "flow": "medium"
+    },
+    "2026-05-11": {
+     "flow": "medium"
+    },
+    "2026-05-12": {
+     "flow": "medium"
+    },
+    "2026-05-13": {
+     "flow": "medium"
+    },
+    "2026-06-08": {
+     "flow": "medium"
+    },
+    "2026-06-09": {
+     "flow": "medium"
+    },
+    "2026-06-10": {
+     "flow": "medium"
+    },
+    "2026-06-11": {
+     "flow": "medium"
+    },
+    "2026-07-06": {
+     "flow": "medium"
+    },
+    "2026-07-07": {
+     "flow": "medium"
+    },
+    "2026-07-08": {
+     "flow": "medium"
+    },
+    "2026-07-09": {
+     "flow": "medium"
+    },
+    "2026-08-02": {
+     "flow": "medium"
+    },
+    "2026-08-03": {
+     "flow": "medium"
+    },
+    "2026-08-04": {
+     "flow": "medium"
+    },
+    "2026-08-05": {
+     "flow": "medium"
+    },
+    "2026-08-30": {
+     "flow": "medium"
+    },
+    "2026-08-31": {
+     "flow": "medium"
+    },
+    "2026-09-01": {
+     "flow": "medium"
+    },
+    "2026-09-02": {
+     "flow": "medium"
+    },
+    "2026-09-03": {
+     "bbt": 36.4
+    },
+    "2026-09-04": {
+     "bbt": 36.4
+    },
+    "2026-09-05": {
+     "bbt": 36.4
+    },
+    "2026-09-06": {
+     "bbt": 36.4
+    },
+    "2026-09-07": {
+     "bbt": 36.4
+    },
+    "2026-09-08": {
+     "bbt": 36.4
+    },
+    "2026-09-09": {
+     "bbt": 36.4
+    },
+    "2026-09-10": {
+     "bbt": 36.4
+    },
+    "2026-09-11": {
+     "bbt": 36.4
+    },
+    "2026-09-12": {
+     "bbt": 36.4
+    },
+    "2026-09-13": {
+     "bbt": 36.8
+    },
+    "2026-09-14": {
+     "bbt": 36.8
+    },
+    "2026-09-15": {
+     "bbt": 36.8
+    },
+    "2026-09-16": {
+     "bbt": 36.8
+    },
+    "2026-09-17": {
+     "bbt": 36.8
+    },
+    "2026-09-18": {
+     "bbt": 36.8
+    }
+   },
+   "input": {
+    "trackingGoal": "track"
+   },
+   "key": "feed.alert.fertileAlert.text",
+   "card": "luteal"
+  },
+  {
+   "name": "regular, track, temperatures confirm ovulation, cycle day 26",
+   "today": "2026-09-24",
+   "days": {
+    "2026-03-15": {
+     "flow": "medium"
+    },
+    "2026-03-16": {
+     "flow": "medium"
+    },
+    "2026-03-17": {
+     "flow": "medium"
+    },
+    "2026-03-18": {
+     "flow": "medium"
+    },
+    "2026-04-12": {
+     "flow": "medium"
+    },
+    "2026-04-13": {
+     "flow": "medium"
+    },
+    "2026-04-14": {
+     "flow": "medium"
+    },
+    "2026-04-15": {
+     "flow": "medium"
+    },
+    "2026-05-10": {
+     "flow": "medium"
+    },
+    "2026-05-11": {
+     "flow": "medium"
+    },
+    "2026-05-12": {
+     "flow": "medium"
+    },
+    "2026-05-13": {
+     "flow": "medium"
+    },
+    "2026-06-08": {
+     "flow": "medium"
+    },
+    "2026-06-09": {
+     "flow": "medium"
+    },
+    "2026-06-10": {
+     "flow": "medium"
+    },
+    "2026-06-11": {
+     "flow": "medium"
+    },
+    "2026-07-06": {
+     "flow": "medium"
+    },
+    "2026-07-07": {
+     "flow": "medium"
+    },
+    "2026-07-08": {
+     "flow": "medium"
+    },
+    "2026-07-09": {
+     "flow": "medium"
+    },
+    "2026-08-02": {
+     "flow": "medium"
+    },
+    "2026-08-03": {
+     "flow": "medium"
+    },
+    "2026-08-04": {
+     "flow": "medium"
+    },
+    "2026-08-05": {
+     "flow": "medium"
+    },
+    "2026-08-30": {
+     "flow": "medium"
+    },
+    "2026-08-31": {
+     "flow": "medium"
+    },
+    "2026-09-01": {
+     "flow": "medium"
+    },
+    "2026-09-02": {
+     "flow": "medium"
+    },
+    "2026-09-03": {
+     "bbt": 36.4
+    },
+    "2026-09-04": {
+     "bbt": 36.4
+    },
+    "2026-09-05": {
+     "bbt": 36.4
+    },
+    "2026-09-06": {
+     "bbt": 36.4
+    },
+    "2026-09-07": {
+     "bbt": 36.4
+    },
+    "2026-09-08": {
+     "bbt": 36.4
+    },
+    "2026-09-09": {
+     "bbt": 36.4
+    },
+    "2026-09-10": {
+     "bbt": 36.4
+    },
+    "2026-09-11": {
+     "bbt": 36.4
+    },
+    "2026-09-12": {
+     "bbt": 36.4
+    },
+    "2026-09-13": {
+     "bbt": 36.8
+    },
+    "2026-09-14": {
+     "bbt": 36.8
+    },
+    "2026-09-15": {
+     "bbt": 36.8
+    },
+    "2026-09-16": {
+     "bbt": 36.8
+    },
+    "2026-09-17": {
+     "bbt": 36.8
+    },
+    "2026-09-18": {
+     "bbt": 36.8
+    },
+    "2026-09-19": {
+     "bbt": 36.8
+    },
+    "2026-09-20": {
+     "bbt": 36.8
+    }
+   },
+   "input": {
+    "trackingGoal": "track"
+   },
+   "key": "feed.alert.fertileAlert.text",
+   "card": "pms"
+  },
+  {
+   "name": "first years of periods, track, cycle day 13",
+   "today": "2026-09-11",
+   "days": {
+    "2026-03-15": {
+     "flow": "medium"
+    },
+    "2026-03-16": {
+     "flow": "medium"
+    },
+    "2026-03-17": {
+     "flow": "medium"
+    },
+    "2026-03-18": {
+     "flow": "medium"
+    },
+    "2026-04-12": {
+     "flow": "medium"
+    },
+    "2026-04-13": {
+     "flow": "medium"
+    },
+    "2026-04-14": {
+     "flow": "medium"
+    },
+    "2026-04-15": {
+     "flow": "medium"
+    },
+    "2026-05-10": {
+     "flow": "medium"
+    },
+    "2026-05-11": {
+     "flow": "medium"
+    },
+    "2026-05-12": {
+     "flow": "medium"
+    },
+    "2026-05-13": {
+     "flow": "medium"
+    },
+    "2026-06-08": {
+     "flow": "medium"
+    },
+    "2026-06-09": {
+     "flow": "medium"
+    },
+    "2026-06-10": {
+     "flow": "medium"
+    },
+    "2026-06-11": {
+     "flow": "medium"
+    },
+    "2026-07-06": {
+     "flow": "medium"
+    },
+    "2026-07-07": {
+     "flow": "medium"
+    },
+    "2026-07-08": {
+     "flow": "medium"
+    },
+    "2026-07-09": {
+     "flow": "medium"
+    },
+    "2026-08-02": {
+     "flow": "medium"
+    },
+    "2026-08-03": {
+     "flow": "medium"
+    },
+    "2026-08-04": {
+     "flow": "medium"
+    },
+    "2026-08-05": {
+     "flow": "medium"
+    },
+    "2026-08-30": {
+     "flow": "medium"
+    },
+    "2026-08-31": {
+     "flow": "medium"
+    },
+    "2026-09-01": {
+     "flow": "medium"
+    },
+    "2026-09-02": {
+     "flow": "medium"
+    }
+   },
+   "input": {
+    "trackingGoal": "track",
+    "cycleStage": "new"
+   },
+   "key": "feed.alert.fertileAlert.text",
+   "card": null
+  },
+  {
+   "name": "first years of periods, prevent, cycle day 13",
+   "today": "2026-09-11",
+   "days": {
+    "2026-03-15": {
+     "flow": "medium"
+    },
+    "2026-03-16": {
+     "flow": "medium"
+    },
+    "2026-03-17": {
+     "flow": "medium"
+    },
+    "2026-03-18": {
+     "flow": "medium"
+    },
+    "2026-04-12": {
+     "flow": "medium"
+    },
+    "2026-04-13": {
+     "flow": "medium"
+    },
+    "2026-04-14": {
+     "flow": "medium"
+    },
+    "2026-04-15": {
+     "flow": "medium"
+    },
+    "2026-05-10": {
+     "flow": "medium"
+    },
+    "2026-05-11": {
+     "flow": "medium"
+    },
+    "2026-05-12": {
+     "flow": "medium"
+    },
+    "2026-05-13": {
+     "flow": "medium"
+    },
+    "2026-06-08": {
+     "flow": "medium"
+    },
+    "2026-06-09": {
+     "flow": "medium"
+    },
+    "2026-06-10": {
+     "flow": "medium"
+    },
+    "2026-06-11": {
+     "flow": "medium"
+    },
+    "2026-07-06": {
+     "flow": "medium"
+    },
+    "2026-07-07": {
+     "flow": "medium"
+    },
+    "2026-07-08": {
+     "flow": "medium"
+    },
+    "2026-07-09": {
+     "flow": "medium"
+    },
+    "2026-08-02": {
+     "flow": "medium"
+    },
+    "2026-08-03": {
+     "flow": "medium"
+    },
+    "2026-08-04": {
+     "flow": "medium"
+    },
+    "2026-08-05": {
+     "flow": "medium"
+    },
+    "2026-08-30": {
+     "flow": "medium"
+    },
+    "2026-08-31": {
+     "flow": "medium"
+    },
+    "2026-09-01": {
+     "flow": "medium"
+    },
+    "2026-09-02": {
+     "flow": "medium"
+    }
+   },
+   "input": {
+    "trackingGoal": "prevent",
+    "cycleStage": "new"
+   },
+   "key": "feed.alert.fertileAlert.text",
+   "card": "fertile"
+  },
+  {
+   "name": "pill, track, cycle day 13",
+   "today": "2026-09-11",
+   "days": {
+    "2026-03-15": {
+     "flow": "medium"
+    },
+    "2026-03-16": {
+     "flow": "medium"
+    },
+    "2026-03-17": {
+     "flow": "medium"
+    },
+    "2026-03-18": {
+     "flow": "medium"
+    },
+    "2026-04-12": {
+     "flow": "medium"
+    },
+    "2026-04-13": {
+     "flow": "medium"
+    },
+    "2026-04-14": {
+     "flow": "medium"
+    },
+    "2026-04-15": {
+     "flow": "medium"
+    },
+    "2026-05-10": {
+     "flow": "medium"
+    },
+    "2026-05-11": {
+     "flow": "medium"
+    },
+    "2026-05-12": {
+     "flow": "medium"
+    },
+    "2026-05-13": {
+     "flow": "medium"
+    },
+    "2026-06-08": {
+     "flow": "medium"
+    },
+    "2026-06-09": {
+     "flow": "medium"
+    },
+    "2026-06-10": {
+     "flow": "medium"
+    },
+    "2026-06-11": {
+     "flow": "medium"
+    },
+    "2026-07-06": {
+     "flow": "medium"
+    },
+    "2026-07-07": {
+     "flow": "medium"
+    },
+    "2026-07-08": {
+     "flow": "medium"
+    },
+    "2026-07-09": {
+     "flow": "medium"
+    },
+    "2026-08-02": {
+     "flow": "medium"
+    },
+    "2026-08-03": {
+     "flow": "medium"
+    },
+    "2026-08-04": {
+     "flow": "medium"
+    },
+    "2026-08-05": {
+     "flow": "medium"
+    },
+    "2026-08-30": {
+     "flow": "medium"
+    },
+    "2026-08-31": {
+     "flow": "medium"
+    },
+    "2026-09-01": {
+     "flow": "medium"
+    },
+    "2026-09-02": {
+     "flow": "medium"
+    }
+   },
+   "input": {
+    "trackingGoal": "track",
+    "contraceptionState": {
+     "method": "shortActing",
+     "since": "2026-01-01"
+    }
+   },
+   "key": "feed.alert.fertileAlert.text",
+   "card": null
   },
   {
    "name": "short irregular, prevent, cycle day 1",
@@ -770,21 +1844,13 @@
     },
     "2026-08-30": {
      "flow": "medium"
-    },
-    "2026-08-31": {
-     "flow": "medium"
-    },
-    "2026-09-01": {
-     "flow": "medium"
-    },
-    "2026-09-02": {
-     "flow": "medium"
     }
    },
    "input": {
     "trackingGoal": "prevent"
    },
-   "key": "feed.alert.fertileAlert.textOnPeriod"
+   "key": "feed.alert.fertileAlert.textOnPeriod",
+   "card": "menstrual"
   },
   {
    "name": "short irregular, prevent, cycle day 6",
@@ -878,7 +1944,8 @@
    "input": {
     "trackingGoal": "prevent"
    },
-   "key": "feed.alert.fertileAlert.textIrregular"
+   "key": "feed.alert.fertileAlert.textIrregular",
+   "card": "fertile"
   },
   {
    "name": "short irregular, prevent, temperature logged, cycle day 1",
@@ -959,23 +2026,13 @@
     "2026-08-30": {
      "flow": "medium",
      "bbt": 36.4
-    },
-    "2026-08-31": {
-     "flow": "medium",
-     "bbt": 36.4
-    },
-    "2026-09-01": {
-     "flow": "medium",
-     "bbt": 36.4
-    },
-    "2026-09-02": {
-     "flow": "medium"
     }
    },
    "input": {
     "trackingGoal": "prevent"
    },
-   "key": "feed.alert.fertileAlert.textOnPeriod"
+   "key": "feed.alert.fertileAlert.textOnPeriod",
+   "card": "menstrual"
   },
   {
    "name": "short irregular, prevent, temperature logged, cycle day 6",
@@ -1072,7 +2129,8 @@
    "input": {
     "trackingGoal": "prevent"
    },
-   "key": "feed.alert.fertileAlert.textIrregularLogging"
+   "key": "feed.alert.fertileAlert.textIrregularLogging",
+   "card": "fertile"
   }
  ]
 }

@@ -1,0 +1,3339 @@
+{
+ "generatedBy": "scripts/native-parity-longgap-golden.mjs",
+ "cases": [
+  {
+   "name": "exactly a year, logged throughout",
+   "today": "2026-01-11",
+   "days": {
+    "2024-10-15": {
+     "flow": "light"
+    },
+    "2024-10-16": {
+     "flow": "light"
+    },
+    "2024-10-17": {
+     "flow": "light"
+    },
+    "2024-10-18": {
+     "flow": "light"
+    },
+    "2024-11-12": {
+     "flow": "light"
+    },
+    "2024-11-13": {
+     "flow": "light"
+    },
+    "2024-11-14": {
+     "flow": "light"
+    },
+    "2024-11-15": {
+     "flow": "light"
+    },
+    "2024-12-10": {
+     "flow": "light"
+    },
+    "2024-12-11": {
+     "flow": "light"
+    },
+    "2024-12-12": {
+     "flow": "light"
+    },
+    "2024-12-13": {
+     "flow": "light"
+    },
+    "2025-01-07": {
+     "flow": "light"
+    },
+    "2025-01-08": {
+     "flow": "light"
+    },
+    "2025-01-09": {
+     "flow": "light"
+    },
+    "2025-01-10": {
+     "flow": "light"
+    },
+    "2025-01-24": {
+     "energy": 3
+    },
+    "2025-02-07": {
+     "energy": 3
+    },
+    "2025-02-21": {
+     "energy": 3
+    },
+    "2025-03-07": {
+     "energy": 3
+    },
+    "2025-03-21": {
+     "energy": 3
+    },
+    "2025-04-04": {
+     "energy": 3
+    },
+    "2025-04-18": {
+     "energy": 3
+    },
+    "2025-05-02": {
+     "energy": 3
+    },
+    "2025-05-16": {
+     "energy": 3
+    },
+    "2025-05-30": {
+     "energy": 3
+    },
+    "2025-06-13": {
+     "energy": 3
+    },
+    "2025-06-27": {
+     "energy": 3
+    },
+    "2025-07-11": {
+     "energy": 3
+    },
+    "2025-07-25": {
+     "energy": 3
+    },
+    "2025-08-08": {
+     "energy": 3
+    },
+    "2025-08-22": {
+     "energy": 3
+    },
+    "2025-09-05": {
+     "energy": 3
+    },
+    "2025-09-19": {
+     "energy": 3
+    },
+    "2025-10-03": {
+     "energy": 3
+    },
+    "2025-10-17": {
+     "energy": 3
+    },
+    "2025-10-31": {
+     "energy": 3
+    },
+    "2025-11-14": {
+     "energy": 3
+    },
+    "2025-11-28": {
+     "energy": 3
+    },
+    "2025-12-12": {
+     "energy": 3
+    },
+    "2025-12-26": {
+     "energy": 3
+    },
+    "2026-01-09": {
+     "energy": 3
+    },
+    "2026-01-10": {
+     "flow": "light"
+    },
+    "2026-01-11": {
+     "flow": "light"
+    },
+    "2026-01-12": {
+     "flow": "light"
+    },
+    "2026-01-13": {
+     "flow": "light"
+    }
+   },
+   "input": {},
+   "note": {
+    "startedOn": "2026-01-10",
+    "gapDays": 365,
+    "loggedThroughout": true
+   },
+   "periodDateApplies": false,
+   "claimablePhase": null,
+   "pmsClaimApplies": false,
+   "headline": null,
+   "predictedPeriodDays": 0,
+   "pmsDays": 0,
+   "fertileDays": 8,
+   "hasFertileWindow": true,
+   "card": {
+    "tone": "info",
+    "title": "خونریزی بعد از یه فاصلهٔ طولانی",
+    "text": "بیشتر از یک سال بود که خونریزی ثبت نکرده بودی. خونریزی بعد از این‌قدر فاصله رو باید پزشک ببینه، حتی اگه کم باشه. بیشتر علت‌هاش جدی نیستن. فعلاً تاریخ پریود بعدی رو حدس نمی‌زنیم."
+   },
+   "predictedDateCard": false
+  },
+  {
+   "name": "one day short of a year",
+   "today": "2026-01-10",
+   "days": {
+    "2024-10-15": {
+     "flow": "light"
+    },
+    "2024-10-16": {
+     "flow": "light"
+    },
+    "2024-10-17": {
+     "flow": "light"
+    },
+    "2024-10-18": {
+     "flow": "light"
+    },
+    "2024-11-12": {
+     "flow": "light"
+    },
+    "2024-11-13": {
+     "flow": "light"
+    },
+    "2024-11-14": {
+     "flow": "light"
+    },
+    "2024-11-15": {
+     "flow": "light"
+    },
+    "2024-12-10": {
+     "flow": "light"
+    },
+    "2024-12-11": {
+     "flow": "light"
+    },
+    "2024-12-12": {
+     "flow": "light"
+    },
+    "2024-12-13": {
+     "flow": "light"
+    },
+    "2025-01-07": {
+     "flow": "light"
+    },
+    "2025-01-08": {
+     "flow": "light"
+    },
+    "2025-01-09": {
+     "flow": "light"
+    },
+    "2025-01-10": {
+     "flow": "light"
+    },
+    "2025-01-24": {
+     "energy": 3
+    },
+    "2025-02-07": {
+     "energy": 3
+    },
+    "2025-02-21": {
+     "energy": 3
+    },
+    "2025-03-07": {
+     "energy": 3
+    },
+    "2025-03-21": {
+     "energy": 3
+    },
+    "2025-04-04": {
+     "energy": 3
+    },
+    "2025-04-18": {
+     "energy": 3
+    },
+    "2025-05-02": {
+     "energy": 3
+    },
+    "2025-05-16": {
+     "energy": 3
+    },
+    "2025-05-30": {
+     "energy": 3
+    },
+    "2025-06-13": {
+     "energy": 3
+    },
+    "2025-06-27": {
+     "energy": 3
+    },
+    "2025-07-11": {
+     "energy": 3
+    },
+    "2025-07-25": {
+     "energy": 3
+    },
+    "2025-08-08": {
+     "energy": 3
+    },
+    "2025-08-22": {
+     "energy": 3
+    },
+    "2025-09-05": {
+     "energy": 3
+    },
+    "2025-09-19": {
+     "energy": 3
+    },
+    "2025-10-03": {
+     "energy": 3
+    },
+    "2025-10-17": {
+     "energy": 3
+    },
+    "2025-10-31": {
+     "energy": 3
+    },
+    "2025-11-14": {
+     "energy": 3
+    },
+    "2025-11-28": {
+     "energy": 3
+    },
+    "2025-12-12": {
+     "energy": 3
+    },
+    "2025-12-26": {
+     "energy": 3
+    },
+    "2026-01-09": {
+     "flow": "light"
+    },
+    "2026-01-10": {
+     "flow": "light"
+    },
+    "2026-01-11": {
+     "flow": "light"
+    },
+    "2026-01-12": {
+     "flow": "light"
+    }
+   },
+   "input": {},
+   "note": null,
+   "periodDateApplies": true,
+   "claimablePhase": "menstrual",
+   "pmsClaimApplies": true,
+   "headline": "حدود ۲۷ روز دیگه",
+   "predictedPeriodDays": 16,
+   "pmsDays": 20,
+   "fertileDays": 32,
+   "hasFertileWindow": true,
+   "card": null,
+   "predictedDateCard": false
+  },
+  {
+   "name": "575 days, perimenopause on",
+   "today": "2026-08-09",
+   "days": {
+    "2024-10-15": {
+     "flow": "light"
+    },
+    "2024-10-16": {
+     "flow": "light"
+    },
+    "2024-10-17": {
+     "flow": "light"
+    },
+    "2024-10-18": {
+     "flow": "light"
+    },
+    "2024-11-12": {
+     "flow": "light"
+    },
+    "2024-11-13": {
+     "flow": "light"
+    },
+    "2024-11-14": {
+     "flow": "light"
+    },
+    "2024-11-15": {
+     "flow": "light"
+    },
+    "2024-12-10": {
+     "flow": "light"
+    },
+    "2024-12-11": {
+     "flow": "light"
+    },
+    "2024-12-12": {
+     "flow": "light"
+    },
+    "2024-12-13": {
+     "flow": "light"
+    },
+    "2025-01-07": {
+     "flow": "light"
+    },
+    "2025-01-08": {
+     "flow": "light"
+    },
+    "2025-01-09": {
+     "flow": "light"
+    },
+    "2025-01-10": {
+     "flow": "light"
+    },
+    "2025-01-24": {
+     "energy": 3
+    },
+    "2025-02-07": {
+     "energy": 3
+    },
+    "2025-02-21": {
+     "energy": 3
+    },
+    "2025-03-07": {
+     "energy": 3
+    },
+    "2025-03-21": {
+     "energy": 3
+    },
+    "2025-04-04": {
+     "energy": 3
+    },
+    "2025-04-18": {
+     "energy": 3
+    },
+    "2025-05-02": {
+     "energy": 3
+    },
+    "2025-05-16": {
+     "energy": 3
+    },
+    "2025-05-30": {
+     "energy": 3
+    },
+    "2025-06-13": {
+     "energy": 3
+    },
+    "2025-06-27": {
+     "energy": 3
+    },
+    "2025-07-11": {
+     "energy": 3
+    },
+    "2025-07-25": {
+     "energy": 3
+    },
+    "2025-08-08": {
+     "energy": 3
+    },
+    "2025-08-22": {
+     "energy": 3
+    },
+    "2025-09-05": {
+     "energy": 3
+    },
+    "2025-09-19": {
+     "energy": 3
+    },
+    "2025-10-03": {
+     "energy": 3
+    },
+    "2025-10-17": {
+     "energy": 3
+    },
+    "2025-10-31": {
+     "energy": 3
+    },
+    "2025-11-14": {
+     "energy": 3
+    },
+    "2025-11-28": {
+     "energy": 3
+    },
+    "2025-12-12": {
+     "energy": 3
+    },
+    "2025-12-26": {
+     "energy": 3
+    },
+    "2026-01-09": {
+     "energy": 3
+    },
+    "2026-01-23": {
+     "energy": 3
+    },
+    "2026-02-06": {
+     "energy": 3
+    },
+    "2026-02-20": {
+     "energy": 3
+    },
+    "2026-03-06": {
+     "energy": 3
+    },
+    "2026-03-20": {
+     "energy": 3
+    },
+    "2026-04-03": {
+     "energy": 3
+    },
+    "2026-04-17": {
+     "energy": 3
+    },
+    "2026-05-01": {
+     "energy": 3
+    },
+    "2026-05-15": {
+     "energy": 3
+    },
+    "2026-05-29": {
+     "energy": 3
+    },
+    "2026-06-12": {
+     "energy": 3
+    },
+    "2026-06-26": {
+     "energy": 3
+    },
+    "2026-07-10": {
+     "energy": 3
+    },
+    "2026-07-24": {
+     "energy": 3
+    },
+    "2026-08-07": {
+     "energy": 3
+    },
+    "2026-08-08": {
+     "flow": "light"
+    },
+    "2026-08-09": {
+     "flow": "light"
+    },
+    "2026-08-10": {
+     "flow": "light"
+    },
+    "2026-08-11": {
+     "flow": "light"
+    }
+   },
+   "input": {
+    "perimenopauseFlag": true
+   },
+   "note": {
+    "startedOn": "2026-08-08",
+    "gapDays": 575,
+    "loggedThroughout": true
+   },
+   "periodDateApplies": false,
+   "claimablePhase": null,
+   "pmsClaimApplies": false,
+   "headline": null,
+   "predictedPeriodDays": 0,
+   "pmsDays": 0,
+   "fertileDays": 8,
+   "hasFertileWindow": true,
+   "card": {
+    "tone": "info",
+    "title": "خونریزی بعد از یه فاصلهٔ طولانی",
+    "text": "بیشتر از یک سال بود که خونریزی ثبت نکرده بودی. خونریزی بعد از این‌قدر فاصله رو باید پزشک ببینه، حتی اگه کم باشه. بیشتر علت‌هاش جدی نیستن. فعلاً تاریخ پریود بعدی رو حدس نمی‌زنیم."
+   },
+   "predictedDateCard": false
+  },
+  {
+   "name": "one light day",
+   "today": "2026-01-11",
+   "days": {
+    "2024-10-15": {
+     "flow": "light"
+    },
+    "2024-10-16": {
+     "flow": "light"
+    },
+    "2024-10-17": {
+     "flow": "light"
+    },
+    "2024-10-18": {
+     "flow": "light"
+    },
+    "2024-11-12": {
+     "flow": "light"
+    },
+    "2024-11-13": {
+     "flow": "light"
+    },
+    "2024-11-14": {
+     "flow": "light"
+    },
+    "2024-11-15": {
+     "flow": "light"
+    },
+    "2024-12-10": {
+     "flow": "light"
+    },
+    "2024-12-11": {
+     "flow": "light"
+    },
+    "2024-12-12": {
+     "flow": "light"
+    },
+    "2024-12-13": {
+     "flow": "light"
+    },
+    "2025-01-07": {
+     "flow": "light"
+    },
+    "2025-01-08": {
+     "flow": "light"
+    },
+    "2025-01-09": {
+     "flow": "light"
+    },
+    "2025-01-10": {
+     "flow": "light"
+    },
+    "2025-01-24": {
+     "energy": 3
+    },
+    "2025-02-07": {
+     "energy": 3
+    },
+    "2025-02-21": {
+     "energy": 3
+    },
+    "2025-03-07": {
+     "energy": 3
+    },
+    "2025-03-21": {
+     "energy": 3
+    },
+    "2025-04-04": {
+     "energy": 3
+    },
+    "2025-04-18": {
+     "energy": 3
+    },
+    "2025-05-02": {
+     "energy": 3
+    },
+    "2025-05-16": {
+     "energy": 3
+    },
+    "2025-05-30": {
+     "energy": 3
+    },
+    "2025-06-13": {
+     "energy": 3
+    },
+    "2025-06-27": {
+     "energy": 3
+    },
+    "2025-07-11": {
+     "energy": 3
+    },
+    "2025-07-25": {
+     "energy": 3
+    },
+    "2025-08-08": {
+     "energy": 3
+    },
+    "2025-08-22": {
+     "energy": 3
+    },
+    "2025-09-05": {
+     "energy": 3
+    },
+    "2025-09-19": {
+     "energy": 3
+    },
+    "2025-10-03": {
+     "energy": 3
+    },
+    "2025-10-17": {
+     "energy": 3
+    },
+    "2025-10-31": {
+     "energy": 3
+    },
+    "2025-11-14": {
+     "energy": 3
+    },
+    "2025-11-28": {
+     "energy": 3
+    },
+    "2025-12-12": {
+     "energy": 3
+    },
+    "2025-12-26": {
+     "energy": 3
+    },
+    "2026-01-09": {
+     "energy": 3
+    },
+    "2026-01-10": {
+     "flow": "light"
+    }
+   },
+   "input": {},
+   "note": {
+    "startedOn": "2026-01-10",
+    "gapDays": 365,
+    "loggedThroughout": true
+   },
+   "periodDateApplies": false,
+   "claimablePhase": null,
+   "pmsClaimApplies": false,
+   "headline": null,
+   "predictedPeriodDays": 0,
+   "pmsDays": 0,
+   "fertileDays": 8,
+   "hasFertileWindow": true,
+   "card": {
+    "tone": "info",
+    "title": "خونریزی بعد از یه فاصلهٔ طولانی",
+    "text": "بیشتر از یک سال بود که خونریزی ثبت نکرده بودی. خونریزی بعد از این‌قدر فاصله رو باید پزشک ببینه، حتی اگه کم باشه. بیشتر علت‌هاش جدی نیستن. فعلاً تاریخ پریود بعدی رو حدس نمی‌زنیم."
+   },
+   "predictedDateCard": false
+  },
+  {
+   "name": "avoiding a pregnancy, day 11",
+   "today": "2026-01-20",
+   "days": {
+    "2024-10-15": {
+     "flow": "light"
+    },
+    "2024-10-16": {
+     "flow": "light"
+    },
+    "2024-10-17": {
+     "flow": "light"
+    },
+    "2024-10-18": {
+     "flow": "light"
+    },
+    "2024-11-12": {
+     "flow": "light"
+    },
+    "2024-11-13": {
+     "flow": "light"
+    },
+    "2024-11-14": {
+     "flow": "light"
+    },
+    "2024-11-15": {
+     "flow": "light"
+    },
+    "2024-12-10": {
+     "flow": "light"
+    },
+    "2024-12-11": {
+     "flow": "light"
+    },
+    "2024-12-12": {
+     "flow": "light"
+    },
+    "2024-12-13": {
+     "flow": "light"
+    },
+    "2025-01-07": {
+     "flow": "light"
+    },
+    "2025-01-08": {
+     "flow": "light"
+    },
+    "2025-01-09": {
+     "flow": "light"
+    },
+    "2025-01-10": {
+     "flow": "light"
+    },
+    "2025-01-24": {
+     "energy": 3
+    },
+    "2025-02-07": {
+     "energy": 3
+    },
+    "2025-02-21": {
+     "energy": 3
+    },
+    "2025-03-07": {
+     "energy": 3
+    },
+    "2025-03-21": {
+     "energy": 3
+    },
+    "2025-04-04": {
+     "energy": 3
+    },
+    "2025-04-18": {
+     "energy": 3
+    },
+    "2025-05-02": {
+     "energy": 3
+    },
+    "2025-05-16": {
+     "energy": 3
+    },
+    "2025-05-30": {
+     "energy": 3
+    },
+    "2025-06-13": {
+     "energy": 3
+    },
+    "2025-06-27": {
+     "energy": 3
+    },
+    "2025-07-11": {
+     "energy": 3
+    },
+    "2025-07-25": {
+     "energy": 3
+    },
+    "2025-08-08": {
+     "energy": 3
+    },
+    "2025-08-22": {
+     "energy": 3
+    },
+    "2025-09-05": {
+     "energy": 3
+    },
+    "2025-09-19": {
+     "energy": 3
+    },
+    "2025-10-03": {
+     "energy": 3
+    },
+    "2025-10-17": {
+     "energy": 3
+    },
+    "2025-10-31": {
+     "energy": 3
+    },
+    "2025-11-14": {
+     "energy": 3
+    },
+    "2025-11-28": {
+     "energy": 3
+    },
+    "2025-12-12": {
+     "energy": 3
+    },
+    "2025-12-26": {
+     "energy": 3
+    },
+    "2026-01-09": {
+     "energy": 3
+    },
+    "2026-01-10": {
+     "flow": "light"
+    },
+    "2026-01-11": {
+     "flow": "light"
+    },
+    "2026-01-12": {
+     "flow": "light"
+    },
+    "2026-01-13": {
+     "flow": "light"
+    }
+   },
+   "input": {
+    "trackingGoal": "prevent"
+   },
+   "note": {
+    "startedOn": "2026-01-10",
+    "gapDays": 365,
+    "loggedThroughout": true
+   },
+   "periodDateApplies": false,
+   "claimablePhase": null,
+   "pmsClaimApplies": false,
+   "headline": null,
+   "predictedPeriodDays": 0,
+   "pmsDays": 0,
+   "fertileDays": 23,
+   "hasFertileWindow": true,
+   "card": {
+    "tone": "info",
+    "title": "خونریزی بعد از یه فاصلهٔ طولانی",
+    "text": "بیشتر از یک سال بود که خونریزی ثبت نکرده بودی. خونریزی بعد از این‌قدر فاصله رو باید پزشک ببینه، حتی اگه کم باشه. بیشتر علت‌هاش جدی نیستن. فعلاً تاریخ پریود بعدی رو حدس نمی‌زنیم."
+   },
+   "predictedDateCard": false
+  },
+  {
+   "name": "teenager",
+   "today": "2026-01-11",
+   "days": {
+    "2024-10-15": {
+     "flow": "light"
+    },
+    "2024-10-16": {
+     "flow": "light"
+    },
+    "2024-10-17": {
+     "flow": "light"
+    },
+    "2024-10-18": {
+     "flow": "light"
+    },
+    "2024-11-12": {
+     "flow": "light"
+    },
+    "2024-11-13": {
+     "flow": "light"
+    },
+    "2024-11-14": {
+     "flow": "light"
+    },
+    "2024-11-15": {
+     "flow": "light"
+    },
+    "2024-12-10": {
+     "flow": "light"
+    },
+    "2024-12-11": {
+     "flow": "light"
+    },
+    "2024-12-12": {
+     "flow": "light"
+    },
+    "2024-12-13": {
+     "flow": "light"
+    },
+    "2025-01-07": {
+     "flow": "light"
+    },
+    "2025-01-08": {
+     "flow": "light"
+    },
+    "2025-01-09": {
+     "flow": "light"
+    },
+    "2025-01-10": {
+     "flow": "light"
+    },
+    "2025-01-24": {
+     "energy": 3
+    },
+    "2025-02-07": {
+     "energy": 3
+    },
+    "2025-02-21": {
+     "energy": 3
+    },
+    "2025-03-07": {
+     "energy": 3
+    },
+    "2025-03-21": {
+     "energy": 3
+    },
+    "2025-04-04": {
+     "energy": 3
+    },
+    "2025-04-18": {
+     "energy": 3
+    },
+    "2025-05-02": {
+     "energy": 3
+    },
+    "2025-05-16": {
+     "energy": 3
+    },
+    "2025-05-30": {
+     "energy": 3
+    },
+    "2025-06-13": {
+     "energy": 3
+    },
+    "2025-06-27": {
+     "energy": 3
+    },
+    "2025-07-11": {
+     "energy": 3
+    },
+    "2025-07-25": {
+     "energy": 3
+    },
+    "2025-08-08": {
+     "energy": 3
+    },
+    "2025-08-22": {
+     "energy": 3
+    },
+    "2025-09-05": {
+     "energy": 3
+    },
+    "2025-09-19": {
+     "energy": 3
+    },
+    "2025-10-03": {
+     "energy": 3
+    },
+    "2025-10-17": {
+     "energy": 3
+    },
+    "2025-10-31": {
+     "energy": 3
+    },
+    "2025-11-14": {
+     "energy": 3
+    },
+    "2025-11-28": {
+     "energy": 3
+    },
+    "2025-12-12": {
+     "energy": 3
+    },
+    "2025-12-26": {
+     "energy": 3
+    },
+    "2026-01-09": {
+     "energy": 3
+    },
+    "2026-01-10": {
+     "flow": "light"
+    },
+    "2026-01-11": {
+     "flow": "light"
+    },
+    "2026-01-12": {
+     "flow": "light"
+    },
+    "2026-01-13": {
+     "flow": "light"
+    }
+   },
+   "input": {
+    "cycleStage": "new",
+    "menarcheApprox": "2024-06"
+   },
+   "note": {
+    "startedOn": "2026-01-10",
+    "gapDays": 365,
+    "loggedThroughout": true
+   },
+   "periodDateApplies": false,
+   "claimablePhase": null,
+   "pmsClaimApplies": false,
+   "headline": null,
+   "predictedPeriodDays": 0,
+   "pmsDays": 0,
+   "fertileDays": 8,
+   "hasFertileWindow": true,
+   "card": {
+    "tone": "info",
+    "title": "خونریزی بعد از یه فاصلهٔ طولانی",
+    "text": "بیشتر از یک سال بود که خونریزی ثبت نکرده بودی. خونریزی بعد از این‌قدر فاصله رو باید پزشک ببینه، حتی اگه کم باشه. بیشتر علت‌هاش جدی نیستن. فعلاً تاریخ پریود بعدی رو حدس نمی‌زنیم."
+   },
+   "predictedDateCard": false
+  },
+  {
+   "name": "stopped logging",
+   "today": "2026-01-11",
+   "days": {
+    "2024-10-15": {
+     "flow": "light"
+    },
+    "2024-10-16": {
+     "flow": "light"
+    },
+    "2024-10-17": {
+     "flow": "light"
+    },
+    "2024-10-18": {
+     "flow": "light"
+    },
+    "2024-11-12": {
+     "flow": "light"
+    },
+    "2024-11-13": {
+     "flow": "light"
+    },
+    "2024-11-14": {
+     "flow": "light"
+    },
+    "2024-11-15": {
+     "flow": "light"
+    },
+    "2024-12-10": {
+     "flow": "light"
+    },
+    "2024-12-11": {
+     "flow": "light"
+    },
+    "2024-12-12": {
+     "flow": "light"
+    },
+    "2024-12-13": {
+     "flow": "light"
+    },
+    "2025-01-07": {
+     "flow": "light"
+    },
+    "2025-01-08": {
+     "flow": "light"
+    },
+    "2025-01-09": {
+     "flow": "light"
+    },
+    "2025-01-10": {
+     "flow": "light"
+    },
+    "2026-01-10": {
+     "flow": "light"
+    },
+    "2026-01-11": {
+     "flow": "light"
+    },
+    "2026-01-12": {
+     "flow": "light"
+    },
+    "2026-01-13": {
+     "flow": "light"
+    }
+   },
+   "input": {},
+   "note": {
+    "startedOn": "2026-01-10",
+    "gapDays": 365,
+    "loggedThroughout": false
+   },
+   "periodDateApplies": true,
+   "claimablePhase": "menstrual",
+   "pmsClaimApplies": true,
+   "headline": "حدود ۲۷ روز دیگه",
+   "predictedPeriodDays": 16,
+   "pmsDays": 20,
+   "fertileDays": 32,
+   "hasFertileWindow": true,
+   "card": {
+    "tone": "info",
+    "title": "خونریزی بعد از یه فاصلهٔ طولانی",
+    "text": "بین این خونریزی و قبلی که ثبت کردی بیشتر از یک سال فاصله‌ست. توی این مدت پریود شدی و ثبت نکردی؟ اگه آره، کاری لازم نیست. اگه واقعاً خونریزی نداشتی، این یکی رو باید پزشک ببینه، حتی اگه کم باشه. بیشتر علت‌هاش جدی نیستن."
+   },
+   "predictedDateCard": false
+  },
+  {
+   "name": "stopped logging, conceive, day 11",
+   "today": "2026-01-20",
+   "days": {
+    "2024-10-15": {
+     "flow": "light"
+    },
+    "2024-10-16": {
+     "flow": "light"
+    },
+    "2024-10-17": {
+     "flow": "light"
+    },
+    "2024-10-18": {
+     "flow": "light"
+    },
+    "2024-11-12": {
+     "flow": "light"
+    },
+    "2024-11-13": {
+     "flow": "light"
+    },
+    "2024-11-14": {
+     "flow": "light"
+    },
+    "2024-11-15": {
+     "flow": "light"
+    },
+    "2024-12-10": {
+     "flow": "light"
+    },
+    "2024-12-11": {
+     "flow": "light"
+    },
+    "2024-12-12": {
+     "flow": "light"
+    },
+    "2024-12-13": {
+     "flow": "light"
+    },
+    "2025-01-07": {
+     "flow": "light"
+    },
+    "2025-01-08": {
+     "flow": "light"
+    },
+    "2025-01-09": {
+     "flow": "light"
+    },
+    "2025-01-10": {
+     "flow": "light"
+    },
+    "2026-01-10": {
+     "flow": "light"
+    },
+    "2026-01-11": {
+     "flow": "light"
+    },
+    "2026-01-12": {
+     "flow": "light"
+    },
+    "2026-01-13": {
+     "flow": "light"
+    }
+   },
+   "input": {
+    "trackingGoal": "conceive"
+   },
+   "note": {
+    "startedOn": "2026-01-10",
+    "gapDays": 365,
+    "loggedThroughout": false
+   },
+   "periodDateApplies": true,
+   "claimablePhase": null,
+   "pmsClaimApplies": true,
+   "headline": "حدود ۱۸ روز دیگه",
+   "predictedPeriodDays": 16,
+   "pmsDays": 20,
+   "fertileDays": 32,
+   "hasFertileWindow": true,
+   "card": {
+    "tone": "info",
+    "title": "خونریزی بعد از یه فاصلهٔ طولانی",
+    "text": "بین این خونریزی و قبلی که ثبت کردی بیشتر از یک سال فاصله‌ست. توی این مدت پریود شدی و ثبت نکردی؟ اگه آره، کاری لازم نیست. اگه واقعاً خونریزی نداشتی، این یکی رو باید پزشک ببینه، حتی اگه کم باشه. بیشتر علت‌هاش جدی نیستن."
+   },
+   "predictedDateCard": true
+  },
+  {
+   "name": "day 90",
+   "today": "2026-04-10",
+   "days": {
+    "2024-10-15": {
+     "flow": "light"
+    },
+    "2024-10-16": {
+     "flow": "light"
+    },
+    "2024-10-17": {
+     "flow": "light"
+    },
+    "2024-10-18": {
+     "flow": "light"
+    },
+    "2024-11-12": {
+     "flow": "light"
+    },
+    "2024-11-13": {
+     "flow": "light"
+    },
+    "2024-11-14": {
+     "flow": "light"
+    },
+    "2024-11-15": {
+     "flow": "light"
+    },
+    "2024-12-10": {
+     "flow": "light"
+    },
+    "2024-12-11": {
+     "flow": "light"
+    },
+    "2024-12-12": {
+     "flow": "light"
+    },
+    "2024-12-13": {
+     "flow": "light"
+    },
+    "2025-01-07": {
+     "flow": "light"
+    },
+    "2025-01-08": {
+     "flow": "light"
+    },
+    "2025-01-09": {
+     "flow": "light"
+    },
+    "2025-01-10": {
+     "flow": "light"
+    },
+    "2025-01-24": {
+     "energy": 3
+    },
+    "2025-02-07": {
+     "energy": 3
+    },
+    "2025-02-21": {
+     "energy": 3
+    },
+    "2025-03-07": {
+     "energy": 3
+    },
+    "2025-03-21": {
+     "energy": 3
+    },
+    "2025-04-04": {
+     "energy": 3
+    },
+    "2025-04-18": {
+     "energy": 3
+    },
+    "2025-05-02": {
+     "energy": 3
+    },
+    "2025-05-16": {
+     "energy": 3
+    },
+    "2025-05-30": {
+     "energy": 3
+    },
+    "2025-06-13": {
+     "energy": 3
+    },
+    "2025-06-27": {
+     "energy": 3
+    },
+    "2025-07-11": {
+     "energy": 3
+    },
+    "2025-07-25": {
+     "energy": 3
+    },
+    "2025-08-08": {
+     "energy": 3
+    },
+    "2025-08-22": {
+     "energy": 3
+    },
+    "2025-09-05": {
+     "energy": 3
+    },
+    "2025-09-19": {
+     "energy": 3
+    },
+    "2025-10-03": {
+     "energy": 3
+    },
+    "2025-10-17": {
+     "energy": 3
+    },
+    "2025-10-31": {
+     "energy": 3
+    },
+    "2025-11-14": {
+     "energy": 3
+    },
+    "2025-11-28": {
+     "energy": 3
+    },
+    "2025-12-12": {
+     "energy": 3
+    },
+    "2025-12-26": {
+     "energy": 3
+    },
+    "2026-01-09": {
+     "energy": 3
+    },
+    "2026-01-10": {
+     "flow": "light"
+    },
+    "2026-01-11": {
+     "flow": "light"
+    },
+    "2026-01-12": {
+     "flow": "light"
+    },
+    "2026-01-13": {
+     "flow": "light"
+    }
+   },
+   "input": {},
+   "note": {
+    "startedOn": "2026-01-10",
+    "gapDays": 365,
+    "loggedThroughout": true
+   },
+   "periodDateApplies": false,
+   "claimablePhase": null,
+   "pmsClaimApplies": false,
+   "headline": null,
+   "predictedPeriodDays": 0,
+   "pmsDays": 0,
+   "fertileDays": 8,
+   "hasFertileWindow": true,
+   "card": {
+    "tone": "info",
+    "title": "خونریزی بعد از یه فاصلهٔ طولانی",
+    "text": "بیشتر از یک سال بود که خونریزی ثبت نکرده بودی. خونریزی بعد از این‌قدر فاصله رو باید پزشک ببینه، حتی اگه کم باشه. بیشتر علت‌هاش جدی نیستن. فعلاً تاریخ پریود بعدی رو حدس نمی‌زنیم."
+   },
+   "predictedDateCard": false
+  },
+  {
+   "name": "day 91",
+   "today": "2026-04-11",
+   "days": {
+    "2024-10-15": {
+     "flow": "light"
+    },
+    "2024-10-16": {
+     "flow": "light"
+    },
+    "2024-10-17": {
+     "flow": "light"
+    },
+    "2024-10-18": {
+     "flow": "light"
+    },
+    "2024-11-12": {
+     "flow": "light"
+    },
+    "2024-11-13": {
+     "flow": "light"
+    },
+    "2024-11-14": {
+     "flow": "light"
+    },
+    "2024-11-15": {
+     "flow": "light"
+    },
+    "2024-12-10": {
+     "flow": "light"
+    },
+    "2024-12-11": {
+     "flow": "light"
+    },
+    "2024-12-12": {
+     "flow": "light"
+    },
+    "2024-12-13": {
+     "flow": "light"
+    },
+    "2025-01-07": {
+     "flow": "light"
+    },
+    "2025-01-08": {
+     "flow": "light"
+    },
+    "2025-01-09": {
+     "flow": "light"
+    },
+    "2025-01-10": {
+     "flow": "light"
+    },
+    "2025-01-24": {
+     "energy": 3
+    },
+    "2025-02-07": {
+     "energy": 3
+    },
+    "2025-02-21": {
+     "energy": 3
+    },
+    "2025-03-07": {
+     "energy": 3
+    },
+    "2025-03-21": {
+     "energy": 3
+    },
+    "2025-04-04": {
+     "energy": 3
+    },
+    "2025-04-18": {
+     "energy": 3
+    },
+    "2025-05-02": {
+     "energy": 3
+    },
+    "2025-05-16": {
+     "energy": 3
+    },
+    "2025-05-30": {
+     "energy": 3
+    },
+    "2025-06-13": {
+     "energy": 3
+    },
+    "2025-06-27": {
+     "energy": 3
+    },
+    "2025-07-11": {
+     "energy": 3
+    },
+    "2025-07-25": {
+     "energy": 3
+    },
+    "2025-08-08": {
+     "energy": 3
+    },
+    "2025-08-22": {
+     "energy": 3
+    },
+    "2025-09-05": {
+     "energy": 3
+    },
+    "2025-09-19": {
+     "energy": 3
+    },
+    "2025-10-03": {
+     "energy": 3
+    },
+    "2025-10-17": {
+     "energy": 3
+    },
+    "2025-10-31": {
+     "energy": 3
+    },
+    "2025-11-14": {
+     "energy": 3
+    },
+    "2025-11-28": {
+     "energy": 3
+    },
+    "2025-12-12": {
+     "energy": 3
+    },
+    "2025-12-26": {
+     "energy": 3
+    },
+    "2026-01-09": {
+     "energy": 3
+    },
+    "2026-01-10": {
+     "flow": "light"
+    },
+    "2026-01-11": {
+     "flow": "light"
+    },
+    "2026-01-12": {
+     "flow": "light"
+    },
+    "2026-01-13": {
+     "flow": "light"
+    }
+   },
+   "input": {},
+   "note": null,
+   "periodDateApplies": true,
+   "claimablePhase": null,
+   "pmsClaimApplies": false,
+   "headline": "این سیکل از حالت معمولت طولانی‌تر شده",
+   "predictedPeriodDays": 16,
+   "pmsDays": 15,
+   "fertileDays": 32,
+   "hasFertileWindow": true,
+   "card": null,
+   "predictedDateCard": false
+  },
+  {
+   "name": "a second bleed four weeks later",
+   "today": "2026-02-09",
+   "days": {
+    "2024-10-15": {
+     "flow": "light"
+    },
+    "2024-10-16": {
+     "flow": "light"
+    },
+    "2024-10-17": {
+     "flow": "light"
+    },
+    "2024-10-18": {
+     "flow": "light"
+    },
+    "2024-11-12": {
+     "flow": "light"
+    },
+    "2024-11-13": {
+     "flow": "light"
+    },
+    "2024-11-14": {
+     "flow": "light"
+    },
+    "2024-11-15": {
+     "flow": "light"
+    },
+    "2024-12-10": {
+     "flow": "light"
+    },
+    "2024-12-11": {
+     "flow": "light"
+    },
+    "2024-12-12": {
+     "flow": "light"
+    },
+    "2024-12-13": {
+     "flow": "light"
+    },
+    "2025-01-07": {
+     "flow": "light"
+    },
+    "2025-01-08": {
+     "flow": "light"
+    },
+    "2025-01-09": {
+     "flow": "light"
+    },
+    "2025-01-10": {
+     "flow": "light"
+    },
+    "2025-01-24": {
+     "energy": 3
+    },
+    "2025-02-07": {
+     "energy": 3
+    },
+    "2025-02-21": {
+     "energy": 3
+    },
+    "2025-03-07": {
+     "energy": 3
+    },
+    "2025-03-21": {
+     "energy": 3
+    },
+    "2025-04-04": {
+     "energy": 3
+    },
+    "2025-04-18": {
+     "energy": 3
+    },
+    "2025-05-02": {
+     "energy": 3
+    },
+    "2025-05-16": {
+     "energy": 3
+    },
+    "2025-05-30": {
+     "energy": 3
+    },
+    "2025-06-13": {
+     "energy": 3
+    },
+    "2025-06-27": {
+     "energy": 3
+    },
+    "2025-07-11": {
+     "energy": 3
+    },
+    "2025-07-25": {
+     "energy": 3
+    },
+    "2025-08-08": {
+     "energy": 3
+    },
+    "2025-08-22": {
+     "energy": 3
+    },
+    "2025-09-05": {
+     "energy": 3
+    },
+    "2025-09-19": {
+     "energy": 3
+    },
+    "2025-10-03": {
+     "energy": 3
+    },
+    "2025-10-17": {
+     "energy": 3
+    },
+    "2025-10-31": {
+     "energy": 3
+    },
+    "2025-11-14": {
+     "energy": 3
+    },
+    "2025-11-28": {
+     "energy": 3
+    },
+    "2025-12-12": {
+     "energy": 3
+    },
+    "2025-12-26": {
+     "energy": 3
+    },
+    "2026-01-09": {
+     "energy": 3
+    },
+    "2026-01-10": {
+     "flow": "light"
+    },
+    "2026-01-11": {
+     "flow": "light"
+    },
+    "2026-01-12": {
+     "flow": "light"
+    },
+    "2026-01-13": {
+     "flow": "light"
+    },
+    "2026-02-07": {
+     "flow": "light"
+    },
+    "2026-02-08": {
+     "flow": "light"
+    },
+    "2026-02-09": {
+     "flow": "light"
+    },
+    "2026-02-10": {
+     "flow": "light"
+    }
+   },
+   "input": {},
+   "note": {
+    "startedOn": "2026-01-10",
+    "gapDays": 365,
+    "loggedThroughout": true
+   },
+   "periodDateApplies": false,
+   "claimablePhase": null,
+   "pmsClaimApplies": false,
+   "headline": null,
+   "predictedPeriodDays": 0,
+   "pmsDays": 0,
+   "fertileDays": 8,
+   "hasFertileWindow": true,
+   "card": {
+    "tone": "info",
+    "title": "خونریزی بعد از یه فاصلهٔ طولانی",
+    "text": "بیشتر از یک سال بود که خونریزی ثبت نکرده بودی. خونریزی بعد از این‌قدر فاصله رو باید پزشک ببینه، حتی اگه کم باشه. بیشتر علت‌هاش جدی نیستن. فعلاً تاریخ پریود بعدی رو حدس نمی‌زنیم."
+   },
+   "predictedDateCard": false
+  },
+  {
+   "name": "pregnant now",
+   "today": "2026-01-11",
+   "days": {
+    "2024-10-15": {
+     "flow": "light"
+    },
+    "2024-10-16": {
+     "flow": "light"
+    },
+    "2024-10-17": {
+     "flow": "light"
+    },
+    "2024-10-18": {
+     "flow": "light"
+    },
+    "2024-11-12": {
+     "flow": "light"
+    },
+    "2024-11-13": {
+     "flow": "light"
+    },
+    "2024-11-14": {
+     "flow": "light"
+    },
+    "2024-11-15": {
+     "flow": "light"
+    },
+    "2024-12-10": {
+     "flow": "light"
+    },
+    "2024-12-11": {
+     "flow": "light"
+    },
+    "2024-12-12": {
+     "flow": "light"
+    },
+    "2024-12-13": {
+     "flow": "light"
+    },
+    "2025-01-07": {
+     "flow": "light"
+    },
+    "2025-01-08": {
+     "flow": "light"
+    },
+    "2025-01-09": {
+     "flow": "light"
+    },
+    "2025-01-10": {
+     "flow": "light"
+    },
+    "2025-01-24": {
+     "energy": 3
+    },
+    "2025-02-07": {
+     "energy": 3
+    },
+    "2025-02-21": {
+     "energy": 3
+    },
+    "2025-03-07": {
+     "energy": 3
+    },
+    "2025-03-21": {
+     "energy": 3
+    },
+    "2025-04-04": {
+     "energy": 3
+    },
+    "2025-04-18": {
+     "energy": 3
+    },
+    "2025-05-02": {
+     "energy": 3
+    },
+    "2025-05-16": {
+     "energy": 3
+    },
+    "2025-05-30": {
+     "energy": 3
+    },
+    "2025-06-13": {
+     "energy": 3
+    },
+    "2025-06-27": {
+     "energy": 3
+    },
+    "2025-07-11": {
+     "energy": 3
+    },
+    "2025-07-25": {
+     "energy": 3
+    },
+    "2025-08-08": {
+     "energy": 3
+    },
+    "2025-08-22": {
+     "energy": 3
+    },
+    "2025-09-05": {
+     "energy": 3
+    },
+    "2025-09-19": {
+     "energy": 3
+    },
+    "2025-10-03": {
+     "energy": 3
+    },
+    "2025-10-17": {
+     "energy": 3
+    },
+    "2025-10-31": {
+     "energy": 3
+    },
+    "2025-11-14": {
+     "energy": 3
+    },
+    "2025-11-28": {
+     "energy": 3
+    },
+    "2025-12-12": {
+     "energy": 3
+    },
+    "2025-12-26": {
+     "energy": 3
+    },
+    "2026-01-09": {
+     "energy": 3
+    },
+    "2026-01-10": {
+     "flow": "light"
+    },
+    "2026-01-11": {
+     "flow": "light"
+    },
+    "2026-01-12": {
+     "flow": "light"
+    },
+    "2026-01-13": {
+     "flow": "light"
+    }
+   },
+   "input": {
+    "pregnantSince": "2025-11-01"
+   },
+   "note": null,
+   "periodDateApplies": true,
+   "claimablePhase": null,
+   "pmsClaimApplies": false,
+   "headline": "حدود ۲۷ روز دیگه",
+   "predictedPeriodDays": 0,
+   "pmsDays": 0,
+   "fertileDays": 0,
+   "hasFertileWindow": false,
+   "card": null,
+   "predictedDateCard": false
+  },
+  {
+   "name": "after birth",
+   "today": "2026-01-11",
+   "days": {
+    "2024-10-15": {
+     "flow": "light"
+    },
+    "2024-10-16": {
+     "flow": "light"
+    },
+    "2024-10-17": {
+     "flow": "light"
+    },
+    "2024-10-18": {
+     "flow": "light"
+    },
+    "2024-11-12": {
+     "flow": "light"
+    },
+    "2024-11-13": {
+     "flow": "light"
+    },
+    "2024-11-14": {
+     "flow": "light"
+    },
+    "2024-11-15": {
+     "flow": "light"
+    },
+    "2024-12-10": {
+     "flow": "light"
+    },
+    "2024-12-11": {
+     "flow": "light"
+    },
+    "2024-12-12": {
+     "flow": "light"
+    },
+    "2024-12-13": {
+     "flow": "light"
+    },
+    "2025-01-07": {
+     "flow": "light"
+    },
+    "2025-01-08": {
+     "flow": "light"
+    },
+    "2025-01-09": {
+     "flow": "light"
+    },
+    "2025-01-10": {
+     "flow": "light"
+    },
+    "2025-01-24": {
+     "energy": 3
+    },
+    "2025-02-07": {
+     "energy": 3
+    },
+    "2025-02-21": {
+     "energy": 3
+    },
+    "2025-03-07": {
+     "energy": 3
+    },
+    "2025-03-21": {
+     "energy": 3
+    },
+    "2025-04-04": {
+     "energy": 3
+    },
+    "2025-04-18": {
+     "energy": 3
+    },
+    "2025-05-02": {
+     "energy": 3
+    },
+    "2025-05-16": {
+     "energy": 3
+    },
+    "2025-05-30": {
+     "energy": 3
+    },
+    "2025-06-13": {
+     "energy": 3
+    },
+    "2025-06-27": {
+     "energy": 3
+    },
+    "2025-07-11": {
+     "energy": 3
+    },
+    "2025-07-25": {
+     "energy": 3
+    },
+    "2025-08-08": {
+     "energy": 3
+    },
+    "2025-08-22": {
+     "energy": 3
+    },
+    "2025-09-05": {
+     "energy": 3
+    },
+    "2025-09-19": {
+     "energy": 3
+    },
+    "2025-10-03": {
+     "energy": 3
+    },
+    "2025-10-17": {
+     "energy": 3
+    },
+    "2025-10-31": {
+     "energy": 3
+    },
+    "2025-11-14": {
+     "energy": 3
+    },
+    "2025-11-28": {
+     "energy": 3
+    },
+    "2025-12-12": {
+     "energy": 3
+    },
+    "2025-12-26": {
+     "energy": 3
+    },
+    "2026-01-09": {
+     "energy": 3
+    },
+    "2026-01-10": {
+     "flow": "light"
+    },
+    "2026-01-11": {
+     "flow": "light"
+    },
+    "2026-01-12": {
+     "flow": "light"
+    },
+    "2026-01-13": {
+     "flow": "light"
+    }
+   },
+   "input": {
+    "postpartum": {
+     "since": "2025-10-01",
+     "breastfeeding": false,
+     "history": []
+    }
+   },
+   "note": null,
+   "periodDateApplies": true,
+   "claimablePhase": null,
+   "pmsClaimApplies": false,
+   "headline": "حدود ۲۷ روز دیگه",
+   "predictedPeriodDays": 0,
+   "pmsDays": 0,
+   "fertileDays": 0,
+   "hasFertileWindow": false,
+   "card": null,
+   "predictedDateCard": false
+  },
+  {
+   "name": "breastfeeding for a year",
+   "today": "2026-01-11",
+   "days": {
+    "2024-10-15": {
+     "flow": "light"
+    },
+    "2024-10-16": {
+     "flow": "light"
+    },
+    "2024-10-17": {
+     "flow": "light"
+    },
+    "2024-10-18": {
+     "flow": "light"
+    },
+    "2024-11-12": {
+     "flow": "light"
+    },
+    "2024-11-13": {
+     "flow": "light"
+    },
+    "2024-11-14": {
+     "flow": "light"
+    },
+    "2024-11-15": {
+     "flow": "light"
+    },
+    "2024-12-10": {
+     "flow": "light"
+    },
+    "2024-12-11": {
+     "flow": "light"
+    },
+    "2024-12-12": {
+     "flow": "light"
+    },
+    "2024-12-13": {
+     "flow": "light"
+    },
+    "2025-01-07": {
+     "flow": "light"
+    },
+    "2025-01-08": {
+     "flow": "light"
+    },
+    "2025-01-09": {
+     "flow": "light"
+    },
+    "2025-01-10": {
+     "flow": "light"
+    },
+    "2025-01-24": {
+     "energy": 3
+    },
+    "2025-02-07": {
+     "energy": 3
+    },
+    "2025-02-21": {
+     "energy": 3
+    },
+    "2025-03-07": {
+     "energy": 3
+    },
+    "2025-03-21": {
+     "energy": 3
+    },
+    "2025-04-04": {
+     "energy": 3
+    },
+    "2025-04-18": {
+     "energy": 3
+    },
+    "2025-05-02": {
+     "energy": 3
+    },
+    "2025-05-16": {
+     "energy": 3
+    },
+    "2025-05-30": {
+     "energy": 3
+    },
+    "2025-06-13": {
+     "energy": 3
+    },
+    "2025-06-27": {
+     "energy": 3
+    },
+    "2025-07-11": {
+     "energy": 3
+    },
+    "2025-07-25": {
+     "energy": 3
+    },
+    "2025-08-08": {
+     "energy": 3
+    },
+    "2025-08-22": {
+     "energy": 3
+    },
+    "2025-09-05": {
+     "energy": 3
+    },
+    "2025-09-19": {
+     "energy": 3
+    },
+    "2025-10-03": {
+     "energy": 3
+    },
+    "2025-10-17": {
+     "energy": 3
+    },
+    "2025-10-31": {
+     "energy": 3
+    },
+    "2025-11-14": {
+     "energy": 3
+    },
+    "2025-11-28": {
+     "energy": 3
+    },
+    "2025-12-12": {
+     "energy": 3
+    },
+    "2025-12-26": {
+     "energy": 3
+    },
+    "2026-01-09": {
+     "energy": 3
+    },
+    "2026-01-10": {
+     "flow": "light"
+    },
+    "2026-01-11": {
+     "flow": "light"
+    },
+    "2026-01-12": {
+     "flow": "light"
+    },
+    "2026-01-13": {
+     "flow": "light"
+    }
+   },
+   "input": {
+    "postpartum": {
+     "since": "2024-12-20",
+     "breastfeeding": true,
+     "history": []
+    }
+   },
+   "note": null,
+   "periodDateApplies": true,
+   "claimablePhase": null,
+   "pmsClaimApplies": false,
+   "headline": "حدود ۲۷ روز دیگه",
+   "predictedPeriodDays": 0,
+   "pmsDays": 0,
+   "fertileDays": 0,
+   "hasFertileWindow": false,
+   "card": null,
+   "predictedDateCard": false
+  },
+  {
+   "name": "last bleed was after a birth",
+   "today": "2026-01-11",
+   "days": {
+    "2024-10-15": {
+     "flow": "light"
+    },
+    "2024-10-16": {
+     "flow": "light"
+    },
+    "2024-10-17": {
+     "flow": "light"
+    },
+    "2024-10-18": {
+     "flow": "light"
+    },
+    "2024-11-12": {
+     "flow": "light"
+    },
+    "2024-11-13": {
+     "flow": "light"
+    },
+    "2024-11-14": {
+     "flow": "light"
+    },
+    "2024-11-15": {
+     "flow": "light"
+    },
+    "2024-12-10": {
+     "flow": "light"
+    },
+    "2024-12-11": {
+     "flow": "light"
+    },
+    "2024-12-12": {
+     "flow": "light"
+    },
+    "2024-12-13": {
+     "flow": "light"
+    },
+    "2025-01-07": {
+     "flow": "light"
+    },
+    "2025-01-08": {
+     "flow": "light"
+    },
+    "2025-01-09": {
+     "flow": "light"
+    },
+    "2025-01-10": {
+     "flow": "light"
+    },
+    "2025-01-24": {
+     "energy": 3
+    },
+    "2025-02-07": {
+     "energy": 3
+    },
+    "2025-02-21": {
+     "energy": 3
+    },
+    "2025-03-07": {
+     "energy": 3
+    },
+    "2025-03-21": {
+     "energy": 3
+    },
+    "2025-04-04": {
+     "energy": 3
+    },
+    "2025-04-18": {
+     "energy": 3
+    },
+    "2025-05-02": {
+     "energy": 3
+    },
+    "2025-05-16": {
+     "energy": 3
+    },
+    "2025-05-30": {
+     "energy": 3
+    },
+    "2025-06-13": {
+     "energy": 3
+    },
+    "2025-06-27": {
+     "energy": 3
+    },
+    "2025-07-11": {
+     "energy": 3
+    },
+    "2025-07-25": {
+     "energy": 3
+    },
+    "2025-08-08": {
+     "energy": 3
+    },
+    "2025-08-22": {
+     "energy": 3
+    },
+    "2025-09-05": {
+     "energy": 3
+    },
+    "2025-09-19": {
+     "energy": 3
+    },
+    "2025-10-03": {
+     "energy": 3
+    },
+    "2025-10-17": {
+     "energy": 3
+    },
+    "2025-10-31": {
+     "energy": 3
+    },
+    "2025-11-14": {
+     "energy": 3
+    },
+    "2025-11-28": {
+     "energy": 3
+    },
+    "2025-12-12": {
+     "energy": 3
+    },
+    "2025-12-26": {
+     "energy": 3
+    },
+    "2026-01-09": {
+     "energy": 3
+    },
+    "2026-01-10": {
+     "flow": "light"
+    },
+    "2026-01-11": {
+     "flow": "light"
+    },
+    "2026-01-12": {
+     "flow": "light"
+    },
+    "2026-01-13": {
+     "flow": "light"
+    }
+   },
+   "input": {
+    "postpartum": {
+     "since": null,
+     "breastfeeding": false,
+     "history": [
+      {
+       "since": "2024-12-01"
+      }
+     ]
+    }
+   },
+   "note": null,
+   "periodDateApplies": true,
+   "claimablePhase": "menstrual",
+   "pmsClaimApplies": true,
+   "headline": "حدود ۲۷ روز دیگه",
+   "predictedPeriodDays": 16,
+   "pmsDays": 20,
+   "fertileDays": 32,
+   "hasFertileWindow": true,
+   "card": null,
+   "predictedDateCard": false
+  },
+  {
+   "name": "a pregnancy ended inside the gap",
+   "today": "2026-01-11",
+   "days": {
+    "2024-10-15": {
+     "flow": "light"
+    },
+    "2024-10-16": {
+     "flow": "light"
+    },
+    "2024-10-17": {
+     "flow": "light"
+    },
+    "2024-10-18": {
+     "flow": "light"
+    },
+    "2024-11-12": {
+     "flow": "light"
+    },
+    "2024-11-13": {
+     "flow": "light"
+    },
+    "2024-11-14": {
+     "flow": "light"
+    },
+    "2024-11-15": {
+     "flow": "light"
+    },
+    "2024-12-10": {
+     "flow": "light"
+    },
+    "2024-12-11": {
+     "flow": "light"
+    },
+    "2024-12-12": {
+     "flow": "light"
+    },
+    "2024-12-13": {
+     "flow": "light"
+    },
+    "2025-01-07": {
+     "flow": "light"
+    },
+    "2025-01-08": {
+     "flow": "light"
+    },
+    "2025-01-09": {
+     "flow": "light"
+    },
+    "2025-01-10": {
+     "flow": "light"
+    },
+    "2025-01-24": {
+     "energy": 3
+    },
+    "2025-02-07": {
+     "energy": 3
+    },
+    "2025-02-21": {
+     "energy": 3
+    },
+    "2025-03-07": {
+     "energy": 3
+    },
+    "2025-03-21": {
+     "energy": 3
+    },
+    "2025-04-04": {
+     "energy": 3
+    },
+    "2025-04-18": {
+     "energy": 3
+    },
+    "2025-05-02": {
+     "energy": 3
+    },
+    "2025-05-16": {
+     "energy": 3
+    },
+    "2025-05-30": {
+     "energy": 3
+    },
+    "2025-06-13": {
+     "energy": 3
+    },
+    "2025-06-27": {
+     "energy": 3
+    },
+    "2025-07-11": {
+     "energy": 3
+    },
+    "2025-07-25": {
+     "energy": 3
+    },
+    "2025-08-08": {
+     "energy": 3
+    },
+    "2025-08-22": {
+     "energy": 3
+    },
+    "2025-09-05": {
+     "energy": 3
+    },
+    "2025-09-19": {
+     "energy": 3
+    },
+    "2025-10-03": {
+     "energy": 3
+    },
+    "2025-10-17": {
+     "energy": 3
+    },
+    "2025-10-31": {
+     "energy": 3
+    },
+    "2025-11-14": {
+     "energy": 3
+    },
+    "2025-11-28": {
+     "energy": 3
+    },
+    "2025-12-12": {
+     "energy": 3
+    },
+    "2025-12-26": {
+     "energy": 3
+    },
+    "2026-01-09": {
+     "energy": 3
+    },
+    "2026-01-10": {
+     "flow": "light"
+    },
+    "2026-01-11": {
+     "flow": "light"
+    },
+    "2026-01-12": {
+     "flow": "light"
+    },
+    "2026-01-13": {
+     "flow": "light"
+    }
+   },
+   "input": {
+    "pregnancyHistory": [
+     {
+      "since": "2025-02-01",
+      "endedOn": "2025-04-01"
+     }
+    ]
+   },
+   "note": null,
+   "periodDateApplies": true,
+   "claimablePhase": "menstrual",
+   "pmsClaimApplies": true,
+   "headline": "حدود ۲۷ روز دیگه",
+   "predictedPeriodDays": 16,
+   "pmsDays": 20,
+   "fertileDays": 32,
+   "hasFertileWindow": true,
+   "card": null,
+   "predictedDateCard": false
+  },
+  {
+   "name": "pill in use",
+   "today": "2026-01-11",
+   "days": {
+    "2024-10-15": {
+     "flow": "light"
+    },
+    "2024-10-16": {
+     "flow": "light"
+    },
+    "2024-10-17": {
+     "flow": "light"
+    },
+    "2024-10-18": {
+     "flow": "light"
+    },
+    "2024-11-12": {
+     "flow": "light"
+    },
+    "2024-11-13": {
+     "flow": "light"
+    },
+    "2024-11-14": {
+     "flow": "light"
+    },
+    "2024-11-15": {
+     "flow": "light"
+    },
+    "2024-12-10": {
+     "flow": "light"
+    },
+    "2024-12-11": {
+     "flow": "light"
+    },
+    "2024-12-12": {
+     "flow": "light"
+    },
+    "2024-12-13": {
+     "flow": "light"
+    },
+    "2025-01-07": {
+     "flow": "light"
+    },
+    "2025-01-08": {
+     "flow": "light"
+    },
+    "2025-01-09": {
+     "flow": "light"
+    },
+    "2025-01-10": {
+     "flow": "light"
+    },
+    "2025-01-24": {
+     "energy": 3
+    },
+    "2025-02-07": {
+     "energy": 3
+    },
+    "2025-02-21": {
+     "energy": 3
+    },
+    "2025-03-07": {
+     "energy": 3
+    },
+    "2025-03-21": {
+     "energy": 3
+    },
+    "2025-04-04": {
+     "energy": 3
+    },
+    "2025-04-18": {
+     "energy": 3
+    },
+    "2025-05-02": {
+     "energy": 3
+    },
+    "2025-05-16": {
+     "energy": 3
+    },
+    "2025-05-30": {
+     "energy": 3
+    },
+    "2025-06-13": {
+     "energy": 3
+    },
+    "2025-06-27": {
+     "energy": 3
+    },
+    "2025-07-11": {
+     "energy": 3
+    },
+    "2025-07-25": {
+     "energy": 3
+    },
+    "2025-08-08": {
+     "energy": 3
+    },
+    "2025-08-22": {
+     "energy": 3
+    },
+    "2025-09-05": {
+     "energy": 3
+    },
+    "2025-09-19": {
+     "energy": 3
+    },
+    "2025-10-03": {
+     "energy": 3
+    },
+    "2025-10-17": {
+     "energy": 3
+    },
+    "2025-10-31": {
+     "energy": 3
+    },
+    "2025-11-14": {
+     "energy": 3
+    },
+    "2025-11-28": {
+     "energy": 3
+    },
+    "2025-12-12": {
+     "energy": 3
+    },
+    "2025-12-26": {
+     "energy": 3
+    },
+    "2026-01-09": {
+     "energy": 3
+    },
+    "2026-01-10": {
+     "flow": "light"
+    },
+    "2026-01-11": {
+     "flow": "light"
+    },
+    "2026-01-12": {
+     "flow": "light"
+    },
+    "2026-01-13": {
+     "flow": "light"
+    }
+   },
+   "input": {
+    "contraceptionState": {
+     "method": "shortActing",
+     "since": "2025-12-01",
+     "stoppedAt": null,
+     "history": []
+    }
+   },
+   "note": null,
+   "periodDateApplies": true,
+   "claimablePhase": "menstrual",
+   "pmsClaimApplies": false,
+   "headline": "حدود ۲۷ روز دیگه",
+   "predictedPeriodDays": 16,
+   "pmsDays": 0,
+   "fertileDays": 32,
+   "hasFertileWindow": true,
+   "card": null,
+   "predictedDateCard": false
+  },
+  {
+   "name": "hormonal IUD stopped inside the gap",
+   "today": "2026-01-11",
+   "days": {
+    "2024-10-15": {
+     "flow": "light"
+    },
+    "2024-10-16": {
+     "flow": "light"
+    },
+    "2024-10-17": {
+     "flow": "light"
+    },
+    "2024-10-18": {
+     "flow": "light"
+    },
+    "2024-11-12": {
+     "flow": "light"
+    },
+    "2024-11-13": {
+     "flow": "light"
+    },
+    "2024-11-14": {
+     "flow": "light"
+    },
+    "2024-11-15": {
+     "flow": "light"
+    },
+    "2024-12-10": {
+     "flow": "light"
+    },
+    "2024-12-11": {
+     "flow": "light"
+    },
+    "2024-12-12": {
+     "flow": "light"
+    },
+    "2024-12-13": {
+     "flow": "light"
+    },
+    "2025-01-07": {
+     "flow": "light"
+    },
+    "2025-01-08": {
+     "flow": "light"
+    },
+    "2025-01-09": {
+     "flow": "light"
+    },
+    "2025-01-10": {
+     "flow": "light"
+    },
+    "2025-01-24": {
+     "energy": 3
+    },
+    "2025-02-07": {
+     "energy": 3
+    },
+    "2025-02-21": {
+     "energy": 3
+    },
+    "2025-03-07": {
+     "energy": 3
+    },
+    "2025-03-21": {
+     "energy": 3
+    },
+    "2025-04-04": {
+     "energy": 3
+    },
+    "2025-04-18": {
+     "energy": 3
+    },
+    "2025-05-02": {
+     "energy": 3
+    },
+    "2025-05-16": {
+     "energy": 3
+    },
+    "2025-05-30": {
+     "energy": 3
+    },
+    "2025-06-13": {
+     "energy": 3
+    },
+    "2025-06-27": {
+     "energy": 3
+    },
+    "2025-07-11": {
+     "energy": 3
+    },
+    "2025-07-25": {
+     "energy": 3
+    },
+    "2025-08-08": {
+     "energy": 3
+    },
+    "2025-08-22": {
+     "energy": 3
+    },
+    "2025-09-05": {
+     "energy": 3
+    },
+    "2025-09-19": {
+     "energy": 3
+    },
+    "2025-10-03": {
+     "energy": 3
+    },
+    "2025-10-17": {
+     "energy": 3
+    },
+    "2025-10-31": {
+     "energy": 3
+    },
+    "2025-11-14": {
+     "energy": 3
+    },
+    "2025-11-28": {
+     "energy": 3
+    },
+    "2025-12-12": {
+     "energy": 3
+    },
+    "2025-12-26": {
+     "energy": 3
+    },
+    "2026-01-09": {
+     "energy": 3
+    },
+    "2026-01-10": {
+     "flow": "light"
+    },
+    "2026-01-11": {
+     "flow": "light"
+    },
+    "2026-01-12": {
+     "flow": "light"
+    },
+    "2026-01-13": {
+     "flow": "light"
+    }
+   },
+   "input": {
+    "contraceptionState": {
+     "method": "larc",
+     "since": "2024-06-01",
+     "stoppedAt": "2025-08-01",
+     "history": []
+    }
+   },
+   "note": null,
+   "periodDateApplies": true,
+   "claimablePhase": "menstrual",
+   "pmsClaimApplies": true,
+   "headline": "حدود ۲۷ روز دیگه",
+   "predictedPeriodDays": 20,
+   "pmsDays": 20,
+   "fertileDays": 32,
+   "hasFertileWindow": true,
+   "card": null,
+   "predictedDateCard": false
+  },
+  {
+   "name": "injection, a past episode",
+   "today": "2026-01-11",
+   "days": {
+    "2024-10-15": {
+     "flow": "light"
+    },
+    "2024-10-16": {
+     "flow": "light"
+    },
+    "2024-10-17": {
+     "flow": "light"
+    },
+    "2024-10-18": {
+     "flow": "light"
+    },
+    "2024-11-12": {
+     "flow": "light"
+    },
+    "2024-11-13": {
+     "flow": "light"
+    },
+    "2024-11-14": {
+     "flow": "light"
+    },
+    "2024-11-15": {
+     "flow": "light"
+    },
+    "2024-12-10": {
+     "flow": "light"
+    },
+    "2024-12-11": {
+     "flow": "light"
+    },
+    "2024-12-12": {
+     "flow": "light"
+    },
+    "2024-12-13": {
+     "flow": "light"
+    },
+    "2025-01-07": {
+     "flow": "light"
+    },
+    "2025-01-08": {
+     "flow": "light"
+    },
+    "2025-01-09": {
+     "flow": "light"
+    },
+    "2025-01-10": {
+     "flow": "light"
+    },
+    "2025-01-24": {
+     "energy": 3
+    },
+    "2025-02-07": {
+     "energy": 3
+    },
+    "2025-02-21": {
+     "energy": 3
+    },
+    "2025-03-07": {
+     "energy": 3
+    },
+    "2025-03-21": {
+     "energy": 3
+    },
+    "2025-04-04": {
+     "energy": 3
+    },
+    "2025-04-18": {
+     "energy": 3
+    },
+    "2025-05-02": {
+     "energy": 3
+    },
+    "2025-05-16": {
+     "energy": 3
+    },
+    "2025-05-30": {
+     "energy": 3
+    },
+    "2025-06-13": {
+     "energy": 3
+    },
+    "2025-06-27": {
+     "energy": 3
+    },
+    "2025-07-11": {
+     "energy": 3
+    },
+    "2025-07-25": {
+     "energy": 3
+    },
+    "2025-08-08": {
+     "energy": 3
+    },
+    "2025-08-22": {
+     "energy": 3
+    },
+    "2025-09-05": {
+     "energy": 3
+    },
+    "2025-09-19": {
+     "energy": 3
+    },
+    "2025-10-03": {
+     "energy": 3
+    },
+    "2025-10-17": {
+     "energy": 3
+    },
+    "2025-10-31": {
+     "energy": 3
+    },
+    "2025-11-14": {
+     "energy": 3
+    },
+    "2025-11-28": {
+     "energy": 3
+    },
+    "2025-12-12": {
+     "energy": 3
+    },
+    "2025-12-26": {
+     "energy": 3
+    },
+    "2026-01-09": {
+     "energy": 3
+    },
+    "2026-01-10": {
+     "flow": "light"
+    },
+    "2026-01-11": {
+     "flow": "light"
+    },
+    "2026-01-12": {
+     "flow": "light"
+    },
+    "2026-01-13": {
+     "flow": "light"
+    }
+   },
+   "input": {
+    "contraceptionState": {
+     "method": null,
+     "since": null,
+     "stoppedAt": null,
+     "history": [
+      {
+       "method": "injectable",
+       "since": "2024-06-01",
+       "stoppedAt": "2025-08-01"
+      }
+     ]
+    }
+   },
+   "note": null,
+   "periodDateApplies": true,
+   "claimablePhase": "menstrual",
+   "pmsClaimApplies": true,
+   "headline": "حدود ۲۷ روز دیگه",
+   "predictedPeriodDays": 20,
+   "pmsDays": 20,
+   "fertileDays": 32,
+   "hasFertileWindow": true,
+   "card": null,
+   "predictedDateCard": false
+  },
+  {
+   "name": "pill stopped before the gap",
+   "today": "2026-01-11",
+   "days": {
+    "2024-10-15": {
+     "flow": "light"
+    },
+    "2024-10-16": {
+     "flow": "light"
+    },
+    "2024-10-17": {
+     "flow": "light"
+    },
+    "2024-10-18": {
+     "flow": "light"
+    },
+    "2024-11-12": {
+     "flow": "light"
+    },
+    "2024-11-13": {
+     "flow": "light"
+    },
+    "2024-11-14": {
+     "flow": "light"
+    },
+    "2024-11-15": {
+     "flow": "light"
+    },
+    "2024-12-10": {
+     "flow": "light"
+    },
+    "2024-12-11": {
+     "flow": "light"
+    },
+    "2024-12-12": {
+     "flow": "light"
+    },
+    "2024-12-13": {
+     "flow": "light"
+    },
+    "2025-01-07": {
+     "flow": "light"
+    },
+    "2025-01-08": {
+     "flow": "light"
+    },
+    "2025-01-09": {
+     "flow": "light"
+    },
+    "2025-01-10": {
+     "flow": "light"
+    },
+    "2025-01-24": {
+     "energy": 3
+    },
+    "2025-02-07": {
+     "energy": 3
+    },
+    "2025-02-21": {
+     "energy": 3
+    },
+    "2025-03-07": {
+     "energy": 3
+    },
+    "2025-03-21": {
+     "energy": 3
+    },
+    "2025-04-04": {
+     "energy": 3
+    },
+    "2025-04-18": {
+     "energy": 3
+    },
+    "2025-05-02": {
+     "energy": 3
+    },
+    "2025-05-16": {
+     "energy": 3
+    },
+    "2025-05-30": {
+     "energy": 3
+    },
+    "2025-06-13": {
+     "energy": 3
+    },
+    "2025-06-27": {
+     "energy": 3
+    },
+    "2025-07-11": {
+     "energy": 3
+    },
+    "2025-07-25": {
+     "energy": 3
+    },
+    "2025-08-08": {
+     "energy": 3
+    },
+    "2025-08-22": {
+     "energy": 3
+    },
+    "2025-09-05": {
+     "energy": 3
+    },
+    "2025-09-19": {
+     "energy": 3
+    },
+    "2025-10-03": {
+     "energy": 3
+    },
+    "2025-10-17": {
+     "energy": 3
+    },
+    "2025-10-31": {
+     "energy": 3
+    },
+    "2025-11-14": {
+     "energy": 3
+    },
+    "2025-11-28": {
+     "energy": 3
+    },
+    "2025-12-12": {
+     "energy": 3
+    },
+    "2025-12-26": {
+     "energy": 3
+    },
+    "2026-01-09": {
+     "energy": 3
+    },
+    "2026-01-10": {
+     "flow": "light"
+    },
+    "2026-01-11": {
+     "flow": "light"
+    },
+    "2026-01-12": {
+     "flow": "light"
+    },
+    "2026-01-13": {
+     "flow": "light"
+    }
+   },
+   "input": {
+    "contraceptionState": {
+     "method": "shortActing",
+     "since": "2023-01-01",
+     "stoppedAt": "2024-06-01",
+     "history": []
+    }
+   },
+   "note": {
+    "startedOn": "2026-01-10",
+    "gapDays": 365,
+    "loggedThroughout": true
+   },
+   "periodDateApplies": false,
+   "claimablePhase": null,
+   "pmsClaimApplies": false,
+   "headline": null,
+   "predictedPeriodDays": 0,
+   "pmsDays": 0,
+   "fertileDays": 8,
+   "hasFertileWindow": true,
+   "card": {
+    "tone": "info",
+    "title": "خونریزی بعد از یه فاصلهٔ طولانی",
+    "text": "بیشتر از یک سال بود که خونریزی ثبت نکرده بودی. خونریزی بعد از این‌قدر فاصله رو باید پزشک ببینه، حتی اگه کم باشه. بیشتر علت‌هاش جدی نیستن. فعلاً تاریخ پریود بعدی رو حدس نمی‌زنیم."
+   },
+   "predictedDateCard": false
+  },
+  {
+   "name": "copper IUD",
+   "today": "2026-01-11",
+   "days": {
+    "2024-10-15": {
+     "flow": "light"
+    },
+    "2024-10-16": {
+     "flow": "light"
+    },
+    "2024-10-17": {
+     "flow": "light"
+    },
+    "2024-10-18": {
+     "flow": "light"
+    },
+    "2024-11-12": {
+     "flow": "light"
+    },
+    "2024-11-13": {
+     "flow": "light"
+    },
+    "2024-11-14": {
+     "flow": "light"
+    },
+    "2024-11-15": {
+     "flow": "light"
+    },
+    "2024-12-10": {
+     "flow": "light"
+    },
+    "2024-12-11": {
+     "flow": "light"
+    },
+    "2024-12-12": {
+     "flow": "light"
+    },
+    "2024-12-13": {
+     "flow": "light"
+    },
+    "2025-01-07": {
+     "flow": "light"
+    },
+    "2025-01-08": {
+     "flow": "light"
+    },
+    "2025-01-09": {
+     "flow": "light"
+    },
+    "2025-01-10": {
+     "flow": "light"
+    },
+    "2025-01-24": {
+     "energy": 3
+    },
+    "2025-02-07": {
+     "energy": 3
+    },
+    "2025-02-21": {
+     "energy": 3
+    },
+    "2025-03-07": {
+     "energy": 3
+    },
+    "2025-03-21": {
+     "energy": 3
+    },
+    "2025-04-04": {
+     "energy": 3
+    },
+    "2025-04-18": {
+     "energy": 3
+    },
+    "2025-05-02": {
+     "energy": 3
+    },
+    "2025-05-16": {
+     "energy": 3
+    },
+    "2025-05-30": {
+     "energy": 3
+    },
+    "2025-06-13": {
+     "energy": 3
+    },
+    "2025-06-27": {
+     "energy": 3
+    },
+    "2025-07-11": {
+     "energy": 3
+    },
+    "2025-07-25": {
+     "energy": 3
+    },
+    "2025-08-08": {
+     "energy": 3
+    },
+    "2025-08-22": {
+     "energy": 3
+    },
+    "2025-09-05": {
+     "energy": 3
+    },
+    "2025-09-19": {
+     "energy": 3
+    },
+    "2025-10-03": {
+     "energy": 3
+    },
+    "2025-10-17": {
+     "energy": 3
+    },
+    "2025-10-31": {
+     "energy": 3
+    },
+    "2025-11-14": {
+     "energy": 3
+    },
+    "2025-11-28": {
+     "energy": 3
+    },
+    "2025-12-12": {
+     "energy": 3
+    },
+    "2025-12-26": {
+     "energy": 3
+    },
+    "2026-01-09": {
+     "energy": 3
+    },
+    "2026-01-10": {
+     "flow": "light"
+    },
+    "2026-01-11": {
+     "flow": "light"
+    },
+    "2026-01-12": {
+     "flow": "light"
+    },
+    "2026-01-13": {
+     "flow": "light"
+    }
+   },
+   "input": {
+    "contraceptionState": {
+     "method": "copperIud",
+     "since": "2024-06-01",
+     "stoppedAt": null,
+     "history": []
+    }
+   },
+   "note": {
+    "startedOn": "2026-01-10",
+    "gapDays": 365,
+    "loggedThroughout": true
+   },
+   "periodDateApplies": false,
+   "claimablePhase": null,
+   "pmsClaimApplies": false,
+   "headline": null,
+   "predictedPeriodDays": 0,
+   "pmsDays": 0,
+   "fertileDays": 8,
+   "hasFertileWindow": true,
+   "card": {
+    "tone": "info",
+    "title": "خونریزی بعد از یه فاصلهٔ طولانی",
+    "text": "بیشتر از یک سال بود که خونریزی ثبت نکرده بودی. خونریزی بعد از این‌قدر فاصله رو باید پزشک ببینه، حتی اگه کم باشه. بیشتر علت‌هاش جدی نیستن. فعلاً تاریخ پریود بعدی رو حدس نمی‌زنیم."
+   },
+   "predictedDateCard": false
+  }
+ ]
+}

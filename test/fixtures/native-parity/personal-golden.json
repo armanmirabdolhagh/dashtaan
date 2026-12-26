@@ -8,7 +8,7 @@
    "lateness": null,
    "late": null,
    "opk": null,
-   "lateCard": false
+   "adolescent": true
   },
   {
    "seed": 2,
@@ -16,7 +16,7 @@
    "lateness": null,
    "late": null,
    "opk": null,
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 3,
@@ -24,7 +24,7 @@
    "lateness": null,
    "late": null,
    "opk": null,
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 4,
@@ -32,7 +32,7 @@
    "lateness": null,
    "late": null,
    "opk": null,
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 5,
@@ -40,7 +40,7 @@
    "lateness": null,
    "late": null,
    "opk": null,
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 6,
@@ -52,7 +52,7 @@
     "startDate": "2026-10-01",
     "basis": "usual"
    },
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 7,
@@ -60,7 +60,7 @@
    "lateness": null,
    "late": null,
    "opk": null,
-   "lateCard": false
+   "adolescent": true
   },
   {
    "seed": 8,
@@ -70,9 +70,9 @@
    "opk": {
     "startCycleDay": 19,
     "startDate": "2026-10-01",
-    "basis": "usual"
+    "basis": "shortest"
    },
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 9,
@@ -80,7 +80,7 @@
    "lateness": null,
    "late": null,
    "opk": null,
-   "lateCard": true
+   "adolescent": false
   },
   {
    "seed": 10,
@@ -92,7 +92,7 @@
     "startDate": "2026-10-09",
     "basis": "usual"
    },
-   "lateCard": false
+   "adolescent": true
   },
   {
    "seed": 11,
@@ -100,7 +100,7 @@
    "lateness": null,
    "late": null,
    "opk": null,
-   "lateCard": false
+   "adolescent": true
   },
   {
    "seed": 12,
@@ -112,18 +112,16 @@
    },
    "late": {
     "paragraphs": [
-     "۱ روز از تاریخِ همیشگیِ پریودت گذشته. هنوز چرخه‌های کافی ثبت نشده که بشه گفت این برای تو چقدر عادیه.",
-     "تو سال‌های اولِ بعد از اولین پریود، دیر و زود شدن خیلی شایع و معمولاً طبیعیه."
-    ],
-    "link": "چرا پریودهای سال‌های اول نامنظمه؟",
-    "article": "puberty-menarche"
+     "۱ روز از زمان همیشگی پریودت گذشته. هنوز اون‌قدر سیکل ثبت نشده که بشه گفت این برای تو چقدر عادیه.",
+     "توی سال‌های اول بعد از اولین پریود، دیر و زود شدن خیلی شایع و معمولاً طبیعیه."
+    ]
    },
    "opk": {
     "startCycleDay": 5,
     "startDate": "2026-09-15",
     "basis": "usual"
    },
-   "lateCard": true
+   "adolescent": true
   },
   {
    "seed": 13,
@@ -131,7 +129,7 @@
    "lateness": null,
    "late": null,
    "opk": null,
-   "lateCard": false
+   "adolescent": true
   },
   {
    "seed": 14,
@@ -143,7 +141,7 @@
     "startDate": "2026-09-19",
     "basis": "usual"
    },
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 15,
@@ -155,7 +153,7 @@
     "startDate": "2026-09-15",
     "basis": "shortest"
    },
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 16,
@@ -167,7 +165,7 @@
     "startDate": "2026-09-23",
     "basis": "usual"
    },
-   "lateCard": false
+   "adolescent": true
   },
   {
    "seed": 17,
@@ -179,7 +177,7 @@
     "startDate": "2026-09-20",
     "basis": "usual"
    },
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 18,
@@ -187,7 +185,7 @@
    "lateness": null,
    "late": null,
    "opk": null,
-   "lateCard": false
+   "adolescent": true
   },
   {
    "seed": 19,
@@ -195,7 +193,7 @@
    "lateness": null,
    "late": null,
    "opk": null,
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 20,
@@ -203,7 +201,7 @@
    "lateness": null,
    "late": null,
    "opk": null,
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 21,
@@ -211,7 +209,7 @@
    "lateness": null,
    "late": null,
    "opk": null,
-   "lateCard": false
+   "adolescent": true
   },
   {
    "seed": 22,
@@ -223,7 +221,7 @@
     "startDate": "2026-09-25",
     "basis": "shortest"
    },
-   "lateCard": false
+   "adolescent": true
   },
   {
    "seed": 23,
@@ -231,7 +229,7 @@
    "lateness": null,
    "late": null,
    "opk": null,
-   "lateCard": false
+   "adolescent": true
   },
   {
    "seed": 24,
@@ -239,7 +237,7 @@
    "lateness": null,
    "late": null,
    "opk": null,
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 25,
@@ -251,7 +249,7 @@
     "startDate": "2026-10-05",
     "basis": "usual"
    },
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 26,
@@ -263,18 +261,16 @@
    },
    "late": {
     "paragraphs": [
-     "۵ روز از تاریخِ همیشگیِ پریودت گذشته. تو چرخه‌های اخیرت تا ۶ روز دیرتر هم پیش اومده، پس این هنوز توی محدودهٔ خودته.",
-     "اگه ممکنه باردار باشی، تستِ بارداری اولین قدمه."
-    ],
-    "link": "تستِ بارداری: کِی بدم و جوابش رو چطور بخونم؟",
-    "article": "pregnancy-tests"
+     "۵ روز از زمان همیشگی پریودت گذشته. توی سیکل‌های اخیرت تا ۶ روز دیرتر هم پیش اومده، پس این برای بدن تو هنوز عادیه.",
+     "اگه ممکنه باردار باشی، تست بارداری اولین قدمه."
+    ]
    },
    "opk": {
     "startCycleDay": 1,
     "startDate": "2026-09-07",
     "basis": "shortest"
    },
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 27,
@@ -282,7 +278,7 @@
    "lateness": null,
    "late": null,
    "opk": null,
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 28,
@@ -290,7 +286,7 @@
    "lateness": null,
    "late": null,
    "opk": null,
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 29,
@@ -298,7 +294,7 @@
    "lateness": null,
    "late": null,
    "opk": null,
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 30,
@@ -310,18 +306,16 @@
    },
    "late": {
     "paragraphs": [
-     "۲ روز از تاریخِ همیشگیِ پریودت گذشته. تو چرخه‌های اخیرت تا ۱۰ روز دیرتر هم پیش اومده، پس این هنوز توی محدودهٔ خودته.",
-     "اگه ممکنه باردار باشی، تستِ بارداری اولین قدمه."
-    ],
-    "link": "تستِ بارداری: کِی بدم و جوابش رو چطور بخونم؟",
-    "article": "pregnancy-tests"
+     "۲ روز از زمان همیشگی پریودت گذشته. توی سیکل‌های اخیرت تا ۱۰ روز دیرتر هم پیش اومده، پس این برای بدن تو هنوز عادیه.",
+     "اگه ممکنه باردار باشی، تست بارداری اولین قدمه."
+    ]
    },
    "opk": {
     "startCycleDay": 1,
     "startDate": "2026-09-06",
     "basis": "shortest"
    },
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 31,
@@ -333,7 +327,7 @@
     "startDate": "2026-09-16",
     "basis": "usual"
    },
-   "lateCard": false
+   "adolescent": true
   },
   {
    "seed": 32,
@@ -345,7 +339,7 @@
     "startDate": "2026-09-17",
     "basis": "usual"
    },
-   "lateCard": false
+   "adolescent": true
   },
   {
    "seed": 33,
@@ -353,7 +347,7 @@
    "lateness": null,
    "late": null,
    "opk": null,
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 34,
@@ -365,7 +359,7 @@
     "startDate": "2026-10-01",
     "basis": "usual"
    },
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 35,
@@ -377,7 +371,7 @@
     "startDate": "2026-09-20",
     "basis": "usual"
    },
-   "lateCard": false
+   "adolescent": true
   },
   {
    "seed": 36,
@@ -389,7 +383,7 @@
     "startDate": "2026-09-25",
     "basis": "usual"
    },
-   "lateCard": true
+   "adolescent": false
   },
   {
    "seed": 37,
@@ -397,7 +391,7 @@
    "lateness": null,
    "late": null,
    "opk": null,
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 38,
@@ -405,7 +399,7 @@
    "lateness": null,
    "late": null,
    "opk": null,
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 39,
@@ -413,7 +407,7 @@
    "lateness": null,
    "late": null,
    "opk": null,
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 40,
@@ -425,7 +419,7 @@
     "startDate": "2026-09-30",
     "basis": "usual"
    },
-   "lateCard": true
+   "adolescent": false
   },
   {
    "seed": 41,
@@ -437,18 +431,16 @@
    },
    "late": {
     "paragraphs": [
-     "۶ روز از تاریخِ همیشگیِ پریودت گذشته. این از دیرترین چرخهٔ اخیرت هم دیرتره.",
-     "اگه ممکنه باردار باشی، تستِ بارداری اولین قدمه."
-    ],
-    "link": "تستِ بارداری: کِی بدم و جوابش رو چطور بخونم؟",
-    "article": "pregnancy-tests"
+     "۶ روز از زمان همیشگی پریودت گذشته. از طولانی‌ترین سیکل اخیرت هم بیشتر طول کشیده.",
+     "اگه ممکنه باردار باشی، تست بارداری اولین قدمه."
+    ]
    },
    "opk": {
     "startCycleDay": 3,
     "startDate": "2026-09-05",
     "basis": "shortest"
    },
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 42,
@@ -460,18 +452,16 @@
    },
    "late": {
     "paragraphs": [
-     "۸ روز از تاریخِ همیشگیِ پریودت گذشته. این از دیرترین چرخهٔ اخیرت هم دیرتره.",
-     "اگه ممکنه باردار باشی، تستِ بارداری اولین قدمه."
-    ],
-    "link": "تستِ بارداری: کِی بدم و جوابش رو چطور بخونم؟",
-    "article": "pregnancy-tests"
+     "۸ روز از زمان همیشگی پریودت گذشته. از طولانی‌ترین سیکل اخیرت هم بیشتر طول کشیده.",
+     "اگه ممکنه باردار باشی، تست بارداری اولین قدمه."
+    ]
    },
    "opk": {
     "startCycleDay": 5,
     "startDate": "2026-09-07",
     "basis": "usual"
    },
-   "lateCard": true
+   "adolescent": false
   },
   {
    "seed": 43,
@@ -479,7 +469,7 @@
    "lateness": null,
    "late": null,
    "opk": null,
-   "lateCard": true
+   "adolescent": false
   },
   {
    "seed": 44,
@@ -491,14 +481,12 @@
    },
    "late": {
     "paragraphs": [
-     "۵ روز از تاریخِ همیشگیِ پریودت گذشته. تو چرخه‌های اخیرت تا ۵ روز دیرتر هم پیش اومده، پس این هنوز توی محدودهٔ خودته.",
-     "اگه ممکنه باردار باشی، تستِ بارداری اولین قدمه."
-    ],
-    "link": "تستِ بارداری: کِی بدم و جوابش رو چطور بخونم؟",
-    "article": "pregnancy-tests"
+     "۵ روز از زمان همیشگی پریودت گذشته. توی سیکل‌های اخیرت تا ۵ روز دیرتر هم پیش اومده، پس این برای بدن تو هنوز عادیه.",
+     "اگه ممکنه باردار باشی، تست بارداری اولین قدمه."
+    ]
    },
    "opk": null,
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 45,
@@ -510,14 +498,12 @@
    },
    "late": {
     "paragraphs": [
-     "۳ روز از تاریخِ همیشگیِ پریودت گذشته. هنوز چرخه‌های کافی ثبت نشده که بشه گفت این برای تو چقدر عادیه.",
-     "اگه ممکنه باردار باشی، تستِ بارداری اولین قدمه."
-    ],
-    "link": "تستِ بارداری: کِی بدم و جوابش رو چطور بخونم؟",
-    "article": "pregnancy-tests"
+     "۳ روز از زمان همیشگی پریودت گذشته. هنوز اون‌قدر سیکل ثبت نشده که بشه گفت این برای تو چقدر عادیه.",
+     "اگه ممکنه باردار باشی، تست بارداری اولین قدمه."
+    ]
    },
    "opk": null,
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 46,
@@ -529,18 +515,16 @@
    },
    "late": {
     "paragraphs": [
-     "۲ روز از تاریخِ همیشگیِ پریودت گذشته. این از دیرترین چرخهٔ اخیرت هم دیرتره.",
-     "تو سال‌های اولِ بعد از اولین پریود، دیر و زود شدن خیلی شایع و معمولاً طبیعیه."
-    ],
-    "link": "چرا پریودهای سال‌های اول نامنظمه؟",
-    "article": "puberty-menarche"
+     "۲ روز از زمان همیشگی پریودت گذشته. از طولانی‌ترین سیکل اخیرت هم بیشتر طول کشیده.",
+     "توی سال‌های اول بعد از اولین پریود، دیر و زود شدن خیلی شایع و معمولاً طبیعیه."
+    ]
    },
    "opk": {
     "startCycleDay": 13,
     "startDate": "2026-09-14",
     "basis": "usual"
    },
-   "lateCard": false
+   "adolescent": true
   },
   {
    "seed": 47,
@@ -552,18 +536,16 @@
    },
    "late": {
     "paragraphs": [
-     "۲ روز از تاریخِ همیشگیِ پریودت گذشته. تو چرخه‌های اخیرت تا ۳ روز دیرتر هم پیش اومده، پس این هنوز توی محدودهٔ خودته.",
-     "اگه ممکنه باردار باشی، تستِ بارداری اولین قدمه."
-    ],
-    "link": "تستِ بارداری: کِی بدم و جوابش رو چطور بخونم؟",
-    "article": "pregnancy-tests"
+     "۲ روز از زمان همیشگی پریودت گذشته. توی سیکل‌های اخیرت تا ۳ روز دیرتر هم پیش اومده، پس این برای بدن تو هنوز عادیه.",
+     "اگه ممکنه باردار باشی، تست بارداری اولین قدمه."
+    ]
    },
    "opk": {
     "startCycleDay": 10,
     "startDate": "2026-09-10",
     "basis": "shortest"
    },
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 48,
@@ -575,18 +557,16 @@
    },
    "late": {
     "paragraphs": [
-     "۲ روز از تاریخِ همیشگیِ پریودت گذشته. تو چرخه‌های اخیرت تا ۱۲ روز دیرتر هم پیش اومده، پس این هنوز توی محدودهٔ خودته.",
-     "اگه ممکنه باردار باشی، تستِ بارداری اولین قدمه."
-    ],
-    "link": "تستِ بارداری: کِی بدم و جوابش رو چطور بخونم؟",
-    "article": "pregnancy-tests"
+     "۲ روز از زمان همیشگی پریودت گذشته. توی سیکل‌های اخیرت تا ۱۲ روز دیرتر هم پیش اومده، پس این برای بدن تو هنوز عادیه.",
+     "اگه ممکنه باردار باشی، تست بارداری اولین قدمه."
+    ]
    },
    "opk": {
     "startCycleDay": 4,
     "startDate": "2026-09-04",
     "basis": "shortest"
    },
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 49,
@@ -594,7 +574,7 @@
    "lateness": null,
    "late": null,
    "opk": null,
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 50,
@@ -602,7 +582,7 @@
    "lateness": null,
    "late": null,
    "opk": null,
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 51,
@@ -610,7 +590,7 @@
    "lateness": null,
    "late": null,
    "opk": null,
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 52,
@@ -622,7 +602,7 @@
     "startDate": "2026-09-20",
     "basis": "usual"
    },
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 53,
@@ -634,7 +614,7 @@
     "startDate": "2026-09-28",
     "basis": "usual"
    },
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 54,
@@ -642,7 +622,7 @@
    "lateness": null,
    "late": null,
    "opk": null,
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 55,
@@ -654,18 +634,16 @@
    },
    "late": {
     "paragraphs": [
-     "۱۳ روز از تاریخِ همیشگیِ پریودت گذشته. هنوز چرخه‌های کافی ثبت نشده که بشه گفت این برای تو چقدر عادیه.",
-     "اگه ممکنه باردار باشی، تستِ بارداری اولین قدمه."
-    ],
-    "link": "تستِ بارداری: کِی بدم و جوابش رو چطور بخونم؟",
-    "article": "pregnancy-tests"
+     "۱۳ روز از زمان همیشگی پریودت گذشته. هنوز اون‌قدر سیکل ثبت نشده که بشه گفت این برای تو چقدر عادیه.",
+     "اگه ممکنه باردار باشی، تست بارداری اولین قدمه."
+    ]
    },
    "opk": {
     "startCycleDay": 5,
     "startDate": "2026-09-03",
     "basis": "usual"
    },
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 56,
@@ -677,14 +655,12 @@
    },
    "late": {
     "paragraphs": [
-     "۱۲ روز از تاریخِ همیشگیِ پریودت گذشته. این از دیرترین چرخهٔ اخیرت هم دیرتره.",
-     "اگه ممکنه باردار باشی، تستِ بارداری اولین قدمه."
-    ],
-    "link": "تستِ بارداری: کِی بدم و جوابش رو چطور بخونم؟",
-    "article": "pregnancy-tests"
+     "۱۲ روز از زمان همیشگی پریودت گذشته. از طولانی‌ترین سیکل اخیرت هم بیشتر طول کشیده.",
+     "اگه ممکنه باردار باشی، تست بارداری اولین قدمه."
+    ]
    },
    "opk": null,
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 57,
@@ -696,18 +672,16 @@
    },
    "late": {
     "paragraphs": [
-     "۹ روز از تاریخِ همیشگیِ پریودت گذشته. این از دیرترین چرخهٔ اخیرت هم دیرتره.",
-     "اگه ممکنه باردار باشی، تستِ بارداری اولین قدمه."
-    ],
-    "link": "تستِ بارداری: کِی بدم و جوابش رو چطور بخونم؟",
-    "article": "pregnancy-tests"
+     "۹ روز از زمان همیشگی پریودت گذشته. از طولانی‌ترین سیکل اخیرت هم بیشتر طول کشیده.",
+     "اگه ممکنه باردار باشی، تست بارداری اولین قدمه."
+    ]
    },
    "opk": {
     "startCycleDay": 9,
     "startDate": "2026-09-06",
     "basis": "usual"
    },
-   "lateCard": true
+   "adolescent": false
   },
   {
    "seed": 58,
@@ -719,18 +693,16 @@
    },
    "late": {
     "paragraphs": [
-     "۶ روز از تاریخِ همیشگیِ پریودت گذشته. هنوز چرخه‌های کافی ثبت نشده که بشه گفت این برای تو چقدر عادیه.",
-     "اگه ممکنه باردار باشی، تستِ بارداری اولین قدمه."
-    ],
-    "link": "تستِ بارداری: کِی بدم و جوابش رو چطور بخونم؟",
-    "article": "pregnancy-tests"
+     "۶ روز از زمان همیشگی پریودت گذشته. هنوز اون‌قدر سیکل ثبت نشده که بشه گفت این برای تو چقدر عادیه.",
+     "اگه ممکنه باردار باشی، تست بارداری اولین قدمه."
+    ]
    },
    "opk": {
     "startCycleDay": 13,
     "startDate": "2026-09-10",
     "basis": "usual"
    },
-   "lateCard": true
+   "adolescent": false
   },
   {
    "seed": 59,
@@ -742,18 +714,16 @@
    },
    "late": {
     "paragraphs": [
-     "۹ روز از تاریخِ همیشگیِ پریودت گذشته. تو چرخه‌های اخیرت تا ۱۴ روز دیرتر هم پیش اومده، پس این هنوز توی محدودهٔ خودته.",
-     "اگه ممکنه باردار باشی، تستِ بارداری اولین قدمه."
-    ],
-    "link": "تستِ بارداری: کِی بدم و جوابش رو چطور بخونم؟",
-    "article": "pregnancy-tests"
+     "۹ روز از زمان همیشگی پریودت گذشته. توی سیکل‌های اخیرت تا ۱۴ روز دیرتر هم پیش اومده، پس این برای بدن تو هنوز عادیه.",
+     "اگه ممکنه باردار باشی، تست بارداری اولین قدمه."
+    ]
    },
    "opk": {
     "startCycleDay": 3,
     "startDate": "2026-08-31",
     "basis": "shortest"
    },
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 60,
@@ -765,14 +735,12 @@
    },
    "late": {
     "paragraphs": [
-     "۷ روز از تاریخِ همیشگیِ پریودت گذشته. هنوز چرخه‌های کافی ثبت نشده که بشه گفت این برای تو چقدر عادیه.",
-     "اگه ممکنه باردار باشی، تستِ بارداری اولین قدمه."
-    ],
-    "link": "تستِ بارداری: کِی بدم و جوابش رو چطور بخونم؟",
-    "article": "pregnancy-tests"
+     "۷ روز از زمان همیشگی پریودت گذشته. هنوز اون‌قدر سیکل ثبت نشده که بشه گفت این برای تو چقدر عادیه.",
+     "اگه ممکنه باردار باشی، تست بارداری اولین قدمه."
+    ]
    },
    "opk": null,
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 61,
@@ -784,7 +752,7 @@
     "startDate": "2026-10-10",
     "basis": "shortest"
    },
-   "lateCard": false
+   "adolescent": true
   },
   {
    "seed": 62,
@@ -796,7 +764,7 @@
     "startDate": "2026-10-04",
     "basis": "shortest"
    },
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 63,
@@ -808,7 +776,7 @@
     "startDate": "2026-10-18",
     "basis": "usual"
    },
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 64,
@@ -816,7 +784,7 @@
    "lateness": null,
    "late": null,
    "opk": null,
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 65,
@@ -828,7 +796,7 @@
     "startDate": "2026-10-22",
     "basis": "usual"
    },
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 66,
@@ -840,7 +808,7 @@
     "startDate": "2026-10-13",
     "basis": "shortest"
    },
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 67,
@@ -848,7 +816,7 @@
    "lateness": null,
    "late": null,
    "opk": null,
-   "lateCard": true
+   "adolescent": false
   },
   {
    "seed": 68,
@@ -858,9 +826,9 @@
    "opk": {
     "startCycleDay": 26,
     "startDate": "2026-10-26",
-    "basis": "usual"
+    "basis": "shortest"
    },
-   "lateCard": false
+   "adolescent": true
   },
   {
    "seed": 69,
@@ -872,7 +840,7 @@
     "startDate": "2026-11-07",
     "basis": "usual"
    },
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 70,
@@ -880,7 +848,7 @@
    "lateness": null,
    "late": null,
    "opk": null,
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 71,
@@ -892,7 +860,7 @@
     "startDate": "2026-10-04",
     "basis": "usual"
    },
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 72,
@@ -904,7 +872,7 @@
     "startDate": "2026-10-03",
     "basis": "shortest"
    },
-   "lateCard": false
+   "adolescent": true
   },
   {
    "seed": 73,
@@ -916,7 +884,7 @@
     "startDate": "2026-09-30",
     "basis": "shortest"
    },
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 74,
@@ -928,7 +896,7 @@
     "startDate": "2026-10-09",
     "basis": "usual"
    },
-   "lateCard": false
+   "adolescent": true
   },
   {
    "seed": 75,
@@ -940,7 +908,7 @@
     "startDate": "2026-10-04",
     "basis": "shortest"
    },
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 76,
@@ -948,7 +916,7 @@
    "lateness": null,
    "late": null,
    "opk": null,
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 77,
@@ -960,7 +928,7 @@
     "startDate": "2026-10-11",
     "basis": "usual"
    },
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 78,
@@ -968,7 +936,7 @@
    "lateness": null,
    "late": null,
    "opk": null,
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 79,
@@ -976,7 +944,7 @@
    "lateness": null,
    "late": null,
    "opk": null,
-   "lateCard": false
+   "adolescent": true
   },
   {
    "seed": 80,
@@ -988,7 +956,7 @@
     "startDate": "2026-10-06",
     "basis": "shortest"
    },
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 81,
@@ -1000,7 +968,7 @@
     "startDate": "2026-10-17",
     "basis": "usual"
    },
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 82,
@@ -1008,7 +976,7 @@
    "lateness": null,
    "late": null,
    "opk": null,
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 83,
@@ -1016,7 +984,7 @@
    "lateness": null,
    "late": null,
    "opk": null,
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 84,
@@ -1024,7 +992,7 @@
    "lateness": null,
    "late": null,
    "opk": null,
-   "lateCard": true
+   "adolescent": false
   },
   {
    "seed": 85,
@@ -1032,7 +1000,7 @@
    "lateness": null,
    "late": null,
    "opk": null,
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 86,
@@ -1040,11 +1008,11 @@
    "lateness": null,
    "late": null,
    "opk": {
-    "startCycleDay": 7,
-    "startDate": "2026-10-02",
-    "basis": "usual"
+    "startCycleDay": 6,
+    "startDate": "2026-10-01",
+    "basis": "shortest"
    },
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 87,
@@ -1056,7 +1024,7 @@
     "startDate": "2026-09-26",
     "basis": "shortest"
    },
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 88,
@@ -1068,7 +1036,7 @@
     "startDate": "2026-10-05",
     "basis": "usual"
    },
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 89,
@@ -1080,7 +1048,7 @@
     "startDate": "2026-10-05",
     "basis": "usual"
    },
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 90,
@@ -1092,7 +1060,7 @@
     "startDate": "2026-09-28",
     "basis": "shortest"
    },
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 91,
@@ -1104,7 +1072,7 @@
     "startDate": "2026-10-06",
     "basis": "usual"
    },
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 92,
@@ -1116,7 +1084,7 @@
     "startDate": "2026-10-09",
     "basis": "usual"
    },
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 93,
@@ -1128,7 +1096,7 @@
     "startDate": "2026-10-07",
     "basis": "shortest"
    },
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 94,
@@ -1140,7 +1108,7 @@
     "startDate": "2026-10-11",
     "basis": "usual"
    },
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 95,
@@ -1148,7 +1116,7 @@
    "lateness": null,
    "late": null,
    "opk": null,
-   "lateCard": true
+   "adolescent": false
   },
   {
    "seed": 96,
@@ -1156,7 +1124,7 @@
    "lateness": null,
    "late": null,
    "opk": null,
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 97,
@@ -1168,7 +1136,7 @@
     "startDate": "2026-10-15",
     "basis": "shortest"
    },
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 98,
@@ -1180,7 +1148,7 @@
     "startDate": "2026-09-26",
     "basis": "usual"
    },
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 99,
@@ -1188,7 +1156,7 @@
    "lateness": null,
    "late": null,
    "opk": null,
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 100,
@@ -1200,7 +1168,7 @@
     "startDate": "2026-09-25",
     "basis": "usual"
    },
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 101,
@@ -1212,7 +1180,7 @@
     "startDate": "2026-10-01",
     "basis": "usual"
    },
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 102,
@@ -1220,7 +1188,7 @@
    "lateness": null,
    "late": null,
    "opk": null,
-   "lateCard": false
+   "adolescent": true
   },
   {
    "seed": 103,
@@ -1232,7 +1200,7 @@
     "startDate": "2026-10-01",
     "basis": "usual"
    },
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 104,
@@ -1244,7 +1212,7 @@
     "startDate": "2026-10-06",
     "basis": "usual"
    },
-   "lateCard": false
+   "adolescent": true
   },
   {
    "seed": 105,
@@ -1256,7 +1224,7 @@
     "startDate": "2026-10-02",
     "basis": "usual"
    },
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 106,
@@ -1264,7 +1232,7 @@
    "lateness": null,
    "late": null,
    "opk": null,
-   "lateCard": false
+   "adolescent": true
   },
   {
    "seed": 107,
@@ -1276,7 +1244,7 @@
     "startDate": "2026-09-30",
     "basis": "shortest"
    },
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 108,
@@ -1284,7 +1252,7 @@
    "lateness": null,
    "late": null,
    "opk": null,
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 109,
@@ -1292,7 +1260,7 @@
    "lateness": null,
    "late": null,
    "opk": null,
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 110,
@@ -1304,7 +1272,7 @@
     "startDate": "2026-10-10",
     "basis": "usual"
    },
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 111,
@@ -1312,7 +1280,7 @@
    "lateness": null,
    "late": null,
    "opk": null,
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 112,
@@ -1320,7 +1288,7 @@
    "lateness": null,
    "late": null,
    "opk": null,
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 113,
@@ -1332,7 +1300,7 @@
     "startDate": "2026-09-22",
     "basis": "usual"
    },
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 114,
@@ -1344,7 +1312,7 @@
     "startDate": "2026-09-21",
     "basis": "usual"
    },
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 115,
@@ -1352,7 +1320,7 @@
    "lateness": null,
    "late": null,
    "opk": null,
-   "lateCard": false
+   "adolescent": true
   },
   {
    "seed": 116,
@@ -1364,7 +1332,7 @@
     "startDate": "2026-09-25",
     "basis": "usual"
    },
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 117,
@@ -1372,7 +1340,7 @@
    "lateness": null,
    "late": null,
    "opk": null,
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 118,
@@ -1382,9 +1350,9 @@
    "opk": {
     "startCycleDay": 10,
     "startDate": "2026-09-26",
-    "basis": "usual"
+    "basis": "shortest"
    },
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 119,
@@ -1396,7 +1364,7 @@
     "startDate": "2026-09-22",
     "basis": "shortest"
    },
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 120,
@@ -1408,7 +1376,7 @@
     "startDate": "2026-09-30",
     "basis": "usual"
    },
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 1001,
@@ -1416,7 +1384,7 @@
    "lateness": null,
    "late": null,
    "opk": null,
-   "lateCard": false
+   "adolescent": false
   },
   {
    "seed": 1002,
@@ -1428,7 +1396,7 @@
     "startDate": "2026-10-28",
     "basis": "usual"
    },
-   "lateCard": false
+   "adolescent": false
   }
  ],
  "danger": [
@@ -1967,7 +1935,7 @@
    "ticked": [
     "postpartumWarning.card.signs.fever"
    ],
-   "level": "today",
+   "level": "emergency",
    "anySign": true
   },
   {
@@ -2007,7 +1975,7 @@
    "ticked": [
     "postpartumWarning.card.signs.leg"
    ],
-   "level": "today",
+   "level": "emergency",
    "anySign": true
   },
   {
@@ -2128,7 +2096,7 @@
     "postpartumWarning.card.signs.fever",
     "postpartumWarning.card.signs.discharge"
    ],
-   "level": "today",
+   "level": "emergency",
    "anySign": true
   },
   {
@@ -2137,7 +2105,7 @@
     "postpartumWarning.card.signs.fever",
     "postpartumWarning.card.signs.pain"
    ],
-   "level": "today",
+   "level": "emergency",
    "anySign": true
   },
   {
@@ -2164,7 +2132,7 @@
     "postpartumWarning.card.signs.fever",
     "postpartumWarning.card.signs.leg"
    ],
-   "level": "today",
+   "level": "emergency",
    "anySign": true
   },
   {
@@ -2218,7 +2186,7 @@
     "postpartumWarning.card.signs.discharge",
     "postpartumWarning.card.signs.leg"
    ],
-   "level": "today",
+   "level": "emergency",
    "anySign": true
   },
   {
@@ -2263,7 +2231,7 @@
     "postpartumWarning.card.signs.pain",
     "postpartumWarning.card.signs.leg"
    ],
-   "level": "today",
+   "level": "emergency",
    "anySign": true
   },
   {
