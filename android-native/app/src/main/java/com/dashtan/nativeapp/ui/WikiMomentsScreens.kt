@@ -129,14 +129,12 @@ private fun PersonalCard(title: String, inArticle: Boolean = false, body: @Compo
 private fun AnswerText(s: String, strong: Boolean = false) =
     Text(s, Modifier.padding(bottom = 8.dp), style = cssLine(DashtanDimens.fsSm, 1.9.em), color = if (strong) DashtanTheme.colors.text else DashtanTheme.colors.textDim)
 
-/** LatenessNote: Calendar shows it under the headline (with the link), the pregnancy-test article at its top (without). */
+/** LatenessNote, at the top of the pregnancy-test article (Calendar showed it too until 2026-12-23). */
 @Composable
-fun LateNoteCard(note: WikiMoments.LateNote, inArticle: Boolean = false, onOpenArticle: ((String) -> Unit)? = null) {
+fun LateNoteCard(note: WikiMoments.LateNote, inArticle: Boolean = false) {
     PersonalCard(tr("personal.late.title"), inArticle) {
         AnswerText(note.paragraphs[0])
         AnswerText(note.paragraphs[1], strong = true)
-        // .wiki-moment-link: a .btn.btn-ghost, 10px under the last answer (whose own 8px margin collapses into it).
-        onOpenArticle?.let { open -> Spacer(Modifier.height(2.dp)); PwaButton(note.link, null, BtnKind.Ghost) { open(note.article) } }
     }
 }
 

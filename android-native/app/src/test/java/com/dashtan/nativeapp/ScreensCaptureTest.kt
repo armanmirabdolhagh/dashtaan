@@ -574,7 +574,7 @@ class ScreensCaptureTest {
         shot("wiki_entries_${theme}_fa", "fa", theme) {
             Column(Modifier.padding(16.dp)) {
                 com.dashtan.nativeapp.ui.InsightsWikiEntry({})
-                com.dashtan.nativeapp.ui.LateNoteCard(note) {}
+                com.dashtan.nativeapp.ui.LateNoteCard(note)
                 com.dashtan.nativeapp.ui.PregnancyWarningCard(dangerTable(), open = true) {}
             }
         }

@@ -22,7 +22,37 @@ object AnalysisModel {
     data class Run(val text: String, val bold: Boolean)
     data class Tile(val value: String, val unit: String, val numeric: Boolean)
     /** [confirmed]: she said this cycle really was this long (`noMissedPeriod`); its detail offers the undo. */
-    data class Bar(val aria: String, val length: Int, val start: String, val periodLen: Int?, val confirmed: Boolean = false)
+    /** [month]: the month the cycle began in, drawn under its bar; null where it is left out to fit (2026-12-25). */
+    data class Bar(val aria: String, val length: Int, val start: String, val periodLen: Int?, val confirmed: Boolean = false, val month: String? = null)
+
+    /** CycleAnalysis.jsx CYCLE_BARS_MONTH_LABELS: the month names that fit side by side under the bars. */
+    const val CYCLE_BARS_MONTH_LABELS = 4
+
+    /**
+     * CycleAnalysis.jsx `showsMonth` (2026-12-25): every bar names its month while they fit, then every second
+     * or third, always counting from the NEWEST one so the latest month is always named.
+     */
+    fun barShowsMonth(i: Int, count: Int): Boolean {
+        val step = (count + CYCLE_BARS_MONTH_LABELS - 1) / CYCLE_BARS_MONTH_LABELS
+        return step > 0 && (count - 1 - i) % step == 0
+    }
+
+    /**
+     * The bars' fill (index.css `.cycle-bar-fill`, 2026-12-25): at least 3:1 against the page in both themes
+     * (WCAG 1.4.11). They were --surface-2 / #333, about 1.1:1 light and 1.5:1 dark.
+     */
+    const val BAR_FILL_LIGHT = 0xFF8A8A8A
+    const val BAR_FILL_DARK = 0xFF757575
+
+    /** WCAG contrast ratio of two opaque ARGB colours. */
+    fun contrast(a: Long, b: Long): Double {
+        fun lum(c: Long): Double {
+            fun ch(v: Long): Double { val x = v / 255.0; return if (x <= 0.03928) x / 12.92 else Math.pow((x + 0.055) / 1.055, 2.4) }
+            return 0.2126 * ch((c shr 16) and 0xFF) + 0.7152 * ch((c shr 8) and 0xFF) + 0.0722 * ch(c and 0xFF)
+        }
+        val (hi, lo) = listOf(lum(a), lum(b)).sortedDescending()
+        return (hi + 0.05) / (lo + 0.05)
+    }
     data class Meter(val label: String, val count: String, val fill: Double, val warning: Boolean, val toggle: String?, val explainer: String?)
 
     /** One piece of a block. [tokens] are the strings she reads and the spoken labels («@…»), in order. */
@@ -135,7 +165,8 @@ object AnalysisModel {
             val lens = barRows.mapNotNull { it.cycleLen }
             val bars = barRows.mapIndexed { i, r ->
                 Bar(t("cycleHistoryChart.bar.ariaLabel", "index" to i + 1, "days" to (r.cycleLen ?: 0), "count" to (r.cycleLen ?: 0)), r.cycleLen ?: 0, r.start, r.periodLen,
-                    confirmed = days[r.start]?.noMissedPeriod == true)
+                    confirmed = days[r.start]?.noMissedPeriod == true,
+                    month = if (barShowsMonth(i, barRows.size)) com.dashtan.nativeapp.ui.DateText.month(r.start, req.calSystem) else null)
             }
             out += Block(Kind.SECTION, listOf(
                 Item.Head(t("insights.cycleLength.title"), "drop"),

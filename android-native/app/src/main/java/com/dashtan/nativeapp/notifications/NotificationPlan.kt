@@ -4,6 +4,7 @@ import com.dashtan.nativeapp.core.DateCore
 import com.dashtan.nativeapp.engine.CycleEngine
 import com.dashtan.nativeapp.notifications.NotificationsAndWidgets.NotifCadence
 import com.dashtan.nativeapp.security.CoercionSafeStore.VaultState
+import com.dashtan.nativeapp.ui.model.FeedModel
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -62,6 +63,9 @@ object NotificationPlan {
             breastChecks = state.breastChecks,
             quotes = quotes, cadence = cadence,
             profileName = com.dashtan.nativeapp.ui.model.DataTabModel.profileName(state.backupPassthroughJson),
+            bell = BellPush.Bell(FeedModel.centreCards(FeedModel.Centre(
+                a = analysis, days = state.days, vault = state, isDecoy = false, today = today, nowMillis = nowMillis,
+                localHour = hour, localDayOfMonth = today.substring(8, 10).toInt(), quotes = quotes)), state.notifRead),
         ))
     }
 

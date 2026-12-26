@@ -23,12 +23,10 @@ object WikiMoments {
     /** The danger-sign check's openers (Insights link, warning cards, the three articles). */
     fun showsDangerCheck(isDecoy: Boolean) = !isDecoy
     /**
-     * The «past your usual date» card on Calendar: never under decoy (her own lateness must not be on screen
-     * then), and only once the headline itself escalates — PersonalAnswers.jsx `lateCardOnCalendar`
-     * (2026-12-05): an unusually long cycle, or a confirmed date already passed. The article keeps the card.
+     * Calendar.jsx (2026-12-23): in an unusually long cycle the headline opens the bell, whose card holds the advice.
+     * The «past your usual date» card that stood under it is gone; the pregnancy-test article keeps it.
      */
-    fun showsLateCard(isDecoy: Boolean, a: CycleEngine.AnalyzeResult) =
-        !isDecoy && (a.unusuallyLongCycle || (!a.predictionPending && (a.daysToNext ?: 0) < 0))
+    fun headlineOpensBell(a: CycleEngine.AnalyzeResult) = a.unusuallyLongCycle
     /** The missed-pill article link in «پروفایل من», while a missed dose is active (`a.missedDoseActive`). */
     fun showsMissedPillLink(missedDoseActive: Boolean, isDecoy: Boolean) = !isDecoy && missedDoseActive
 
@@ -41,8 +39,13 @@ object WikiMoments {
     /** What the answers from her own data read: the DISPLAY analysis and profile, so decoy is already applied. */
     data class Reader(val a: CycleEngine.AnalyzeResult, val today: String, val lifeStage: String?, val audience: WikiModel.Audience)
 
-    /** LatenessNote: the facts paragraph, the next step, the link and the article it opens. */
-    data class LateNote(val paragraphs: List<String>, val link: String, val article: String)
+    /** LatenessNote: the facts paragraph and the next step. */
+    data class LateNote(val paragraphs: List<String>)
+
+    /** NotifCenter.jsx: the article a long-cycle card links to, the first-years one for an adolescent. */
+    data class LateLink(val label: String, val article: String)
+    fun lateLink(adolescent: Boolean) =
+        if (adolescent) LateLink(t("wikiMoment.late.pubertyLink"), "puberty-menarche") else LateLink(t("wikiMoment.late.pregnancyLink"), "pregnancy-tests")
 
     /**
      * Null when LatenessNote renders nothing: the injectable's date does not apply, the engine's «no period
@@ -61,8 +64,6 @@ object WikiMoments {
         val facts = listOf(t("personal.late.daysPast", "count" to ctx.daysPast), verdict)
         return LateNote(
             paragraphs = listOf(facts.joinToString(" "), t(if (teen) "personal.late.teenNote" else "personal.late.pregnancyStep")),
-            link = t(if (teen) "wikiMoment.late.pubertyLink" else "wikiMoment.late.pregnancyLink"),
-            article = if (teen) "puberty-menarche" else "pregnancy-tests",
         )
     }
 

@@ -29,7 +29,7 @@ import kotlin.math.max
  * - MRS (Menopause Rating Scale, Heinemann et al.) 11-item scoring across `somatic`, `psychological`, `urogenital`.
  * - `vaginalSymptomNoteFor`, `painPatternNoteFor` (density-based `timing`, `laterality`, `flags`, and
  *   `coOccurrenceEligible = intensity || worsening || lingering`), `pregnancyDangerSignFor`,
- *   `injectableLateFor`, `recentPregnancyEndFor`, `noPeriodNoteFor`, `postcoitalBleedNoteFor`,
+ *   `injectableLateFor`, `recentPregnancyEndFor`, `noPeriodNoteFor`, `bleedAroundSexNotesFor`,
  *   `offPeriodPainNoteFor`, `heavyFlowNoteFor`, `doctorVisitDue`, and `sanitizeEntry`.
  */
 object DrspAndMrsEngine {
@@ -689,8 +689,46 @@ object DrspAndMrsEngine {
         return NoPeriodNote(daysSince, threshold)
     }
 
+    @kotlinx.serialization.Serializable
+    data class DaysSinceNote(val daysSince: Int)
+
+    @kotlinx.serialization.Serializable
+    data class DaysLateNote(val daysLate: Int)
+
+    data class NoPeriodAskRequest(val lastStart: String?, val today: String, val irregular: Boolean, val excluded: Boolean, val pregnancyEpisodes: List<PregnancyEpisode>)
+
+    /** The same absence for a woman who logged little meanwhile (engine.js 2026-12-23, E4): it asks before it advises. */
+    fun noPeriodAskNoteFor(r: NoPeriodAskRequest): DaysSinceNote? {
+        if (r.excluded || r.lastStart == null) return null
+        val endedAfter = r.pregnancyEpisodes.map { it.endedOn }.filter { it > r.lastStart }.maxOrNull()
+        val daysSince = diff(endedAfter ?: r.lastStart, r.today)
+        return if (daysSince < (if (r.irregular) 180 else 90)) null else DaysSinceNote(daysSince)
+    }
+
+    private const val EC_LATE_PERIOD_DAYS = 7
+    private const val PREGNANCY_TEST_RELIABLE_DAYS = 21
+    private const val MISSED_DOSE_NO_BLEED_DAYS = 28
+    private const val MISSED_DOSE_NOTE_MAX_DAYS = 180
+
+    /** Her period is over a week late after an emergency pill, and a test can be trusted by now (engine.js E8). */
+    fun emergencyPillLateNoteFor(takenOn: String?, expectedOn: String, today: String): DaysLateNote? {
+        if (takenOn == null) return null
+        val daysLate = diff(expectedOn, today)
+        if (daysLate <= EC_LATE_PERIOD_DAYS || diff(takenOn, today) < PREGNANCY_TEST_RELIABLE_DAYS) return null
+        return DaysLateNote(daysLate)
+    }
+
+    /** No bleeding for a whole pack after a missed pill, patch or ring (engine.js E9). */
+    fun missedDoseNoBleedNoteFor(days: Map<String, DayEntry>, loggedOn: String?, today: String): DaysSinceNote? {
+        if (loggedOn == null) return null
+        val daysSince = diff(loggedOn, today)
+        if (daysSince !in MISSED_DOSE_NO_BLEED_DAYS..MISSED_DOSE_NOTE_MAX_DAYS) return null
+        val bledSince = days.any { (d, e) -> d > loggedOn && d <= today && !e.flow.isNullOrEmpty() }
+        return if (bledSince) null else DaysSinceNote(daysSince)
+    }
+
     /** Every 30-day block from [anchor] to [today] holds a logged day (engine.js activeEveryBlock). */
-    private fun activeEveryBlock(days: Map<String, DayEntry>, anchor: String, today: String, daysSince: Int): Boolean {
+    internal fun activeEveryBlock(days: Map<String, DayEntry>, anchor: String, today: String, daysSince: Int): Boolean {
         val logged = days.entries.filter { (d, e) -> d > anchor && d <= today && (CycleEngine.hasLoggedDay(e) || e.discharge != null || e.hormonalContraception) }.map { it.key }
         val windows = floor(daysSince / 30.0).toInt()
         for (k in 0 until windows) {
@@ -699,6 +737,54 @@ object DrspAndMrsEngine {
             if (logged.none { it > lo && it <= hi }) return false
         }
         return true
+    }
+
+    /** [loggedThroughout]: she logged through the gap, so it is real; false means the card asks instead. */
+    @kotlinx.serialization.Serializable
+    data class BleedAfterLongGap(val startedOn: String, val gapDays: Int, val loggedThroughout: Boolean)
+
+    data class LongGapRequest(
+        val days: Map<String, DayEntry>,
+        val bleedEpisodes: List<BleedEpisode>,
+        val today: String,
+        val excluded: Boolean,
+        val births: List<String>,
+        val pregnancyEpisodes: List<PregnancyEpisode>,
+        /** Her current method first, then the past ones. */
+        val contraceptionEpisodes: List<CycleEngine.ContraceptionState>
+    )
+
+    private const val LONG_GAP_BLEED_DAYS = 365
+    private const val LONG_GAP_CARD_DAYS = 90
+    private const val BIRTH_BEFORE_GAP_DAYS = 42
+
+    /**
+     * engine.js bleedAfterLongGapFor (2026-12-22): a bleed a year or more after the last one needs a doctor, not a
+     * predicted next period. Silent when pregnancy, a birth or a hormonal method explains the gap; NEVER silenced
+     * for perimenopause or hormone therapy.
+     */
+    fun bleedAfterLongGapFor(request: LongGapRequest): BleedAfterLongGap? {
+        if (request.excluded) return null
+        for ((previous, bleed) in request.bleedEpisodes.zipWithNext().asReversed()) {
+            val sinceStart = diff(bleed.start, request.today)
+            if (sinceStart > LONG_GAP_CARD_DAYS) return null
+            val gapDays = diff(previous.end, bleed.start)
+            if (sinceStart < 0 || gapDays < LONG_GAP_BLEED_DAYS) continue
+            if (gapIsExplained(request, previous.end, bleed.start)) return null
+            val dayBefore = addISO(bleed.start, -1)
+            return BleedAfterLongGap(bleed.start, gapDays,
+                activeEveryBlock(request.days, previous.end, dayBefore, diff(previous.end, dayBefore)))
+        }
+        return null
+    }
+
+    private fun gapIsExplained(request: LongGapRequest, from: String, to: String): Boolean {
+        val bornAround = request.births.any { it >= addISO(from, -BIRTH_BEFORE_GAP_DAYS) && it <= to }
+        val pregnantAround = request.pregnancyEpisodes.any { it.since <= to && it.endedOn >= from }
+        val hormonalMethodDuring = request.contraceptionEpisodes.any {
+            CycleEngine.suppressesOvulation(it.method) && (it.since ?: from) <= to && (it.stoppedAt ?: to) >= from
+        }
+        return bornAround || pregnantAround || hormonalMethodDuring
     }
 
     @kotlinx.serialization.Serializable
@@ -733,23 +819,58 @@ object DrspAndMrsEngine {
     @kotlinx.serialization.Serializable
     data class PostcoitalBleedNote(val episodes: Int, val lastOn: String, val adjacentStarts: List<String>)
 
-    fun postcoitalBleedNoteFor(
+    @kotlinx.serialization.Serializable
+    data class BetweenPeriodsBleedNote(val episodes: Int)
+
+    private const val POSTCOITAL_MIN_EPISODES = 2
+    private const val POSTCOITAL_EPISODE_GAP = 14
+    private const val POSTCOITAL_LOOKBACK_DAYS = 365
+    private const val POSTCOITAL_CHANCE_LIMIT = 0.05
+
+    /**
+     * engine.js bleedAroundSexNotesFor (E10): bleeding after sex when it follows sex more often than chance would for
+     * HER days, else the neutral note about bleeding between periods.
+     */
+    fun bleedAroundSexNotesFor(
         days: Map<String, DayEntry>,
         bleedEpisodes: List<BleedEpisode>,
         today: String
-    ): PostcoitalBleedNote? {
-        fun hadSex(iso: String): Boolean = days[iso]?.sex?.happened == true
-        val hits = mutableListOf<String>()
-        val adjacentStarts = mutableListOf<String>()
-        for (ep in bleedEpisodes) {
-            if (ep.classification == "period" || ep.reason == "postpartum-lochia") continue
-            if (diff(ep.start, today) > 365) continue
-            if (!(hadSex(ep.start) || hadSex(addISO(ep.start, -1)))) continue
-            adjacentStarts.add(ep.start)
-            if (hits.isNotEmpty() && diff(hits.last(), ep.start) < 14) continue
-            hits.add(ep.start)
+    ): Pair<PostcoitalBleedNote?, BetweenPeriodsBleedNote?> {
+        fun afterSex(iso: String): Boolean = days[iso]?.sex?.happened == true || days[addISO(iso, -1)]?.sex?.happened == true
+        fun apart(starts: List<String>): List<String> = starts.fold(emptyList()) { kept, start ->
+            if (kept.isNotEmpty() && diff(kept.last(), start) < POSTCOITAL_EPISODE_GAP) kept else kept + start
         }
-        return if (hits.size >= 2) PostcoitalBleedNote(hits.size, hits.last(), adjacentStarts) else null
+        val starts = bleedEpisodes
+            .filter { it.classification != "period" && it.reason != "postpartum-lochia" && diff(it.start, today) <= POSTCOITAL_LOOKBACK_DAYS }
+            .map { it.start }
+        val (adjacentStarts, otherStarts) = starts.partition(::afterSex)
+        val hits = apart(adjacentStarts)
+        if (hits.size < POSTCOITAL_MIN_EPISODES) return null to null
+        val episodes = hits.size + apart(otherStarts).size
+        val standsOut = chanceOfAtLeast(hits.size, episodes, shareOfDaysAfterSex(days, bleedEpisodes, today, ::afterSex)) <= POSTCOITAL_CHANCE_LIMIT
+        return if (standsOut) PostcoitalBleedNote(hits.size, hits.last(), adjacentStarts) to null
+        else null to BetweenPeriodsBleedNote(episodes)
+    }
+
+    /** How much of her time outside periods is the day of sex or the day after. */
+    private fun shareOfDaysAfterSex(days: Map<String, DayEntry>, bleedEpisodes: List<BleedEpisode>, today: String, afterSex: (String) -> Boolean): Double {
+        val from = maxOf(days.keys.minOrNull() ?: today, addISO(today, -POSTCOITAL_LOOKBACK_DAYS))
+        val periods = bleedEpisodes.filter { it.classification == "period" }
+        val outside = generateSequence(from) { addISO(it, 1) }.takeWhile { it <= today }
+            .filter { iso -> periods.none { iso >= it.start && iso <= it.end } }.toList()
+        return if (outside.isEmpty()) 0.0 else outside.count(afterSex).toDouble() / outside.size
+    }
+
+    /** Binomial upper tail: the chance of [k] or more of [n] episodes landing on such days if they were unrelated. */
+    private fun chanceOfAtLeast(k: Int, n: Int, p: Double): Double {
+        if (p >= 1.0) return 1.0
+        var below = 0.0
+        var term = Math.pow(1 - p, n.toDouble())
+        for (i in 0 until k) {
+            below += term
+            term *= ((n - i).toDouble() / (i + 1)) * (p / (1 - p))
+        }
+        return 1 - below
     }
 
     @kotlinx.serialization.Serializable
@@ -891,6 +1012,7 @@ object DrspAndMrsEngine {
         val sanitized = DayEntry(
             flow = flow,
             notPeriod = e.notPeriod,
+            isPeriod = e.isPeriod && !e.notPeriod,
             noMissedPeriod = e.noMissedPeriod,
             bbt = bbt,
             lh = lh,

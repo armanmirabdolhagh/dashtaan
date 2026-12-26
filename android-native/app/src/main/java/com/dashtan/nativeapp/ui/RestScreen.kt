@@ -202,8 +202,9 @@ private fun HubTile(id: String, chosen: Boolean, playing: Boolean, modifier: Mod
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             // The tile's own glyph (hubTileIcons.jsx), at HUB_TILE_ICON_SIZE.
             DIcon("game_tile_$id", 72.dp, tint = Color.White)
-            // .game-card-title: --fs-sm at line-height 1.3.
-            Text(GamesText.title(id), Modifier.cssTightLines(DashtanDimens.fsSm, 1.3.em), style = cssLine(DashtanDimens.fsSm, 1.3.em), color = Color.White)
+            // .game-card-title (2026-12-25): --fs-base 500 at line-height 1.3.
+            Text(GamesText.title(id), Modifier.cssTightLines(DashtanDimens.fsBase, 1.3.em), style = cssLine(DashtanDimens.fsBase, 1.3.em),
+                fontWeight = FontWeight.Medium, color = Color.White)
         }
         // .game-card .ambient-eq.on: bounces while the sound plays (eq-bounce, G6), still when motion is reduced.
         if (playing) EqualiserBars(Color.White, Modifier.align(Alignment.TopEnd).padding(12.dp))

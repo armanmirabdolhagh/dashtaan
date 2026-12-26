@@ -7,7 +7,14 @@ import com.dashtan.nativeapp.engine.CycleEngine.BleedEpisode
  * colour note it opens to, and which of its two links applies. Swift twin: BleedClassification.swift.
  */
 object BleedClassification {
-    enum class Action { EXCLUDE, RESTORE, NONE }
+    enum class Action(val labelKey: String?) {
+        EXCLUDE("bleed.classification.excludeButton"),
+        RESTORE("bleed.classification.restoreButton"),
+        /** «This was my period», and undoing it (PWA 2026-12-23, E3). */
+        CONFIRM("bleed.classification.confirmButton"),
+        UNCONFIRM("bleed.classification.unconfirmButton"),
+        NONE(null),
+    }
     data class Card(val isPeriod: Boolean, val headerKey: String, val reasonKey: String, val colorNoteKey: String, val action: Action)
 
     private val REASON_KEYS = mapOf(
@@ -19,6 +26,7 @@ object BleedClassification {
         "luteal-anchored" to "bleed.classification.reason.luteal_anchored",
         "premenstrual-precursor" to "bleed.classification.reason.premenstrual_precursor",
         "postpartum-lochia" to "bleed.classification.reason.postpartum_lochia",
+        "confirmed" to "bleed.classification.reason.confirmed",
     )
 
     /** The card for the day [iso] inside [e]. */
@@ -37,9 +45,11 @@ object BleedClassification {
             else -> "bleed.classification.header.default"
         }
         val action = when {
-            isPeriod && !manual -> Action.EXCLUDE
             manual -> Action.RESTORE
-            else -> Action.NONE
+            e.reason == "confirmed" -> Action.UNCONFIRM
+            isPeriod -> Action.EXCLUDE
+            lochia -> Action.NONE
+            else -> Action.CONFIRM
         }
         val colorNoteKey = if (isPeriod) "bleed.classification.colorNote.period" else "bleed.classification.colorNote.spotting"
         return Card(isPeriod, headerKey, reasonKey, colorNoteKey, action)

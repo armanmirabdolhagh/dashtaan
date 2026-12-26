@@ -44,7 +44,7 @@ object ScreeningResults {
         "findrisc" to listOf("low", "slightlyElevated", "moderate", "high", "veryHigh"),
         "isi" to listOf("none", "subthreshold", "moderate", "severe"),
         "endo" to listOf("high", "moderate", "low"),
-        "hmb" to listOf("high", "moderate", "low"),
+        "hmb" to listOf("high", "moderate", "low", "symptomsOnly"),
         "threeiq" to listOf("none", "stress", "urge", "mixed", "atypical"),
         "psst" to listOf("pmdd", "moderatePms", "mild"),
     )

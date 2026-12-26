@@ -83,14 +83,21 @@ private data class SectionInput(val req: CalendarSectionsRequest, val a: CycleEn
 fun CalendarSections(req: CalendarSectionsRequest, a: CycleEngine.AnalyzeResult, days: Map<String, CycleEngine.DayEntry>, onOpenToday: () -> Unit) {
     val today = DateCore.todayISO()
     val phase = ForecastAndProfile.claimablePhase(a)
+    val cardKey = ForecastAndProfile.phaseCardKey(a, today)
     val input = SectionInput(req, a, days, today)
+    // L2: the day of the app's today (DateCore), as microInsight, not the device clock.
+    val note = CalendarNotes.phaseNote(cardKey, today.substring(8, 10).toInt())
+    // DailyHabit.jsx: under decoy the twin state is not even read, and the card is absent.
+    val habitRows = if (req.isDecoy) emptyList() else HabitModel.rows(HabitModel.Request(a, days, today, java.time.LocalTime.now().hour, req.vault.backupPassthroughJson, req.catalog))
+    val share = CalendarNotes.share(phase)
     Column {
         FertileNote(input, onOpenToday)
-        // L2: the day of the app's today (DateCore), as microInsight, not the device clock.
-        CalendarNotes.phaseNote(phase, today.substring(8, 10).toInt())?.let { PhaseNote(it, phase.orEmpty()) }
-        // DailyHabit.jsx: under decoy the twin state is not even read, and the card is absent.
-        if (!req.isDecoy) HabitCard(input)
-        CalendarNotes.share(phase)?.let { ShareCard(it) }
+        // L5 (2026-12-26): each block is a `.micro-section{margin:28px 0 26px}`, and on the PWA the 26 under one and the
+        // 28 over the next COLLAPSE to 28. A Column adds them (54), so every block takes the 28 above it and only the
+        // last keeps the 26 under it. Same as iOS's L4.
+        note?.let { PhaseNote(it, cardKey.orEmpty(), Modifier.padding(top = 28.dp, bottom = if (habitRows.isEmpty() && share == null) 26.dp else 0.dp)) }
+        if (habitRows.isNotEmpty()) HabitCard(input, habitRows, Modifier.padding(top = 28.dp, bottom = if (share == null) 26.dp else 0.dp))
+        share?.let { ShareCard(it, Modifier.padding(top = 28.dp, bottom = 26.dp)) }
     }
 }
 
@@ -126,24 +133,24 @@ private fun FertileNote(input: SectionInput, onOpenToday: () -> Unit) {
     }
 }
 
-/** .micro-section .micro-tip: a soft centred card with the phase's colour as a stripe on the inline end. */
+/** .micro-section .micro-tip: a soft card, the text at the start, with the phase's colour as a stripe on the inline start. */
 @Composable
-private fun PhaseNote(note: CalendarNotes.PhaseNote, phase: String) {
+private fun PhaseNote(note: CalendarNotes.PhaseNote, cardKey: String, modifier: Modifier) {
     val c = DashtanTheme.colors
-    val stripe = when (phase) { "luteal" -> c.pms; "follicular", "ovulation" -> c.fertileLine; else -> c.signal }
+    val stripe = when (cardKey) { "luteal" -> c.pms; "follicular", "fertile" -> c.fertileLine; else -> c.signal }
     Row(
-        Modifier.padding(top = 28.dp, bottom = 26.dp).fillMaxWidth().height(IntrinsicSize.Min)
+        modifier.fillMaxWidth().height(IntrinsicSize.Min)
             .clip(RoundedCornerShape(DashtanDimens.rCard)).background(c.surface2),
     ) {
+        Box(Modifier.width(5.dp).fillMaxHeight().background(stripe)) // inset-inline-start
         Text(
             buildAnnotatedString {
                 withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(tr(note.titleKey) + ": ") }
                 append(tr(note.lineKey))
             },
             Modifier.weight(1f).padding(horizontal = 22.dp, vertical = 20.dp),
-            fontSize = DashtanDimens.fsSm, color = c.text, textAlign = TextAlign.Center, lineHeight = 24.sp,
+            fontSize = DashtanDimens.fsSm, color = c.text, textAlign = TextAlign.Start, lineHeight = 24.sp,
         )
-        Box(Modifier.width(5.dp).fillMaxHeight().background(stripe)) // inset-inline-end
     }
 }
 
@@ -151,12 +158,10 @@ private val HABIT_ICONS = mapOf("movement" to "battery", "nutrition" to "bowl", 
 
 /** DailyHabitCard: a plain heading and three open rows; a tap ticks the row and teaches the habit weights. */
 @Composable
-private fun HabitCard(input: SectionInput) {
+private fun HabitCard(input: SectionInput, rows: List<HabitModel.Row>, modifier: Modifier) {
     val c = DashtanTheme.colors
     val req = input.req
-    val rows = HabitModel.rows(HabitModel.Request(input.a, input.days, input.today, java.time.LocalTime.now().hour, req.vault.backupPassthroughJson, req.catalog))
-    if (rows.isEmpty()) return
-    Column(Modifier.fillMaxWidth().padding(top = 28.dp, bottom = 26.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(tr("twin.actions.title"), Modifier.padding(bottom = 8.dp).semantics { heading() }, fontSize = DashtanDimens.fsLg, color = c.text)
         rows.forEach { row ->
             Row(
@@ -204,7 +209,7 @@ internal fun HabitIcon(icon: String, done: Boolean) {
 
 /** ShareMessage: icon and title, the lead over a hairline, two text tabs, the message in an outlined box with a round send button, and «کپی متن». */
 @Composable
-private fun ShareCard(share: CalendarNotes.Share) {
+private fun ShareCard(share: CalendarNotes.Share, modifier: Modifier) {
     val c = DashtanTheme.colors
     val ctx = LocalContext.current
     var audience by remember { mutableStateOf("partner") }
@@ -212,7 +217,7 @@ private fun ShareCard(share: CalendarNotes.Share) {
     val toggleLabel = tr("shareMessage.toggle.ariaLabel")
     val previewLabel = tr("shareMessage.preview.label")
     val sendLabel = tr("shareMessage.actions.send")
-    Column(Modifier.padding(top = 28.dp, bottom = 26.dp).fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(c.surface2).padding(horizontal = 22.dp, vertical = 24.dp)) {
+    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(c.surface2).padding(horizontal = 22.dp, vertical = 24.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.padding(bottom = 14.dp)) {
             DIcon("chat_bubbles", 26.dp, tint = c.text)
             Text(tr("shareMessage.card.title"), fontSize = DashtanDimens.fsBase, fontWeight = FontWeight.Bold, color = c.text)

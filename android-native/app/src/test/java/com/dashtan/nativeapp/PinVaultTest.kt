@@ -93,6 +93,38 @@ class PinVaultTest {
         assertEquals(777L, back.lastOpenedAtMillis)
     }
 
+    // 2026-12-26 (reproduced on an emulator): a rotation during the PIN check let a rebuilt lock screen, holding only
+    // the shell, save over her vault once a background check had opened the key. Unwrapping now opens nothing.
+    // Negative control (run 2026-12-26, restored): `unwrapReal` setting `dataKey` fails the days assertion here.
+    @Test fun unwrappingTheKeyOpensNothingSoAShellSavedMeanwhileCannotReachHerData() {
+        val env = Env()
+        val (v, s) = enabled(env)
+        val shell = v.lock()!!
+        val key = v.unwrapReal(pin, rounds)!!
+        assertEquals(PinVault.Mode.LOCKED, v.mode())
+        // What the rebuilt screen does on her return: save the shell it holds, stamped.
+        v.save(shell.copy(lastOpenedAtMillis = 555L), 3)
+        assertEquals(PinVault.Mode.LOCKED, v.mode())
+        val back = v.installReal(key, nowMillis = 10L, revision = 4)!!
+        assertEquals(PinVault.Mode.REAL, v.mode())
+        assertEquals(s.days, back.days)
+        assertEquals("conceive", back.trackingGoal)
+        assertEquals(555L, back.lastOpenedAtMillis)
+    }
+
+    @Test fun aKeyUnwrappedBeforeThePinLayerChangedIsRefused() {
+        val env = Env()
+        val (v, s) = enabled(env)
+        v.lock()
+        val stale = v.unwrapReal(pin, rounds)!!
+        v.openReal(pin, 1L, 5, rounds)
+        v.enable("7391", CoercionSafeStore.withConfiguredPins(s, "7391", iterations = rounds), 6, rounds) // a new PIN
+        v.lock()
+        assertNull(v.installReal(stale, 1L, 7))
+        assertEquals(PinVault.Mode.LOCKED, v.mode())
+        assertTrue(runCatching { v.unwrapReal(pin, rounds) }.isFailure)
+    }
+
     @Test fun aWrongPinOpensNothingAndChangesNothing() {
         val env = Env()
         val (v, s) = enabled(env)

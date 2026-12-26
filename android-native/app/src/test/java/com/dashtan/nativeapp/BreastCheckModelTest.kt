@@ -133,7 +133,7 @@ class BreastCheckModelTest {
     }
 
     @Test fun everyLocaleGuideParses() {
-        for (l in listOf("fa", "ar", "ur", "ps", "en", "es", "fr")) {
+        for (l in listOf("fa", "ar", "ur", "ps", "en", "es", "fr", "hy")) {
             val g = BreastCheckModel.parseGuide(File("src/main/assets/content/breastGuide.$l.json").readText())
             assertEquals(l, 3, g?.steps?.size)
         }

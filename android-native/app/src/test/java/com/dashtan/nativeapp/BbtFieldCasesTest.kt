@@ -52,6 +52,6 @@ class BbtFieldCasesTest {
         assertEquals("٣٦٫٤٥", BbtEntry.display("36.45", "ar"))
         assertEquals("36.45", BbtEntry.display("36.45", "en"))
         // What it shows, it reads back.
-        for (loc in listOf("fa", "ar", "ur", "ps", "en", "es", "fr")) assertEquals(loc, 36.45, BbtEntry.fieldState(BbtEntry.display("36.45", loc)).value)
+        for (loc in listOf("fa", "ar", "ur", "ps", "en", "es", "fr", "hy")) assertEquals(loc, 36.45, BbtEntry.fieldState(BbtEntry.display("36.45", loc)).value)
     }
 }

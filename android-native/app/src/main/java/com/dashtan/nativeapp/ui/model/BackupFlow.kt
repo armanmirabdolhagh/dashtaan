@@ -45,6 +45,8 @@ object BackupFlow {
             val backup: JsonObject, val fileDays: Int, val haveDays: Int, val newDays: Int, val overlap: Int,
             /** A file from another app: «converted from X» and the importer's report lines. */
             val foreign: Pair<String, List<String>>? = null,
+            /** Written by a newer app version: warn before importing (PWA 2026-12-23, E12). */
+            val fromNewerVersion: Boolean = false,
         ) : Picked()
         /** The encrypted file: ask for the passphrase, then a confirmed REPLACE (absent under decoy). */
         data class Encrypted(val text: String) : Picked()
@@ -65,7 +67,8 @@ object BackupFlow {
             val days = inner["days"] as? JsonObject ?: return Picked.NotDashtan
             val fileKeys = days.keys
             val have = state.days.keys
-            return Picked.Plain(inner, fileKeys.size, have.size, fileKeys.count { it !in have }, fileKeys.count { it in have })
+            return Picked.Plain(inner, fileKeys.size, have.size, fileKeys.count { it !in have }, fileKeys.count { it in have },
+                fromNewerVersion = PwaBackupCodec.isFromNewerVersion(obj))
         }
         // The PWA's base64 test, length included: anything shorter than 41 characters is not an encrypted backup.
         return if (trimmed.length > 40 && trimmed.all { it.isLetterOrDigit() || it in "+/=\n\r " }) Picked.Encrypted(trimmed) else Picked.Unreadable
@@ -102,7 +105,7 @@ object BackupFlow {
     }
 
     sealed class Restore {
-        data class Ready(val backup: JsonObject) : Restore()
+        data class Ready(val backup: JsonObject, val fromNewerVersion: Boolean) : Restore()
         data class Failed(val messageKey: String) : Restore()
     }
 
@@ -116,7 +119,7 @@ object BackupFlow {
         if ((obj["app"] as? kotlinx.serialization.json.JsonPrimitive)?.content != "dashtan") return Restore.Failed("dataTab.encrypted.pingNotDashtan")
         val src = (obj["data"] as? JsonObject) ?: obj
         if (src["days"] !is JsonObject) return Restore.Failed("dataTab.encrypted.pingNotDashtan")
-        return Restore.Ready(src)
+        return Restore.Ready(src, PwaBackupCodec.isFromNewerVersion(obj))
     }
 
     /** DataTab's toast after an import: the clinical hint when a `track` user brings BBT/LH/mucus. */

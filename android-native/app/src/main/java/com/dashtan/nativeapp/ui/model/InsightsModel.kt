@@ -38,7 +38,7 @@ object InsightsModel {
     )
 
     data class HistoryRow(val start: String, val title: String, val stats: List<Stat>, val periodLen: Int?)
-    data class Stat(val text: String, val kind: String) // "cycle" | "period" | "luteal"
+    data class Stat(val text: String)
 
     data class PhaseTrack(
         val todayPct: Double,
@@ -170,11 +170,11 @@ object InsightsModel {
 
         val phase = ForecastAndProfile.claimablePhase(a)
         val legend = buildList {
+            add(t("insights.legend.period")) // the bar's own order
             if (ForecastAndProfile.fertileTintApplies(a)) add(t("insights.legend.fertile"))
             if (fOpenW > 0) add(t("insights.legend.fertileOpen"))
-            add("PMS")
+            add(t("calendar.legend.pms")) // the web's Insights.jsx legend reads calendar.legend.pms
             add(t("insights.legend.today"))
-            add(t("insights.legend.period"))
         }
 
         val (historyRows, historyHidden) = history(req)
@@ -208,7 +208,6 @@ object InsightsModel {
     private fun phaseLabel(phase: String): String = when (phase) {
         "menstrual" -> t("phaseChip.label.menstrual")
         "follicular" -> t("phaseChip.label.follicular")
-        "ovulation" -> t("phaseChip.label.ovulation")
         "pms" -> t("phaseChip.label.pms")
         "luteal" -> t("phaseChip.label.luteal")
         else -> phase
@@ -245,7 +244,6 @@ object InsightsModel {
         val (title, text) = when (phase) {
             "menstrual" -> "phase.explain.menstrual.title" to "phase.explain.menstrual.text"
             "follicular" -> "phase.explain.follicular.title" to "phase.explain.follicular.text"
-            "ovulation" -> "phase.explain.ovulation.title" to "phase.explain.ovulation.text"
             "pms" -> "phase.explain.pms.title" to "phase.explain.pms.text"
             "luteal" -> "phase.explain.luteal.title" to "phase.explain.luteal.text"
             else -> return null
@@ -355,6 +353,9 @@ object InsightsModel {
         a.postcoitalBleedNote?.let { n ->
             if (!closed(req, "postcoitalBleed")) out += Note("postcoitalBleed", t("insights.postcoital.title"),
                 listOf(t("insights.postcoital.body", "count" to n.episodes)), buttons = listOf(dismiss()))
+        }
+        if (a.betweenPeriodsBleedNote != null && !closed(req, "betweenPeriodsBleed")) {
+            out += Note("betweenPeriodsBleed", t("insights.betweenPeriods.title"), listOf(t("insights.betweenPeriods.body")), buttons = listOf(dismiss()))
         }
         if (a.spottingPatternNote == "recurring-premenstrual-spotting" && !closed(req, "premenstrualSpotting")) {
             out += Note("premenstrualSpotting", t("insights.spotting.title"), listOf(t("insights.spotting.body")), buttons = listOf(dismiss()))
@@ -471,14 +472,12 @@ object InsightsModel {
         }.reversed()
         val shown = if (req.historyExpanded) all else all.take(HISTORY_COLLAPSED)
         val rows = shown.map { (start, periodLen, cycleLen) ->
-            val luteal = if (cycleLen != null && periodLen != null) max(0, cycleLen - periodLen) else null
             HistoryRow(
                 start = start,
                 title = com.dashtan.nativeapp.ui.DateText.format(start, req.calSystem, withYear = true),
                 stats = buildList {
-                    if (cycleLen != null) add(Stat(t("insights.history.days", "count" to cycleLen), "cycle"))
-                    add(Stat(t("insights.history.days", "count" to (periodLen ?: "?")), "period"))
-                    if (luteal != null) add(Stat(t("insights.history.days", "count" to luteal), "luteal"))
+                    if (cycleLen != null) add(Stat(t("insights.hero.cycleLengthLabel") + " " + t("insights.history.days", "count" to cycleLen)))
+                    add(Stat(t("insights.hero.periodLengthLabel") + " " + t("insights.history.days", "count" to (periodLen ?: "?"))))
                 },
                 periodLen = periodLen,
             )

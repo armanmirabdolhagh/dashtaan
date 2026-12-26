@@ -2,6 +2,7 @@ package com.dashtan.nativeapp
 
 import com.dashtan.nativeapp.core.DateCore
 import com.dashtan.nativeapp.engine.CycleEngine
+import com.dashtan.nativeapp.engine.DrspAndMrsEngine
 import com.dashtan.nativeapp.i18n.I18n
 import com.dashtan.nativeapp.security.CoercionSafeStore
 import com.dashtan.nativeapp.security.PwaBackupCodec
@@ -16,6 +17,7 @@ import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -93,5 +95,26 @@ class FeedModelGoldenTest {
         } finally { DateCore.setToday(prev) }
         assertTrue("only $cards cards", cards > 500)
         assertTrue("${failures.size} mismatches\n" + failures.joinToString("\n"), failures.isEmpty())
+    }
+
+    /** feed.js longCycleReason (2026-12-23): one card for a long cycle, the most specific first, each with the button and danger signs. */
+    @Test fun aLongCycleGetsOneCard() {
+        val today = "2026-06-01"
+        val base = CycleEngine.analyze(CycleEngine.AnalyzeRequest(days = PwaBackupCodec.sanitizeDays(
+            Json.parseToJsonElement("""{"2026-05-01":{"flow":"medium"}}""")), trackingGoal = "track")).copy(unusuallyLongCycle = true,
+            noPeriodNote = null, noPeriodAskNote = null, emergencyPillLateNote = null, perimenopausePregnancyNote = null)
+        val ask = DrspAndMrsEngine.DaysSinceNote(95)
+        val pill = DrspAndMrsEngine.DaysLateNote(9)
+        val longIds = setOf("noPeriodLong", "noPeriodAsk", "emergencyPillLate", "periPregnancyTest", "unusuallyLongCycle")
+        fun shown(a: CycleEngine.AnalyzeResult) = FeedModel.cardsForToday(FeedModel.Request(a = a, days = emptyMap(), today = today, visitDue = false,
+            calSystem = "jalali", lastExportMillis = null, nowMillis = 0, localHour = 12, localDayOfMonth = 1)).filter { it.id in longIds }
+        for ((a, id) in listOf(base to "unusuallyLongCycle", base.copy(emergencyPillLateNote = pill) to "emergencyPillLate",
+            base.copy(emergencyPillLateNote = pill, noPeriodAskNote = ask) to "noPeriodAsk",
+            base.copy(noPeriodNote = DrspAndMrsEngine.NoPeriodNote(95, 90)) to "noPeriodLong")) {
+            val cards = shown(a)
+            assertEquals(listOf(id), cards.map { it.id })
+            assertEquals("openPregnancySettings", cards[0].action)
+            assertTrue(id, cards[0].text.endsWith(I18n.t("feed.alert.possiblePregnancy.warningSuffix")))
+        }
     }
 }

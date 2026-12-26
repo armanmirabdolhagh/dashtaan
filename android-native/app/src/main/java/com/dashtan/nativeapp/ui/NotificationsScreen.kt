@@ -39,6 +39,7 @@ import com.dashtan.nativeapp.engine.DrspAndMrsEngine
 import com.dashtan.nativeapp.i18n.I18n
 import com.dashtan.nativeapp.security.CoercionSafeStore.VaultState
 import com.dashtan.nativeapp.ui.model.FeedModel
+import com.dashtan.nativeapp.ui.model.NotifSubjectIcon
 import com.dashtan.nativeapp.ui.theme.DashtanDimens
 import com.dashtan.nativeapp.ui.theme.DashtanTheme
 
@@ -49,6 +50,9 @@ private val Bubble = Color(0xFF141414)
 /** What the cards' buttons lead to, by the action names feed.js gives them. */
 fun interface NotificationAction { fun run(action: String) }
 
+/** The article link a long-cycle card adds (NotifCenter.jsx); null under decoy. */
+data class LateArticleLink(val label: String, val open: () -> Unit)
+
 /**
  * The notification centre (src/NotifCenter.jsx): today's unread cards from [FeedModel], each with
  * its icon bubble and a check that marks it read, then the last week's read cards. Under decoy the
@@ -57,12 +61,12 @@ fun interface NotificationAction { fun run(action: String) }
  */
 @Composable
 fun NotificationsScreen(cards: List<FeedModel.Card>, vault: VaultState, isDecoy: Boolean,
-                        onReplaceVault: (VaultState) -> Unit, onAction: NotificationAction) {
+                        onReplaceVault: (VaultState) -> Unit, lateArticle: LateArticleLink? = null, onAction: NotificationAction) {
     val c = DashtanTheme.colors
     val haptic = rememberHaptic()
     val today = DateCore.todayISO()
     val unread = cards.filter { !FeedModel.isRead(it, today, vault.notifRead) }
-    val history = FeedModel.readHistory(vault.notifRead, today)
+    val history = if (isDecoy) FeedModel.decoyReadHistory(cards, vault.notifRead, today) else FeedModel.readHistory(vault.notifRead, today)
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = DashtanDimens.gutter)) {
         // .notif-tab{padding-top:4px} .notif-page-title: --fs-lg, weight 800, -.3px, margin 4px 2px 18px.
@@ -77,7 +81,7 @@ fun NotificationsScreen(cards: List<FeedModel.Card>, vault: VaultState, isDecoy:
                 modifier = Modifier.fillMaxWidth().padding(top = 20.dp).border(1.dp, Color(0xFF707070), RoundedCornerShape(DashtanDimens.rCard)).padding(22.dp))
         }
         unread.forEach { card ->
-            UnreadCard(card, onRead = { onReplaceVault(vault.copy(notifRead = FeedModel.markRead(card, today, vault.notifRead))); haptic(com.dashtan.nativeapp.ui.model.HapticRule.TICK) }, onAction = onAction)
+            UnreadCard(card, onRead = { onReplaceVault(vault.copy(notifRead = FeedModel.markRead(card, today, vault.notifRead))); haptic(com.dashtan.nativeapp.ui.model.HapticRule.TICK) }, lateArticle = lateArticle, onAction = onAction)
         }
         // The last card's own 8px (between two cards it collapses into the next one's 30px).
         if (unread.isNotEmpty()) Spacer(Modifier.height(8.dp))
@@ -90,19 +94,16 @@ fun NotificationsScreen(cards: List<FeedModel.Card>, vault: VaultState, isDecoy:
     }
 }
 
-/** .ncard-check{color:#141414}: the mark-read tick is ink on a filled card, in both themes. */
-private val CheckInk = Color(0xFF141414)
-
-private val ICONS = mapOf("insight" to "insight", "moon" to "moon", "sun" to "sun", "bell" to "bell", "note" to "note")
-
 /**
  * .ncard-signal (tangerine) / .ncard-info (cobalt) / .ncard-warn / .ncard-plain (tangerine outline).
  * .ncard: 22px 18px 18px padding, 30px over it (room for the bubble) and 8px under; .ncard-title --fs-md 800,
- * 6px over the text, 36px clear of the check; .ncard-text --fs-base at line-height 1.9; .ncard-action a
- * .btn-sm 12px under the text; .ncard-check 34px, 14px in from the top and the inline end, ink on a filled card.
+ * 6px over the text; .ncard-text --fs-base at line-height 1.9; .ncard-action a .btn-sm 12px under the text.
+ * The bubble shows what the card is about ([NotifSubjectIcon]). .ncard-check (2026-12-25): a tick alone looked
+ * like a status, not a button, so it is a 44px row at the bottom with the tick and its words, --fs-sm 600, in
+ * the card's own text colour (black on the filled tones was under 4.5:1 once it became words).
  */
 @Composable
-private fun UnreadCard(card: FeedModel.Card, onRead: () -> Unit, onAction: NotificationAction) {
+private fun UnreadCard(card: FeedModel.Card, onRead: () -> Unit, lateArticle: LateArticleLink?, onAction: NotificationAction) {
     val c = DashtanTheme.colors
     val filled = card.tone == "signal" || card.tone == "info" || card.tone == "warn"
     val bg = when (card.tone) { "info" -> Cobalt; "signal", "warn" -> Tangerine; else -> Color.Transparent }
@@ -111,27 +112,34 @@ private fun UnreadCard(card: FeedModel.Card, onRead: () -> Unit, onAction: Notif
         Column(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(DashtanDimens.rCard)).background(bg)
                 .then(if (filled) Modifier else Modifier.border(1.dp, Tangerine, RoundedCornerShape(DashtanDimens.rCard)))
-                .padding(start = 18.dp, end = 18.dp, top = 22.dp, bottom = 18.dp),
+                .padding(start = 18.dp, end = 18.dp, top = 22.dp, bottom = 8.dp),
         ) {
-            Text(card.title, style = cssLine(DashtanDimens.fsMd), fontWeight = FontWeight.ExtraBold, color = fg, modifier = Modifier.padding(end = 36.dp, bottom = 6.dp))
+            Text(card.title, style = cssLine(DashtanDimens.fsMd), fontWeight = FontWeight.ExtraBold, color = fg, modifier = Modifier.padding(bottom = 6.dp))
             Text(card.text, style = cssLine(DashtanDimens.fsBase, 1.9.em), color = fg.copy(alpha = if (filled) 0.94f else 1f))
-            if (card.action != null) {
-                Box(Modifier.padding(top = 12.dp).heightIn(min = 44.dp).clip(CircleShape).background(if (filled) Color.White.copy(alpha = 0.14f) else Color.Transparent)
-                    .border(1.dp, if (filled) Color.White.copy(alpha = 0.5f) else c.line, CircleShape)
-                    .clickable(role = Role.Button) { onAction.run(card.action) }.padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
-                    Text(card.actionLabel ?: tr("notifCenter.action.view"), fontSize = DashtanDimens.fsSm, fontWeight = FontWeight.Medium, color = fg)
-                }
+            if (card.action != null) CardButton(card.actionLabel ?: tr("notifCenter.action.view"), filled, fg) { onAction.run(card.action) }
+            if (card.lateArticle && lateArticle != null) CardButton(lateArticle.label, filled, fg, lateArticle.open)
+            // margin 4px 0 -10px: the 44px row takes 10px of the card's 18px bottom padding (8 below).
+            Row(Modifier.padding(top = 4.dp).heightIn(min = 44.dp)
+                .clickable(role = Role.Button, onClick = onRead), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                DIcon("check", 16.dp, tint = fg)
+                Text(I18n.t("notifCenter.action.markReadAriaLabel"), fontSize = DashtanDimens.fsSm, fontWeight = FontWeight.SemiBold, color = fg)
             }
         }
-        // The icon bubble sits on the card's top edge at the inline start; the check at the inline end.
+        // The icon bubble sits on the card's top edge at the inline start.
         Box(Modifier.offset(x = 16.dp, y = (-22).dp).size(46.dp).clip(RoundedCornerShape(16.dp, 16.dp, 16.dp, 4.dp)).background(Bubble), contentAlignment = Alignment.Center) {
-            DIcon(ICONS[card.icon] ?: "insight", 18.dp, tint = Color(0xFFDFDFEC))
+            DIcon(NotifSubjectIcon.iconFor(card.id, card.icon), 18.dp, tint = Color(0xFFDFDFEC))
         }
-        val markRead = I18n.t("notifCenter.action.markReadAriaLabel")
-        Box(Modifier.align(Alignment.TopEnd).padding(top = 14.dp, end = 14.dp).size(34.dp).clip(CircleShape)
-            .clickable(role = Role.Button, onClick = onRead).semantics { contentDescription = markRead }, contentAlignment = Alignment.Center) {
-            DIcon("check", 18.dp, tint = if (filled) CheckInk else c.text)
-        }
+    }
+}
+
+/** .ncard-action: a .btn-sm pill, 12px under what is above it. */
+@Composable
+private fun CardButton(label: String, filled: Boolean, fg: Color, onClick: () -> Unit) {
+    Box(Modifier.padding(top = 12.dp).heightIn(min = 44.dp).clip(CircleShape).background(if (filled) Color.White.copy(alpha = 0.14f) else Color.Transparent)
+        .border(1.dp, if (filled) Color.White.copy(alpha = 0.5f) else DashtanTheme.colors.line, CircleShape)
+        .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
+        Text(label, fontSize = DashtanDimens.fsSm, fontWeight = FontWeight.Medium, color = fg)
     }
 }
 

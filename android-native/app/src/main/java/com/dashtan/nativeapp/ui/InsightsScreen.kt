@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -177,7 +178,7 @@ private fun PhaseCard(page: InsightsModel.Page, onOpenTab: (String) -> Unit) {
 @Composable
 private fun PhaseInfoButton(onClick: () -> Unit) {
     val c = DashtanTheme.colors
-    val q = if (I18n.baseLanguage(I18n.locale) == "en") "?" else "؟"
+    val q = if (isRtlLocale(I18n.locale)) "؟" else "?"
     val label = tr("phaseChip.info.ariaLabel")
     Box(
         Modifier.size(44.dp).clip(CircleShape).clickable(role = Role.Button, onClickLabel = label, onClick = onClick)
@@ -199,7 +200,7 @@ private fun ConfidenceBadge(page: InsightsModel.Page, onClick: () -> Unit) {
         "mid" -> Triple(c.pms, c.pms, c.pmsSoft)
         else -> Triple(c.textDim, c.line, c.surface2)
     }
-    val q = if (com.dashtan.nativeapp.i18n.I18n.baseLanguage(com.dashtan.nativeapp.i18n.I18n.locale) == "en") "?" else "؟"
+    val q = if (isRtlLocale(com.dashtan.nativeapp.i18n.I18n.locale)) "؟" else "?"
     Row(
         Modifier.heightIn(min = 44.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onClick),
         verticalAlignment = Alignment.CenterVertically,
@@ -269,9 +270,9 @@ private fun DrawScope.drawSegment(topLeft: Offset, size: Size, color: Color, das
 private fun Legend(page: InsightsModel.Page) {
     val c = DashtanTheme.colors
     val marks = mapOf(
-        I18n.t("insights.legend.fertile") to (c.fertileLine to false),
+        I18n.t("insights.legend.fertile") to (c.fertileLine to true),
         I18n.t("insights.legend.fertileOpen") to (c.fertileLine to false),
-        "PMS" to (c.pms to true),
+        I18n.t("calendar.legend.pms") to (c.pms to true),
         I18n.t("insights.legend.today") to (c.text to false),
         I18n.t("insights.legend.period") to (c.signal to true),
     )
@@ -291,7 +292,9 @@ private fun Legend(page: InsightsModel.Page) {
 
 // ── Summary tiles and the analysis CTA (.cycle-tile, .full-analysis-btn) ─────────────────────
 
-private val TILE_ICONS = listOf("drop", "cloud", "sun", "bolt")
+// L6 (2026-12-26): Insights.jsx's tiles draw IcoBleeding (--signal), IcoPms (--pms-color), IcoOvulation (--ovulation, the
+// same violet as --fertile-line in both themes) and IcoBolt (--pms-color), at 22px. Same as iOS's L5.
+private val TILE_ICONS = listOf("bleeding", "pms", "ovulation", "bolt")
 
 @Composable
 private fun Tiles(tiles: List<Pair<String, String>>) {
@@ -312,7 +315,7 @@ private fun Tile(icon: String, label: String, value: String, modifier: Modifier)
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(bottom = 8.dp)) {
-            DIcon(icon, 18.dp, tint = if (icon == "drop") c.signal else if (icon == "cloud") c.pms else c.text)
+            DIcon(icon, 22.dp, tint = when (icon) { "bleeding" -> c.signal; "ovulation" -> c.fertileLine; else -> c.pms })
             Text(label, fontSize = DashtanDimens.fsXs, color = c.text, lineHeight = 14.sp)
         }
         Text(value, fontSize = DashtanDimens.fsLg, fontWeight = FontWeight.SemiBold, color = c.text, lineHeight = 24.sp, textAlign = TextAlign.Center)
@@ -411,9 +414,15 @@ private fun HistoryCard(page: InsightsModel.Page, request: InsightsModel.Request
     var open by remember { mutableStateOf<String?>(null) }
     InsightCard {
         Text(page.historyTitle, modifier = Modifier.semantics { heading() }, fontSize = DashtanDimens.fsMd, fontWeight = FontWeight.Bold, color = c.text)
-        page.history.forEachIndexed { i, row ->
-            if (i > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(c.line))
-            HistoryRowView(row, request, open == row.start) { open = if (open == row.start) null else row.start }
+        // L7 (2026-12-26): the rows and their hairlines sit in their own Column, so the card's 10dp spacing does not land
+        // on both sides of every hairline (it made each row ~97dp; the PWA's is 82: `.hist-row{padding:17px 0 18px}`,
+        // a 22px header line, 7 above the stats, an 18px stats line). The first row starts 6dp higher, so title to
+        // first date is the PWA's 4 + 17.
+        Column {
+            page.history.forEachIndexed { i, row ->
+                if (i > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(c.line))
+                HistoryRowView(row, request, open == row.start, top = if (i == 0) 11.dp else 17.dp) { open = if (open == row.start) null else row.start }
+            }
         }
         page.historyToggle?.let { NoteButton(it, primary = false, onClick = onToggle) }
     }
@@ -421,29 +430,23 @@ private fun HistoryCard(page: InsightsModel.Page, request: InsightsModel.Request
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun HistoryRowView(row: InsightsModel.HistoryRow, request: InsightsModel.Request, isOpen: Boolean, onClick: () -> Unit) {
+private fun HistoryRowView(row: InsightsModel.HistoryRow, request: InsightsModel.Request, isOpen: Boolean, top: Dp, onClick: () -> Unit) {
     val c = DashtanTheme.colors
-    Column(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).padding(vertical = 12.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(row.title, fontSize = DashtanDimens.fsMd, fontWeight = FontWeight.Bold, color = c.text, lineHeight = 22.sp)
-                Row(Modifier.padding(top = 7.dp), horizontalArrangement = Arrangement.spacedBy(28.dp)) {
-                    row.stats.forEach { s ->
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            DIcon(STAT_ICONS[s.kind] ?: "drop", 14.dp, tint = if (s.kind == "luteal") c.pms else c.signal)
-                            Text(s.text, fontSize = DashtanDimens.fsXs, color = c.text, fontWeight = if (s.kind == "cycle") FontWeight.Bold else FontWeight.Normal)
-                        }
-                    }
-                }
-            }
-            DisclosureChevron(isOpen, 18.dp, c.text)
+    Column(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).padding(top = top, bottom = 18.dp)) {
+        // L7 (2026-12-26): `.hist-row-btn` holds only the date and the chevron (16px in a 4px pad), so the chevron is
+        // level with the date line, not with the middle of the row; the stats sit under both. Same as iOS's L6. The
+        // 22dp line keeps the chevron's 24dp box inside it, as the PWA's -11px margins keep a 44px button in 22px.
+        Row(Modifier.height(22.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(row.title, Modifier.weight(1f), fontSize = DashtanDimens.fsMd, fontWeight = FontWeight.Bold, color = c.text, lineHeight = 22.sp)
+            Box(Modifier.wrapContentSize(unbounded = true).padding(4.dp)) { DisclosureChevron(isOpen, 16.dp, c.text) }
+        }
+        FlowRow(Modifier.padding(top = 7.dp), horizontalArrangement = Arrangement.spacedBy(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            row.stats.forEach { s -> Text(s.text, fontSize = DashtanDimens.fsSm, color = c.text, lineHeight = 18.sp) }
         }
         if (isOpen) HistoryDetail(row, request)
     }
 }
 
-/** Insights.jsx history row: cycle length is the outline drop, period length the filled one. */
-private val STAT_ICONS = mapOf("cycle" to "drop", "period" to "flow_drop_4", "luteal" to "bolt")
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -472,16 +475,27 @@ private fun HistoryDetail(row: InsightsModel.HistoryRow, request: InsightsModel.
 
 // ── Disclaimer and the empty state ───────────────────────────────────────────────────────────
 
+/**
+ * The safety line (Insights.jsx `.safety-note`, 2026-12-25): a box with its own title, because 11px grey text
+ * under the last card was easy to miss and this is the one sentence here that prevents harm. 1px --signal-line
+ * edge, --r-md, --surface-2, 16 inside, 20 above and 24 below; the info icon at 20 in --signal, 10 before the
+ * text; the title on its own line at --fs-base 700, the body 13 at 1.9. The body is the full text, unchanged.
+ */
 @Composable
 private fun Disclaimer(page: InsightsModel.Page) {
     val c = DashtanTheme.colors
-    Text(
-        androidx.compose.ui.text.buildAnnotatedString {
-            pushStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Bold, color = c.text)); append(page.disclaimerTitle); pop()
-            append(" "); append(page.disclaimerBody)
-        },
-        modifier = Modifier.padding(top = 8.dp), fontSize = DashtanDimens.fsXs, color = c.textDim, lineHeight = 20.sp,
-    )
+    val shape = RoundedCornerShape(DashtanDimens.rMd)
+    Row(
+        Modifier.padding(top = 20.dp, bottom = 24.dp).fillMaxWidth().clip(shape).background(c.surface2).border(1.dp, c.signalLine, shape)
+            .padding(17.dp).semantics(mergeDescendants = true) {},
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Box(Modifier.padding(top = 2.dp)) { DIcon("info", 20.dp, tint = c.signal) }
+        Column(Modifier.weight(1f)) {
+            Text(page.disclaimerTitle, fontSize = DashtanDimens.fsBase, fontWeight = FontWeight.Bold, color = c.text, lineHeight = 26.sp)
+            Text(page.disclaimerBody, fontSize = 13.sp, color = c.text, lineHeight = 24.7.sp)
+        }
+    }
 }
 
 @Composable

@@ -819,7 +819,7 @@ class CycleEngineExtendedTest {
         assertEquals("2026-03-28", held.end)
         assertEquals("2026-03-15", held.estimateEnd)
         assertEquals("2026-03-10", held.unconfirmedFrom)
-        assertEquals("2026-03-15", ForecastAndProfile.currentFertileWindow(base.copy(bbtLoggedThisCycle = 0))!!.end)
+        assertEquals("without temperatures it stays open too (PWA 2026-12-23, E6)", "2026-03-28", ForecastAndProfile.currentFertileWindow(base.copy(bbtLoggedThisCycle = 0))!!.end)
         assertEquals("2026-03-15", ForecastAndProfile.currentFertileWindow(base.copy(bbtLoggedThisCycle = 4, fertileWindowMode = "estimate"))!!.end)
         assertEquals("2026-03-15", ForecastAndProfile.currentFertileWindow(base.copy(bbtLoggedThisCycle = 4, ovulationStatus = "confirmed"))!!.end)
     }

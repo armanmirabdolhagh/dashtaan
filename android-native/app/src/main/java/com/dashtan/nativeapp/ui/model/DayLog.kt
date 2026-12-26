@@ -20,7 +20,7 @@ object DayLog {
         if (e == null) return false
         return when (id) {
             "clinical" -> e.bbt != null || !e.lh.isNullOrEmpty() || e.disturbances.isNotEmpty()
-            "bleed" -> !e.flow.isNullOrEmpty() || pbacLogged(e.pbac) || e.notPeriod
+            "bleed" -> !e.flow.isNullOrEmpty() || pbacLogged(e.pbac) || e.notPeriod || e.isPeriod
             "discharge" -> !e.mucus.isNullOrEmpty() || e.discharge?.let { !it.consistency.isNullOrEmpty() || !it.odor.isNullOrEmpty() } == true
             "energy" -> e.energy != null || e.drsp.values.any { it > 0 }
             "symptoms" -> e.symptoms.isNotEmpty() || e.pmsSymptoms.isNotEmpty() || e.postSymptoms.isNotEmpty() ||

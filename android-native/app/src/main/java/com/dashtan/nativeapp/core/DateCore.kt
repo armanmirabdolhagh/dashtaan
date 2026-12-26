@@ -298,7 +298,7 @@ object HijriCalendar {
 
 /**
  * Exact Kotlin port of `src/locale-core.js`.
- * Supports all 7 Dashtan locales (`fa`, `ar`, `en`, `ur`, `ps`, `es`, `fr`),
+ * Supports all 8 Dashtan locales (`fa`, `ar`, `en`, `ur`, `ps`, `es`, `fr`, `hy`),
  * RTL directionality (`fa`, `ar`, `ur`, `ps`), arrow/swipe direction stepping,
  * and locale-specific digit conversion (`toLocaleDigits`, `toLatinDigits`).
  */
@@ -313,11 +313,12 @@ object LocaleDigits {
         "en" to LATIN_DIGITS,
         "es" to LATIN_DIGITS,
         "fr" to LATIN_DIGITS,
+        "hy" to LATIN_DIGITS,
         "ur" to PERSIAN_DIGITS,
         "ps" to PERSIAN_DIGITS
     )
 
-    val LOCALES = listOf("fa", "ar", "en", "ur", "ps", "es", "fr")
+    val LOCALES = listOf("fa", "ar", "en", "ur", "ps", "es", "fr", "hy")
     val RTL_LOCALES = listOf("fa", "ar", "ur", "ps")
 
     @Volatile

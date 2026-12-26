@@ -17,7 +17,7 @@ import kotlinx.serialization.json.JsonPrimitive
  */
 object I18n {
     const val FALLBACK = "fa"
-    val SHIPPED = listOf("fa", "ar", "ur", "ps", "en", "es", "fr")
+    val SHIPPED = listOf("fa", "ar", "ur", "ps", "en", "es", "fr", "hy")
     private val PLACEHOLDER = Regex("\\{(\\w+)\\}")
     private val CATEGORIES = listOf("zero", "one", "two", "few", "many", "other")
 
@@ -52,7 +52,7 @@ object I18n {
                 a == 0L -> "zero"; a == 1L -> "one"; a == 2L -> "two"
                 a % 100 in 3..10 -> "few"; a % 100 in 11..99 -> "many"; else -> "other"
             }
-            "fa" -> if (a == 0L || a == 1L) "one" else "other"
+            "fa", "hy" -> if (a == 0L || a == 1L) "one" else "other"
             "fr" -> when { a == 0L || a == 1L -> "one"; a != 0L && a % 1_000_000 == 0L -> "many"; else -> "other" }
             "es" -> when { a == 1L -> "one"; a != 0L && a % 1_000_000 == 0L -> "many"; else -> "other" }
             else -> if (a == 1L) "one" else "other" // en, ur, ps

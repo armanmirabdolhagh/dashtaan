@@ -19,7 +19,7 @@ This document summarizes the clinical algorithms in `CycleEngine.kt`, `DrspAndMr
 - Requires at least 6 valid readings in the cycle and a baseline of 3–6 readings within 12 days before `firstHigh`:
   - **Standard rule**: 3 consecutive readings above `coverline` within 5 days, with the 3rd reading `>= coverline + 0.2 °C` (`strength = "clear"` if 6 baseline days, `"weak"` if 3–5 baseline days).
   - **Exception 1 (`lowThirdValue`)**: 6 baseline days + 4 consecutive readings strictly above `coverline` within 6 days (`strength = "weak"`).
-  - **Exception 2 (`transientDrop`)**: 6 baseline days + 4 readings within 6 days where `a > coverline`, at most 1 dip `<= coverline` among `[b, c, e]`, and at least one of `[b, c, e] >= coverline + 0.2 °C` (`strength = "weak"`).
+  - **Exception 2 (`transientDrop`)**: 6 baseline days + 4 readings within 6 days where `a > coverline`, exactly 1 dip `<= coverline` among `[b, c]`, and the 4th reading `e >= coverline + 0.2 °C` (2026-12-22; before, `e` could be the dip and any of the three could carry the +0.2) (`strength = "weak"`).
 - **Mucus Corroboration Confidence Adjustment**:
   - When an `eggwhite` peak occurs within `±3` days of `shift.ovulationDate`, `mucusCorroboratesShift = true` boosts confidence (`+3` up to `92` for `"clear"`, `+10` up to `86` for `"weak"`).
   - When outside `±3` days, `mucusCorroboratesShift = false` applies `-8` (floored at `60`).

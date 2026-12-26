@@ -51,6 +51,8 @@ object ForecastAndProfile {
     data class FertileWindowRange(
         val start: String,
         val end: String,
+        /** The likely days are estimateStart..estimateEnd; the rest of the window is only not known to be infertile. */
+        val estimateStart: String,
         val estimateEnd: String,
         val open: Boolean,
         val mode: String,             // "conservative" | "estimate"
@@ -97,6 +99,24 @@ object ForecastAndProfile {
         }
     }
 
+    private const val CALENDAR_RULE_MIN_CYCLES = 6
+    private const val FIRST_UNPROTECTED_DAY_OFFSET = 5 // cycle day 6
+    private const val STEADY_MIN_CYCLES = 3
+
+    private fun todayOf(a: AnalyzeResult): String? = a.nextStart?.let { next -> a.daysToNext?.let { addISO(next, -it) } }
+
+    /** Where a conservative window opens: the engine's own start, or cycle day 6 while her history cannot support a later one. */
+    private fun conservativeStart(a: AnalyzeResult): String {
+        val start = a.fertileStart!!
+        val lastStart = a.lastStart ?: return start
+        if (a.cycleIntervals.size >= CALENDAR_RULE_MIN_CYCLES && !a.isHighlyIrregular) return start
+        return minOf(addISO(lastStart, FIRST_UNPROTECTED_DAY_OFFSET), start)
+    }
+
+    /** The last day a conservative window must cover: the day before the predicted period, or today once that has passed. */
+    private fun lastUnconfirmedDay(a: AnalyzeResult): String? =
+        laterISO(a.nextStart?.let { addISO(it, -1) }, if (a.predictionPending) todayOf(a) else null)
+
     fun currentFertileWindow(a: AnalyzeResult?): FertileWindowRange? {
         if (a == null || !a.hasData || a.predictionsSuspended || a.fertileStart == null || a.fertileEnd == null) {
             return null
@@ -106,20 +126,20 @@ object ForecastAndProfile {
         val lastBeforePeriod = a.nextStart?.let { addISO(it, -1) }
         if (!open) {
             val basis = if (a.ovulationStatus == "early") "calendar" else "temperature"
-            val unconfirmedFrom = if (basis == "calendar" && mode == "conservative") a.fertileStart else null
-            // 2026-11-15 (twin of forecast.js): avoiding pregnancy and taking her temperature, the
-            // calendar's estimate never closes the window; it stays open to the day before the period.
-            val holdForShift = basis == "calendar" && mode == "conservative" && a.bbtLoggedThisCycle > 0
+            // Avoiding pregnancy, every day not known to be infertile is in the window (forecast.js 2026-12-23, E6).
+            val holdOpen = basis == "calendar" && mode == "conservative"
+            val start = if (holdOpen) conservativeStart(a) else a.fertileStart
             return FertileWindowRange(
-                start = a.fertileStart,
-                end = if (holdForShift) laterISO(a.fertileEnd, lastBeforePeriod) ?: a.fertileEnd else a.fertileEnd,
+                start = start,
+                end = if (holdOpen) laterISO(a.fertileEnd, lastUnconfirmedDay(a)) ?: a.fertileEnd else a.fertileEnd,
+                estimateStart = a.fertileStart,
                 estimateEnd = a.fertileEnd,
                 open = false,
                 mode = mode,
                 basis = basis,
-                unconfirmed = unconfirmedFrom != null,
-                unconfirmedFrom = unconfirmedFrom,
-                heldForShift = holdForShift
+                unconfirmed = holdOpen,
+                unconfirmedFrom = if (holdOpen) start else null,
+                heldForShift = holdOpen && a.bbtLoggedThisCycle > 0
             )
         }
         fun capped(iso: String?): String? =
@@ -129,12 +149,13 @@ object ForecastAndProfile {
         val end = if (mode == "estimate") {
             estimateEnd
         } else {
-            laterISO(laterISO(estimateEnd, a.fertileEnd), lastBeforePeriod) ?: estimateEnd
+            laterISO(laterISO(estimateEnd, a.fertileEnd), lastUnconfirmedDay(a)) ?: estimateEnd
         }
         val unconfirmedFrom = if (end > estimateEnd) addISO(estimateEnd, 1) else null
         return FertileWindowRange(
-            start = a.fertileStart,
+            start = if (mode == "estimate") a.fertileStart else conservativeStart(a),
             end = end,
+            estimateStart = a.fertileStart,
             estimateEnd = estimateEnd,
             open = true,
             mode = mode,
@@ -142,6 +163,12 @@ object ForecastAndProfile {
             unconfirmed = unconfirmedFrom != null,
             unconfirmedFrom = unconfirmedFrom
         )
+    }
+
+    /** forecast.js fertileCountdownDates (2026-12-23): (start, end) the headline may count down to; no end while unconfirmed. */
+    fun fertileCountdownDates(a: AnalyzeResult): Pair<String?, String?> {
+        val w = currentFertileWindow(a)
+        return if (w == null || !w.unconfirmed) a.fertileStart to a.fertileEnd else w.start to null
     }
 
     /** forecast.js fertileStartsOnPeriod (2026-12-05): the window opens TODAY while she is bleeding (a short cycle). */
@@ -170,15 +197,42 @@ object ForecastAndProfile {
         a == null ||
             a.predictionsSuspended ||
             a.noPeriodNote != null ||
+            a.noPeriodAskNote != null ||
             a.unusuallyLongCycle ||
             a.injectableLate != null ||
-            a.recentPregnancyEnd != null
+            a.recentPregnancyEnd != null ||
+            longGapHoldsPrediction(a)
+
+    /**
+     * forecast.js `longGapHoldsPrediction` (2026-12-22): a bleed after a year or more without one needs a doctor, not a
+     * date or a phase. Only when she logged through the gap. The current fertile window is not held.
+     */
+    fun longGapHoldsPrediction(a: AnalyzeResult?): Boolean = a?.bleedAfterLongGap?.loggedThroughout == true
 
     fun claimablePhase(a: AnalyzeResult?): String? {
         if (a == null || !a.hasData || phaseClaimBlocked(a)) return null
         if (a.contraception) return if (a.phase == "menstrual") "menstrual" else null
+        if (a.phase == "ovulation") return null // never told: it would say ovulation has happened (2026-12-25)
         if (a.phase == "pms" && (a.daysToNext ?: 0) < 0) return null
+        if (a.phase == "pms" && (daysPastExpectedDate(a, todayOf(a)) ?: 0) >= 1) return null // pending: floored at today (E4)
+        if (a.phase == "follicular" && !follicularClaimHolds(a)) return null
         return a.phase
+    }
+
+    /** "Follicular" may be said only before ovulation could have happened, or while enough temperatures show it has not (E7). */
+    private fun follicularClaimHolds(a: AnalyzeResult): Boolean {
+        val cycleDay = a.cycleDay ?: return true
+        val offsets = a.calendarFertileOffsets ?: return true
+        return (a.bbtLoggedThisCycle > 0 && !a.lowAdherence) || cycleDay - 1 <= offsets.from
+    }
+
+    /** Days until the period date a reminder may name, or null (forecast.js reminderDaysToNext, 2026-12-23, E2). */
+    fun reminderDaysToNext(a: AnalyzeResult, today: String): Int? {
+        if (!periodDateApplies(a)) return null
+        if (!a.predictionPending) return a.daysToNext
+        val steady = !a.isHighlyIrregular && a.regularity in setOf("regular", "fairlyRegular") &&
+            a.cycleIntervals.size >= STEADY_MIN_CYCLES && !a.emergencyContraceptionActive && !a.contraception
+        return if (steady) daysPastExpectedDate(a, today)?.let { -it } else null
     }
 
     /**
@@ -197,7 +251,7 @@ object ForecastAndProfile {
         !phaseClaimBlocked(a) && a?.contraception == false
 
     fun periodDateApplies(a: AnalyzeResult?): Boolean {
-        if (a == null) return false
+        if (a == null || longGapHoldsPrediction(a)) return false
         return !(a.contraceptionMethod == "injectable" && (a.contraceptionActive || a.injectableLate != null))
     }
 
@@ -206,12 +260,26 @@ object ForecastAndProfile {
         return iso in w.start..w.end
     }
 
+    /** May the app bring up fertility unprompted? The bell's fertile alerts and [phaseCardKey] (forecast.js fertilityPromptApplies). */
+    fun fertilityPromptApplies(a: AnalyzeResult): Boolean =
+        fertilityClaimApplies(a) && a.injectableLate == null && !(a.developmentallyNormal && a.trackingGoal == "track")
+
+    /**
+     * The card under the calendar: "fertile" on the likely fertile days, otherwise the phase she may be told. It is an
+     * estimate and never says ovulation has happened; never on a hormonal method (forecast.js phaseCardKey).
+     */
+    fun phaseCardKey(a: AnalyzeResult, today: String): String? {
+        val phase = claimablePhase(a)
+        val isLikelyFertile = !phaseClaimBlocked(a) && !a.contraception && fertilityPromptApplies(a) && fertileDayKind(today, a) == "likely"
+        return if (isLikelyFertile && phase != "menstrual") "fertile" else phase
+    }
+
     fun fertileDayKind(iso: String, a: AnalyzeResult?): String? =
         fertileDayKind(iso, currentFertileWindow(a))
 
     fun fertileDayKind(iso: String, w: FertileWindowRange?): String? {
         if (w == null || iso < w.start || iso > w.end) return null
-        return if (iso <= w.estimateEnd) "likely" else "unconfirmed"
+        return if (iso in w.estimateStart..w.estimateEnd) "likely" else "unconfirmed"
     }
 
     /**
@@ -259,6 +327,7 @@ object ForecastAndProfile {
                 addRange(fertileUnconfirmed, current.unconfirmedFrom, current.end)
             }
         }
+        if (longGapHoldsPrediction(a)) return ForecastWindowSets(predictedPeriod, fertile, fertileUnconfirmed, pms)
         val (from, to) = a.calendarFertileOffsets
         // No cycle-0 PMS band past the expected date (forecast.js, 2026-12-05): nextStart is floored at today
         // then, so the band would slide backwards over lived days. Today comes from daysToNext; no clock read.

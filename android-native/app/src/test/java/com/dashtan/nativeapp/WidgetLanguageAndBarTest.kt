@@ -152,7 +152,7 @@ class WidgetLanguageAndBarTest {
      * «پریود بعدی:», English read «Next period: 3 days» on a period three days LATE.
      */
     @Test fun theSecondLineSaysLateWhenLateInEveryLanguage() {
-        for (locale in listOf("fa", "ar", "ur", "ps", "en", "es", "fr")) {
+        for (locale in listOf("fa", "ar", "ur", "ps", "en", "es", "fr", "hy")) {
             I18n.setLocale(locale)
             fun line(key: String, n: Int) = NotificationsAndWidgets.widgetNextPeriodLine(
                 com.dashtan.nativeapp.engine.ForecastAndProfile.NextPeriodHeadline(key = key, count = n))
@@ -172,7 +172,7 @@ class WidgetLanguageAndBarTest {
      */
     @Test fun theLauncherWordsExistInEveryPhoneLanguage() {
         val persian = Regex("[\\u0600-\\u06FF]")
-        for (q in listOf("en", "es", "fr")) {
+        for (q in listOf("en", "es", "fr", "hy")) {
             org.robolectric.RuntimeEnvironment.setQualifiers(q)
             val res = ApplicationProvider.getApplicationContext<Context>().resources
             for (id in listOf(R.string.launcher_disguised_label, R.string.widget_neutral_title, R.string.widget_log_neutral,

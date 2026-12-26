@@ -69,9 +69,9 @@ fun rememberBackupActions(
     val scope = rememberCoroutineScope()
     var askExport by remember { mutableStateOf(false) }
     var askPlain by remember { mutableStateOf(false) }
-    var pendingExportBlob by remember { mutableStateOf<String?>(null) }
     var picked by remember { mutableStateOf<BackupFlow.Picked?>(null) }
     var confirmReplace by remember { mutableStateOf<Pair<String, () -> Unit>?>(null) }
+    var restoreIsNewer by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var foreignLabel by remember { mutableStateOf<String?>(null) }
     var hcSyncing by remember { mutableStateOf(false) }
@@ -79,12 +79,17 @@ fun rememberBackupActions(
     suspend fun readText(uri: Uri): String? =
         withContext(Dispatchers.IO) { runCatching { ctx.contentResolver.openInputStream(uri)!!.bufferedReader().use { it.readText() } }.getOrNull() }
 
-    /** Writes the pending file where she chose; both exports stamp «آخرین: …». */
+    /** Writes the pending file where she chose; both exports stamp «آخرین: …». With nothing to write it says so. */
     fun writeExport(uri: Uri?, okKey: String, failKey: String) {
-        val blob = pendingExportBlob; pendingExportBlob = null
-        if (uri == null || blob == null) return
+        val blob = PendingExport.text; PendingExport.text = null
+        if (uri == null) return
         scope.launch {
-            val ok = withContext(Dispatchers.IO) { runCatching { ctx.contentResolver.openOutputStream(uri)!!.use { it.write(blob.toByteArray()) } }.isSuccess }
+            val ok = withContext(Dispatchers.IO) {
+                val written = blob != null && runCatching { ctx.contentResolver.openOutputStream(uri)!!.use { it.write(blob.toByteArray()) } }.isSuccess
+                // The picker already made the file: an empty one left behind would look like a backup.
+                if (!written) runCatching { android.provider.DocumentsContract.deleteDocument(ctx.contentResolver, uri) }
+                written
+            }
             if (ok) onReplaceVault(vault.copy(lastExportMillis = System.currentTimeMillis()))
             onPing(if (ok) okKey else failKey)
         }
@@ -181,7 +186,7 @@ fun rememberBackupActions(
             scope.launch {
                 val blob = withContext(Dispatchers.Default) { runCatching { PwaBackupCodec.encode(exportDocument()) }.getOrNull() }
                 busy = false
-                if (blob == null) onPing("dataTab.backup.pingSaveError") else { pendingExportBlob = blob; createPlain.launch(BackupFlow.plainExportFileName(DateCore.todayISO())) }
+                if (blob == null) onPing("dataTab.backup.pingSaveError") else { PendingExport.text = blob; createPlain.launch(BackupFlow.plainExportFileName(DateCore.todayISO())) }
             }
         })
 
@@ -193,7 +198,7 @@ fun rememberBackupActions(
                 runCatching { PwaBackupCodec.encryptedExport(exportDocument(), pass) }.getOrNull()
             }
             busy = false
-            if (blob == null) onPing("dataTab.encrypted.pingEncryptError") else { pendingExportBlob = blob; create.launch(BackupFlow.exportFileName(DateCore.todayISO())) }
+            if (blob == null) onPing("dataTab.encrypted.pingEncryptError") else { PendingExport.text = blob; create.launch(BackupFlow.exportFileName(DateCore.todayISO())) }
         }
     }
 
@@ -209,7 +214,7 @@ fun rememberBackupActions(
                 busy = false
                 when (r) {
                     is BackupFlow.Restore.Failed -> { onPing(r.messageKey); picked = null }
-                    is BackupFlow.Restore.Ready -> { picked = null; confirmReplace = "dataTab.encrypted.confirmReplace" to { apply(r.backup, PwaBackupCodec.ImportMode.REPLACE, true) } }
+                    is BackupFlow.Restore.Ready -> { picked = null; restoreIsNewer = r.fromNewerVersion; confirmReplace = "dataTab.encrypted.confirmReplace" to { apply(r.backup, PwaBackupCodec.ImportMode.REPLACE, true) } }
                 }
             }
         }
@@ -217,8 +222,9 @@ fun rememberBackupActions(
     }
 
     confirmReplace?.let { (messageKey, go) ->
-        ConfirmDrawer(ConfirmQuestion(tr(messageKey), tr("dataTab.importDrawer.replaceButton"), tr("dataTab.passphrase.cancel"), destructive = true),
-            onConfirm = { confirmReplace = null; go() }, onCancel = { confirmReplace = null })
+        val warning = if (restoreIsNewer) tr("dataTab.importDrawer.newerVersion") + " " else ""
+        ConfirmDrawer(ConfirmQuestion(warning + tr(messageKey), tr("dataTab.importDrawer.replaceButton"), tr("dataTab.passphrase.cancel"), destructive = true),
+            onConfirm = { confirmReplace = null; restoreIsNewer = false; go() }, onCancel = { confirmReplace = null; restoreIsNewer = false })
     }
 
     return BackupActions(
@@ -233,6 +239,13 @@ fun rememberBackupActions(
 }
 
 /**
+ * The backup text while she picks where to save it (2026-12-23, fix list P2). It was held by the screen, and Android
+ * recreates the screen when the phone turns or the picker takes long: the text was gone, the file stayed empty, and
+ * nothing told her. The process outlives the screen. Never in the saved instance state: that would write her data to disk.
+ */
+private object PendingExport { @Volatile var text: String? = null }
+
+/**
  * DataTab's import drawer (.drawer): what the file holds, the foreign app's report in its grey box, merge
  * always (a bare .btn), the overlap note, replace never under decoy (.btn-ghost in --warning), cancel.
  */
@@ -242,6 +255,8 @@ private fun ImportDrawer(p: BackupFlow.Picked.Plain, isDecoy: Boolean, onMerge: 
     PwaDrawer(tr("dataTab.importDrawer.title"), onCancel) {
         DrawerTitle(tr("dataTab.importDrawer.title"))
         DrawerSub((p.foreign?.first ?: "") + tr("dataTab.importDrawer.fileContains", "count" to p.fileDays) + tr("dataTab.importDrawer.currentlyHave", "count" to p.haveDays))
+        if (p.fromNewerVersion) Text(tr("dataTab.importDrawer.newerVersion"), Modifier.fillMaxWidth().padding(bottom = 14.dp),
+            style = cssLine(DashtanDimens.fsSm, ReportLine), color = c.signal)
         p.foreign?.second?.takeIf { it.isNotEmpty() }?.let { lines ->
             val box = RoundedCornerShape(8.dp)
             Column(Modifier.fillMaxWidth().padding(bottom = 14.dp).background(c.surface2, box).border(1.dp, c.line, box).padding(horizontal = 13.dp, vertical = 11.dp)) { // 12/10 + the 1px border

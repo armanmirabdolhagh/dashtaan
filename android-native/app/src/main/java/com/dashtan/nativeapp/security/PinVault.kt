@@ -104,7 +104,37 @@ class PinVault(private val dir: File, private val device: VaultCipher, private v
             if (legacy.pinHash != null) enable(pin, legacy, revision, iterations)
             return legacy
         }
-        val key = PinKeyring.unwrap(h.wrappedKey, pin, h.keySalt, iterations)
+        return installReal(Unwrapped(PinKeyring.unwrap(h.wrappedKey, pin, h.keySalt, iterations), h.wrappedKey), nowMillis, revision)
+    }
+
+    /** A data key unwrapped by [unwrapReal] and not yet in use: holding one changes nothing. */
+    class Unwrapped internal constructor(internal val key: SecretKey, internal val wrappedKey: String)
+
+    /**
+     * The slow half of [openReal] (PBKDF2), safe on any thread because it changes NOTHING: the vault stays
+     * locked until [installReal]. Null without a PIN layer. Throws if the PIN does not open the key.
+     *
+     * 🔴 Why the split (2026-12-26, reproduced on an emulator): the lock screen ran the whole of [openReal] on a
+     * background thread. When the phone rotated during the PIN check, Android rebuilt the screen, which held only the
+     * shell, while the old check carried on and opened the data key. The next save from the new screen (the open stamp
+     * on her return) then wrote the shell, with no days and no profile, as her real vault. Now the key is put in place
+     * only by [installReal], on the main thread, and only if the screen that asked for it is still there.
+     */
+    fun unwrapReal(pin: String, iterations: Int = CoercionSafeStore.PBKDF2_ITERATIONS): Unwrapped? {
+        val h = synchronized(this) { header() } ?: return null
+        return Unwrapped(PinKeyring.unwrap(h.wrappedKey, pin, h.keySalt, iterations), h.wrappedKey)
+    }
+
+    /**
+     * Opens the vault with a key from [unwrapReal]: her whole vault, with anything edited under decoy merged in.
+     * Null when the PIN layer changed since the key was unwrapped (the key would no longer be hers to use).
+     */
+    @Synchronized
+    fun installReal(u: Unwrapped, nowMillis: Long, revision: Long): VaultState? {
+        val h = header() ?: return null
+        if (h.wrappedKey != u.wrappedKey) return null
+        decoyOpen = false
+        val key = u.key
         dataKey = key
         val stored = realStore(key).load() ?: h.shell
         val merged = decoyCopy()?.let { DecoyCopy.merge(stored, it, nowMillis) } ?: stored

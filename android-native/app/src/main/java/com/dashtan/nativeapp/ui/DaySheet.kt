@@ -143,7 +143,7 @@ fun DaySheetHeader(iso: String, calSystem: String, onClose: () -> Unit) {
  * both themes, the head row, then the scrolling body with its 22dp side padding.
  */
 @Composable
-fun DaySheetChrome(iso: String, calSystem: String, onClose: () -> Unit, body: @Composable () -> Unit) {
+fun DaySheetChrome(iso: String, calSystem: String, onClose: () -> Unit, modifier: Modifier = Modifier, body: @Composable () -> Unit) {
     com.dashtan.nativeapp.ui.theme.DashtanDaySheetTheme {
         // The app theme's text colour (Ink in light) must not leak in: everything here is on black.
         androidx.compose.runtime.CompositionLocalProvider(
@@ -151,7 +151,7 @@ fun DaySheetChrome(iso: String, calSystem: String, onClose: () -> Unit, body: @C
             // The sheet's window hands its first focus to the first focusable node. In touch mode the
             // rows are not focusable but the note's text field is, so the note opened focused (red edge,
             // and the keyboard on a phone). The PWA focuses nothing on open: the chrome takes it instead.
-            Column(Modifier.background(Color.Black).focusable()) {
+            Column(modifier.background(Color.Black).focusable()) {
                 DaySheetHeader(iso, calSystem, onClose)
                 Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = SHEET_BODY_PADDING_DP.dp).padding(bottom = 18.dp)) {
                     body()
@@ -175,8 +175,8 @@ data class DaySheetRequest(
     val onLog: (DayEntry) -> Unit,
     val onEmergencyContraception: (String?) -> Unit,
     val onMissedDoseToggle: () -> Unit,
-    /** BleedClassificationCard's exclude/restore: `notPeriod` on the episode's first day, not this one. */
-    val onNotPeriod: (NotPeriodWrite) -> Unit = {},
+    /** BleedClassificationCard's answer (`notPeriod` or `isPeriod`) on the episode's first day, not this one. */
+    val onBleedAnswer: (BleedAnswer) -> Unit = {},
     /** The fast log's setup footer: closes the sheet and opens «پروفایل من». */
     val onOpenProfile: () -> Unit = {},
     /** App.jsx seenTours: retires the fast log's setup footer once she has logged through the fast log. */
@@ -299,7 +299,7 @@ private fun BleedPanel(r: DaySheetRequest, episode: CycleEngine.BleedEpisode?, g
     // still shows while counts already exist for the day (they must stay reachable).
     val selfDeclaredSpotting = e.flow == "spotting" && episode?.classification != "period"
     val hasPbac = CycleEngine.pbacDayScore(e.pbac) > 0
-    if (episode != null && BleedClassification.shows(e.flow, episode)) BleedClassificationCard(r.iso, episode, r.onNotPeriod)
+    if (episode != null && BleedClassification.shows(e.flow, episode)) BleedClassificationCard(r.iso, episode, r.onBleedAnswer)
     if (e.flow != null && (!selfDeclaredSpotting || hasPbac)) PbacCard(e, episode, r.onLog)
     guides?.let { SelfCheckCard(SelfCheck.BLEED, it.bleedSelfCheck) }
 }

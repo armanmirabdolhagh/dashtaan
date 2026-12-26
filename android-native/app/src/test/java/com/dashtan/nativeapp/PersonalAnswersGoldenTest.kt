@@ -71,7 +71,7 @@ class PersonalAnswersGoldenTest {
         PersonalAnswers.OpkStart(int(it["startCycleDay"])!!, str(it["startDate"])!!, str(it["basis"])!!)
     }
     private fun lateNote(e: JsonElement?) = (e as? JsonObject)?.let {
-        WikiMoments.LateNote(it["paragraphs"]!!.jsonArray.map { p -> p.jsonPrimitive.content }, str(it["link"])!!, str(it["article"])!!)
+        WikiMoments.LateNote(it["paragraphs"]!!.jsonArray.map { p -> p.jsonPrimitive.content })
     }
 
     @Test fun personalAnswersMatchThePwa() {
@@ -87,13 +87,11 @@ class PersonalAnswersGoldenTest {
                 val gc = g.jsonObject
                 val seed = gc["seed"]!!.jsonPrimitive.content
                 val a = analyze(bySeed[seed]!!.jsonObject)
-                // The Calendar gate (2026-12-05): lateCardOnCalendar per patient, and never under decoy.
-                if (WikiMoments.showsLateCard(isDecoy = true, a = a) && failures.size < 30) failures += "seed $seed: late card under decoy"
                 val got = listOf(PersonalAnswers.latenessContext(a, today), PersonalAnswers.opkStartDay(a),
                     WikiMoments.lateNote(WikiMoments.Reader(a, today, str(gc["lifeStage"]), audience)),
-                    WikiMoments.showsLateCard(isDecoy = false, a = a))
+                    WikiMoments.readsAsAdolescent(a, str(gc["lifeStage"]), audience))
                 val want = listOf(lateness(gc["lateness"]), opk(gc["opk"]), lateNote(gc["late"]),
-                    (gc["lateCard"] as? JsonPrimitive)?.content?.toBoolean())
+                    (gc["adolescent"] as? JsonPrimitive)?.content?.toBoolean())
                 if (got != want && failures.size < 30) failures += "seed $seed:\n js=$want\n kt=$got"
             }
         } finally { DateCore.setToday(prev) }
@@ -104,7 +102,7 @@ class PersonalAnswersGoldenTest {
     @Test fun experimentalBadgeIsAbsentOnlyOnTheEmergencyResult() {
         assertTrue("chooser / signs", WikiMoments.showsBadge(null))
         assertFalse("emergency", WikiMoments.showsBadge(WikiMoments.outcome(table, "afterBirth", listOf("postpartumWarning.card.signs.bleeding"))))
-        assertTrue("today", WikiMoments.showsBadge(WikiMoments.outcome(table, "afterBirth", listOf("postpartumWarning.card.signs.fever"))))
+        assertTrue("today", WikiMoments.showsBadge(WikiMoments.outcome(table, "afterBirth", listOf("postpartumWarning.card.signs.discharge"))))
         assertTrue("watch, a sign", WikiMoments.showsBadge(WikiMoments.Outcome("watch", true)))
         assertTrue("none", WikiMoments.showsBadge(WikiMoments.outcome(table, "afterBirth", emptyList())))
     }
@@ -138,7 +136,6 @@ class PersonalAnswersGoldenTest {
     @Test fun everyEntryIsAbsentUnderDecoy() {
         assertFalse(WikiMoments.showsInsightsSearch(isDecoy = true))
         assertFalse(WikiMoments.showsDangerCheck(isDecoy = true))
-        // showsLateCard's decoy half is checked per golden patient above (it now needs an analysis).
         assertFalse(WikiMoments.showsMissedPillLink(missedDoseActive = true, isDecoy = true))
         assertTrue(WikiMoments.showsInsightsSearch(isDecoy = false))
         assertTrue(WikiMoments.showsMissedPillLink(missedDoseActive = true, isDecoy = false))

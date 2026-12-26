@@ -245,6 +245,24 @@ class CycleEngineTest {
         )
     }
 
+    /** Same cases as detect-thermal-shift.test.js (2026-12-22): six readings of 36.3, then these four. */
+    @Test
+    fun `detectThermalShift exception 2 - only the 2nd or 3rd reading may dip and the 4th must be 0_2 above`() {
+        val base = "2026-05-01"
+        val ruleByHighs = mapOf(
+            listOf(36.4, 36.6, 36.4, 36.2) to null,
+            listOf(36.4, 36.2, 36.6, 36.4) to null,
+            listOf(36.4, 36.2, 36.2, 36.6) to null,
+            listOf(36.4, 36.2, 36.4, 36.5) to "transientDrop",
+            listOf(36.4, 36.4, 36.2, 36.5) to "transientDrop",
+            listOf(36.4, 36.4, 36.4, 36.4) to "lowThirdValue",
+        )
+        for ((highs, rule) in ruleByHighs) {
+            val days = (List(6) { 36.3 } + highs).mapIndexed { i, t -> addISO(base, i) to DayEntry(bbt = t) }.toMap()
+            assertEquals("$highs", rule, CycleEngine.detectThermalShift(days, base, addISO(base, 15))?.rule)
+        }
+    }
+
     @Test
     fun `detectThermalShift V5 - disturbed reading and hormonalContraception excluded as missing`() {
         val base = "2026-05-01"

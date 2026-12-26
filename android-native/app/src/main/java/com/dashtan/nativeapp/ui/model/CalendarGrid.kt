@@ -12,12 +12,24 @@ import com.dashtan.nativeapp.engine.ForecastAndProfile
  * spotting is its own state since 2026-12-05, worklist item 7). The
  * fertile window is an independent overlay: a day can be both predicted-period and fertile, and
  * there its pill is drawn INSET inside the other one so the two outlines never land on each other.
- * Runs never cross a week row; a run of one day is not a pill (the cell draws its own circle).
+ * A pill never crosses a week row. A run that carries on in the next or previous week is CUT there
+ * (`cutStart`/`cutEnd`, Calendar.jsx `.cut-start`/`.cut-end`, 2026-12-25): that end is square and open,
+ * so 11 | 12–18 reads as one range over two rows. A lone day is not a pill (the cell draws its own
+ * circle) unless it is one end of such a longer run: then it is a one-day pill, so its cut end shows.
  */
 object CalendarGrid {
     enum class RunKind { PERIOD, SPOTTING, PREDICTED, PMS, FERTILE, FERTILE_OPEN }
 
-    data class Pill(val kind: RunKind, val colStart: Int, val colEnd: Int, val inset: Boolean)
+    data class Pill(
+        val kind: RunKind,
+        val colStart: Int,
+        val colEnd: Int,
+        val inset: Boolean,
+        /** The run began in the previous week: the inline-start end is square and open. */
+        val cutStart: Boolean = false,
+        /** The run carries on in the next week: the inline-end end is square and open. */
+        val cutEnd: Boolean = false,
+    )
 
     data class Cell(
         /** null for the neighbouring months' dimmed, inert numbers. */
@@ -39,6 +51,16 @@ object CalendarGrid {
         val future: Boolean = false,
     ) {
         val isAdjacent: Boolean get() = iso == null
+
+        /** The legend entries that describe this day, for a screen reader (Calendar.jsx dayStateKeys). */
+        fun stateKeys(): List<String> = listOfNotNull(
+            "insights.legend.today".takeIf { isToday },
+            "calendar.legend.period".takeIf { period },
+            "calendar.legend.spotting".takeIf { spotting },
+            "calendar.legend.predicted".takeIf { predicted },
+            "calendar.legend.pms".takeIf { pms },
+            if (fertileOpen) "calendar.legend.fertileOpen" else "calendar.legend.fertile".takeIf { fertile },
+        )
     }
 
     data class Row(val cells: List<Cell>, val pills: List<Pill>)
@@ -74,8 +96,8 @@ object CalendarGrid {
         val rows = mutableListOf<Row>()
         for (r in 0 until slots.size / 7) {
             val week = slots.subList(r * 7, r * 7 + 7)
-            val statePills = runs(week) { it?.state?.let { s -> s to false } }
-            val fertilePills = runs(week) { it?.fertileKey }
+            val statePills = runs(slots, r) { it?.state?.let { s -> s to false } }
+            val fertilePills = runs(slots, r) { it?.fertileKey }
             val inRun = (statePills + fertilePills).flatMap { it.colStart..it.colEnd }.toSet()
             val cells = week.mapIndexed { col, meta ->
                 if (meta == null) {
@@ -112,16 +134,24 @@ object CalendarGrid {
         )
     }
 
-    /** One pill per run of 2+ equal keys within a week row (Calendar.jsx `buildRunSpans`). */
-    private fun runs(week: List<Meta?>, keyOf: (Meta?) -> Pair<RunKind, Boolean>?): List<Pill> {
+    /**
+     * The pills of week row [row] (Calendar.jsx `buildRunSpans`): one per run of equal keys within the
+     * row, cut where the same key carries on in the day before or after the row. Neighbour-month
+     * slots are null, so a run is never cut at the month's edge, as on the web (it scans the month's
+     * own days only).
+     */
+    private fun runs(slots: List<Meta?>, row: Int, keyOf: (Meta?) -> Pair<RunKind, Boolean>?): List<Pill> {
         val pills = mutableListOf<Pill>()
+        val base = row * 7
         var i = 0
-        while (i < week.size) {
-            val key = keyOf(week[i])
+        while (i < 7) {
+            val key = keyOf(slots[base + i])
             if (key == null) { i++; continue }
             var j = i
-            while (j + 1 < week.size && keyOf(week[j + 1]) == key) j++
-            if (j > i) pills += Pill(key.first, i, j, key.second)
+            while (j + 1 < 7 && keyOf(slots[base + j + 1]) == key) j++
+            val cutStart = i == 0 && base > 0 && keyOf(slots[base - 1]) == key
+            val cutEnd = j == 6 && base + 7 < slots.size && keyOf(slots[base + 7]) == key
+            if (j > i || cutStart || cutEnd) pills += Pill(key.first, i, j, key.second, cutStart, cutEnd)
             i = j + 1
         }
         return pills

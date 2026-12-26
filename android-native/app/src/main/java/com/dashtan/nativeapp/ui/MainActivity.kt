@@ -18,6 +18,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -62,6 +63,7 @@ import com.dashtan.nativeapp.core.LocaleDigits
 import com.dashtan.nativeapp.engine.CycleEngine
 import com.dashtan.nativeapp.engine.CycleEngine.DayEntry
 import com.dashtan.nativeapp.engine.ForecastAndProfile
+import com.dashtan.nativeapp.notifications.NativePinTries
 import com.dashtan.nativeapp.notifications.NotificationsAndWidgets
 import com.dashtan.nativeapp.security.CoercionSafeStore
 
@@ -314,6 +316,35 @@ private fun DashtanAppBody(
         return removed
     }
 
+    // Reminders are on by default, but Android 13+ delivers none until she allows them, and it used to be asked only when
+    // she switched one on (2026-12-23, fix list P15): most women were never asked. Since 2026-12-25 (web NotifPermissionCard)
+    // the app no longer opens the system dialog by itself: a card on Calendar explains first, and her tap asks. Once ever;
+    // Settings still asks when she turns a reminder on.
+    val seenTours = vaultState.seenTours
+    val setupDone = !CoercionSafeStore.needsProfileSetup(vaultState.profile) && !vaultState.onboardingPending
+    var notifPermissionTick by remember { mutableStateOf(0) }
+    val notifPermissionUndecided = remember(notifPermissionTick) {
+        android.os.Build.VERSION.SDK_INT >= 33 &&
+            !com.dashtan.nativeapp.notifications.NativeNotificationDispatcher.hasNotificationPermission(context)
+    }
+    val notifAskDue = com.dashtan.nativeapp.ui.model.NotifPermissionPrompt.isDue(
+        com.dashtan.nativeapp.ui.model.NotifPermissionPrompt.State(isLocked, isDecoyMode, setupDone, seenTours, vaultState.notifSettings,
+            notifPermissionUndecided, activeTab))
+    fun markNotifAsked() {
+        modifyVault { v -> v.copy(seenTours = v.seenTours + com.dashtan.nativeapp.ui.model.NotifPermissionPrompt.ASKED) }
+    }
+    val notifAsk = if (!notifAskDue) null else NotifAsk(
+        onAllow = {
+            markNotifAsked()
+            requestNotificationPermission { granted ->
+                notifPermissionTick++
+                if (!granted) ping("notifSettings.pushRelay.permissionDenied")
+            }
+        },
+        // «فعلاً نه»: nothing is switched off; Settings shows each reminder off while the phone has given no permission.
+        onLater = { markNotifAsked() },
+    )
+
     // «پشتیبان خودکار ماهانه» (AutoBackup): at a real unlock once the month is up, after setup, after «الان پشتیبان
     // بگیر». Never under decoy, never locked, never before onboarding. The result is recorded only if she is still in
     // her real vault: a switch to decoy mid-write must not stamp the decoy copy.
@@ -477,10 +508,11 @@ private fun DashtanAppBody(
     if (isLocked) {
         PinUnlockScreen(
             vaultState = vaultState,
-            // Opens what the PIN unlocks (PinVault): her data for the real PIN, the decoy copy for the decoy one.
-            openSession = { outcome, pin ->
+            // What the PIN unlocks (PinVault): her data for the real PIN, the decoy copy for the decoy one. The slow
+            // key work runs in the background and opens nothing; the returned step opens it (prepareReal).
+            prepareSession = { outcome, pin ->
                 val persistence = com.dashtan.nativeapp.notifications.NativeVaultPersistence
-                if (outcome == CoercionSafeStore.PinVerifyOutcome.DecoyUnlock) persistence.openDecoy(context) else persistence.openReal(context, pin)
+                if (outcome == CoercionSafeStore.PinVerifyOutcome.DecoyUnlock) ({ persistence.openDecoy(context) }) else persistence.prepareReal(context, pin)
             },
             onUnlockReal = { opened ->
                 opened?.let(replaceVaultNoSave)
@@ -594,13 +626,15 @@ private fun DashtanAppBody(
                     calSystem = vaultState.displayPrefs.calSystem,
                     onTourTarget = { step, rect -> tourTargets[step] = rect },
                     sections = CalendarSectionsRequest(vaultState, isDecoyMode, AppContent.catalog(context), updateVaultState),
-                    wiki = openWiki?.let { open -> CalendarWiki(displayProfile?.lifeStage, wikiAudience,
+                    wiki = openWiki?.let { open -> CalendarWiki(
                         onOpenArticle = { open(WikiTarget.Article(it)) }, onStartCheck = { open(WikiTarget.Check(it)) }) },
                     onLogPeriodToday = {
                         val t = DateCore.todayISO()
                         saveDay(t, (displayDays[t] ?: DayEntry()).copy(flow = "medium"))
                         ping("calendar.empty.loggedPing")
                     },
+                    onOpenBell = { navigateTab("notifications") },
+                    notifAsk = notifAsk,
                 )
                 "insights" -> if (showCycleAnalysis) {
                     val catalog = AppContent.catalog(context)
@@ -683,7 +717,12 @@ private fun DashtanAppBody(
                     onRestore = if (isDecoyMode) null else ::restoreScreeningResult,
                     onOpenBreastCheck = { navigateTab("breastcheck") },
                 ))
-                "notifications" -> NotificationsScreen(centreCards, vaultState, isDecoyMode, updateVaultState) { action ->
+                "notifications" -> NotificationsScreen(centreCards, vaultState, isDecoyMode, updateVaultState,
+                    lateArticle = openWiki?.let { open ->
+                        val link = com.dashtan.nativeapp.ui.model.WikiMoments.lateLink(
+                            com.dashtan.nativeapp.ui.model.WikiMoments.readsAsAdolescent(analysis, displayProfile?.lifeStage, wikiAudience))
+                        LateArticleLink(link.label) { open(WikiTarget.Article(link.article)) }
+                    }) { action ->
                     navigateTab(com.dashtan.nativeapp.ui.model.FeedModel.actionTab(action))
                     // App.jsx opens «پروفایل من» itself for these, not just the Settings tab.
                     if (action in com.dashtan.nativeapp.ui.model.FeedExtras.PROFILE_PROPOSAL_ACTIONS && !isDecoyMode) showProfile = true
@@ -762,7 +801,13 @@ private fun DashtanAppBody(
                 // reader. The handle draws nothing, as the PWA's grab bar is hidden (DaySheetHandle).
                 dragHandle = { DaySheetHandle(daySheetState) },
             ) {
-                DaySheetChrome(iso, vaultState.displayPrefs.calSystem, onClose = { selectedDateISO = null }) {
+                // fillMaxHeight (2026-12-25): the sheet keeps ONE height, as the PWA's `.day-sheet.is-full`
+                // does. Sized to its content, every card or section that opened changed the sheet's height,
+                // and Material 1.3.1 then re-targets an expanded sheet to half-open: with very small text
+                // (a Pixel 8, the maintainers) opening PBAC dropped the whole sheet and hid the card's red flags.
+                // Content taller than the screen was capped already, which is why normal text never did it.
+                DaySheetChrome(iso, vaultState.displayPrefs.calSystem, onClose = { selectedDateISO = null },
+                    modifier = Modifier.fillMaxHeight()) {
                     DaySheet(DaySheetRequest(
                         iso = iso,
                         entry = displayDays[iso] ?: DayEntry(),
@@ -783,7 +828,7 @@ private fun DashtanAppBody(
                             }
                         },
                         onMissedDoseToggle = ::toggleMissedDose,
-                        onNotPeriod = { w -> saveDay(w.start, (displayDays[w.start] ?: DayEntry()).copy(notPeriod = w.notPeriod)) },
+                        onBleedAnswer = { w -> saveDay(w.start, w.applyTo(displayDays[w.start] ?: DayEntry())) },
                         onOpenProfile = {
                             selectedDateISO = null
                             navigateTab("settings")
@@ -805,8 +850,12 @@ private fun DashtanAppBody(
 @Composable
 fun PinUnlockScreen(
     vaultState: CoercionSafeStore.VaultState = CoercionSafeStore.VaultState(),
-    /** Runs off the main thread after the PIN is accepted: what that PIN opens (null keeps what the screen holds). */
-    openSession: (CoercionSafeStore.PinVerifyOutcome, String) -> CoercionSafeStore.VaultState? = { _, _ -> null },
+    /**
+     * Runs off the main thread after the PIN is accepted and must open NOTHING: it returns the step that opens what
+     * that PIN opens (null from the step keeps what the screen holds). The step runs on the main thread, and only if
+     * this screen is still in the composition.
+     */
+    prepareSession: (CoercionSafeStore.PinVerifyOutcome, String) -> () -> CoercionSafeStore.VaultState? = { _, _ -> { null } },
     onUnlockReal: (CoercionSafeStore.VaultState?) -> Unit,
     onUnlockDecoy: (CoercionSafeStore.VaultState?) -> Unit
 ) {
@@ -815,21 +864,35 @@ fun PinUnlockScreen(
     var pin by remember { mutableStateOf("") }
     var wrong by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    fun waitNow() = com.dashtan.nativeapp.core.PinDelay.waitLeft(NativePinTries.read(context), System.currentTimeMillis())
+    var waitLeft by remember { mutableStateOf(waitNow()) }
+    androidx.compose.runtime.LaunchedEffect(waitLeft > 0) {
+        while (waitLeft > 0) { kotlinx.coroutines.delay(minOf(1000L, waitLeft)); waitLeft = waitNow() }
+    }
     fun submit() {
-        if (pin.isEmpty() || busy) return
+        if (pin.isEmpty() || busy || waitNow() > 0) return
         busy = true
         val candidate = pin
         scope.launch {
-            // 600k PBKDF2 rounds, once or twice, and once more to open the data key: off the main thread.
-            val (outcome, opened) = withContext(kotlinx.coroutines.Dispatchers.Default) {
+            // 600k PBKDF2 rounds, once or twice, and once more to unwrap the data key: off the main thread.
+            val (outcome, open) = withContext(kotlinx.coroutines.Dispatchers.Default) {
                 val o = CoercionSafeStore.verifyPin(candidate, vaultState)
-                o to (if (o == CoercionSafeStore.PinVerifyOutcome.InvalidPin) null else openSession(o, candidate))
+                o to (if (o == CoercionSafeStore.PinVerifyOutcome.InvalidPin) null else prepareSession(o, candidate))
             }
+            // 🔴 Back on the main thread. If the phone rotated during the check, this screen has left the composition,
+            // its scope is cancelled and withContext has already thrown: nothing below runs and her vault stays
+            // locked. The rebuilt screen holds only the shell, and a vault opened behind it would take the shell as
+            // her data at its next save (reproduced 2026-12-26: her days and profile were gone). So open it HERE,
+            // on the main thread, where the screen cannot be disposed between this check and the line after it.
+            val opened = open?.invoke()
             busy = false
+            if (outcome == CoercionSafeStore.PinVerifyOutcome.InvalidPin) NativePinTries.recordWrong(context, System.currentTimeMillis())
+            else NativePinTries.clear(context)
             when (outcome) {
                 CoercionSafeStore.PinVerifyOutcome.RealUnlock, CoercionSafeStore.PinVerifyOutcome.NoPinConfigured -> onUnlockReal(opened)
                 CoercionSafeStore.PinVerifyOutcome.DecoyUnlock -> onUnlockDecoy(opened)
-                CoercionSafeStore.PinVerifyOutcome.InvalidPin -> { wrong = true; pin = "" }
+                CoercionSafeStore.PinVerifyOutcome.InvalidPin -> { wrong = true; pin = ""; waitLeft = waitNow() }
             }
         }
     }
@@ -844,8 +907,11 @@ fun PinUnlockScreen(
             Text(tr("lockScreen.dialog.subtitle"), fontSize = 12.sp, color = c.textDim)
             PinField(pin, null, { wrong = false; pin = com.dashtan.nativeapp.ui.model.LockModel.normalizePin(it) },
                 Modifier.width(LockScreenControlWidth).focusRequester(focus), PinFieldStyle.LockScreen, onDone = ::submit)
-            if (wrong) Text(tr("lockScreen.dialog.errorText"), fontSize = 12.sp, color = c.signal)
-            PwaButton(tr("lockScreen.dialog.unlockButton"), null, BtnKind.Plain, enabled = !busy, modifier = Modifier.width(LockScreenControlWidth), onClick = ::submit)
+            if (waitLeft > 0) {
+                val time = com.dashtan.nativeapp.core.LocaleDigits.toLocaleDigits(com.dashtan.nativeapp.core.PinDelay.format(waitLeft), com.dashtan.nativeapp.i18n.I18n.locale)
+                Text(tr("lockScreen.dialog.waitText", "time" to time), fontSize = 12.sp, color = c.signal, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            } else if (wrong) Text(tr("lockScreen.dialog.errorText"), fontSize = 12.sp, color = c.signal)
+            PwaButton(tr("lockScreen.dialog.unlockButton"), null, BtnKind.Plain, enabled = !busy && waitLeft == 0L, modifier = Modifier.width(LockScreenControlWidth), onClick = ::submit)
         }
     }
 }

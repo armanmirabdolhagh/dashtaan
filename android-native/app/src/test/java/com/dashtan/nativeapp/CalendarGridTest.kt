@@ -73,15 +73,37 @@ class CalendarGridTest {
         assertTrue(c.predicted); assertFalse(c.pms)
     }
 
-    @Test fun aRunBreaksAtTheWeekEdgeAndASingleDayIsNoPill() {
+    // Second external UI report, 2026-12-25 (Calendar.jsx buildRunSpans cutStart/cutEnd): a run that
+    // carries on in the next week is cut there, square and open on both rows, and a single day at the
+    // week edge is drawn as part of the range instead of as its own circle.
+    @Test fun aRunAcrossTheWeekEdgeIsCutOpenOnBothRows() {
         // Aban 1405 rows: [.. .. .. .. .. .. 1] [2..8] [9..15] … so days 8..14 split into day 8 alone
         // at the end of row 2 and days 9..14 in row 3.
         val rows = build(forecast = none.copy(predictedPeriod = range(8, 14)))
-        val pills = rows.flatMap { r -> r.pills.map { p -> (p.colStart..p.colEnd).map { r.cells[it].dayNumber } } }
-        assertEquals(listOf((9..14).toList()), pills)
-        assertFalse(cell(rows, 8).inRun)
+        val pills = rows.flatMap { r -> r.pills.map { p -> Triple((p.colStart..p.colEnd).map { r.cells[it].dayNumber }, p.cutStart, p.cutEnd) } }
+        assertEquals(listOf(Triple(listOf(8), false, true), Triple((9..14).toList(), true, false)), pills)
+        assertTrue(cell(rows, 8).inRun)
         assertTrue(cell(rows, 8).predicted)
         (9..14).forEach { assertTrue(cell(rows, it).inRun) }
+    }
+
+    @Test fun aLoneDayIsStillNoPillAndTheMonthEdgeIsNoCut() {
+        // Day 5 alone mid-row. Day 29 ends a row and day 30, the month's last, starts the next one,
+        // whose following slot is a neighbour-month day: cut between 29 and 30, not after 30.
+        val rows = build(forecast = none.copy(pms = setOf(iso(5)) + range(29, 30)))
+        val pills = rows.flatMap { r -> r.pills.map { p -> Triple(r.cells[p.colStart].dayNumber, p.cutStart, p.cutEnd) } }
+        assertFalse(cell(rows, 5).inRun)
+        assertEquals(listOf(Triple(29, false, true), Triple(30, true, false)), pills)
+        // Day 1 sits alone in row 1; the same state on day 2 makes it a one-day pill cut at its end.
+        val first = build(forecast = none.copy(pms = range(1, 3))).first().pills.single()
+        assertEquals(6 to 6, first.colStart to first.colEnd)
+        assertTrue(first.cutEnd); assertFalse(first.cutStart)
+    }
+
+    @Test fun aFertileRunAcrossTheWeekEdgeIsCutToo() {
+        val rows = build(forecast = none.copy(fertile = range(6, 11)))
+        val fertile = rows.flatMap { r -> r.pills.filter { it.kind == RunKind.FERTILE }.map { it.cutStart to it.cutEnd } }
+        assertEquals(listOf(false to true, true to false), fertile)
     }
 
     @Test fun fertileInsidePmsOrPredictionIsInset() {

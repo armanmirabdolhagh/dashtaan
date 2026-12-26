@@ -132,6 +132,9 @@ object PwaBackupCodec {
     // ---------------------------------------------------------------------------------------------
     // Ports of src/engine.js.
 
+    /** A backup from a newer app version: data this one does not know would be lost silently (PWA 2026-12-23, E12). */
+    fun isFromNewerVersion(backup: JsonObject): Boolean = (backup["schemaVersion"].num() ?: 0.0) > SCHEMA_VERSION
+
     /** `migrateBackup`: schema 1 stored a numeric `cramp`; it becomes the `cramps` symptom. */
     fun migrateDays(backup: JsonObject): JsonObject {
         val sv = backup["schemaVersion"].num()?.toInt() ?: if (backup["v"].num() == 2.0) 2 else 1
@@ -175,6 +178,7 @@ object PwaBackupCodec {
         val disturbances = keep((e.prop("disturbances") as? JsonArray)?.mapNotNull { it.str()?.takeIf { s -> s in DISTURBANCES } })
         val hormonal = keep(if (e.prop("hormonalContraception").isTrue()) true else null)
         val notPeriod = keep(if (e.prop("notPeriod").isTrue()) true else null)
+        val isPeriod = keep(if (e.prop("isPeriod").isTrue() && notPeriod != true) true else null)
         val noMissedPeriod = keep(if (e.prop("noMissedPeriod").isTrue()) true else null)
         val sex = keep(e.prop("sex").takeIf { it.isObjectLike() && it.prop("happened").isBool() }?.let { s ->
             val happened = s.prop("happened").isTrue()
@@ -208,7 +212,7 @@ object PwaBackupCodec {
         val pbac = keep(sanitizePbac(e))
         if (!any) return null
         return DayEntry(
-            flow = flow, notPeriod = notPeriod == true, noMissedPeriod = noMissedPeriod == true, bbt = bbt, lh = lh, mucus = mucus, energy = energy,
+            flow = flow, notPeriod = notPeriod == true, isPeriod = isPeriod == true, noMissedPeriod = noMissedPeriod == true, bbt = bbt, lh = lh, mucus = mucus, energy = energy,
             symptoms = symptoms ?: emptyList(), pmsSymptoms = pms ?: emptyList(), postSymptoms = post ?: emptyList(),
             sympLevels = sympLevels ?: emptyMap(), disturbances = disturbances ?: emptyList(),
             hormonalContraception = hormonal == true, pbac = pbac, pain = pain, discharge = discharge, sex = sex,
@@ -412,6 +416,7 @@ object PwaBackupCodec {
         if (e.disturbances.isNotEmpty()) put("disturbances", JsonArray(e.disturbances.map(::JsonPrimitive)))
         if (e.hormonalContraception) put("hormonalContraception", true)
         if (e.notPeriod) put("notPeriod", true)
+        if (e.isPeriod) put("isPeriod", true)
         if (e.noMissedPeriod) put("noMissedPeriod", true)
         e.sex?.let { sx ->
             val happened = sx.happened ?: return@let

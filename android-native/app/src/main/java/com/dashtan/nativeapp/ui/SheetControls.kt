@@ -161,15 +161,18 @@ internal fun SheetPillGrid(
     columns: Int = 3, light: Boolean = false, centred: Boolean = false, top: Dp = 20.dp, groupLabel: String? = null,
 ) {
     val i = sheetInsets()
+    // index.css `.sheet-pills:lang(hy)`: Armenian words run about a third longer, so its pills sit two to a row
+    // (three cut «Հոգնածություն» to «Հոգնածությ», 2026-12-26).
+    val cols = if (columns == 3 && com.dashtan.nativeapp.i18n.I18n.baseLanguage(com.dashtan.nativeapp.i18n.I18n.locale) == "hy") 2 else columns
     Column(
         Modifier.fillMaxWidth().padding(top = top, start = i.pillStart, end = i.pillEnd)
             .then(if (groupLabel != null) Modifier.semantics { contentDescription = groupLabel } else Modifier),
         verticalArrangement = Arrangement.spacedBy(if (light) 10.dp else 13.dp)
     ) {
-        pills.chunked(columns).forEach { row ->
+        pills.chunked(cols).forEach { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 row.forEach { p -> Box(Modifier.weight(1f)) { SheetPill(p, isOn(p.id), light, centred) { onTap(p.id) } } }
-                repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+                repeat(cols - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
     }
@@ -233,15 +236,22 @@ private fun Modifier.cssMinContentWidth(): Modifier = layout { measurable, const
 internal fun SexGrid(items: List<BandItem>, groupLabel: String, top: Dp = 22.dp) {
     val c = DashtanTheme.colors
     val i = sheetInsets()
+    // `.sex-opt:lang(hy){font-size:var(--fs-sm);gap:8px}`: at 14sp «Չորություն» broke mid-word (2026-12-26).
+    val armenian = com.dashtan.nativeapp.i18n.I18n.baseLanguage(com.dashtan.nativeapp.i18n.I18n.locale) == "hy"
     Row(Modifier.fillMaxWidth().padding(top = top, start = i.pillStart, end = i.pillEnd).semantics { contentDescription = groupLabel },
         horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally)) {
+        // `.sex-opt{flex:0 1 auto}` shrinks each option IN PROPORTION TO ITS WIDTH; equal weights gave a long label
+        // the same third as «Ցավ» and broke it mid-word. Weight = label width (bold, its widest state) + picture.
+        val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+        val pictureAndGap = with(androidx.compose.ui.platform.LocalDensity.current) { (24 + if (armenian) 8 else 10).dp.toPx() }
         items.forEach { g ->
             val color = if (g.on) c.signalText else c.text
-            Row(Modifier.weight(1f, fill = false).heightIn(min = 44.dp).clip(RoundedCornerShape(8.dp)).clickable(onClick = g.onTap)
+            val w = measurer.measure(g.label, cssButtonLine(if (armenian) 12.sp else 14.sp).copy(fontWeight = FontWeight.Bold)).size.width + pictureAndGap
+            Row(Modifier.weight(w.coerceAtLeast(1f), fill = false).heightIn(min = 44.dp).clip(RoundedCornerShape(8.dp)).clickable(onClick = g.onTap)
                 .semantics { selected = g.on; role = Role.Button },
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (armenian) 8.dp else 10.dp)) {
                 g.picture(color)
-                Text(g.label, style = cssButtonLine(14.sp), color = color,
+                Text(g.label, style = cssButtonLine(if (armenian) 12.sp else 14.sp), color = color,
                     fontWeight = if (g.on) FontWeight.Bold else FontWeight.Light)
             }
         }

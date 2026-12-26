@@ -17,7 +17,12 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -75,7 +80,25 @@ internal fun PwaButton(
     ) {
         icon?.let { DIcon(it, 16.dp, tint = tint) }
         // `text-align:center`: a label that wraps keeps every line centred.
-        Text(label, fontSize = if (small) DashtanDimens.fsSm else DashtanDimens.fsBase, lineHeight = BtnLine, fontWeight = FontWeight.Medium, color = tint,
+        Text(withArrowFont(label), fontSize = if (small) DashtanDimens.fsSm else DashtanDimens.fsBase, lineHeight = BtnLine, fontWeight = FontWeight.Medium, color = tint,
             textAlign = TextAlign.Center)
+    }
+}
+
+/**
+ * L7 (2026-12-26): Vazirmatn has no arrows (U+2190–U+21FF), so a label's «←» was drawn by whatever font Android fell
+ * back to: thin and small, where the PWA's is bold and short. Each run of arrows is set in the system sans-serif, bold;
+ * every other run keeps the Text's own font. One string, one Text, so the key stays whole and the word order is the
+ * bundle's. Swift twin: `withArrowFont` in DashtanTheme.swift (iOS's L6).
+ */
+internal fun withArrowFont(text: String): AnnotatedString = buildAnnotatedString {
+    var i = 0
+    while (i < text.length) {
+        val arrow = text[i].code in 0x2190..0x21FF
+        var j = i
+        while (j < text.length && (text[j].code in 0x2190..0x21FF) == arrow) j++
+        if (arrow) withStyle(SpanStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Bold)) { append(text.substring(i, j)) }
+        else append(text.substring(i, j))
+        i = j
     }
 }

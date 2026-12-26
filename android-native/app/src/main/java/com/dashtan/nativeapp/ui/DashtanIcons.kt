@@ -5,6 +5,7 @@ import com.dashtan.nativeapp.R
 
 object DashtanIcons {
     val byName: Map<String, Int> = mapOf(
+        "app_tiles" to R.drawable.dicon_app_tiles,
         "arrow_circle_left" to R.drawable.dicon_arrow_circle_left,
         "arrow_circle_right" to R.drawable.dicon_arrow_circle_right,
         "arrow_out" to R.drawable.dicon_arrow_out,
@@ -29,6 +30,7 @@ object DashtanIcons {
         "chevron_down" to R.drawable.dicon_chevron_down,
         "chevron_left" to R.drawable.dicon_chevron_left,
         "clipboard" to R.drawable.dicon_clipboard,
+        "clock" to R.drawable.dicon_clock,
         "close" to R.drawable.dicon_close,
         "cloud" to R.drawable.dicon_cloud,
         "context_question" to R.drawable.dicon_context_question,

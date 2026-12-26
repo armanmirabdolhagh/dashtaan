@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -32,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
@@ -54,6 +56,7 @@ import com.dashtan.nativeapp.core.JalaliCalendar
 import com.dashtan.nativeapp.core.LocaleDigits
 import com.dashtan.nativeapp.engine.ForecastAndProfile
 import com.dashtan.nativeapp.i18n.I18n
+import com.dashtan.nativeapp.ui.model.DatePickRules
 import com.dashtan.nativeapp.ui.model.OnboardingFlow
 import com.dashtan.nativeapp.ui.model.OnboardingFlow.Draft
 import com.dashtan.nativeapp.ui.theme.DashtanDimens
@@ -94,8 +97,15 @@ fun OnboardingScreen(onComplete: (Draft) -> Unit) {
         else -> true
     }
 
+    // The goals list is longer than a phone screen and takes several answers, so nothing moves her on by
+    // itself: there the button stays in sight at the bottom while the list scrolls (Onboarding.jsx
+    // `.onboarding-cta-fixed`, 2026-12-25).
+    val ctaFixed = currentId == "intent"
+    @Composable fun Cta() = PwaButton(tr(if (pos + 1 >= visible.size) "onboarding.footer.startButton" else "onboarding.footer.nextButton"), null,
+        BtnKind.Signal, enabled = canAdvance, onClick = ::goNext)
+    Column(Modifier.fillMaxSize().background(c.bg).statusBarsPadding()) {
     Column(
-        Modifier.fillMaxSize().background(c.bg).statusBarsPadding().verticalScroll(rememberScrollState())
+        Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())
             .padding(horizontal = DashtanDimens.gutter, vertical = 32.dp),
     ) {
         Column(
@@ -129,12 +139,17 @@ fun OnboardingScreen(onComplete: (Draft) -> Unit) {
             }
             Spacer(Modifier.height(20.dp))
             // `.btn.btn-signal`, `disabled` until the step is answered (`.btn[disabled]`: --surface-2, a --line-strong edge, .6).
-            PwaButton(tr(if (pos + 1 >= visible.size) "onboarding.footer.startButton" else "onboarding.footer.nextButton"), null,
-                BtnKind.Signal, enabled = canAdvance, onClick = ::goNext)
+            if (!ctaFixed) Cta()
             Text(tr("onboarding.footer.note"), style = cssLine(DashtanDimens.fsXs, 1.7.em), color = c.textDim, textAlign = TextAlign.Center,
                 modifier = Modifier.padding(top = 14.dp))
             }
         }
+    }
+    if (ctaFixed) {
+        // `.onboarding-cta-fixed`: 14 above, 12 + the safe area below, on the page colour.
+        Box(Modifier.fillMaxWidth().background(c.bg).navigationBarsPadding()
+            .padding(start = DashtanDimens.gutter, end = DashtanDimens.gutter, top = 14.dp, bottom = 12.dp)) { Cta() }
+    }
     }
 }
 
@@ -260,7 +275,7 @@ private fun IntentQuestion(d: Draft, patch: (Draft) -> Unit) {
     QSub(tr("onboarding.intent.sub"))
     QCards {
         OnboardingFlow.intentOptionsFor(d.lifeStage).forEach { o ->
-            SelectableCard(tr(o.labelKey), tr(OnboardingFlow.intentSubKeyFor(o.id, d.lifeStage)), o.id in d.intents) {
+            SelectableCard(tr(o.labelKey), tr(OnboardingFlow.intentSubKeyFor(o.id, d.lifeStage)), o.id in d.intents, multi = true) {
                 patch(d.copy(intents = ForecastAndProfile.toggleIntent(d.intents, o.id)))
             }
         }
@@ -337,7 +352,7 @@ private fun MrsOfferQuestion() {
         modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onClick).padding(horizontal = 8.dp, vertical = 10.dp))
 
 @Composable
-private fun SelectableCard(title: String, sub: String?, selected: Boolean, onClick: () -> Unit) {
+private fun SelectableCard(title: String, sub: String?, selected: Boolean, multi: Boolean = false, onClick: () -> Unit) {
     val c = DashtanTheme.colors
     val shape = RoundedCornerShape(10.dp)
     Row(
@@ -354,7 +369,15 @@ private fun SelectableCard(title: String, sub: String?, selected: Boolean, onCli
             Text(title, fontSize = DashtanDimens.fsBase, fontWeight = FontWeight.Medium, color = c.text)
             sub?.let { Text(it, fontSize = DashtanDimens.fsSm, color = c.textDim, modifier = Modifier.padding(top = 2.dp)) }
         } }
-        if (selected) Box(Modifier.size(20.dp).clip(CircleShape).background(c.signal), contentAlignment = Alignment.Center) {
+        // pickers.jsx SelectableCard `multi` (2026-12-25): a question that takes several answers shows an empty
+        // square on every card, filled with a tick when chosen; the one-answer questions show a disc only when chosen.
+        if (multi) {
+            val box = RoundedCornerShape(6.dp)
+            Box(Modifier.size(20.dp).clip(box).then(if (selected) Modifier.background(c.signal) else Modifier.border(1.5.dp, c.textDim, box)),
+                contentAlignment = Alignment.Center) {
+                if (selected) DIcon("check", 14.dp, tint = androidx.compose.ui.graphics.Color.White)
+            }
+        } else if (selected) Box(Modifier.size(20.dp).clip(CircleShape).background(c.signal), contentAlignment = Alignment.Center) {
             DIcon("check", 14.dp, tint = androidx.compose.ui.graphics.Color.White)
         }
     }
@@ -413,7 +436,8 @@ private fun monthLabel(cal: String, m: Int): String =
  * is the archive forms' look (.archive-form .jp-row): one signal-outlined pill, the three parts split by «/».
  * [startEmpty] / [maxToday] are JalaliPicker's onboarding-only props (2026-11-29): an empty value stays
  * empty («—») instead of reporting today, so «بعدی» waits for a date she picked; and nothing after today
- * is offered or emitted.
+ * is offered or emitted. While EMPTY every day and month is offered, and the first tap means the most
+ * recent such date ([DatePickRules], 2026-12-25). Plain pickers name each field above it.
  */
 @Composable
 internal fun DatePicker(valueIso: String?, cal: String, today: String, bordered: Boolean = false,
@@ -430,16 +454,44 @@ internal fun DatePicker(valueIso: String?, cal: String, today: String, bordered:
     val digits = { n: Int -> LocaleDigits.toLocaleDigits(n.toString(), I18n.locale) }
     val c = DashtanTheme.colors
     @Composable fun Slash() = Text("/", fontSize = DashtanDimens.fsMd, color = c.textDim)
+    val ctx = DatePickRules.Context(DatePickRules.Ymd(t.y, t.m, t.d), maxToday) { y, m -> daysIn(cal, y, m) }
+    val first = { r: DatePickRules.Ymd -> onChange(toIso(cal, CalDate(r.y, r.m, r.d))) }
+    val dayOptions = if (empty) (1..31).toList() else (1..daysIn(cal, v.y, v.m)).filter { !after(v.copy(d = it)) }
+    val monthOptions = if (empty) (1..12).toList() else (1..12).filter { !after(v.copy(m = it, d = 1)) }
     // JalaliPicker: plain, day 65 / month the rest at 16px / year 80, 8 apart; bordered (.jalali-picker-pill,
     // 12/20 padding), day 54 / month the rest / year 68, all 14px, split by «/».
     val row = if (bordered) Modifier.fillMaxWidth().clip(CircleShape).border(1.dp, c.signalLine, CircleShape).padding(horizontal = 21.dp) else Modifier.fillMaxWidth()
     // A flex row stretches every select to the tallest (the 16px month): IntrinsicSize.Max + fillMaxHeight.
     Row(row.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
-        Select(shown(digits(v.d)), tr("jalaliPicker.aria.day"), (1..daysIn(cal, v.y, v.m)).filter { !after(v.copy(d = it)) }.map { it to digits(it) }, Modifier.width(if (bordered) 54.dp else 65.dp), SelectLook(plain = bordered)) { emit(v.copy(d = it)) }
+        PickerColumn(tr("jalaliPicker.aria.day"), !bordered, Modifier.width(if (bordered) 54.dp else 65.dp)) {
+            Select(shown(digits(v.d)), tr("jalaliPicker.aria.day"), dayOptions.map { it to digits(it) }, Modifier.fillMaxWidth(), SelectLook(plain = bordered)) {
+                if (empty) first(DatePickRules.firstDay(it, ctx)) else emit(v.copy(d = it))
+            }
+        }
         if (bordered) Slash()
-        Select(shown(monthLabel(cal, v.m)), tr("jalaliPicker.aria.month"), (1..12).filter { !after(v.copy(m = it, d = 1)) }.map { it to monthLabel(cal, it) }, Modifier.weight(1f), SelectLook(plain = bordered, large = !bordered)) { emit(v.copy(m = it)) }
+        PickerColumn(tr("jalaliPicker.aria.month"), !bordered, Modifier.weight(1f)) {
+            Select(shown(monthLabel(cal, v.m)), tr("jalaliPicker.aria.month"), monthOptions.map { it to monthLabel(cal, it) }, Modifier.fillMaxWidth(), SelectLook(plain = bordered, large = !bordered)) {
+                if (empty) first(DatePickRules.firstMonth(it, ctx)) else emit(v.copy(m = it))
+            }
+        }
         if (bordered) Slash()
-        Select(shown(digits(v.y)), tr("jalaliPicker.aria.year"), ((ty - 1)..(if (maxToday) ty else ty + 1)).map { it to digits(it) }, Modifier.width(if (bordered) 68.dp else 80.dp), SelectLook(plain = bordered)) { emit(v.copy(y = it)) }
+        PickerColumn(tr("jalaliPicker.aria.year"), !bordered, Modifier.width(if (bordered) 68.dp else 80.dp)) {
+            Select(shown(digits(v.y)), tr("jalaliPicker.aria.year"), ((ty - 1)..(if (maxToday) ty else ty + 1)).map { it to digits(it) }, Modifier.fillMaxWidth(), SelectLook(plain = bordered)) { emit(v.copy(y = it)) }
+        }
+    }
+}
+
+/**
+ * pickers.jsx PickerColumn (`.picker-col`, 2026-12-25): the field's name above it, --fs-sm, --text-dim,
+ * centred, 6 apart. The select keeps its own spoken name. [labelled] false is the archive pill, which has none.
+ */
+@Composable
+private fun PickerColumn(label: String, labelled: Boolean, modifier: Modifier, content: @Composable () -> Unit) {
+    if (!labelled) { Box(modifier.fillMaxHeight()) { content() }; return }
+    Column(modifier.fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(label, fontSize = DashtanDimens.fsSm, color = DashtanTheme.colors.textDim, textAlign = TextAlign.Center, maxLines = 1,
+            modifier = Modifier.fillMaxWidth().clearAndSetSemantics { })
+        Box(Modifier.fillMaxWidth().weight(1f)) { content() }
     }
 }
 
@@ -457,8 +509,12 @@ private fun MonthPicker(value: String?, cal: String, yearsBack: Int = 15, onChan
     val digits = { n: Int -> LocaleDigits.toLocaleDigits(n.toString(), I18n.locale) }
     // Onboarding.jsx MonthPicker: the month takes the rest at 16px, the year 100 wide at 14px, 8 apart.
     Row(Modifier.fillMaxWidth().padding(bottom = 20.dp).height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
-        Select(shown(monthLabel(cal, v.m)), tr("jalaliPicker.aria.month"), (1..12).filter { !after(v.y, it) }.map { it to monthLabel(cal, it) }, Modifier.weight(1f), SelectLook(large = true)) { emit(v.y, it) }
-        Select(shown(digits(v.y)), tr("jalaliPicker.aria.year"), (0..yearsBack).map { ty - it }.map { it to digits(it) }, Modifier.width(100.dp)) { emit(it, v.m) }
+        PickerColumn(tr("jalaliPicker.aria.month"), true, Modifier.weight(1f)) {
+            Select(shown(monthLabel(cal, v.m)), tr("jalaliPicker.aria.month"), (1..12).filter { !after(v.y, it) }.map { it to monthLabel(cal, it) }, Modifier.fillMaxWidth(), SelectLook(large = true)) { emit(v.y, it) }
+        }
+        PickerColumn(tr("jalaliPicker.aria.year"), true, Modifier.width(100.dp)) {
+            Select(shown(digits(v.y)), tr("jalaliPicker.aria.year"), (0..yearsBack).map { ty - it }.map { it to digits(it) }, Modifier.fillMaxWidth()) { emit(it, v.m) }
+        }
     }
 }
 

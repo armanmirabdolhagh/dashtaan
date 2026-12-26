@@ -81,6 +81,8 @@ object CycleEngine {
     data class DayEntry(
         val flow: String? = null, // spotting, light, medium, heavy
         val notPeriod: Boolean = false,
+        /** «This was my period» on the bleed card, the reverse of [notPeriod] (PWA 2026-12-23). */
+        val isPeriod: Boolean = false,
         /** She confirmed the cycle starting on this day had no unlogged period (PWA 2026-10-28). */
         val noMissedPeriod: Boolean = false,
         val bbt: Double? = null,
@@ -254,7 +256,12 @@ object CycleEngine {
         val injectableLate: DrspAndMrsEngine.InjectableLateInfo? = null,
         val recentPregnancyEnd: DrspAndMrsEngine.RecentPregnancyEndInfo? = null,
         val noPeriodNote: DrspAndMrsEngine.NoPeriodNote? = null,
+        val noPeriodAskNote: DrspAndMrsEngine.DaysSinceNote? = null,
+        val emergencyPillLateNote: DrspAndMrsEngine.DaysLateNote? = null,
+        val missedDoseNoBleedNote: DrspAndMrsEngine.DaysSinceNote? = null,
+        val bleedAfterLongGap: DrspAndMrsEngine.BleedAfterLongGap? = null,
         val postcoitalBleedNote: DrspAndMrsEngine.PostcoitalBleedNote? = null,
+        val betweenPeriodsBleedNote: DrspAndMrsEngine.BetweenPeriodsBleedNote? = null,
         val offPeriodPainNote: DrspAndMrsEngine.OffPeriodPainNote? = null,
         val heavyFlowNote: DrspAndMrsEngine.HeavyFlowNote? = null,
         val pregnancyEndBleedStarts: List<String> = emptyList(),
@@ -368,7 +375,18 @@ object CycleEngine {
 
     const val INJECTABLE_LAPSE_DAYS = 112
     const val INJECTABLE_LATE_THRESHOLD_DAYS = 105
+    /** A floor, not the end: it lasts until her next period starts (engine.js 2026-12-23, E8). */
     const val EC_EFFECT_WINDOW_DAYS = 7
+    // Bleed classification and irregularity limits (engine.js 2026-12-23, provenance §AK).
+    private const val MIN_ON_SCHEDULE_PERIOD_DAYS = 2
+    private const val ON_SCHEDULE_TOLERANCE_DAYS = 7
+    private const val FIGO_SHORTEST_CYCLE_DAYS = 24
+    private const val COLD_START_SPOTTING_MAX_DAYS = 2
+    private const val MAX_AVERAGED_CYCLE_DAYS = 120
+    private const val VERY_LONG_CYCLE_DAYS = 90
+    private const val FIRST_YEAR_DAYS = 365
+    private const val VARIABILITY_WINDOW_CYCLES = 12
+    private const val PERIMENOPAUSE_RECURRENCE_CYCLES = 10
     const val MISSED_DOSE_WINDOW_DAYS = 7
     const val DEVELOPMENTAL_DAY_SPAN = 1095
     const val MENARCHE_HMB_WINDOW_DAYS = 730
@@ -539,12 +557,11 @@ object CycleEngine {
                 }
             }
 
-            // Exception 2: transient drop
+            // Exception 2: transient drop. Only the 2nd or 3rd reading may dip, and the 4th must itself be
+            // at least 0.2 above the coverline (engine.js, 2026-12-22).
             if (!baseWeak && b != null && c != null && e != null && a.temp > cover && diff(a.date, e.date) <= 6) {
-                val seq = listOf(b, c, e)
-                val dips = seq.count { it.temp <= cover }
-                val elevatedQualify = seq.any { it.temp >= cover + 0.2 }
-                if (dips == 1 && elevatedQualify) {
+                val dips = listOf(b, c).count { it.temp <= cover }
+                if (dips == 1 && e.temp >= cover + 0.2) {
                     return ThermalShiftResult(
                         shiftConfirmedOn = e.date,
                         ovulationDate = addISO(a.date, -1),
@@ -678,10 +695,11 @@ object CycleEngine {
         return Pair(stoppedAt, active)
     }
 
-    private fun emergencyContraceptionActiveFor(ec: EmergencyContraceptionEvent?, t: String): Boolean {
+    private fun emergencyContraceptionActiveFor(ec: EmergencyContraceptionEvent?, t: String, starts: List<String> = emptyList()): Boolean {
         val takenOn = ec?.takenOn ?: return false
         val d = diff(takenOn, t)
-        return d in 0..EC_EFFECT_WINDOW_DAYS
+        if (d < 0) return false
+        return d <= EC_EFFECT_WINDOW_DAYS || starts.none { it > takenOn }
     }
 
     private fun missedDoseActiveFor(
@@ -838,6 +856,7 @@ object CycleEngine {
                 injectableLate = DrspAndMrsEngine.injectableLateFor(contraceptionMethod, contraceptionSince, contraceptionStoppedAtRaw, t0),
                 recentPregnancyEnd = recentPregnancyEnd,
                 noPeriodNote = null,
+                bleedAfterLongGap = null,
                 postcoitalBleedNote = null,
                 offPeriodPainNote = null,
                 heavyFlowNote = null,
@@ -946,6 +965,8 @@ object CycleEngine {
             return diff(runEnd, nextRun.first()) <= precursorLookahead && runHasRealFlow(nextRun)
         }
 
+        fun nextRunIsHeavier(idx: Int): Boolean = runs.getOrNull(idx + 1)?.let { clusterMaxRank(it) >= 2 } ?: false
+
         fun classifyRuns(personalLutealGuess: Int): MutableList<BleedEpisode> {
             @kotlinx.serialization.Serializable
             data class Anchor(val nearExpectedMenses: Boolean, val nearOvulation: Boolean)
@@ -978,7 +999,11 @@ object CycleEngine {
                 var classification: String
                 var reason: String
 
-                if (!hasReal) {
+                if (run.any { days[it]?.isPeriod == true }) {
+                    // Her own answer beats every rule below (E3).
+                    classification = "period"
+                    reason = "confirmed"
+                } else if (!hasReal) {
                     classification = "spotting"
                     var refined: String? = null
                     val anchor = anchorFor(idx, start, lastAcceptedStart)
@@ -1028,7 +1053,14 @@ object CycleEngine {
                         val tooSoon = acceptedGaps.isNotEmpty() && lastAcceptedStart != null &&
                             diff(lastAcceptedStart!!, start) < acceptedGaps.min()
                         val lengthUnknown = ongoing && baseline != null && !tooSoon
-                        val brief = if (lengthUnknown) false else if (baseline != null) len < baseline else len <= 1
+                        // A shorter, lighter period that arrives when her period is due IS her period (E3).
+                        val gapSinceLast = lastAcceptedStart?.let { diff(it, start) }
+                        val earliestDue = if (acceptedGaps.isNotEmpty()) median(acceptedGaps)!! - ON_SCHEDULE_TOLERANCE_DAYS else FIGO_SHORTEST_CYCLE_DAYS.toDouble()
+                        val onSchedule = gapSinceLast != null && len >= MIN_ON_SCHEDULE_PERIOD_DAYS && gapSinceLast >= earliestDue
+                        // Two light days before a new user's first real flow are not her first period (E11).
+                        val coldStartSpotting = len <= 1 ||
+                            (len <= COLD_START_SPOTTING_MAX_DAYS && nextRunIsHeavier(idx) && !followedByRealFlowSoon(idx, end))
+                        val brief = if (lengthUnknown) false else if (baseline != null) len < baseline && !onSchedule else coldStartSpotting
                         if (lightOnly && (brief || corroborated)) {
                             classification = "spotting"
                             reason = when {
@@ -1212,12 +1244,19 @@ object CycleEngine {
         }).toSet()
 
         val rawIntervals = mutableListOf<Int>()
+        val beyondAverage = mutableListOf<Pair<Int, Boolean>>() // too long for any average (E5): the irregularity check only
         val rawIntervalStarts = mutableListOf<String>() // the start of the cycle each interval measures
         for (i in 1 until starts.size) {
             if (isTransitionInterval(i)) continue
             val dd = diff(starts[i - 1], starts[i])
-            if (dd in 15..120) { rawIntervals.add(dd); rawIntervalStarts.add(starts[i - 1]) }
+            if (dd in 15..MAX_AVERAGED_CYCLE_DAYS) { rawIntervals.add(dd); rawIntervalStarts.add(starts[i - 1]) }
+            else if (dd > MAX_AVERAGED_CYCLE_DAYS && i >= starts.size - VARIABILITY_WINDOW_CYCLES) {
+                val logged = days[starts[i - 1]]?.noMissedPeriod == true || DrspAndMrsEngine.activeEveryBlock(days, starts[i - 1], starts[i], dd)
+                beyondAverage.add(dd to logged)
+            }
         }
+        // One such gap with nothing logged in it proves nothing; two do, and so does one she logged through or confirmed.
+        val realLongCycles = beyondAverage.filter { it.second || beyondAverage.size >= 2 }.map { it.first }
         // Asked, not decided (engine.js 2026-10-28): her `noMissedPeriod` on the cycle's start returns
         // a skip-looking interval to every statistic; unanswered ones are unconfirmedSkippedCycles.
         val skippedFlags = detectSkippedIntervals(rawIntervals)
@@ -1260,7 +1299,7 @@ object CycleEngine {
             diff(contraceptionStoppedAt, t) < contraceptionRecal.second
 
         val ecTakenOn = emergencyContraception?.takenOn
-        val emergencyContraceptionActive = emergencyContraceptionActiveFor(emergencyContraception, t)
+        val emergencyContraceptionActive = emergencyContraceptionActiveFor(emergencyContraception, t, starts)
 
         val missedDoseLoggedOn = missedDose?.loggedOn
         val (missedDoseActive, missedDoseManuallyActive) = missedDoseActiveFor(
@@ -1308,6 +1347,25 @@ object CycleEngine {
             if (!irregularitySuppressed && cycleRange > varBand) {
                 irregularityReasons.add("variability")
             }
+        }
+        // The same limit on the UNFILTERED cycles (E1): iqr() drops a minority of long ones before the check above sees them.
+        val unfilteredRecent = statsIntervals.takeLast(VARIABILITY_WINDOW_CYCLES)
+        var exceedsVariabilityLimit = false
+        var repeatedOutliers = false
+        if (unfilteredRecent.size >= 3) {
+            val limit = figoVarBand(menarcheApprox, t0, developmentallyNormal)
+            val typical = median(unfilteredRecent)!!
+            exceedsVariabilityLimit = unfilteredRecent.max() - unfilteredRecent.min() > limit
+            repeatedOutliers = exceedsVariabilityLimit && unfilteredRecent.count { abs(it - typical) > limit } >= 2
+            if (repeatedOutliers && !irregularitySuppressed && "variability" !in irregularityReasons) irregularityReasons.add("variability")
+        }
+        // One cycle over 90 days counts as irregular from a year after the first period (PCOS guideline 2023; E5).
+        val pastFirstYear = if (menarcheApprox != null) diff("$menarcheApprox-01", t0) >= FIRST_YEAR_DAYS else !developmentallyNormal
+        val allCycles = unfilteredRecent + realLongCycles
+        if (!irregularitySuppressed && pastFirstYear && irregularityReasons.isEmpty() && allCycles.any { it > VERY_LONG_CYCLE_DAYS }) {
+            val mostlyLong = median(allCycles)!! > 38
+            irregularityReasons.add(if (mostlyLong) "length" else "variability")
+            if (mostlyLong) cycleLengthBand = "long"
         }
         if (irregularityReasons.contains("variability")) cycleLengthBand = null
         if (rawIntervals.size < 3 && cycleStage == "irregular" && irregularityReasons.isEmpty()) {
@@ -1504,7 +1562,7 @@ object CycleEngine {
 
         val offPeriodPainNote = if (predictionsSuspended) null else DrspAndMrsEngine.offPeriodPainNoteFor(days, bleedEpisodes, t)
         val heavyFlowNote = if (predictionsSuspended) null else DrspAndMrsEngine.heavyFlowNoteFor(days, bleedEpisodes)
-        val postcoitalBleedNote = DrspAndMrsEngine.postcoitalBleedNoteFor(days, bleedEpisodes, t)
+        val (postcoitalBleedNote, betweenPeriodsBleedNote) = DrspAndMrsEngine.bleedAroundSexNotesFor(days, bleedEpisodes, t)
         val noPeriodNote = DrspAndMrsEngine.noPeriodNoteFor(
             days = days,
             lastStart = lastStart,
@@ -1514,6 +1572,25 @@ object CycleEngine {
             excluded = predictionsSuspended || contraception || exclusivelyBreastfeeding || perimenopauseFlag,
             pregnancyEpisodes = pregnancyEpisodes
         )
+        val noPeriodAskNote = DrspAndMrsEngine.noPeriodAskNoteFor(DrspAndMrsEngine.NoPeriodAskRequest(
+            lastStart = lastStart, today = t, irregular = isHighlyIrregular && !developmentallyNormal,
+            excluded = noPeriodNote != null || predictionsSuspended || contraception || exclusivelyBreastfeeding || perimenopauseFlag,
+            pregnancyEpisodes = pregnancyEpisodes
+        ))
+        val emergencyPillLateNote = if (predictionsSuspended || contraception || exclusivelyBreastfeeding || !emergencyContraceptionActive) null
+            else DrspAndMrsEngine.emergencyPillLateNoteFor(ecTakenOn, addISO(lastStart, cycleLength), t)
+        val missedDoseNoBleedNote = if (predictionsSuspended || !contraceptionActive || contraceptionMethod != "shortActing") null
+            else DrspAndMrsEngine.missedDoseNoBleedNoteFor(days, missedDoseLoggedOn, t)
+        val bleedAfterLongGap = DrspAndMrsEngine.bleedAfterLongGapFor(DrspAndMrsEngine.LongGapRequest(
+            days = days,
+            bleedEpisodes = bleedEpisodes,
+            today = t,
+            excluded = predictionsSuspended || contraception || exclusivelyBreastfeeding,
+            births = listOfNotNull(postpartumSince) + postpartumHistory.map { it.since },
+            pregnancyEpisodes = pregnancyEpisodes,
+            contraceptionEpisodes = listOf(ContraceptionState(contraceptionMethod, contraceptionSince, contraceptionStoppedAt)) +
+                contraceptionHistory.map { ContraceptionState(it.method, it.since, it.stoppedAt) }
+        ))
 
         val nextStart: String
         val predictionPending: Boolean
@@ -1644,6 +1721,9 @@ object CycleEngine {
         }
 
         val regularity = when {
+            // Never "regular" beyond the medical limit (E1), nor with a cycle over 120 days in the record (E5).
+            repeatedOutliers || realLongCycles.isNotEmpty() -> "irregular"
+            exceedsVariabilityLimit && regularityStd != null && regularityStd <= 2.0 -> "fairlyRegular"
             regularityStd == null -> "unknown"
             regularityStd <= 2.0 -> "regular"
             regularityStd <= 4.0 -> "fairlyRegular"
@@ -1871,7 +1951,7 @@ object CycleEngine {
 
         val perimenopauseSignalSuppressed = contraceptionActive || justStoppedContraception ||
             emergencyContraceptionActive || missedDoseActive || predictionsSuspended || developmentallyNormal
-        val recentRaw = rawIntervals.takeLast(6)
+        val recentRaw = rawIntervals.takeLast(PERIMENOPAUSE_RECURRENCE_CYCLES) // STRAW+10's own window (E15)
         var qualifyingDeltaPairs = 0
         for (i in 1 until recentRaw.size) {
             if (abs(recentRaw[i] - recentRaw[i - 1]) >= 7) qualifyingDeltaPairs++
@@ -1957,7 +2037,12 @@ object CycleEngine {
             injectableLate = DrspAndMrsEngine.injectableLateFor(contraceptionMethod, contraceptionSince, contraceptionStoppedAtRaw, t),
             recentPregnancyEnd = recentPregnancyEnd,
             noPeriodNote = noPeriodNote,
+            noPeriodAskNote = noPeriodAskNote,
+            emergencyPillLateNote = emergencyPillLateNote,
+            missedDoseNoBleedNote = missedDoseNoBleedNote,
+            bleedAfterLongGap = bleedAfterLongGap,
             postcoitalBleedNote = postcoitalBleedNote,
+            betweenPeriodsBleedNote = betweenPeriodsBleedNote,
             offPeriodPainNote = offPeriodPainNote,
             heavyFlowNote = heavyFlowNote,
             pregnancyEndBleedStarts = pregnancyEndBleedStarts,
@@ -2079,7 +2164,7 @@ object CycleEngine {
             entry.drsp.isNotEmpty() ||
             entry.pbac != null ||
             entry.sex?.happened != null ||
-            entry.notPeriod ||
+            entry.notPeriod || entry.isPeriod ||
             !entry.notes.isNullOrBlank()
     }
 

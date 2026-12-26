@@ -110,7 +110,11 @@ object NotificationsAndWidgets {
         val reminderFrom: Int = 9,
         val reminderUntil: Int = 22,
         val dailyLogHour: Int = 20
-    )
+    ) {
+        /** False when every reminder switch she sees is off: she wants no notifications. */
+        val anyReminderOn: Boolean
+            get() = period || pms || ovulation || dailyLog || doctorVisit || dailyQuote || backupNudge || coOccurrence || habitNudge || breastCheck
+    }
 
     data class NotificationPayload(
         val id: String,
@@ -134,7 +138,8 @@ object NotificationsAndWidgets {
         val coOccurrence: CoOccurrenceAlertState? = null,
         val backupNudge: NudgeAlertState? = null,
         val habitNudge: NudgeAlertState? = null,
-        val breastCheckKey: String? = null
+        val breastCheckKey: String? = null,
+        val bellCards: Map<String, BellPush.CardState> = emptyMap()
     )
 
     @Serializable
@@ -426,6 +431,8 @@ object NotificationsAndWidgets {
         val cadence: NotifCadence = NotifCadence(),
         /** Her Data-tab name; only push BODIES carry it (src/nameCopy.js), and the hidden text never does. */
         val profileName: String = "",
+        /** The notification centre as she would find it (BellPush); null sends nothing for it. */
+        val bell: BellPush.Bell? = null,
     )
 
     private const val DAY_MS = 86_400_000L
@@ -480,9 +487,10 @@ object NotificationsAndWidgets {
                 NameCopy.tName("feed.alert.dailyLogAlert.text.named", "feed.alert.dailyLogAlert.text", r.profileName))
         }
         // 2. Period tomorrow, and 2b. the predicted day itself.
-        val periodOk = isMorningOrLater && s.period && !a.predictionsSuspended && a.noPeriodNote == null &&
-            !a.predictionPending && ForecastAndProfile.periodDateApplies(a)
-        if (periodOk && a.daysToNext == 1) {
+        val periodOk = isMorningOrLater && s.period && !a.predictionsSuspended && a.noPeriodNote == null
+        // A steady calendar names a day too (notifications.js 2026-12-23, E2).
+        val toNext = ForecastAndProfile.reminderDaysToNext(a, today)
+        if (periodOk && toNext == 1) {
             // Her name goes on the generic wording only; the personalized one already carries her pattern.
             val (title, body) = if (personalizedPhaseSymptom(a) != null)
                 phaseAlertCopy("notif.periodAlert.title", "notif.periodAlert.body.generic", "notif.periodAlert.body.personalized", a)
@@ -490,12 +498,12 @@ object NotificationsAndWidgets {
                 NameCopy.tName("notif.periodAlert.body.generic.named", "notif.periodAlert.body.generic", r.profileName)
             emit("period_alert", title, body)
         }
-        if (periodOk && a.daysToNext == 0) {
+        if (periodOk && toNext == 0) {
             emit("period_today", t("notif.periodAlert.title"),
                 NameCopy.tName("notif.periodAlert.body.today.named", "notif.periodAlert.body.today", r.profileName))
         }
         // 3. First day of the PMS window.
-        if (isMorningOrLater && s.pms && !a.predictionPending && ForecastAndProfile.pmsClaimApplies(a) && a.daysToNext == a.pmsDays) {
+        if (isMorningOrLater && s.pms && ForecastAndProfile.pmsClaimApplies(a) && toNext == a.pmsDays) {
             val (title, body) = phaseAlertCopy("notif.pmsAlert.title", "notif.pmsAlert.body.generic", "notif.pmsAlert.body.personalized", a)
             emit("pms_alert", title, body)
         }
@@ -560,6 +568,12 @@ object NotificationsAndWidgets {
             val step = BreastCheckTwinAndImporters.breastCheckAlertStep(state, schedule)
             if (step.write) cadence = cadence.copy(breastCheckKey = step.state?.key)
             if (step.fire) emit("breast_check", t("notif.breastCheck.title"), t("notif.breastCheck.body"))
+        }
+        // 12. The bell's other cards: one notification a day at most (BellPush).
+        if (r.bell != null && a.hasData) {
+            val step = BellPush.step(cadence.bellCards, r.bell.copy(cards = BellPush.cardsToAnnounce(r.bell.cards, a, s)), today)
+            cadence = cadence.copy(bellCards = step.state)
+            if (step.due.isNotEmpty()) BellPush.text(step.due).let { (title, body) -> emit("bell_cards", title, body) }
         }
         return FullNotificationEvaluationResult(out, cadence)
     }

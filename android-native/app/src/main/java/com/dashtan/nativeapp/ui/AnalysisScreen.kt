@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -190,7 +191,8 @@ private fun CycleBars(item: Item.Bars, calSystem: String, onNoMissedPeriod: ((St
     var active by remember { mutableStateOf<Int?>(null) }
     val maxLen = maxOf(item.average, item.bars.maxOfOrNull { it.length } ?: item.average).toFloat()
     val plot = 130.dp
-    val fill = if (c.isDark) Color(0xFF333333) else c.surface2
+    // At least 3:1 against the page in both themes (AnalysisModel.BAR_FILL_*, 2026-12-25).
+    val fill = Color(if (c.isDark) AnalysisModel.BAR_FILL_DARK else AnalysisModel.BAR_FILL_LIGHT)
     Column(Modifier.padding(bottom = 16.dp)) {
         Box(Modifier.fillMaxWidth().height(plot).semantics { contentDescription = item.aria }
             .drawBehind {
@@ -212,6 +214,15 @@ private fun CycleBars(item: Item.Bars, calSystem: String, onNoMissedPeriod: ((St
         Row(Modifier.fillMaxWidth().padding(top = 8.dp).semantics { invisibleToUser() }, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             item.bars.forEach { Text(LocaleDigits.toLocaleDigits(it.length), fontSize = DashtanDimens.fsXs, fontWeight = FontWeight.Light, color = c.text,
                 textAlign = TextAlign.Center, modifier = Modifier.weight(1f)) }
+        }
+        // `.cycle-bars-months`: the month each cycle began in, 2 below the numbers. A name is wider than a bar once
+        // there are many, so it may spill past its slot (no wrap), and the model leaves some out.
+        Row(Modifier.fillMaxWidth().padding(top = 2.dp).semantics { invisibleToUser() }, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            item.bars.forEach { bar ->
+                Box(Modifier.weight(1f).wrapContentWidth(Alignment.CenterHorizontally, unbounded = true)) {
+                    Text(bar.month ?: "", fontSize = DashtanDimens.fsXs, color = c.textDim, maxLines = 1, softWrap = false)
+                }
+            }
         }
     }
     active?.let { item.bars.getOrNull(it) }?.let { bar ->

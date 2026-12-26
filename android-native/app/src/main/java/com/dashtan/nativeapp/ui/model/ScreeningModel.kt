@@ -6,6 +6,7 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonArray
@@ -61,8 +62,11 @@ class ScreeningModel(private val root: JsonObject) {
         return list.groups.mapNotNull { g -> g.tools.mapNotNull { ready[it] }.takeIf { it.isNotEmpty() }?.let { g to it } }
     }
 
+    /** screeningMeta.js WITHHELD_SCREENING_LANGS: this language's questionnaires are not offered at all. */
+    val withheld = root["withheld"]?.jsonPrimitive?.booleanOrNull == true
+
     /** Screening.jsx `readyToolsFor`, intersected with what this app can score. */
-    fun readyTools(): List<Tool> = NATIVE_TOOLS.filter { id ->
+    fun readyTools(): List<Tool> = if (withheld) emptyList() else NATIVE_TOOLS.filter { id ->
         tools[id] != null && (perTool?.get(id) != null || yesNo?.get(id) != null || id in LIKERT || id in WEIGHTED)
     }.map { Tool(it, tools[it]!!.jsonObject) }
 
@@ -100,10 +104,15 @@ class ScreeningModel(private val root: JsonObject) {
         }
         if (tool.id in LIKERT) {
             val cutoff = tool.raw["cutoff"]!!.jsonPrimitive.intOrNull!!
-            out += likert[if (total >= cutoff) "aboveCutoff" else "belowCutoff"]!!.jsonPrimitive.content
+            // GAD-7 at 8-9: just under the cutoff, where "lower range" reads as all clear (Screening.jsx likertMessage).
+            val nearCutoff = tool.raw["nearCutoff"]?.jsonPrimitive?.intOrNull ?: cutoff
+            val key = when { total >= cutoff -> "aboveCutoff"; total >= nearCutoff && "nearCutoff" in likert -> "nearCutoff"; else -> "belowCutoff" }
+            out += likert[key]!!.jsonPrimitive.content
         }
         val selfHarmIndex = tool.raw["selfHarmIndex"]?.jsonPrimitive?.intOrNull
         if (selfHarmIndex != null && (values.getOrNull(selfHarmIndex) ?: 0) > 0) out += selfHarmNote
+        if (needsSelfHarmReminder(tool.id, values)) out += I18n.t("screening.result.selfHarmNotAsked")
+        if (tool.id == "perinatal") out += I18n.t("screening.result.afterBirthConfusion")
         return out
     }
 
@@ -168,11 +177,9 @@ class ScreeningModel(private val root: JsonObject) {
         val flagged = flagged(tool, values)
         val n = flagged.size
         if (str(rule, "shape") == "countBands") {
-            val bands = rule["bands"]!!.jsonArray.map { it.jsonObject }
-            val band = bands.firstOrNull { n <= it["max"]!!.jsonPrimitive.intOrNull!! } ?: bands.last()
             out += I18n.t("screening.result.riskFactorCount", mapOf("n" to n, "total" to tool.questions.size))
             out += flagged
-            out += band["msg"]!!.jsonPrimitive.content
+            out += countBandMessage(rule, n, hasMajor = flaggedInGroup(tool, values) { it == "major" }.isNotEmpty())
             str(rule, "extra")?.takeIf { it.isNotEmpty() }?.let { out += it }
             return
         }
@@ -183,7 +190,18 @@ class ScreeningModel(private val root: JsonObject) {
         }
         out += str(rule, "overrideNote")?.takeIf { it.isNotEmpty() } ?: I18n.t("screening.result.yesCount", mapOf("n" to n))
         out += flagged
-        str(rule, "flaggedMsg")?.takeIf { it.isNotEmpty() }?.let { out += it }
+        // IOF: age over 40 as the only yes never suggests a scan (Screening.jsx).
+        val ageOnly = n == 1 && flaggedInGroup(tool, values) { it == "age" }.isNotEmpty()
+        val message = str(rule, "ageOnlyMsg")?.takeIf { ageOnly && it.isNotEmpty() } ?: str(rule, "flaggedMsg")
+        message?.takeIf { it.isNotEmpty() }?.let { out += it }
+    }
+
+    /** Screening.jsx countBandFor: a question in group "major" (diabetes, high blood pressure) never reads as the low band. */
+    private fun countBandMessage(rule: JsonObject, flaggedCount: Int, hasMajor: Boolean): String {
+        val bands = rule["bands"]!!.jsonArray.map { it.jsonObject }
+        val at = bands.indexOfFirst { flaggedCount <= it["max"]!!.jsonPrimitive.intOrNull!! }
+        if (at == 0 && hasMajor) return str(rule, "majorMsg")?.takeIf { it.isNotEmpty() } ?: str(bands[1], "msg")!!
+        return str(bands.getOrNull(at) ?: bands.last(), "msg")!!
     }
 
     // ── Per-tool results (Screening.jsx: BranchedResult and the bands it is called with, CervicalResult,
@@ -210,13 +228,21 @@ class ScreeningModel(private val root: JsonObject) {
         val total = values.sumOf { it ?: 0 }
         val title = str(branch, "title") ?: ""
         out += if (tool.id == "isi") I18n.t("screening.result.score", mapOf("total" to total, "max" to tool.raw["max"]?.jsonPrimitive?.intOrNull, "band" to title)) else title
-        out += str(branch, "lead") ?: ""
+        out += branchLead(branch, values)
         str(r, "flaggedHeading")?.takeIf { it.isNotEmpty() }?.let { heading ->
             val f = flagged(tool, values)
             if (f.isNotEmpty()) { out += heading; out += f }
         }
         out += str(r, "stepsHeading") ?: ""
         out += (branch["steps"] as? JsonArray)?.map { it.jsonPrimitive.content } ?: emptyList()
+    }
+
+    /** Screening.jsx branchLead: endo's lead names severe period pain, or a pain at all, only when she reported one. */
+    private fun branchLead(branch: JsonObject, values: List<Int?>): String {
+        val noPeriodPain = str(branch, "leadNoPeriodPain")?.takeIf { it.isNotEmpty() && !yes(values, ENDO_PERIOD_PAIN) }
+        val onlyBloating = yes(values, ENDO_BLOATING) && values.count { it == 0 } == 1
+        val bloatingOnly = str(branch, "leadBloatingOnly")?.takeIf { it.isNotEmpty() && onlyBloating }
+        return noPeriodPain ?: bloatingOnly ?: str(branch, "lead") ?: ""
     }
 
     private fun cervicalBlocks(tool: Tool, values: List<Int?>, out: MutableList<String>) {
@@ -292,6 +318,9 @@ class ScreeningModel(private val root: JsonObject) {
         /** WEIGHTED_READY: scored by the points on each option. */
         private val WEIGHTED = setOf("findrisc")
 
+        private const val ENDO_PERIOD_PAIN = 0
+        private const val ENDO_BLOATING = 5
+
         private fun yes(v: List<Int?>, i: Int) = v.getOrNull(i) == 0
 
         /** endoBand: the classic triad (dysmenorrhoea plus any of the other three) or three flags is high. */
@@ -301,12 +330,12 @@ class ScreeningModel(private val root: JsonObject) {
             return if (flaggedCount >= 1) 1 else 2
         }
 
-        /** hmbBand: heavy flow with anaemia is high; heavy flow, long duration, life impact or two flags moderate. */
+        /** hmbBand: heavy flow with anaemia is high; heavy flow, long duration, life impact or two flags moderate; anaemia symptoms alone their own result. */
         fun hmbBand(v: List<Int?>, flaggedCount: Int): Int {
             val heavyFlow = yes(v, 0) || yes(v, 1) || yes(v, 2)
             if (heavyFlow && yes(v, 5)) return 0
             if (heavyFlow || yes(v, 3) || yes(v, 4) || flaggedCount >= 2) return 1
-            return 2
+            return if (yes(v, 5)) 3 else 2
         }
 
         /** isiBand: ISI's published cut points. */
@@ -320,6 +349,16 @@ class ScreeningModel(private val root: JsonObject) {
             fun matches(kind: Int) = morePart == kind || (morePart == 3 && situations == kind)
             return when { matches(0) -> 1; matches(1) -> 2; matches(2) -> 3; else -> 4 }
         }
+
+        /** Screening.jsx needsSelfHarmReminder: results with a raised self-harm risk their own questions never ask about. */
+        fun needsSelfHarmReminder(toolId: String, v: List<Int?>): Boolean = when (toolId) {
+            "psst" -> psstBranch(v) == PSST_PMDD
+            "perinatal" -> yes(v, 0) || yes(v, 1) || (v.getOrNull(3) ?: 0) + (v.getOrNull(4) ?: 0) >= GAD2_CUTOFF
+            else -> false
+        }
+
+        private const val PSST_PMDD = 0
+        private const val GAD2_CUTOFF = 3
 
         /** psstBranch: PMDD needs a severe core-mood item, five moderate symptoms and a severe functional item. */
         fun psstBranch(v: List<Int?>): Int {
@@ -342,10 +381,12 @@ class ScreeningModel(private val root: JsonObject) {
                 yes(v, 3) -> 2
                 age == 0 -> 3
                 yes(v, 5) -> 4
-                age == 3 -> 5
-                age == 1 -> 6
-                lastTest == 0 || lastTest == 3 -> 7
-                else -> 8
+                age == 3 && lastTest == 0 -> 5 // over 59, never tested: stopping does not apply to her
+                age == 3 && lastTest == 3 -> 6 // over 59, last test over 3 years ago
+                age == 3 -> 7
+                age == 1 -> 8
+                lastTest == 0 || lastTest == 3 -> 9
+                else -> 10
             }
         }
 

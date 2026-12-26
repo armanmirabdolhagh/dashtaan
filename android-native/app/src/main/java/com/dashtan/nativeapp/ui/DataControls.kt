@@ -138,7 +138,7 @@ internal fun DataRow(head: RowHead, open: RowOpen, hideSubtitleWhenOpen: Boolean
                 Text(head.title, Modifier.weight(1f), fontSize = DashtanDimens.fsBase, lineHeight = TitleLine, fontWeight = FontWeight.Bold, color = titleColor)
                 val chevronTint = if (expanded) DataInk.dim else c.textDim
                 when (open) {
-                    is RowOpen.Page -> DIcon("chevron_left", RowChevron, tint = chevronTint)
+                    is RowOpen.Page -> ForwardChevron(RowChevron, chevronTint)
                     is RowOpen.InPlace -> DisclosureChevron(expanded, RowChevron, chevronTint)
                 }
             }

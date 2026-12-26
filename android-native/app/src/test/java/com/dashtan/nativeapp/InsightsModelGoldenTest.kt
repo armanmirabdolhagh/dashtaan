@@ -164,7 +164,7 @@ class InsightsModelGoldenTest {
                     // bundle strings carry typed Persian digits (e.g. «۱۰۰» in insights.pbac.menorrhagiaSignal),
                     // found by this test on 2026-12-13 and reported, not fixed: they are reviewed copy.
                     if (app == "fa" && Regex(other).containsMatchIn(text)) failures += "fa seed $seed: Arabic-Indic digits in Persian"
-                    if (app == "ar") stats.filter { Regex("^([\u0663-\u0669]|\u0661\u0660) يوم$").matches(it) || Regex("^(\u0661[\u0661-\u0669]|[\u0662-\u0669][\u0660-\u0669]) أيام$").matches(it) }
+                    if (app == "ar") stats.filter { Regex(" ([\u0663-\u0669]|\u0661\u0660) يوم$").containsMatchIn(it) || Regex(" (\u0661[\u0661-\u0669]|[\u0662-\u0669][\u0660-\u0669]) أيام$").containsMatchIn(it) }
                         .forEach { failures += "ar seed $seed: «$it» does not agree with its number" }
                 }
                 if (java.util.Locale.getDefault() != java.util.Locale.forLanguageTag(jvm)) failures += "JVM locale was reset to ${java.util.Locale.getDefault()} under $app"

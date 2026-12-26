@@ -31,6 +31,8 @@ object FeedModel {
         /** "openPregnancySettings" | "openProfileSettings" | "openBreastCheck" | "openReport" | "openBackup" | null */
         val action: String? = null,
         val actionLabel: String? = null,
+        /** feed.js lateArticle: the screen adds the pregnancy-test (or first-years) article link. */
+        val lateArticle: Boolean = false,
     ) {
         fun key(today: String) = "$today:$id"
     }
@@ -132,8 +134,26 @@ object FeedModel {
         else -> "data"
     }
 
+    private class LongCycleReason(val id: String, val title: String, val text: String)
+
+    /** feed.js longCycleReason (2026-12-23): ONE card for a cycle that has run long, the most specific reason first. */
+    private fun longCycleReason(a: CycleEngine.AnalyzeResult): LongCycleReason? {
+        a.noPeriodNote?.let {
+            return LongCycleReason("noPeriodLong", t("feed.alert.noPeriodLong.title"),
+                t("feed.alert.noPeriodLong.text", "days" to it.daysSince, "count" to it.daysSince))
+        }
+        return when {
+            a.noPeriodAskNote != null -> LongCycleReason("noPeriodAsk", t("feed.alert.noPeriodAsk.title"), t("feed.alert.noPeriodAsk.text"))
+            a.emergencyPillLateNote != null -> LongCycleReason("emergencyPillLate", t("feed.alert.emergencyPillLate.title"), t("feed.alert.emergencyPillLate.text"))
+            a.perimenopausePregnancyNote != null -> LongCycleReason("periPregnancyTest", t("feed.alert.periPregnancyTest.title"), t("feed.alert.periPregnancyTest.text"))
+            a.unusuallyLongCycle -> LongCycleReason("unusuallyLongCycle", t("feed.alert.unusuallyLongCycle.title"), t("feed.alert.unusuallyLongCycle.text"))
+            else -> null
+        }
+    }
+
     /** Informational alerts that stay read for a week once read with the same title; safety cards re-arm daily. */
-    val STANDING_IDS = setOf("contraception", "highlyIrregular", "lowAdherence", "backupNudgeAlert")
+    val STANDING_IDS = setOf("contraception", "highlyIrregular", "lowAdherence", "backupNudgeAlert",
+        "fertileUnconfirmed", "missedDoseNoBleed")
     const val STANDING_REARM_DAYS = 7
     const val READ_KEEP_DAYS = 7
 
@@ -154,6 +174,13 @@ object FeedModel {
     fun readHistory(read: Map<String, NotificationsAndWidgets.NotifReadEntry>, today: String): List<Pair<String, NotificationsAndWidgets.NotifReadEntry>> =
         prune(read, today).entries.sortedByDescending { it.key }.map { it.key to it.value }
 
+    /**
+     * The same list under decoy (NotifCenter.jsx, 2026-12-23, P5): the stored titles and texts can name her pregnancy or
+     * her method, so it holds only today's decoy cards she has read, in their own words.
+     */
+    fun decoyReadHistory(cards: List<Card>, read: Map<String, NotificationsAndWidgets.NotifReadEntry>, today: String): List<Pair<String, NotificationsAndWidgets.NotifReadEntry>> =
+        cards.filter { read.containsKey(it.key(today)) }.map { it.key(today) to NotificationsAndWidgets.NotifReadEntry(title = it.title, readAt = today, text = it.text) }
+
     private fun prune(read: Map<String, NotificationsAndWidgets.NotifReadEntry>, today: String) = read.filterKeys { k ->
         DateCore.isValidIsoDate(k.take(10)) && DateCore.diff(k.take(10), today) in 0 until READ_KEEP_DAYS
     }
@@ -163,12 +190,11 @@ object FeedModel {
     private val PHASE_TIP_KEYS = mapOf(
         "menstrual" to listOf("feed.phaseTip.menstrual.0", "feed.phaseTip.menstrual.1", "feed.phaseTip.menstrual.2"),
         "follicular" to listOf("feed.phaseTip.follicular.0", "feed.phaseTip.follicular.1", "feed.phaseTip.follicular.2"),
-        "ovulation" to listOf("feed.phaseTip.ovulation.0", "feed.phaseTip.ovulation.1"),
         "luteal" to listOf("feed.phaseTip.luteal.0", "feed.phaseTip.luteal.1", "feed.phaseTip.luteal.2"),
         "pms" to listOf("feed.phaseTip.pms.0", "feed.phaseTip.pms.1", "feed.phaseTip.pms.2"),
     )
     private val PHASE_TITLE_KEYS = mapOf(
-        "menstrual" to "feed.phaseTitle.menstrual", "follicular" to "feed.phaseTitle.follicular", "ovulation" to "feed.phaseTitle.ovulation",
+        "menstrual" to "feed.phaseTitle.menstrual", "follicular" to "feed.phaseTitle.follicular",
         "luteal" to "feed.phaseTitle.luteal", "pms" to "feed.phaseTitle.pms",
     )
 
@@ -186,7 +212,7 @@ object FeedModel {
         }
         if ("insomnia" in ySymptoms) out += Card("insomnia_nudge", "plain", "moon", t("feed.nudge.insomnia.title"), t("feed.nudge.insomnia.text"))
         if ("anxiety" in ySymptoms || "mood_swings" in ySymptoms) out += Card("cognitive_load", "plain", "note", t("feed.nudge.cognitiveLoad.title"), t("feed.nudge.cognitiveLoad.text"))
-        if ("cramps" in ySymptoms || "backache" in ySymptoms) out += Card("physical_friction", "plain", "sun", t("feed.nudge.physicalFriction.title"), t("feed.nudge.physicalFriction.text"))
+        if ("cramps" in ySymptoms) out += Card("physical_friction", "plain", "sun", t("feed.nudge.physicalFriction.title"), t("feed.nudge.physicalFriction.text"))
         // Not while pregnant or postpartum: her goal can still read 'conceive'.
         // Not on a hormonal method either (feed.js, 2026-11-29).
         if (a.trackingGoal != "track" && !a.predictionsSuspended && !a.contraception && req.days[req.today]?.bbt == null && (a.cycleDay ?: 0) > a.periodLength) {
@@ -219,11 +245,11 @@ object FeedModel {
     private fun alerts(req: Request): List<Card> {
         val a = req.a
         val out = mutableListOf<Card>()
-        val daysToNext = a.daysToNext
+        val daysToNext = ForecastAndProfile.reminderDaysToNext(a, req.today) // the pushes' own rule (feed.js 2026-12-23)
         // Not off stale pre-pregnancy data, not after ~3 months without a period.
-        val showPeriodAlert = !a.predictionsSuspended && a.noPeriodNote == null && !a.predictionPending && ForecastAndProfile.periodDateApplies(a) &&
+        val showPeriodAlert = !a.predictionsSuspended && a.noPeriodNote == null &&
             daysToNext != null && daysToNext in 0..3
-        val showPmsAlert = !a.predictionPending && !showPeriodAlert && ForecastAndProfile.claimablePhase(a) == "pms"
+        val showPmsAlert = daysToNext != null && !showPeriodAlert && ForecastAndProfile.claimablePhase(a) == "pms"
 
         a.pregnancyDangerSign?.let { sign ->
             val urgent = sign.level == "urgent"
@@ -254,25 +280,27 @@ object FeedModel {
                 t("feed.alert.possiblePregnancy.text", "days" to a.daysSinceShift, "count" to a.daysSinceShift) + iudSuffix + " " + t("feed.alert.possiblePregnancy.warningSuffix"),
                 "openPregnancySettings", t("feed.alert.possiblePregnancy.actionLabel"))
         }
-        // In-app only: "your periods have stopped" on a lock screen is both alarming and a disclosure.
-        a.noPeriodNote?.let { out += Card("noPeriodLong", "warn", "insight", t("feed.alert.noPeriodLong.title"), t("feed.alert.noPeriodLong.text", "days" to it.daysSince, "count" to it.daysSince)) }
-        // feed.js: perimenopause, under three periods logged, period late — the calm pregnancy-test prompt.
-        if (a.perimenopausePregnancyNote != null) {
-            out += Card("periPregnancyTest", "info", "insight", t("feed.alert.periPregnancyTest.title"),
-                t("feed.alert.periPregnancyTest.text") + " " + t("feed.alert.possiblePregnancy.warningSuffix"),
+        longCycleReason(a)?.let { reason ->
+            out += Card(reason.id, if (reason.id == "noPeriodLong") "warn" else pregnancyTone, "insight", reason.title,
+                reason.text + iudSuffix + " " + t("feed.alert.possiblePregnancy.warningSuffix"),
+                "openPregnancySettings", t("feed.alert.unusuallyLongCycle.actionLabel"), lateArticle = true)
+        }
+        if (a.missedDoseNoBleedNote != null) {
+            out += Card("missedDoseNoBleed", "info", "insight", t("feed.alert.missedDoseNoBleed.title"),
+                t("feed.alert.missedDoseNoBleed.text") + " " + t("feed.alert.possiblePregnancy.warningSuffix"),
                 "openPregnancySettings", t("feed.alert.unusuallyLongCycle.actionLabel"))
         }
-        if (a.unusuallyLongCycle) {
-            out += Card("unusuallyLongCycle", pregnancyTone, "insight", t("feed.alert.unusuallyLongCycle.title"),
-                t("feed.alert.unusuallyLongCycle.text") + iudSuffix + " " + t("feed.alert.possiblePregnancy.warningSuffix"),
-                "openPregnancySettings", t("feed.alert.unusuallyLongCycle.actionLabel"))
+        // A bleed after a year or more without one (2026-12-22): asks first when she did not log through the gap.
+        a.bleedAfterLongGap?.let {
+            out += Card("bleedAfterLongGap", "info", "insight", t("feed.alert.bleedAfterLongGap.title"),
+                if (it.loggedThroughout) t("feed.alert.bleedAfterLongGap.text") else t("feed.alert.bleedAfterLongGap.textAsk"))
         }
         if (a.lowAdherence && a.trackingGoal != "track") {
             out += Card("lowAdherence", "info", "insight", t("feed.alert.lowAdherence.title"), t("feed.alert.lowAdherence.text", "days" to a.bbtLoggedThisCycle, "count" to a.bbtLoggedThisCycle))
         }
         if (a.contraception) out += Card("contraception", "signal", "insight", t("feed.alert.contraception.title"), t("feed.alert.contraception.text"))
         // Only for the goals that use a morning temperature, and never after ~3 months without a period.
-        if (!a.contraception && !a.predictionsSuspended && a.noPeriodNote == null && a.trackingGoal != "track" &&
+        if (!a.contraception && !a.predictionsSuspended && a.noPeriodNote == null && !ForecastAndProfile.longGapHoldsPrediction(a) && a.trackingGoal != "track" &&
             a.predictionPending && (a.cycleDay ?: 0) > a.periodLength) {
             out += Card("predictionPending", "signal", "insight", t("feed.alert.predictionPending.title"),
                 t("feed.alert.predictionPending.text", "date" to (a.predictionEarliest?.let { DateText.format(it, req.calSystem) } ?: "")))
@@ -295,14 +323,13 @@ object FeedModel {
         }
         // The fertile window the calendar paints; no fertility claim on a hormonal method (unless re-opened),
         // after a late injection, or unprompted to a developmentally-normal adolescent tracking only.
-        val fertileAllowed = ForecastAndProfile.fertilityClaimApplies(a) && a.injectableLate == null && !(a.developmentallyNormal && a.trackingGoal == "track")
-        val fertileKind = if (!a.predictionsSuspended && a.noPeriodNote == null && fertileAllowed) ForecastAndProfile.fertileDayKind(req.today, a) else null
+        val fertileKind = if (!a.predictionsSuspended && a.noPeriodNote == null && ForecastAndProfile.fertilityPromptApplies(a)) ForecastAndProfile.fertileDayKind(req.today, a) else null
         when (fertileKind) {
             "likely" -> out += Card("fertileAlert", "info", "bell", t("feed.alert.fertileAlert.title"),
                 t(ForecastAndProfile.fertileAlertTextKey(a, req.today)))
-            // A window held open for a temperature shift has no logged signs behind it (feed.js).
+            // Only a signs-based window may say she logged signs (feed.js).
             "unconfirmed" -> out += Card("fertileUnconfirmed", "info", "bell", t("feed.alert.fertileUnconfirmed.title"),
-                t(if (ForecastAndProfile.currentFertileWindow(a)?.heldForShift == true) "feed.alert.fertileUnconfirmed.textNoSigns" else "feed.alert.fertileUnconfirmed.text"))
+                t(if (ForecastAndProfile.currentFertileWindow(a)?.basis == "signs") "feed.alert.fertileUnconfirmed.text" else "feed.alert.fertileUnconfirmed.textNoSigns"))
         }
         if (!CycleEngine.hasLoggedDay(req.days[req.today]) && req.localHour >= req.hours.dailyLog) {
             out += Card("dailyLogAlert", "info", "note", t("feed.alert.dailyLogAlert.title"), t("feed.alert.dailyLogAlert.text"))

@@ -58,9 +58,9 @@ object WikiModel {
     /**
      * translationReview.js, as `assets/content/translationReview.json`: the locales whose wiki articles and
      * clinical guides carry the «آزمایشی» badge, and the articles reviewed out of it. Fails closed: an
-     * unreadable file keeps the badge on Urdu and Pashto rather than dropping it.
+     * unreadable file keeps the badge on Urdu, Pashto and Armenian rather than dropping it.
      */
-    @Serializable data class TranslationReview(val locales: List<String> = listOf("ur", "ps"), val reviewedArticles: List<String> = emptyList())
+    @Serializable data class TranslationReview(val locales: List<String> = listOf("ur", "ps", "hy"), val reviewedArticles: List<String> = emptyList())
     fun parseTranslationReview(text: String?): TranslationReview =
         text?.let { runCatching { json.decodeFromString<TranslationReview>(it) }.getOrNull() } ?: TranslationReview()
 

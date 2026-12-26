@@ -104,7 +104,9 @@ fun SettingsScreen(req: SettingsRequest) {
     var open by remember(req.initialOpen) { mutableStateOf(req.initialOpen) }
     fun toggle(id: String) { open = if (open == id) null else id }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = DashtanDimens.gutter), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(tr("settings.page.title"), modifier = Modifier.padding(top = 8.dp, start = 4.dp, end = 4.dp, bottom = 2.dp), fontSize = DashtanDimens.fsBase, fontWeight = FontWeight.Bold, color = DashtanTheme.colors.text)
+        // .settings-page-title (2026-12-25): --fs-lg 800, -.3px, margin 4px 2px 18px (the column's 12 plus 6 below).
+        Text(tr("settings.page.title"), modifier = Modifier.padding(top = 12.dp, start = 2.dp, end = 2.dp, bottom = 6.dp), fontSize = DashtanDimens.fsLg,
+            fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.3).sp, color = DashtanTheme.colors.text)
         LanguageRow(v, open == "language", { toggle("language") }, req.onReplaceVault)
         CalendarRow(v, req.onReplaceVault)
         ThemeRow(v, req.onReplaceVault)
@@ -136,13 +138,18 @@ fun SettingsScreen(req: SettingsRequest) {
             }
         }
         PageLinkCard("shield_tick", tr("settings.privacyRow.label"), null, req.onOpenPrivacy)
+        // Asked first since 2026-12-23 (P7): the new answers replace her profile, goal and method.
+        var confirmRestart by remember { mutableStateOf(false) }
+        if (confirmRestart) ConfirmDrawer(
+            ConfirmQuestion(tr("settings.restartRow.confirm"), tr("settings.restartRow.button"), tr("confirmDialog.button.cancel"), destructive = false),
+            onConfirm = { confirmRestart = false; req.onReplaceVault(v.copy(onboardingPending = true)) }, onCancel = { confirmRestart = false })
         if (com.dashtan.nativeapp.ui.model.PrivacyModel.canRestartOnboarding(req.isDecoy)) OutlinedCard {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 RowHead("refresh_dashed", tr("settings.restartRow.label"), modifier = Modifier.weight(1f))
                 // .btn-signal draws in the CTA colours since the redesign (index.css, later rule): ink on light, smoke on dark.
                 Box(
                     Modifier.heightIn(min = 44.dp).clip(CircleShape).background(DashtanTheme.colors.cta)
-                        .clickable(role = Role.Button) { req.onReplaceVault(v.copy(onboardingPending = true)) }
+                        .clickable(role = Role.Button) { confirmRestart = true }
                         .padding(horizontal = 16.dp, vertical = 10.dp),
                     contentAlignment = Alignment.Center,
                 ) { Text(tr("settings.restartRow.button"), fontSize = DashtanDimens.fsSm, fontWeight = FontWeight.Medium, color = DashtanTheme.colors.ctaText) }
@@ -192,7 +199,7 @@ private fun PageLinkCard(icon: String, label: String, desc: String?, onClick: ()
             verticalAlignment = Alignment.CenterVertically,
         ) {
             RowHead(icon, label, desc, Modifier.weight(1f))
-            DIcon("chevron_left", 20.dp, tint = DashtanTheme.colors.text)
+            ForwardChevron(20.dp, DashtanTheme.colors.text)
         }
     }
 }
@@ -277,15 +284,21 @@ private fun LanguageRow(v: VaultState, isOpen: Boolean, onToggle: () -> Unit, on
     }
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun CalendarRow(v: VaultState, onReplaceVault: (VaultState) -> Unit) {
     OutlinedCard {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            RowHead("menu_board", tr("settings.calendar.label"), modifier = Modifier.weight(1f))
-            Segmented(
-                SettingsModel.CAL_SYSTEMS.map { id -> id to @Composable { col: Color -> SegText(SettingsModel.calSystemLabel(id), col) } },
-                SettingsModel.shownCalSystem(v.displayPrefs.calSystem), { null },
-            ) { onReplaceVault(v.copy(displayPrefs = v.displayPrefs.copy(calSystem = it))) }
+        // .settings-row-calendar{flex-wrap:wrap} .settings-cal-toggle{margin-inline-start:auto}: when the label and the
+        // three options do not fit on one line, the options go to their own line at the end. The label is never
+        // squeezed: a weighted label broke «Օրացույց» one letter per line on a narrow phone (2026-12-26).
+        androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            RowHead("menu_board", tr("settings.calendar.label"), modifier = Modifier.align(Alignment.CenterVertically).padding(end = 12.dp))
+            Box(Modifier.weight(1f).align(Alignment.CenterVertically), contentAlignment = Alignment.CenterEnd) {
+                Segmented(
+                    SettingsModel.CAL_SYSTEMS.map { id -> id to @Composable { col: Color -> SegText(SettingsModel.calSystemLabel(id), col) } },
+                    SettingsModel.shownCalSystem(v.displayPrefs.calSystem), { null },
+                ) { onReplaceVault(v.copy(displayPrefs = v.displayPrefs.copy(calSystem = it))) }
+            }
         }
     }
 }
@@ -554,7 +567,7 @@ private fun ProfileBody(req: SettingsRequest) {
                     Text(tr("profileSettings.mrs.label"), fontSize = DashtanDimens.fsBase, fontWeight = FontWeight.Medium, color = c.text)
                     Hint(tr("profileSettings.mrs.desc"))
                 }
-                DIcon("chevron_left", 20.dp, tint = c.text)
+                ForwardChevron(20.dp, c.text)
             }
         }
     }
@@ -891,6 +904,10 @@ private fun NotifBody(v: VaultState, req: SettingsRequest) {
             else req.onPing("notifSettings.pushRelay.permissionDenied")
         }
     }
+    // A reminder shows on only while the phone lets it through (NotifPermissionPrompt.shownOn, 2026-12-25): after
+    // «فعلاً نه» on Calendar's ask, or a refusal, no switch here shows on and delivers nothing. Read on every
+    // composition; turning a switch on asks and saves, which composes this again.
+    val permitted = com.dashtan.nativeapp.notifications.NativeNotificationDispatcher.hasNotificationPermission(androidx.compose.ui.platform.LocalContext.current)
     val hours = com.dashtan.nativeapp.notifications.NotificationsAndWidgets.reminderHours(s)
     Hint(tr("notifSettings.header.intro"))
     NotifRow(tr("notifSettings.hideContent.label"), tr("notifSettings.hideContent.desc"), s.hideContent) { flip("hideContent", it) }
@@ -899,7 +916,8 @@ private fun NotifBody(v: VaultState, req: SettingsRequest) {
             "dailyLog" -> tr(tg.descKey, "time" to com.dashtan.nativeapp.ui.model.NotifSettingsModel.hourLabel(hours.dailyLog))
             else -> tr(tg.descKey)
         }
-        NotifRow(tr(tg.labelKey), desc, com.dashtan.nativeapp.ui.model.NotifSettingsModel.isOn(s, tg.key)) { flip(tg.key, it) }
+        NotifRow(tr(tg.labelKey), desc, com.dashtan.nativeapp.ui.model.NotifPermissionPrompt.shownOn(
+            com.dashtan.nativeapp.ui.model.NotifSettingsModel.isOn(s, tg.key), tg.key, permitted)) { flip(tg.key, it) }
     }
     // Her hours (2026-10-29): start, the daily-log time while that reminder is on, and end.
     Text(tr("notifSettings.hours.title"), modifier = Modifier.padding(top = 8.dp), fontSize = DashtanDimens.fsBase, fontWeight = FontWeight.Bold, color = DashtanTheme.colors.text)
@@ -1155,6 +1173,8 @@ private fun LockBody(v: VaultState, onReplaceVault: (VaultState) -> Unit, onPing
             }
         }
         if (on) LockDecoyCard(tr("lockSettings.decoy.heading"), bold("lockSettings.decoy.desc")) {
+            // What the PIN does not protect, said where she sets it (2026-12-23, P10; security/DecoyCopy.kt).
+            Hint(tr("lockSettings.decoy.deviceCopyNote"))
             when {
                 v.decoyHash != null -> LockDecoyActive(tr("lockSettings.decoy.activeLabel")) {
                     PwaButton(tr("lockSettings.decoy.removeButton"), null, BtnKind.Danger, small = true) { confirmRemoveDecoy = true }

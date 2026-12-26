@@ -91,6 +91,17 @@ fun DIcon(name: String, size: Dp = 24.dp, tint: Color = LocalContentColor.curren
     Icon(painterResource(id), contentDescription = contentDescription, tint = tint, modifier = Modifier.size(size))
 }
 
+/**
+ * `chevron_left` turned to the reading direction: as drawn (left) in RTL, flipped in LTR. The PWA does this per class
+ * (`html[dir="ltr"] .settings-link-chevron`, `.screen-row-chev`); four rows here drew it unflipped and pointed back in
+ * English, Spanish, French and Armenian (2026-12-26).
+ */
+@Composable
+internal fun ForwardChevron(size: Dp, tint: Color) {
+    val ltr = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Ltr
+    Box(Modifier.graphicsLayer { scaleX = if (ltr) -1f else 1f }) { DIcon("chevron_left", size, tint = tint) }
+}
+
 /** format.js `fmtDate` for Jalali and Gregorian; Hijri falls back to Gregorian, as the PWA does without ICU. */
 object DateText {
     /** format.js fmtDate in all three calendars; Hijri falls back to Gregorian where the table has no answer. */
@@ -114,6 +125,17 @@ object DateText {
     }
 
     fun today(calSystem: String) = format(DateCore.todayISO(), calSystem, withYear = true)
+
+    /** format.js fmtMonth: the month name alone, in the calendar on screen; same Hijri fallback as [format]. */
+    fun month(iso: String, calSystem: String): String {
+        val (gy, gm, gd) = iso.split("-").map { it.toInt() }
+        if (calSystem == "hijri") {
+            com.dashtan.nativeapp.core.HijriCalendar.g2h(gy, gm, gd)?.let { return com.dashtan.nativeapp.ui.model.CalendarMonth.monthName("hijri", it.month) }
+            return com.dashtan.nativeapp.ui.model.CalendarMonth.monthName("gregorian", gm)
+        }
+        if (calSystem == "jalali") return I18n.t("month.jalali.${JalaliCalendar.g2jFromISO(iso).month}")
+        return com.dashtan.nativeapp.ui.model.CalendarMonth.monthName("gregorian", gm)
+    }
 
     /** format.js `fmtDayHeading`: «امروز، {date}» for today, «{weekday}، {date}» otherwise. */
     fun dayHeading(iso: String, today: String, calSystem: String): String {

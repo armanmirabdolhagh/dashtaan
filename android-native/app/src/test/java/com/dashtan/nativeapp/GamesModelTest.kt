@@ -82,7 +82,7 @@ class GamesModelTest {
     }
 
     @Test fun everyLocaleContentParsesWithItsOrder() {
-        for (l in listOf("fa", "ar", "ur", "ps", "en", "es", "fr")) {
+        for (l in listOf("fa", "ar", "ur", "ps", "en", "es", "fr", "hy")) {
             val c = GamesModel.parseContent(File("src/main/assets/content/games.$l.json").readText())
             assertEquals(l, listOf("478", "box"), c.breath.map { it.id })
             assertEquals(5, c.poses.size); assertEquals(5, c.grounding.size); assertEquals(4, c.tracks.size)

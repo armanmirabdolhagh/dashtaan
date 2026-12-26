@@ -144,7 +144,8 @@ class NativeContentModelsTest {
             if (tool == null) { bad += "$l ${o["id"]} not ready natively"; continue }
             val got = m.resultBlocks(tool, o["values"]!!.jsonArray.map { it.jsonPrimitive.intOrNull })
             val want = o["expected"]!!.jsonArray.map { it.jsonPrimitive.content }
-            if (got.map { it.replace(Regex("\\s+"), " ").trim() } != want) bad += "$l ${tool.id} ${o["values"]}:\n  js=$want\n  kotlin=$got"
+            // JavaScript's `\s` also matches the non-breaking spaces of French punctuation; Java's does not.
+            if (got.map { it.replace(Regex("[\\s\\u00A0\\u202F]+"), " ").trim() } != want) bad += "$l ${tool.id} ${o["values"]}:\n  js=$want\n  kotlin=$got"
             // What saving this result would store (Screening.jsx summarizeResult) and the band title shown with it.
             val values = o["values"]!!.jsonArray.map { it.jsonPrimitive.intOrNull }
             val sum = o["summary"]!!.jsonObject
@@ -230,10 +231,10 @@ class NativeContentModelsTest {
         assertTrue("fails closed", WikiModel.forReader(fa, WikiModel.parseAudience(null), "menarche").isEmpty())
     }
 
-    // translationReview.js (2026-12-21): Urdu and Pashto articles and guides carry «آزمایشی»; nothing else does.
-    @Test fun `the ur-ps badge shows for Urdu and Pashto only, and an allowlisted article drops it`() {
+    // translationReview.js (2026-12-21): Urdu, Pashto and Armenian articles and guides carry «آزمایشی»; nothing else does.
+    @Test fun `the badge shows for Urdu, Pashto and Armenian only, and an allowlisted article drops it`() {
         val review = WikiModel.parseTranslationReview(File(assets, "content/translationReview.json").readText())
-        for (l in listOf("ur", "ps", "ur-PK")) assertTrue(l, WikiModel.showsTranslationBadge(review, l, "cycle-fundamentals"))
+        for (l in listOf("ur", "ps", "ur-PK", "hy")) assertTrue(l, WikiModel.showsTranslationBadge(review, l, "cycle-fundamentals"))
         for (l in listOf("fa", "en", "ar", "es", "fr")) assertFalse(l, WikiModel.showsTranslationBadge(review, l, "cycle-fundamentals"))
         assertTrue("a guide has no article id", WikiModel.showsTranslationBadge(review, "ps"))
         val reviewed = review.copy(reviewedArticles = listOf("cycle-fundamentals"))
@@ -290,13 +291,20 @@ class NativeContentModelsTest {
         assertEquals("bleed.classification.header.manual" to BleedClassification.Action.RESTORE, manual.headerKey to manual.action)
         assertEquals("bleed.classification.header.mid_cycle", BleedClassification.card("2026-10-02", ep("spotting", "fertile-signal")).headerKey)
         assertEquals("bleed.classification.header.premenstrual_precursor", BleedClassification.card("2026-10-02", ep("spotting", "premenstrual-precursor")).headerKey)
-        assertEquals(BleedClassification.Action.NONE, BleedClassification.card("2026-10-02", ep("spotting", "personal-baseline")).action)
+        // «This was my period» on any spotting but lochia, and undoing it (PWA 2026-12-23, E3).
+        assertEquals(BleedClassification.Action.CONFIRM, BleedClassification.card("2026-10-02", ep("spotting", "personal-baseline")).action)
+        assertEquals(BleedClassification.Action.NONE, BleedClassification.card("2026-10-02", ep("spotting", "postpartum-lochia")).action)
+        assertEquals(BleedClassification.Action.UNCONFIRM, BleedClassification.card("2026-10-02", ep("period", "confirmed")).action)
+        val said = com.dashtan.nativeapp.ui.BleedAnswer("2026-10-01", BleedClassification.Action.CONFIRM).applyTo(CycleEngine.DayEntry(flow = "light", notPeriod = true))
+        assertEquals(true to false, said.isPeriod to said.notPeriod)
+        val undone = com.dashtan.nativeapp.ui.BleedAnswer("2026-10-01", BleedClassification.Action.UNCONFIRM).applyTo(said)
+        assertFalse(undone.isPeriod)
         assertFalse(BleedClassification.shows("spotting", ep("spotting", "spotting-only")))
         assertTrue(BleedClassification.shows("spotting", ep("period", "default")))
         assertFalse(BleedClassification.shows(null, ep("period", "default")))
         // Every key the card can name exists.
         val keys = listOf("period", "spotting").flatMap { cls -> listOf("manual", "spotting-only", "ovulation-anchored", "fertile-signal", "personal-baseline",
-            "personal-baseline-coldstart", "luteal-anchored", "premenstrual-precursor", "postpartum-lochia", "other").flatMap { r ->
+            "personal-baseline-coldstart", "luteal-anchored", "premenstrual-precursor", "postpartum-lochia", "confirmed", "other").flatMap { r ->
                 listOf("2026-10-01", "2026-10-02").map { BleedClassification.card(it, ep(cls, r)) } } }
             .flatMap { listOf(it.headerKey, it.reasonKey, it.colorNoteKey) }.toSet()
         keys.forEach { assertTrue(it, I18n.t(it) != it) }
@@ -324,6 +332,10 @@ class BackupFlowTest {
         val bad = com.dashtan.nativeapp.ui.model.BackupFlow.openEncrypted(blob, "not-the-passphrase")
         assertEquals(com.dashtan.nativeapp.ui.model.BackupFlow.Restore.Failed("dataTab.encrypted.pingWrongPassOrCorrupt"), bad)
         // DataTab.jsx importBackup's two refusals (2026-11-24): unreadable (not JSON, not base64) vs JSON with no days.
+        // A file from a newer app version is flagged before import (PWA 2026-12-23, E12); this version's own is not.
+        fun newer(version: Int) = (com.dashtan.nativeapp.ui.model.BackupFlow.classify(
+            """{"schemaVersion":$version,"days":{"2026-10-01":{"flow":"light"}}}""", state) as com.dashtan.nativeapp.ui.model.BackupFlow.Picked.Plain).fromNewerVersion
+        assertEquals(listOf(false, true), listOf(newer(CycleEngine.SCHEMA_VERSION), newer(CycleEngine.SCHEMA_VERSION + 1)))
         assertTrue(com.dashtan.nativeapp.ui.model.BackupFlow.classify("hello {", state) is com.dashtan.nativeapp.ui.model.BackupFlow.Picked.Unreadable)
         assertTrue(com.dashtan.nativeapp.ui.model.BackupFlow.classify("{not json", state) is com.dashtan.nativeapp.ui.model.BackupFlow.Picked.Unreadable)
         assertTrue(com.dashtan.nativeapp.ui.model.BackupFlow.classify("QUJD", state) is com.dashtan.nativeapp.ui.model.BackupFlow.Picked.Unreadable)

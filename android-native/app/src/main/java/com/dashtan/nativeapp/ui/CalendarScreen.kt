@@ -33,14 +33,16 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.semantics
@@ -87,6 +89,10 @@ fun CalendarScreen(
     wiki: CalendarWiki? = null,
     /** Calendar.jsx's first-run button: log today as a period day (medium flow). Null keeps the plain grid. */
     onLogPeriodToday: (() -> Unit)? = null,
+    /** In an unusually long cycle the headline's second line opens the bell, where the advice is. */
+    onOpenBell: (() -> Unit)? = null,
+    /** The notification ask (NotifPermissionCard.jsx), above everything else; null when it is not due. */
+    notifAsk: NotifAsk? = null,
 ) {
     val today = DateCore.todayISO()
     // Calendar.jsx's first-run empty state (ported 2026-11-24): with nothing logged there is nothing to read
@@ -94,6 +100,7 @@ fun CalendarScreen(
     // skipped the last-period question in onboarding.
     if (!analysis.hasData && onLogPeriodToday != null) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = DashtanDimens.gutter)) {
+            notifAsk?.let { Box(Modifier.padding(top = 16.dp)) { NotifPermissionCard(it) } }
             CalendarEmptyCard(onLogPeriodToday)
         }
         return
@@ -102,13 +109,10 @@ fun CalendarScreen(
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = DashtanDimens.gutter),
     ) {
+        // App.jsx draws the ask under the header, above the tab (where the install banner otherwise sits).
+        notifAsk?.let { Box(Modifier.padding(top = 16.dp)) { NotifPermissionCard(it) } }
         // Tour targets, as HELP_SCREENS' selectors: the headline (falling back to the month), the grid, the month again for the legend.
-        Box(Modifier.onGloballyPositioned { onTourTarget(0, it.boundsInRoot()) }) { CycleHeadline(analysis, displayDays, isDecoy, today, table, wiki) }
-        // "Am I late?" against her own variation, with the pregnancy-test (or puberty) article one tap away.
-        // Never under decoy: her own lateness is exactly what must not be on screen then.
-        if (wiki != null && com.dashtan.nativeapp.ui.model.WikiMoments.showsLateCard(isDecoy, analysis)) {
-            com.dashtan.nativeapp.ui.model.WikiMoments.lateNote(com.dashtan.nativeapp.ui.model.WikiMoments.Reader(analysis, today, wiki.lifeStage, wiki.audience))?.let { LateNoteCard(it, onOpenArticle = wiki.onOpenArticle) }
-        }
+        Box(Modifier.onGloballyPositioned { onTourTarget(0, it.boundsInRoot()) }) { CycleHeadline(analysis, displayDays, isDecoy, today, table, wiki, onOpenBell) }
         Box(Modifier.onGloballyPositioned { val r = it.boundsInRoot(); onTourTarget(1, r); onTourTarget(2, r) }) {
             MonthCard(analysis, displayDays, today, calSystem, onSelectDay)
         }
@@ -137,14 +141,13 @@ private fun CalendarEmptyCard(onLog: () -> Unit) {
 
 @Composable
 private fun CycleHeadline(a: CycleEngine.AnalyzeResult, days: Map<String, DayEntry>, isDecoy: Boolean, today: String,
-                          table: com.dashtan.nativeapp.ui.model.WikiMoments.DangerTable, wiki: CalendarWiki?) {
+                          table: com.dashtan.nativeapp.ui.model.WikiMoments.DangerTable, wiki: CalendarWiki?, onOpenBell: (() -> Unit)?) {
     if (!a.hasData) return
     val c = DashtanTheme.colors
-    // Under decoy the pregnancy/postpartum state must not surface on the first screen she opens
-    // (Calendar.jsx, 2026-08-09): one generic line instead, whichever state is real.
+    // Under decoy the pregnancy/postpartum state must not surface on the first screen she opens. Until 2026-12-23 one
+    // generic sentence stood here, but only in those two states, so the sentence itself gave them away (P3): now nothing.
     when {
-        isDecoy && (a.pregnantActive || a.postpartumActive) ->
-            Text(tr("calendar.decoyHeadline.sub"), fontSize = DashtanDimens.fsMd, color = c.text, modifier = Modifier.padding(headlinePadding()))
+        isDecoy && (a.pregnantActive || a.postpartumActive) -> Unit
         // The warning cards open the danger-sign check on the same signs; the pregnancy one opens itself once
         // she logs a danger sign (Calendar.jsx, survey case 21).
         a.pregnantActive -> StatusCard(tr("calendar.pregnantActive.eyebrow"), tr("calendar.pregnantActive.text"), null) {
@@ -168,7 +171,7 @@ private fun CycleHeadline(a: CycleEngine.AnalyzeResult, days: Map<String, DayEnt
                         style = cssLine(DashtanDimens.fsMd), color = c.textDim, modifier = Modifier.padding(bottom = 6.dp))
                 }
                 CycleDayTitle(a.cycleDay ?: 1)
-                NextPeriodLine(a, today)
+                NextPeriodLine(a, today, onOpenBell?.takeIf { com.dashtan.nativeapp.ui.model.WikiMoments.headlineOpensBell(a) })
                 // .cycle-headline-phase-remaining: --fs-sm, dim, 4px under the sub-line, balanced like it.
                 phaseRemaining(a, today)?.let { (key, n) ->
                     Text(
@@ -223,7 +226,7 @@ private fun CycleDayTitle(day: Int) {
 
 /** The sub-line (src/cycleHeadline.js): a soft phrase on its own, or a count plus "until next period". */
 @Composable
-private fun NextPeriodLine(a: CycleEngine.AnalyzeResult, today: String) {
+private fun NextPeriodLine(a: CycleEngine.AnalyzeResult, today: String, onOpenBell: (() -> Unit)?) {
     val h = ForecastAndProfile.nextPeriodHeadline(a, today)
     val key = h.key ?: return
     // The range key's noun agrees with its LAST number (Arabic «٣–٥ أيام», «٢٨–٣٢ يومًا»), so `to` selects.
@@ -234,7 +237,15 @@ private fun NextPeriodLine(a: CycleEngine.AnalyzeResult, today: String) {
         else -> "$label ${tr("calendar.headline.dueSuffix")}"
     }
     // .cycle-headline-sub: --fs-md on the body's line, `text-wrap:balance` (two even lines, not a line and a stub).
-    Text(line, style = cssLine(DashtanDimens.fsMd).cssBalanced(), color = DashtanTheme.colors.text, modifier = Modifier.padding(top = 10.dp))
+    if (onOpenBell == null) {
+        Text(line, style = cssLine(DashtanDimens.fsMd).cssBalanced(), color = DashtanTheme.colors.text, modifier = Modifier.padding(top = 10.dp))
+        return
+    }
+    // .cycle-headline-link: underlined, and at least 44dp to tap.
+    Box(Modifier.heightIn(min = 44.dp).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onOpenBell).padding(top = 10.dp)) {
+        Text(line, style = cssLine(DashtanDimens.fsMd).cssBalanced(), color = DashtanTheme.colors.text,
+            textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline)
+    }
 }
 
 /**
@@ -248,10 +259,7 @@ private fun phaseRemaining(a: CycleEngine.AnalyzeResult, today: String): Pair<St
             val left = a.periodLength - (a.cycleDay ?: 0)
             if (left <= 0) "calendar.phaseRemaining.menstrual.done" to null else "calendar.phaseRemaining.menstrual.daysLeft" to left
         }
-        "follicular" -> a.fertileStart?.let { DateCore.diff(today, it) }?.takeIf { it > 0 }?.let { "calendar.phaseRemaining.follicular.startsIn" to it }
-        "ovulation" -> a.fertileEnd?.let { DateCore.diff(today, it) }?.let {
-            if (it > 0) "calendar.phaseRemaining.ovulation.endsIn" to it else "calendar.phaseRemaining.ovulation.almostDone" to null
-        }
+        "follicular" -> ForecastAndProfile.fertileCountdownDates(a).first?.let { DateCore.diff(today, it) }?.takeIf { it > 0 }?.let { "calendar.phaseRemaining.follicular.startsIn" to it }
         "luteal" -> a.pmsStart?.let { DateCore.diff(today, it) }?.takeIf { it > 0 }?.let { "calendar.phaseRemaining.luteal.endsIn" to it }
         // No "pms" line: it repeated the headline's days-to-next figure (removed 2026-11-29, as Calendar.jsx).
         else -> null
@@ -274,10 +282,8 @@ private fun StatusCard(eyebrow: String, text: String, footnote: String?, extra: 
     }
 }
 
-/** What Calendar needs to open the wiki: her life stage (the late card's teen branch) and the openers. */
+/** What Calendar needs to open the wiki. */
 data class CalendarWiki(
-    val lifeStage: String?,
-    val audience: com.dashtan.nativeapp.ui.model.WikiModel.Audience,
     val onOpenArticle: (String) -> Unit,
     val onStartCheck: (String) -> Unit,
 )
@@ -349,12 +355,21 @@ private fun Legend(showUnconfirmed: Boolean, showSpotting: Boolean, showFertile:
     val c = DashtanTheme.colors
     // .cal-legend: one centred row, `gap:0 clamp(6px,3vw,22px)`, 2px in from the sides.
     val gap = (LocalConfiguration.current.screenWidthDp * 0.03f).coerceIn(6f, 22f).dp
-    Row(Modifier.fillMaxWidth().padding(bottom = 20.dp).padding(horizontal = 2.dp), horizontalArrangement = Arrangement.spacedBy(gap, Alignment.CenterHorizontally)) {
+    val items: @Composable () -> Unit = {
         LegendItem(tr("calendar.legend.period"), c.signal, LegendMark.FILLED)
         LegendItem(tr("calendar.legend.predicted"), c.signalLine, LegendMark.OUTLINE)
         LegendItem(tr("calendar.legend.pms"), c.pms, LegendMark.OUTLINE)
         // No fertile item while the injection is late: nothing on the grid for it to explain (2026-12-10, C3).
         if (showFertile) LegendItem(tr("calendar.legend.fertile"), c.fertileLine, LegendMark.OUTLINE)
+    }
+    if (com.dashtan.nativeapp.i18n.I18n.baseLanguage(com.dashtan.nativeapp.i18n.I18n.locale) == "hy") {
+        // `.cal-legend:lang(hy){flex-wrap:wrap;row-gap:6px}`: Armenian's longer words take a second line whole
+        // instead of «Բեղմնավոր» breaking in two (2026-12-26).
+        @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+        androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth().padding(bottom = 20.dp).padding(horizontal = 2.dp),
+            horizontalArrangement = Arrangement.spacedBy(gap, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(6.dp)) { items() }
+    } else {
+        Row(Modifier.fillMaxWidth().padding(bottom = 20.dp).padding(horizontal = 2.dp), horizontalArrangement = Arrangement.spacedBy(gap, Alignment.CenterHorizontally)) { items() }
     }
     // The conditional items share one extra line; spotting only while the month has a spotting day (2026-12-05).
     if (showUnconfirmed || showSpotting) {
@@ -433,18 +448,56 @@ private fun DrawScope.drawPill(p: CalendarGrid.Pill, cell: Float, gap: Float, c:
     // Columns are LOGICAL (0 = inline start); under RTL column 0 is the right-most.
     val startX = p.colStart * (cell + gap)
     val endX = p.colEnd * (cell + gap) + cell
-    val left = if (layoutDirection == LayoutDirection.Rtl) size.width - endX else startX
-    val topLeft = Offset(left + inset + stroke / 2, inset + stroke / 2)
-    val box = Size(endX - startX - 2 * inset - stroke, cell - 2 * inset - stroke)
-    val radius = CornerRadius(box.height / 2)
+    val rtl = layoutDirection == LayoutDirection.Rtl
+    val left = if (rtl) size.width - endX else startX
+    val right = left + (endX - startX)
+    // A cut end (the run carries on in the other week) is square and open, and the inset pill reaches
+    // the row's edge there (index.css `.range-pill.cut-start` / `.cut-end`, 2026-12-25).
+    val openLeft = if (rtl) p.cutEnd else p.cutStart
+    val openRight = if (rtl) p.cutStart else p.cutEnd
+    val l = left + if (openLeft) 0f else inset
+    val r = right - if (openRight) 0f else inset
+    val t = inset
+    val b = cell - inset
     when (p.kind) {
-        RunKind.PERIOD -> drawRoundRect(c.signal, Offset(left + inset, inset), Size(endX - startX - 2 * inset, cell - 2 * inset), CornerRadius((cell - 2 * inset) / 2))
-        RunKind.SPOTTING -> drawRoundRect(c.signalSoft, Offset(left + inset, inset), Size(endX - startX - 2 * inset, cell - 2 * inset), CornerRadius((cell - 2 * inset) / 2))
-        RunKind.PREDICTED -> drawRoundRect(c.signalLine, topLeft, box, radius, style = Stroke(stroke))
-        RunKind.PMS -> drawRoundRect(c.pms, topLeft, box, radius, style = Stroke(stroke))
-        RunKind.FERTILE -> drawRoundRect(c.fertileLine, topLeft, box, radius, style = Stroke(stroke))
-        RunKind.FERTILE_OPEN -> drawRoundRect(c.fertileLine, topLeft, box, radius,
+        RunKind.PERIOD -> drawPath(pillFill(l, t, r, b, openLeft, openRight), c.signal)
+        RunKind.SPOTTING -> drawPath(pillFill(l, t, r, b, openLeft, openRight), c.signalSoft)
+        RunKind.PREDICTED -> drawPath(pillOutline(l, t, r, b, stroke, openLeft, openRight), c.signalLine, style = Stroke(stroke))
+        RunKind.PMS -> drawPath(pillOutline(l, t, r, b, stroke, openLeft, openRight), c.pms, style = Stroke(stroke))
+        RunKind.FERTILE -> drawPath(pillOutline(l, t, r, b, stroke, openLeft, openRight), c.fertileLine, style = Stroke(stroke))
+        RunKind.FERTILE_OPEN -> drawPath(pillOutline(l, t, r, b, stroke, openLeft, openRight), c.fertileLine,
             style = Stroke(stroke, pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 5f))))
+    }
+}
+
+/** A filled pill: round ends, except a cut end, which is square. */
+internal fun pillFill(l: Float, t: Float, r: Float, b: Float, openLeft: Boolean, openRight: Boolean): Path {
+    val rad = CornerRadius((b - t) / 2)
+    val lr = if (openLeft) CornerRadius.Zero else rad
+    val rr = if (openRight) CornerRadius.Zero else rad
+    return Path().apply { addRoundRect(RoundRect(l, t, r, b, topLeftCornerRadius = lr, topRightCornerRadius = rr, bottomRightCornerRadius = rr, bottomLeftCornerRadius = lr)) }
+}
+
+/**
+ * A pill's outline, centred on the stroke so it stays inside the box: round ends, except a cut end,
+ * which has no line at all, so the range runs on off the edge of the row.
+ */
+internal fun pillOutline(l: Float, t: Float, r: Float, b: Float, stroke: Float, openLeft: Boolean, openRight: Boolean): Path {
+    val h = stroke / 2
+    val top = t + h
+    val bottom = b - h
+    val rad = (bottom - top) / 2
+    val x0 = if (openLeft) l else l + h
+    val x1 = if (openRight) r else r - h
+    if (!openLeft && !openRight) {
+        return Path().apply { addRoundRect(RoundRect(x0, top, x1, bottom, CornerRadius(rad))) }
+    }
+    return Path().apply {
+        moveTo(if (openLeft) x0 else x0 + rad, top)
+        lineTo(if (openRight) x1 else x1 - rad, top)
+        if (openRight) moveTo(x1, bottom) else arcTo(Rect(x1 - 2 * rad, top, x1, bottom), -90f, 180f, false)
+        lineTo(if (openLeft) x0 else x0 + rad, bottom)
+        if (!openLeft) arcTo(Rect(x0, top, x0 + 2 * rad, bottom), 90f, 180f, false)
     }
 }
 
@@ -460,6 +513,7 @@ private fun DayCell(cell: CalendarGrid.Cell, size: Dp, onSelectDay: (String) -> 
         return
     }
     val iso = cell.iso!!
+    val spoken = cell.stateKeys().map { tr(it) }.takeIf { it.isNotEmpty() }?.joinToString(", ")
     val ownFill: Color? = when {
         cell.inRun -> null
         cell.period -> c.signal
@@ -487,7 +541,9 @@ private fun DayCell(cell: CalendarGrid.Cell, size: Dp, onSelectDay: (String) -> 
     }
     Box(
         Modifier.size(size).clip(CircleShape)
-            .then(if (cell.future) Modifier.semantics { disabled() } else Modifier.clickable { onSelectDay(iso) }),
+            .then(if (cell.future) Modifier.semantics { disabled() } else Modifier.clickable { onSelectDay(iso) })
+            // What the colours say, for a screen reader (Calendar.jsx dayStateKeys, 2026-12-23, P16).
+            .semantics { spoken?.let { stateDescription = it } },
         contentAlignment = Alignment.Center,
     ) {
         Canvas(Modifier.fillMaxSize()) {

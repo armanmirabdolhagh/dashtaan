@@ -256,12 +256,20 @@ fun BirthControlGuideCard(g: DayGuides.BirthControl) {
     }
 }
 
-/** What the bleed-classification card writes: `notPeriod` on the episode's first day. */
-data class NotPeriodWrite(val start: String, val notPeriod: Boolean)
+/** What the bleed-classification card writes on the episode's first day: its two flags exclude each other. */
+data class BleedAnswer(val start: String, val action: BleedClassification.Action) {
+    fun applyTo(entry: CycleEngine.DayEntry): CycleEngine.DayEntry = when (action) {
+        BleedClassification.Action.EXCLUDE -> entry.copy(notPeriod = true, isPeriod = false)
+        BleedClassification.Action.CONFIRM -> entry.copy(isPeriod = true, notPeriod = false)
+        BleedClassification.Action.RESTORE -> entry.copy(notPeriod = false)
+        BleedClassification.Action.UNCONFIRM -> entry.copy(isPeriod = false)
+        BleedClassification.Action.NONE -> entry
+    }
+}
 
 /** BleedClassificationCard: the one-line verdict; opened, the reason, the colour note and the exclude/restore link. */
 @Composable
-fun BleedClassificationCard(iso: String, episode: BleedEpisode, onNotPeriod: (NotPeriodWrite) -> Unit) {
+fun BleedClassificationCard(iso: String, episode: BleedEpisode, onAnswer: (BleedAnswer) -> Unit) {
     val c = DashtanTheme.colors
     val card = BleedClassification.card(iso, episode)
     var open by rememberSaveable(iso) { mutableStateOf(false) }
@@ -275,18 +283,15 @@ fun BleedClassificationCard(iso: String, episode: BleedEpisode, onNotPeriod: (No
             Box(Modifier.rotate(if (open) 180f else 0f)) { DIcon("chevron_down", 14.dp, c.textDim) }
         }
         if (!open) return@Column
-        GuideText("${tr(card.reasonKey)} ${tr("bleed.classification.reason_suffix")}", bottom = 6)
+        val suffix = if (card.action == BleedClassification.Action.UNCONFIRM) "" else " ${tr("bleed.classification.reason_suffix")}"
+        GuideText(tr(card.reasonKey) + suffix, bottom = 6)
         GuideText(tr(card.colorNoteKey), bottom = 0)
-        val link: Pair<String, Boolean>? = when (card.action) {
-            BleedClassification.Action.EXCLUDE -> "bleed.classification.excludeButton" to true
-            BleedClassification.Action.RESTORE -> "bleed.classification.restoreButton" to false
-            BleedClassification.Action.NONE -> null
-        }
-        link?.let { (key, notPeriod) ->
+        card.action.labelKey?.let { key ->
+            val excludes = card.action == BleedClassification.Action.EXCLUDE
             Box(Modifier.padding(top = 10.dp).fillMaxWidth().height(1.dp).background(c.line))
-            Text(tr(key), fontSize = DashtanDimens.fsSm, color = if (notPeriod) c.textDim else c.signalText, textDecoration = TextDecoration.Underline,
-                modifier = Modifier.padding(top = 10.dp).heightIn(min = 32.dp).clickable { onNotPeriod(NotPeriodWrite(episode.start, notPeriod)) })
-            if (notPeriod) GuideText(tr("bleed.classification.excludeNote"), bottom = 0)
+            Text(tr(key), fontSize = DashtanDimens.fsSm, color = if (excludes) c.textDim else c.signalText, textDecoration = TextDecoration.Underline,
+                modifier = Modifier.padding(top = 10.dp).heightIn(min = 32.dp).clickable { onAnswer(BleedAnswer(episode.start, card.action)) })
+            if (excludes) GuideText(tr("bleed.classification.excludeNote"), bottom = 0)
         }
     }
 }

@@ -82,14 +82,31 @@ private fun ContentPageHead(title: String, intro: String) {
 }
 
 /**
- * .screen-filter-strip / .wiki-filter-strip: one row of pills that scrolls rather than wraps, 2px of padding
- * and 16px of margin under it. A chip is its 8px 16px padding around one --fs-sm line (36px); Compose widens
- * the touch target of a control that small by itself.
+ * .wiki-filter-strip: one row of pills that scrolls rather than wraps, 2px of padding and 16px of margin
+ * under it. [wrap] is .screen-filter-strip since 2026-12-25: the pills wrap onto a second row, 8 apart, so
+ * every group is in sight (the fourth showed as a sliver at the edge nobody could tell was a filter).
+ * A chip is its 8px 16px padding around one --fs-sm line (36px); Compose widens the touch target of a
+ * control that small by itself.
  */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-private fun FilterStrip(chips: List<Pair<String, String>>, selected: String, onSelect: (String) -> Unit) {
-    val c = DashtanTheme.colors
+private fun FilterStrip(chips: List<Pair<String, String>>, selected: String, wrap: Boolean = false, onSelect: (String) -> Unit) {
+    if (wrap) {
+        androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth().padding(bottom = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChips(chips, selected, onSelect)
+        }
+        return
+    }
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom = 18.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FilterChips(chips, selected, onSelect)
+    }
+}
+
+@Composable
+private fun FilterChips(chips: List<Pair<String, String>>, selected: String, onSelect: (String) -> Unit) {
+    val c = DashtanTheme.colors
+    run {
         chips.forEach { (id, label) ->
             val on = id == selected
             Text(label, style = cssLine(DashtanDimens.fsSm, CssNormalLine), fontWeight = FontWeight.SemiBold, color = if (on) c.signalOnSoft else c.textDim, maxLines = 1,
@@ -100,13 +117,20 @@ private fun FilterStrip(chips: List<Pair<String, String>>, selected: String, onS
     }
 }
 
-/** .screen-tool-badge / .wiki-row-badge: a plain pill carrying no verdict. */
+/**
+ * .screen-tool-badge / .wiki-row-badge: a plain pill carrying no verdict. [icon] is `.badge-time` (2026-12-25):
+ * the drawn clock, 12 wide and 4 before the minutes, in place of the ⏱ emoji the text used to carry.
+ */
 @Composable
-private fun MetaBadge(text: String) {
+private fun MetaBadge(text: String, icon: String? = null) {
     val c = DashtanTheme.colors
     // 11px at line-height 1.3, 2px 9px padding.
-    Text(text, style = cssLine(DashtanDimens.fsXs, 1.3.em), fontWeight = FontWeight.Medium, color = c.textDim, maxLines = 1,
-        modifier = Modifier.clip(CircleShape).background(c.surface).padding(horizontal = 9.dp, vertical = 2.dp).cssTightLines(DashtanDimens.fsXs, 1.3.em))
+    Row(Modifier.clip(CircleShape).background(c.surface).padding(horizontal = 9.dp, vertical = 2.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        icon?.let { DIcon(it, 12.dp, tint = c.textDim) }
+        Text(text, style = cssLine(DashtanDimens.fsXs, 1.3.em), fontWeight = FontWeight.Medium, color = c.textDim, maxLines = 1,
+            modifier = Modifier.cssTightLines(DashtanDimens.fsXs, 1.3.em))
+    }
 }
 
 /** .screen-group-head / .wiki-group-title: the small dim heading over a group. */
@@ -233,6 +257,7 @@ private fun WikiRows(list: List<WikiModel.Article>, openId: String?, onOpen: (St
 }
 
 /** .wiki-row: title, a one-line lead and two badges; open, it turns into a soft card with the article. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun WikiRow(raw: WikiModel.Article, open: Boolean, personal: (@Composable (String) -> Unit)?, picture: (String, Int) -> WikiModel.Picture?, onToggle: () -> Unit) {
     val c = DashtanTheme.colors
@@ -245,9 +270,10 @@ private fun WikiRow(raw: WikiModel.Article, open: Boolean, personal: (@Composabl
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(a.title, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = c.text, lineHeight = 21.sp)
                 if (!open && a.lead.isNotEmpty()) Text(a.lead, fontSize = DashtanDimens.fsSm, color = c.textDim, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Row(Modifier.padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                // Wraps, as the web's meta row does, rather than squeezing a badge.
+                androidx.compose.foundation.layout.FlowRow(Modifier.padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     MetaBadge(tr("wiki.article.itemCount", "count" to a.items.size))
-                    MetaBadge(tr("wiki.article.readTime", "minutes" to WikiModel.readMinutes(raw)))
+                    MetaBadge(tr("wiki.article.readTime", "minutes" to WikiModel.readMinutes(raw)), icon = "clock")
                 }
             }
             Box(Modifier.padding(top = 3.dp).graphicsLayer(rotationZ = if (open) 180f else 0f)) { DIcon("chevron_down", 18.dp, c.textDim) }
@@ -344,6 +370,10 @@ fun ScreeningScreen(req: ScreeningRequest = ScreeningRequest()) {
     if (tool != null) { Quiz(QuizRequest(model, tool, list.cards[tool.id], onOpenBreastCheck, req)) { openId = null }; return }
     val historyTool = model.readyTools().firstOrNull { it.id == historyId }
     if (historyTool != null) { SavedHistory(model, historyTool, list.cards[historyTool.id], req) { historyId = null }; return }
+    if (model.withheld) {
+        ContentColumn { ContentPageHead(tr("screening.page.title"), tr("screening.page.withheldNote")) }
+        return
+    }
     val groups = model.pickerGroups(list)
     ContentColumn {
         ContentPageHead(tr("screening.page.title"), tr("screening.page.intro"))
@@ -361,7 +391,7 @@ fun ScreeningScreen(req: ScreeningRequest = ScreeningRequest()) {
                 style = cssLine(13.sp), color = c.text, modifier = Modifier.weight(1f))
         }
         FilterStrip(listOf("all" to tr("screening.filter.all", "count" to groups.sumOf { it.second.size })) +
-            groups.map { (g, tools) -> g.id to "${tr(g.titleKey)} (${LocaleDigits.toLocaleDigits(tools.size.toString())})" }, filter) { filter = it }
+            groups.map { (g, tools) -> g.id to "${tr(g.titleKey)} (${LocaleDigits.toLocaleDigits(tools.size.toString())})" }, filter, wrap = true) { filter = it }
         groups.filter { filter == "all" || it.first.id == filter }.forEach { (g, tools) ->
             val icon = GROUP_ICONS[g.id] ?: "leaf"
             GroupHead(tr(g.titleKey), icon)
@@ -380,6 +410,7 @@ fun ScreeningScreen(req: ScreeningRequest = ScreeningRequest()) {
 }
 
 /** .screen-row: the whole card is the control. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun ToolRow(t: ScreeningModel.Tool, card: ScreeningModel.PickerList.Card?, icon: String, lastSaved: String?, onOpen: () -> Unit) {
     val c = DashtanTheme.colors
@@ -391,15 +422,16 @@ private fun ToolRow(t: ScreeningModel.Tool, card: ScreeningModel.PickerList.Card
             // .screen-row-title 15px 700 at line-height 1.4; .screen-row-desc --fs-sm at 1.65.
             Text(card?.title ?: t.title, Modifier.cssTightLines(15.sp, 1.4.em), style = cssLine(15.sp, 1.4.em), fontWeight = FontWeight.Bold, color = c.text)
             Text(card?.desc ?: t.lead, style = cssLine(DashtanDimens.fsSm, 1.65.em), color = c.textDim)
-            Row(Modifier.padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            // .screen-tool-meta{flex-wrap:wrap;gap:6px}: a badge goes to a new row rather than being squeezed.
+            androidx.compose.foundation.layout.FlowRow(Modifier.padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 card?.code?.let { MetaBadge(it) }
                 MetaBadge(tr("screening.tool.meta.questions", "n" to t.questions.size))
-                card?.let { MetaBadge(tr("screening.tool.meta.minutes", "n" to it.minutes)) }
+                card?.let { MetaBadge(tr("screening.tool.meta.minutes", "n" to it.minutes), icon = "clock") }
             }
             // .screen-row-status.screen-saved-last
             lastSaved?.let { Text(it, fontSize = 12.5.sp, color = c.textDim, lineHeight = 20.sp, modifier = Modifier.padding(top = 2.dp)) }
         }
-        DIcon("chevron_left", 16.dp, c.textDim)
+        ForwardChevron(16.dp, c.textDim) // .screen-row-chev
     }
 }
 
@@ -502,8 +534,10 @@ private fun Quiz(q: QuizRequest, onClose: () -> Unit) {
             Text(tr("screening.quiz.back"), fontSize = DashtanDimens.fsSm, fontWeight = FontWeight.Medium, color = c.text,
                 modifier = Modifier.border(1.dp, c.line, CircleShape).padding(horizontal = 15.dp, vertical = 10.dp)) // .btn-sm 14/9 + border
         }
-        if (step == 0 && !done) ContentPageHead(tool.title, tool.lead)
-        else Text(tool.title, fontSize = DashtanDimens.fsSm, fontWeight = FontWeight.Bold, color = c.textDim,
+        if (step == 0 && !done) {
+            ContentPageHead(tool.title, tool.lead)
+            TranslationBadge() // Urdu/Pashto: «آزمایشی», never on the result (translationReview.js)
+        } else Text(tool.title, fontSize = DashtanDimens.fsSm, fontWeight = FontWeight.Bold, color = c.textDim,
             modifier = Modifier.padding(bottom = 14.dp).semantics { heading() })
         if (done) {
             model.resultBlocks(tool, values.toList()).forEachIndexed { i, text ->

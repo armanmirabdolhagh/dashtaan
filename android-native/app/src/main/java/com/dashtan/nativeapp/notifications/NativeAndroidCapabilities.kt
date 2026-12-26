@@ -411,9 +411,30 @@ object NativeVaultPersistence {
      * The real PIN was accepted: opens her data (merging what was edited under decoy, and the cadence of what
      * the plan sent) and returns it. Slow (PBKDF2): never on the main thread.
      */
-    fun openReal(context: Context, pin: String): com.dashtan.nativeapp.security.CoercionSafeStore.VaultState? {
+    fun openReal(context: Context, pin: String): com.dashtan.nativeapp.security.CoercionSafeStore.VaultState? = prepareReal(context, pin)()
+
+    /**
+     * [openReal] in two halves, for the lock screen. Call this off the main thread: it does the slow key work and
+     * changes nothing, so the vault stays locked. The function it returns opens her data; call it on the main thread,
+     * and only while the screen that asked is still there. A rotation during the PIN check rebuilds the screen, and
+     * a key opened behind the new one let its shell overwrite her vault (PinVault.unwrapReal, 2026-12-26).
+     * Without a PIN layer the work is done here: nothing is locked, so a rebuilt screen holds her whole vault anyway.
+     */
+    fun prepareReal(context: Context, pin: String): () -> com.dashtan.nativeapp.security.CoercionSafeStore.VaultState? {
         val v = pinVault(context)
-        val opened = v.openReal(pin, System.currentTimeMillis(), nextRevision()) ?: return null
+        val key = v.unwrapReal(pin)
+        if (key == null) {
+            val legacy = finishReal(v, v.openReal(pin, System.currentTimeMillis(), nextRevision()))
+            return { legacy }
+        }
+        return { finishReal(v, v.installReal(key, System.currentTimeMillis(), nextRevision())) }
+    }
+
+    private fun finishReal(
+        v: com.dashtan.nativeapp.security.PinVault,
+        opened: com.dashtan.nativeapp.security.CoercionSafeStore.VaultState?,
+    ): com.dashtan.nativeapp.security.CoercionSafeStore.VaultState? {
+        if (opened == null) return null
         val sent = v.readPlan()?.let(NotificationPlan::decode)?.firedCadence
         val state = if (sent != null) opened.copy(notifCadence = sent).also { v.save(it, nextRevision()) } else opened
         if (sent != null) v.readPlan()?.let(NotificationPlan::decode)?.let { v.writePlan(NotificationPlan.encode(it.copy(firedCadence = null))) }
@@ -504,6 +525,7 @@ object NativeVaultPersistence {
             NativeVaultCipher.get().destroyKey()
             context.applicationContext.getSharedPreferences(PREFS_PRIMARY, Context.MODE_PRIVATE).edit().clear().commit()
             context.applicationContext.getSharedPreferences(PREFS_MIRROR, Context.MODE_PRIVATE).edit().clear().commit()
+            NativePinTries.clear(context)
         }
     }
 
