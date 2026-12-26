@@ -45,7 +45,7 @@ users, so it never does.
 - A printable summary to take to a doctor's visit.
 
 **Made for its users**
-- Persian first, right-to-left, with Arabic, Urdu, Pashto, English, Spanish and French.
+- Persian first, right-to-left, with Arabic, Urdu, Pashto, English, Spanish, French and Armenian.
 - Jalali, Gregorian and Hijri (Umm al-Qura) calendars.
 - Works offline as an installable web app, with native Android and iOS apps.
 
@@ -53,6 +53,18 @@ users, so it never does.
 > Dashtaan is **not a contraceptive** and must not be used to prevent pregnancy. It can confirm
 > ovulation only after the fact, from a temperature rise that has already happened, so it cannot tell
 > you in advance which days are safe.
+
+## Install
+
+- **Web app:** [dashtan.surge.sh](https://dashtan.surge.sh/). Open it once online, then add it to your home screen; it works offline from then on.
+- **Android:** [Cafe Bazaar](https://cafebazaar.ir/app/app.dashtaan), [Myket](https://myket.ir/app/app.dashtaan), or the APK from
+  [Releases](https://github.com/armanmirabdolhagh/dashtaan/releases/latest).
+- **Android without a store:** add `https://github.com/armanmirabdolhagh/dashtaan` to [Obtainium](https://obtainium.imranr.dev/).
+  It installs Dashtaan from this repository's releases and updates it when a new one is published.
+
+Every APK is signed with the same key (certificate SHA-256
+`4b5e8ba502374fc923c418cc18cfbd5d961ac72226b97cdcd95e948e6882cd23`), so the store and GitHub versions install over each
+other without losing data. Each release lists its APK's SHA-256.
 
 ## The one server
 
