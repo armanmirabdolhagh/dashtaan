@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What the launcher reads in this phone language. Rules and review state: values/strings.xml.
+         Eastern Armenian (2026-12-26), not reviewed by a native speaker. -->
+    <string name="widget_neutral_title">Dashtaan</string>
+    <string name="launcher_disguised_label">Նշումներ</string>
+    <string name="widget_log_neutral">Նշել այսօրը</string>
+    <string name="widget_quicklog_description">Միայն նշելու կոճակ։ Գլխավոր էկրանին ցիկլի ոչ մի տվյալ չի երևում։</string>
+    <string name="widget_mascot_description">Dashtaan-ի հերոսը և նշելու կոճակ։ Փոխվում է միայն օրվա ժամի հետ և ցիկլի ոչ մի տվյալ ցույց չի տալիս։</string>
+    <string name="widget_cycle_description">Ցիկլի օրը և նշելու կոճակ։ Ցիկլի մանրամասները նախ միացրու հավելվածում։</string>
+</resources>

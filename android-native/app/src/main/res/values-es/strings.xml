@@ -4,7 +4,7 @@
     <string name="widget_neutral_title">Dashtaan</string>
     <string name="launcher_disguised_label">Notas</string>
     <string name="widget_log_neutral">Registrar hoy</string>
-    <string name="widget_quicklog_description">Solo un botón para registrar. No se muestra ningún dato del ciclo en la pantalla de inicio.</string>
+    <string name="widget_quicklog_description">Solo un botón para registrar. No muestra ningún dato del ciclo en la pantalla de inicio.</string>
     <string name="widget_mascot_description">El personaje de Dashtaan y un botón para registrar. Solo cambia con la hora del día y no muestra datos del ciclo.</string>
-    <string name="widget_cycle_description">Día del ciclo y un botón para registrar. Primero hay que activar los detalles del ciclo dentro de la app.</string>
+    <string name="widget_cycle_description">Día del ciclo y un botón para registrar. Antes tienes que activar los datos del ciclo en la app.</string>
 </resources>

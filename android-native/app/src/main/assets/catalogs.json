@@ -2294,7 +2294,8 @@
   "ps": "پښتو",
   "en": "English",
   "es": "Español",
-  "fr": "Français"
+  "fr": "Français",
+  "hy": "Հայերեն"
  },
  "languageNameKeys": {
   "fa": "settings.language.name.fa",
@@ -2303,6 +2304,7 @@
   "ps": "settings.language.name.ps",
   "en": "settings.language.name.en",
   "es": "settings.language.name.es",
-  "fr": "settings.language.name.fr"
+  "fr": "settings.language.name.fr",
+  "hy": "settings.language.name.hy"
  }
 }

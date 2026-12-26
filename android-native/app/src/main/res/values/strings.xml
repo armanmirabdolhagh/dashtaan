@@ -34,7 +34,7 @@
 
     <!-- Shown in the launcher's widget picker. The discreet one says outright that it shows
          nothing, because that is the reason to choose it. -->
-    <string name="widget_quicklog_description">فقط یک دکمهٔ ثبت — هیچ اطلاعاتی از سیکل روی صفحهٔ گوشی نشان داده نمی‌شود.</string>
-    <string name="widget_mascot_description">شخصیت دشتان و دکمهٔ ثبت. فقط با ساعت روز عوض می‌شود و هیچ اطلاعاتی از سیکل نشان نمی‌دهد.</string>
-    <string name="widget_cycle_description">روز سیکل و دکمهٔ ثبت. نمایش اطلاعات سیکل باید از داخل برنامه روشن شود.</string>
+    <string name="widget_quicklog_description">فقط یه دکمهٔ ثبت؛ هیچ اطلاعاتی از سیکلت روی صفحهٔ گوشی نشون داده نمی‌شه.</string>
+    <string name="widget_mascot_description">شخصیت دشتان و دکمهٔ ثبت. فقط با ساعت روز عوض می‌شه و هیچ اطلاعاتی از سیکلت نشون نمی‌ده.</string>
+    <string name="widget_cycle_description">روز سیکل و دکمهٔ ثبت. اطلاعات سیکل فقط وقتی دیده می‌شه که از داخل برنامه روشنش کنی.</string>
 </resources>
