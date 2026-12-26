@@ -1,0 +1,5 @@
+- Armenian, with every encyclopedia article.
+- Everything in the bell also reaches your phone, at most once a day, and the app explains reminders before Android asks.
+- A bleed after a year or more without one shows a note suggesting you see a doctor; the next-period prediction pauses.
+- Health text in every language checked again against current guidelines.
+- Wrong PINs wait after four tries; turning the phone during the PIN check can no longer harm your data.

@@ -20,8 +20,8 @@ android {
         minSdk = 26
         targetSdk = 36
         // versionCode must rise with every upload to the store; versionName is what users see.
-        versionCode = 4
-        versionName = "1.0.3"
+        versionCode = 5
+        versionName = "1.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
