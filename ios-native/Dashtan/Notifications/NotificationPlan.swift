@@ -57,7 +57,17 @@ public enum NotificationPlan {
             analysis: analysis, days: state.days, settings: state.notifSettings, todayIso: today, currentHour: hour,
             nowMillis: nowMillis, alreadyFiredTodayIds: fired, doctorVisits: state.doctorVisits,
             lastExportMillis: state.lastExportMillis, breastChecks: state.breastChecks, quotes: quotes, cadence: cadence,
-            profileName: DataTabModel.profileName(state.backupPassthroughJson)))
+            profileName: DataTabModel.profileName(state.backupPassthroughJson),
+            bell: bell(state, analysis, nowMillis: nowMillis, today: today, quotes: quotes)))
+    }
+
+    /// The notification centre as she would find it at that moment, for the bell's push.
+    static func bell(_ state: CoercionSafeStore.VaultState, _ a: AnalyzeResult, nowMillis: Int64, today: String, quotes: [String]) -> BellPush.Bell {
+        let cards = DateCore.withToday(today) {
+            FeedModel.centreCards(a: a, days: state.days, vault: state, isDecoy: false,
+                                  now: Date(timeIntervalSince1970: Double(nowMillis) / 1000), quotes: quotes)
+        }
+        return BellPush.Bell(cards: cards, read: state.notifRead)
     }
 
     public static func build(_ req: BuildRequest) -> Plan {

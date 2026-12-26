@@ -10,7 +10,7 @@ import Foundation
 /// what the PWA's real `t()` renders (`test/fixtures/native-parity/i18n-golden.json`).
 public enum I18n {
     public static let fallback = "fa"
-    public static let shipped = ["fa", "ar", "ur", "ps", "en", "es", "fr"]
+    public static let shipped = ["fa", "ar", "ur", "ps", "en", "es", "fr", "hy"]
 
     /// Supplies a bundle's JSON bytes for a locale.
     public typealias BundleSource = @Sendable (String) -> Data?
@@ -80,7 +80,7 @@ public enum I18n {
             if (3...10).contains(a % 100) { return "few" }
             if (11...99).contains(a % 100) { return "many" }
             return "other"
-        case "fa":
+        case "fa", "hy":
             return (a == 0 || a == 1) ? "one" : "other"
         case "fr":
             if a == 0 || a == 1 { return "one" }

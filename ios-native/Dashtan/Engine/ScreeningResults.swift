@@ -45,7 +45,7 @@ public enum ScreeningResults {
         "findrisc": ["low", "slightlyElevated", "moderate", "high", "veryHigh"],
         "isi": ["none", "subthreshold", "moderate", "severe"],
         "endo": ["high", "moderate", "low"],
-        "hmb": ["high", "moderate", "low"],
+        "hmb": ["high", "moderate", "low", "symptomsOnly"],
         "threeiq": ["none", "stress", "urge", "mixed", "atypical"],
         "psst": ["pmdd", "moderatePms", "mild"],
     ]

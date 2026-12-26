@@ -143,7 +143,7 @@ struct WidgetThreeTests {
         NativeContentModelsTests.installBundles()
         let widgetDir = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .deletingLastPathComponent().appendingPathComponent("DashtanWidget")
-        for lang in ["fa", "ar", "ur", "ps", "en", "es", "fr"] {
+        for lang in ["fa", "ar", "ur", "ps", "en", "es", "fr", "hy"] {
             let strings = try String(contentsOf: widgetDir.appendingPathComponent("\(lang).lproj/Localizable.strings"), encoding: .utf8)
             let line = strings.split(separator: "\n").first { $0.hasPrefix("\"widget.quickLog.name\"") }
             let name = line.flatMap { $0.split(separator: "\"").dropFirst(2).first }.map(String.init)

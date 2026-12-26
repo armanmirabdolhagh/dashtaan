@@ -36,6 +36,8 @@ public enum ForecastAndProfile: Sendable {
     public struct FertileWindowRange: Codable, Equatable, Sendable {
         public let start: String
         public let end: String
+        /// The likely days are estimateStart...estimateEnd; the rest of the window is only not known to be infertile.
+        public let estimateStart: String
         public let estimateEnd: String
         public let open: Bool
         public let mode: String             // "conservative" | "estimate"
@@ -48,6 +50,7 @@ public enum ForecastAndProfile: Sendable {
         public init(
             start: String,
             end: String,
+            estimateStart: String,
             estimateEnd: String,
             open: Bool,
             mode: String,
@@ -58,6 +61,7 @@ public enum ForecastAndProfile: Sendable {
         ) {
             self.start = start
             self.end = end
+            self.estimateStart = estimateStart
             self.estimateEnd = estimateEnd
             self.open = open
             self.mode = mode
@@ -133,6 +137,26 @@ public enum ForecastAndProfile: Sendable {
         }
     }
 
+    private static let CALENDAR_RULE_MIN_CYCLES = 6
+    private static let FIRST_UNPROTECTED_DAY_OFFSET = 5 // cycle day 6
+    private static let STEADY_MIN_CYCLES = 3
+
+    private static func todayOf(_ a: AnalyzeResult) -> String? {
+        guard let next = a.nextStart, let days = a.daysToNext else { return nil }
+        return DateCore.addISO(next, -days)
+    }
+
+    /// Where a conservative window opens: the engine's own start, or cycle day 6 while her history cannot support a later one.
+    private static func conservativeStart(_ a: AnalyzeResult, _ fertileStart: String) -> String {
+        guard let lastStart = a.lastStart, a.cycleIntervals.count < CALENDAR_RULE_MIN_CYCLES || a.isHighlyIrregular else { return fertileStart }
+        return min(DateCore.addISO(lastStart, FIRST_UNPROTECTED_DAY_OFFSET), fertileStart)
+    }
+
+    /// The last day a conservative window must cover: the day before the predicted period, or today once that has passed.
+    private static func lastUnconfirmedDay(_ a: AnalyzeResult) -> String? {
+        DateCore.laterISO(a.nextStart.map { DateCore.addISO($0, -1) }, a.predictionPending ? todayOf(a) : nil)
+    }
+
     public static func currentFertileWindow(_ a: AnalyzeResult?) -> FertileWindowRange? {
         guard let a = a,
               a.hasData,
@@ -146,21 +170,20 @@ public enum ForecastAndProfile: Sendable {
         let lastBeforePeriod = a.nextStart.map { DateCore.addISO($0, -1) }
         if !open {
             let basis = a.ovulationStatus == "early" ? "calendar" : "temperature"
-            let unconfirmedFrom = (basis == "calendar" && mode == "conservative") ? fertileStart : nil
-            // 2026-11-15, ported 2026-11-24 (forecast.js, ForecastAndProfile.kt): avoiding pregnancy and taking
-            // her temperature, the calendar's estimate never closes the window; it stays open to the day before
-            // the period until a shift confirms ovulation.
-            let holdForShift = basis == "calendar" && mode == "conservative" && a.bbtLoggedThisCycle > 0
+            // Avoiding pregnancy, every day not known to be infertile is in the window (forecast.js 2026-12-23, E6).
+            let holdOpen = basis == "calendar" && mode == "conservative"
+            let start = holdOpen ? conservativeStart(a, fertileStart) : fertileStart
             return FertileWindowRange(
-                start: fertileStart,
-                end: holdForShift ? (DateCore.laterISO(fertileEnd, lastBeforePeriod) ?? fertileEnd) : fertileEnd,
+                start: start,
+                end: holdOpen ? (DateCore.laterISO(fertileEnd, lastUnconfirmedDay(a)) ?? fertileEnd) : fertileEnd,
+                estimateStart: fertileStart,
                 estimateEnd: fertileEnd,
                 open: false,
                 mode: mode,
                 basis: basis,
-                unconfirmed: unconfirmedFrom != nil,
-                unconfirmedFrom: unconfirmedFrom,
-                heldForShift: holdForShift
+                unconfirmed: holdOpen,
+                unconfirmedFrom: holdOpen ? start : nil,
+                heldForShift: holdOpen && a.bbtLoggedThisCycle > 0
             )
         }
         func capped(_ iso: String?) -> String? {
@@ -175,12 +198,13 @@ public enum ForecastAndProfile: Sendable {
         if mode == "estimate" {
             end = estimateEnd
         } else {
-            end = DateCore.laterISO(DateCore.laterISO(estimateEnd, fertileEnd), lastBeforePeriod) ?? estimateEnd
+            end = DateCore.laterISO(DateCore.laterISO(estimateEnd, fertileEnd), lastUnconfirmedDay(a)) ?? estimateEnd
         }
         let unconfirmedFrom = end > estimateEnd ? DateCore.addISO(estimateEnd, 1) : nil
         return FertileWindowRange(
-            start: fertileStart,
+            start: mode == "estimate" ? fertileStart : conservativeStart(a, fertileStart),
             end: end,
+            estimateStart: fertileStart,
             estimateEnd: estimateEnd,
             open: true,
             mode: mode,
@@ -188,6 +212,12 @@ public enum ForecastAndProfile: Sendable {
             unconfirmed: unconfirmedFrom != nil,
             unconfirmedFrom: unconfirmedFrom
         )
+    }
+
+    /// forecast.js fertileCountdownDates (2026-12-23): the dates the headline may count down to; no end while unconfirmed.
+    public static func fertileCountdownDates(_ a: AnalyzeResult) -> (start: String?, end: String?) {
+        guard let w = currentFertileWindow(a), w.unconfirmed else { return (a.fertileStart, a.fertileEnd) }
+        return (w.start, nil)
     }
 
     /// forecast.js fertileStartsOnPeriod (2026-12-05): the window opens TODAY while she is bleeding (a short cycle).
@@ -220,16 +250,42 @@ public enum ForecastAndProfile: Sendable {
         guard let a = a else { return true }
         return a.predictionsSuspended ||
             a.noPeriodNote != nil ||
+            a.noPeriodAskNote != nil ||
             a.unusuallyLongCycle ||
             a.injectableLate != nil ||
-            a.recentPregnancyEnd != nil
+            a.recentPregnancyEnd != nil ||
+            longGapHoldsPrediction(a)
+    }
+
+    /// forecast.js `longGapHoldsPrediction` (2026-12-22): a bleed after a year or more without one needs a doctor, not
+    /// a date or a phase. Only when she logged through the gap. The current fertile window is not held.
+    public static func longGapHoldsPrediction(_ a: AnalyzeResult?) -> Bool {
+        a?.bleedAfterLongGap?.loggedThroughout == true
     }
 
     public static func claimablePhase(_ a: AnalyzeResult?) -> String? {
         guard let a = a, a.hasData, !phaseClaimBlocked(a) else { return nil }
         if a.contraception { return a.phase == "menstrual" ? "menstrual" : nil }
+        if a.phase == "ovulation" { return nil } // never told: it would say ovulation has happened (2026-12-25)
         if a.phase == "pms" && (a.daysToNext ?? 0) < 0 { return nil }
+        if a.phase == "pms" && (daysPastExpectedDate(a, today: todayOf(a)) ?? 0) >= 1 { return nil } // pending: floored at today (E4)
+        if a.phase == "follicular" && !follicularClaimHolds(a) { return nil }
         return a.phase
+    }
+
+    /// "Follicular" may be said only before ovulation could have happened, or while enough temperatures show it has not (E7).
+    private static func follicularClaimHolds(_ a: AnalyzeResult) -> Bool {
+        guard let cycleDay = a.cycleDay, let offsets = a.calendarFertileOffsets else { return true }
+        return (a.bbtLoggedThisCycle > 0 && !a.lowAdherence) || cycleDay - 1 <= offsets.from
+    }
+
+    /// Days until the period date a reminder may name, or nil (forecast.js reminderDaysToNext, 2026-12-23, E2).
+    public static func reminderDaysToNext(_ a: AnalyzeResult, today: String) -> Int? {
+        guard periodDateApplies(a) else { return nil }
+        if !a.predictionPending { return a.daysToNext }
+        let steady = !a.isHighlyIrregular && ["regular", "fairlyRegular"].contains(a.regularity)
+            && a.cycleIntervals.count >= STEADY_MIN_CYCLES && !a.emergencyContraceptionActive && !a.contraception
+        return steady ? daysPastExpectedDate(a, today: today).map { -$0 } : nil
     }
 
     ///     /// Whether the app may say, to her or her doctor, that her cycles were MEASURED as irregular. False
@@ -247,7 +303,7 @@ public enum ForecastAndProfile: Sendable {
     }
 
     public static func periodDateApplies(_ a: AnalyzeResult?) -> Bool {
-        guard let a = a else { return false }
+        guard let a = a, !longGapHoldsPrediction(a) else { return false }
         return !(a.contraceptionMethod == "injectable" && (a.contraceptionActive || a.injectableLate != nil))
     }
 
@@ -256,13 +312,26 @@ public enum ForecastAndProfile: Sendable {
         return iso >= w.start && iso <= w.end
     }
 
+    /// May the app bring up fertility unprompted? The bell's fertile alerts and `phaseCardKey` (forecast.js fertilityPromptApplies).
+    public static func fertilityPromptApplies(_ a: AnalyzeResult) -> Bool {
+        fertilityClaimApplies(a) && a.injectableLate == nil && !(a.developmentallyNormal && a.trackingGoal == "track")
+    }
+
+    /// The card under the calendar: "fertile" on the likely fertile days, otherwise the phase she may be told. It is an
+    /// estimate and never says ovulation has happened; never on a hormonal method (forecast.js phaseCardKey).
+    public static func phaseCardKey(_ a: AnalyzeResult, _ today: String) -> String? {
+        let phase = claimablePhase(a)
+        let isLikelyFertile = !phaseClaimBlocked(a) && !a.contraception && fertilityPromptApplies(a) && fertileDayKind(today, a) == "likely"
+        return isLikelyFertile && phase != "menstrual" ? "fertile" : phase
+    }
+
     public static func fertileDayKind(_ iso: String, _ a: AnalyzeResult?) -> String? {
         fertileDayKind(iso, currentFertileWindow(a))
     }
 
     public static func fertileDayKind(_ iso: String, _ w: FertileWindowRange?) -> String? {
         guard let w = w, iso >= w.start && iso <= w.end else { return nil }
-        return iso <= w.estimateEnd ? "likely" : "unconfirmed"
+        return iso >= w.estimateStart && iso <= w.estimateEnd ? "likely" : "unconfirmed"
     }
 
     /// forecast.js `daysPastExpectedDate` (2026-12-05): days past lastStart + cycleLength while the prediction
@@ -316,6 +385,9 @@ public enum ForecastAndProfile: Sendable {
             if current.unconfirmed, let uncFrom = current.unconfirmedFrom {
                 addRange(&fertileUnconfirmed, fromIso: uncFrom, toIso: current.end)
             }
+        }
+        if longGapHoldsPrediction(a) {
+            return ForecastWindowSets(predictedPeriod: predictedPeriod, fertile: fertile, fertileUnconfirmed: fertileUnconfirmed, pms: pms)
         }
         let from = offsets.from
         let to = offsets.to

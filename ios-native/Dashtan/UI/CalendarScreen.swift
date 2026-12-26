@@ -10,6 +10,13 @@ struct CalendarScreenView: View {
     let displayDays: [String: DayEntry]
     @Environment(\.dashtanColors) private var c
 
+    @ViewBuilder private var notifAsk: some View {
+        if navigationState.notifAskDue {
+            NotifPermissionCard(onAllow: navigationState.allowNotificationsFromAsk, onLater: navigationState.declineNotificationsFromAsk)
+                .padding(.top, 16)
+        }
+    }
+
     var body: some View {
         let today = DateCore.todayISO()
         // Calendar.jsx's first-run empty state: with nothing logged there is nothing to read off a grid,
@@ -17,6 +24,7 @@ struct CalendarScreenView: View {
         // the last-period question in onboarding. Twin of Android's CalendarEmptyCard.
         if !analysis.hasData {
             ScrollView {
+                notifAsk.padding(.horizontal, DashtanDimens.gutter)
                 CalendarEmptyCard {
                     var entry = displayDays[today] ?? DayEntry()
                     entry.flow = "medium"
@@ -30,17 +38,13 @@ struct CalendarScreenView: View {
         } else {
         ScrollView {
             VStack(spacing: 0) {
+                // App.jsx draws the ask under the header, above the tab (where the install banner otherwise sits).
+                notifAsk
                 // Tour targets, as HELP_SCREENS' selectors: the headline, the grid, the month again for the legend.
                 CycleHeadlineView(a: analysis, days: displayDays, isDecoy: navigationState.isDecoyMode, today: today,
-                                  onStartCheck: navigationState.wikiOpener.map { open -> (String) -> Void in { (path: String) in open(.check(path)) } })
+                                  onStartCheck: navigationState.wikiOpener.map { open -> (String) -> Void in { (path: String) in open(.check(path)) } },
+                                  onOpenBell: { navigationState.openTab("notifications") })
                     .anchorPreference(key: TourTargetsKey.self, value: .bounds) { [0: $0] }
-                // "Am I late?" against her own variation, with the pregnancy-test (or puberty) article one tap away.
-                // Never under decoy: her own lateness is exactly what must not be on screen then.
-                if let open = navigationState.wikiOpener, WikiMoments.showsLateCard(isDecoy: navigationState.isDecoyMode, a: analysis),
-                   let note = WikiMoments.lateNote(.init(a: analysis, today: today, lifeStage: navigationState.displayProfile?.lifeStage,
-                                                         audience: navigationState.wikiAudience)) {
-                    LateNoteCard(note: note, onOpenArticle: { (id: String) in open(.article(id)) })
-                }
                 MonthView(navigationState: navigationState, a: analysis, days: displayDays, today: today)
                     .anchorPreference(key: TourTargetsKey.self, value: .bounds) { [1: $0, 2: $0] }
                 // After a pregnancy ended (Calendar.jsx): what to expect and the red flags. Nil under decoy in the
@@ -89,6 +93,8 @@ private struct CycleHeadlineView: View {
     let today: String
     /// Opens the danger-sign check on a path; nil under decoy.
     let onStartCheck: ((String) -> Void)?
+    /// In an unusually long cycle the second line opens the bell, where the advice is.
+    let onOpenBell: () -> Void
     @Environment(\.dashtanColors) private var c
     @Environment(\.shellInsets) private var insets
     @Environment(\.profileName) private var profileName
@@ -98,11 +104,10 @@ private struct CycleHeadlineView: View {
     }
 
     @ViewBuilder private var content: some View {
-        // Under decoy the pregnancy/postpartum state must not surface on the first screen she opens
-        // (Calendar.jsx, 2026-08-09): one generic line instead, whichever state is real.
+        // Under decoy the pregnancy/postpartum state must not surface on the first screen she opens. Until 2026-12-23 one
+        // generic sentence stood here, but only in those two states, so the sentence itself gave them away (P3).
         if isDecoy && (a.pregnantActive || a.postpartumActive) {
-            Text(tr("calendar.decoyHeadline.sub")).font(.dashtan(DashtanDimens.fsMd)).foregroundColor(c.text)
-                .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, insets.blockInline).padding(.top, 18).padding(.bottom, 30)
+            EmptyView()
         } else if a.pregnantActive {
             // The warning cards open the danger-sign check on the same signs; the pregnancy one opens itself once
             // she logs a danger sign (Calendar.jsx, survey case 21).
@@ -166,7 +171,16 @@ private struct CycleHeadlineView: View {
             let label = tr(key, ["count": h.count ?? h.to, "from": h.from, "to": h.to])
             let line = h.soft ? label
                 : "\(label) \(tr(h.overdue ? "calendar.headline.overdueSuffix" : "calendar.headline.dueSuffix"))"
-            Text(line).font(.dashtan(DashtanDimens.fsMd)).foregroundColor(c.text).padding(.top, 10)
+            if WikiMoments.headlineOpensBell(a) {
+                // .cycle-headline-link: underlined, and at least 44pt to tap.
+                Button(action: onOpenBell) {
+                    Text(line).underline().font(.dashtan(DashtanDimens.fsMd)).foregroundColor(c.text)
+                        .multilineTextAlignment(.leading).padding(.top, 10).frame(minHeight: 44, alignment: .topLeading).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            } else {
+                Text(line).font(.dashtan(DashtanDimens.fsMd)).foregroundColor(c.text).padding(.top, 10)
+            }
         }
     }
 
@@ -179,13 +193,9 @@ private struct CycleHeadlineView: View {
             let left = a.periodLength - (a.cycleDay ?? 0)
             return left <= 0 ? ("calendar.phaseRemaining.menstrual.done", nil) : ("calendar.phaseRemaining.menstrual.daysLeft", left)
         case "follicular":
-            guard let s = a.fertileStart else { return nil }
+            guard let s = ForecastAndProfile.fertileCountdownDates(a).start else { return nil }
             let left = DateCore.diff(today, s)
             return left > 0 ? ("calendar.phaseRemaining.follicular.startsIn", left) : nil
-        case "ovulation":
-            guard let e = a.fertileEnd else { return nil }
-            let left = DateCore.diff(today, e)
-            return left > 0 ? ("calendar.phaseRemaining.ovulation.endsIn", left) : ("calendar.phaseRemaining.ovulation.almostDone", nil)
         case "luteal":
             guard let p = a.pmsStart else { return nil }
             let left = DateCore.diff(today, p)
@@ -276,7 +286,8 @@ private struct MonthHeaderView: View {
         HStack {
             navButton(rtl ? "arrow_circle_right" : "arrow_circle_left", tr("calendar.nav.prevMonth")) { onStep(-1) }
             // .cal-title: --fs-xl, .01em, upper case (the caller's, by language).
-            Text(title).font(.dashtan(DashtanDimens.fsXl, .bold)).tracking(DashtanDimens.fsXl * 0.01).foregroundColor(c.text).frame(maxWidth: .infinity)
+            Text(title).font(.dashtan(DashtanDimens.fsXl, .bold)).tracking(DashtanDimens.fsXl * 0.01).foregroundColor(c.text)
+                .multilineTextAlignment(.center).frame(maxWidth: .infinity) // text-align:center: a wrapped «ԴԵԿՏԵՄԲԵՐ 2026» keeps both lines centred
             navButton(rtl ? "arrow_circle_left" : "arrow_circle_right", tr("calendar.nav.nextMonth")) { onStep(1) }
         }
         .padding(.bottom, 22)
@@ -399,7 +410,10 @@ private struct GridRowView: View {
                 HStack(spacing: 0) {
                     Color.clear.frame(width: CGFloat(pill.colStart) * (cell + cellGap))
                     pillShape(pill)
-                        .padding(pill.inset ? todayInset : 0)
+                        // A cut end reaches the row's edge (index.css `.range-pill.cut-start{margin-inline-start:0}`).
+                        .padding(.vertical, pill.inset ? todayInset : 0)
+                        .padding(.leading, pill.inset && !pill.cutStart ? todayInset : 0)
+                        .padding(.trailing, pill.inset && !pill.cutEnd ? todayInset : 0)
                         .frame(width: CGFloat(pill.colEnd - pill.colStart + 1) * cell + CGFloat(pill.colEnd - pill.colStart) * cellGap, height: cell)
                     Spacer(minLength: 0)
                 }
@@ -409,14 +423,61 @@ private struct GridRowView: View {
     }
 
     @ViewBuilder private func pillShape(_ p: CalendarGrid.Pill) -> some View {
-        switch p.kind {
-        case .period: Capsule().fill(c.signal)
-        case .spotting: Capsule().fill(c.signalSoft)
-        case .predicted: Capsule().strokeBorder(c.signalLine, lineWidth: 1.5)
-        case .pms: Capsule().strokeBorder(c.pms, lineWidth: 1.5)
-        case .fertile: Capsule().strokeBorder(c.fertileLine, lineWidth: 1.5)
-        case .fertileOpen: Capsule().strokeBorder(c.fertileLine, style: StrokeStyle(lineWidth: 1.5, dash: [6, 5]))
+        let fill = RangePillShape(openStart: p.cutStart, openEnd: p.cutEnd, outline: false)
+        let line = RangePillShape(openStart: p.cutStart, openEnd: p.cutEnd, outline: true)
+        Group {
+            switch p.kind {
+            case .period: fill.fill(c.signal)
+            case .spotting: fill.fill(c.signalSoft)
+            case .predicted: line.strokeBorder(c.signalLine, lineWidth: 1.5)
+            case .pms: line.strokeBorder(c.pms, lineWidth: 1.5)
+            case .fertile: line.strokeBorder(c.fertileLine, lineWidth: 1.5)
+            case .fertileOpen: line.strokeBorder(c.fertileLine, style: StrokeStyle(lineWidth: 1.5, dash: [6, 5]))
+            }
         }
+        // The shape is drawn start-on-the-left; under RTL the start is on the right.
+        .flipsForRightToLeftLayoutDirection(true)
+    }
+}
+
+/// A range pill (index.css `.range-pill`): a capsule, except that a cut end (the run carries on in the
+/// other week, `.cut-start` / `.cut-end`, 2026-12-25) is square, and as an outline it has no line at
+/// all there, so the range runs on off the edge of the row. Drawn with the start on the LEFT.
+struct RangePillShape: InsettableShape {
+    var openStart: Bool
+    var openEnd: Bool
+    /// An outline leaves its cut ends open; a fill closes them square.
+    var outline: Bool
+    var insetAmount: CGFloat = 0
+
+    func inset(by amount: CGFloat) -> RangePillShape { var s = self; s.insetAmount += amount; return s }
+
+    func path(in rect: CGRect) -> Path {
+        let top = rect.minY + insetAmount, bottom = rect.maxY - insetAmount
+        let x0 = openStart ? rect.minX : rect.minX + insetAmount
+        let x1 = openEnd ? rect.maxX : rect.maxX - insetAmount
+        let rad = max(0, (bottom - top) / 2)
+        var p = Path()
+        guard x1 > x0, bottom > top else { return p }
+        if !openStart && !openEnd {
+            p.addRoundedRect(in: CGRect(x: x0, y: top, width: x1 - x0, height: bottom - top), cornerSize: CGSize(width: rad, height: rad))
+            return p
+        }
+        p.move(to: CGPoint(x: openStart ? x0 : x0 + rad, y: top))
+        p.addLine(to: CGPoint(x: openEnd ? x1 : x1 - rad, y: top))
+        if openEnd {
+            if outline { p.move(to: CGPoint(x: x1, y: bottom)) } else { p.addLine(to: CGPoint(x: x1, y: bottom)) }
+        } else {
+            p.addArc(center: CGPoint(x: x1 - rad, y: top + rad), radius: rad, startAngle: .degrees(-90), endAngle: .degrees(90), clockwise: false)
+        }
+        p.addLine(to: CGPoint(x: openStart ? x0 : x0 + rad, y: bottom))
+        if openStart {
+            if !outline { p.closeSubpath() }
+        } else {
+            p.addArc(center: CGPoint(x: x0 + rad, y: top + rad), radius: rad, startAngle: .degrees(90), endAngle: .degrees(270), clockwise: false)
+            if !outline { p.closeSubpath() }
+        }
+        return p
     }
 }
 
@@ -441,6 +502,8 @@ private struct DayCellView: View {
             SwipeSafeButton { onSelect(iso) } label: { face(digits) }
                 .buttonStyle(.plain)
                 .disabled(cell.future)
+                // What the colours say, for VoiceOver (Calendar.jsx dayStateKeys, 2026-12-23, P16).
+                .accessibilityValue(cell.stateKeys.map { tr($0) }.joined(separator: ", "))
                 .accessibilityIdentifier("calendar.day.\(iso)") // DashtanUITests opens a day by its date
         } else {
             Text(digits).font(.dashtan(DashtanDimens.fsBase)).foregroundColor(c.textDim) // the future days' colour (2026-11-30)

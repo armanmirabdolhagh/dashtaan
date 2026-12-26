@@ -198,11 +198,11 @@ struct NativeContentModelsTests {
         #expect(WikiModel.forReader(fa, audience: WikiModel.parseAudience(nil), lifeStage: "menarche").isEmpty, "fails closed")
     }
 
-    // translationReview.js (2026-12-21): Urdu and Pashto articles and guides carry «آزمایشی»; nothing else does.
-    @Test("the ur/ps badge shows for Urdu and Pashto only, and an allowlisted article drops it")
+    // translationReview.js (2026-12-21): Urdu, Pashto and Armenian articles and guides carry «آزمایشی»; nothing else does.
+    @Test("the badge shows for Urdu, Pashto and Armenian only, and an allowlisted article drops it")
     func translationBadge() {
         let review = WikiModel.parseTranslationReview(try? Data(contentsOf: Self.resources.appendingPathComponent("content/translationReview.json")))
-        for l in ["ur", "ps", "ur-PK"] { #expect(WikiModel.showsTranslationBadge(review, locale: l, articleId: "cycle-fundamentals"), "\(l)") }
+        for l in ["ur", "ps", "ur-PK", "hy"] { #expect(WikiModel.showsTranslationBadge(review, locale: l, articleId: "cycle-fundamentals"), "\(l)") }
         for l in ["fa", "en", "ar", "es", "fr"] { #expect(!WikiModel.showsTranslationBadge(review, locale: l, articleId: "cycle-fundamentals"), "\(l)") }
         #expect(WikiModel.showsTranslationBadge(review, locale: "ps"), "a guide has no article id")
         let reviewed = WikiModel.TranslationReview(locales: review.locales, reviewedArticles: ["cycle-fundamentals"])
@@ -262,12 +262,18 @@ struct NativeContentModelsTests {
         let manual = BleedClassification.card("2026-10-02", ep("spotting", "manual"))
         #expect(manual.headerKey == "bleed.classification.header.manual" && manual.action == .restore)
         #expect(BleedClassification.card("2026-10-02", ep("spotting", "fertile-signal")).headerKey == "bleed.classification.header.mid_cycle")
-        #expect(BleedClassification.card("2026-10-02", ep("spotting", "personal-baseline")).action == .none)
+        // «This was my period» on any spotting but lochia, and undoing it (PWA 2026-12-23, E3).
+        #expect(BleedClassification.card("2026-10-02", ep("spotting", "personal-baseline")).action == .confirm)
+        #expect(BleedClassification.card("2026-10-02", ep("spotting", "postpartum-lochia")).action == .none)
+        #expect(BleedClassification.card("2026-10-02", ep("period", "confirmed")).action == .unconfirm)
+        let said = BleedClassification.Action.confirm.applied(to: DayEntry(flow: "light", notPeriod: true))
+        #expect(said.isPeriod && !said.notPeriod)
+        #expect(!BleedClassification.Action.unconfirm.applied(to: said).isPeriod)
         #expect(!BleedClassification.shows("spotting", ep("spotting", "spotting-only")))
         #expect(BleedClassification.shows("spotting", ep("period", "default")))
         #expect(!BleedClassification.shows(nil, ep("period", "default")))
         for cls in ["period", "spotting"] {
-            for r in ["manual", "spotting-only", "ovulation-anchored", "fertile-signal", "personal-baseline", "personal-baseline-coldstart", "luteal-anchored", "premenstrual-precursor", "postpartum-lochia", "other"] {
+            for r in ["manual", "spotting-only", "ovulation-anchored", "fertile-signal", "personal-baseline", "personal-baseline-coldstart", "luteal-anchored", "premenstrual-precursor", "postpartum-lochia", "confirmed", "other"] {
                 let c = BleedClassification.card("2026-10-02", ep(cls, r))
                 for k in [c.headerKey, c.reasonKey, c.colorNoteKey] { #expect(I18n.t(k) != k, "\(k)") }
             }
@@ -298,6 +304,12 @@ struct BackupFlowTests {
         #expect(BackupFlow.openEncrypted(blob, passphrase: "nope-nope-nope") == .failed("dataTab.encrypted.pingWrongPassOrCorrupt"))
         // DataTab.jsx importBackup's two refusals: unreadable (not JSON, not base64) vs JSON with no days. Twin of Android's.
         let empty = CoercionSafeStore.VaultState()
+        // A file from a newer app version is flagged before import (PWA 2026-12-23, E12), wrapped in `data` or not.
+        let day = #""days":{"2026-10-01":{"flow":"light"}}"#
+        for (text, newer) in [("{\"schemaVersion\":4,\(day)}", false), ("{\"schemaVersion\":5,\(day)}", true), ("{\"schemaVersion\":5,\"data\":{\(day)}}", true)] {
+            guard case .plain(let backup, _, _, _, _, _) = BackupFlow.classify(text, state: empty) else { Issue.record("not a backup"); continue }
+            #expect(PwaBackupCodec.isFromNewerVersion(backup) == newer)
+        }
         #expect(BackupFlow.classify("hello {", state: empty) == .unreadable)
         #expect(BackupFlow.classify("{not json", state: empty) == .unreadable)
         #expect(BackupFlow.classify("QUJD", state: empty) == .unreadable, "the PWA's base64 test needs more than 40 characters")

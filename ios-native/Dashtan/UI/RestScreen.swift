@@ -310,7 +310,7 @@ private struct HubTileView: View {
             VStack(spacing: 12) {
                 // The tile's own glyph (hubTileIcons.jsx game_tile_* asset), at HUB_TILE_ICON_SIZE.
                 DIcon(name: "game_tile_\(id)", size: 72).foregroundStyle(.white)
-                Text(GamesText.title(id)).font(.dashtan(DashtanDimens.fsSm)).foregroundStyle(.white)
+                Text(GamesText.title(id)).font(.dashtan(DashtanDimens.fsBase, .medium)).foregroundStyle(.white) // .game-card-title, 2026-12-25
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             if playing {

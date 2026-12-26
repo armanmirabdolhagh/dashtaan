@@ -97,6 +97,8 @@ public struct SexEntry: Codable, Equatable, Sendable {
 public struct DayEntry: Codable, Equatable, Sendable {
     public var flow: String? // spotting, light, medium, heavy
     public var notPeriod: Bool
+    /// «This was my period» on the bleed card, the reverse of `notPeriod` (PWA 2026-12-23).
+    public var isPeriod: Bool
     /// She confirmed the cycle starting on this day had no unlogged period (PWA 2026-10-28).
     public var noMissedPeriod: Bool
     public var bbt: Double?
@@ -120,6 +122,7 @@ public struct DayEntry: Codable, Equatable, Sendable {
     public init(
         flow: String? = nil,
         notPeriod: Bool = false,
+        isPeriod: Bool = false,
         noMissedPeriod: Bool = false,
         bbt: Double? = nil,
         lh: String? = nil,
@@ -141,6 +144,7 @@ public struct DayEntry: Codable, Equatable, Sendable {
     ) {
         self.flow = flow
         self.notPeriod = notPeriod
+        self.isPeriod = isPeriod
         self.noMissedPeriod = noMissedPeriod
         self.bbt = bbt
         self.lh = lh
@@ -162,7 +166,7 @@ public struct DayEntry: Codable, Equatable, Sendable {
     }
 
     enum CodingKeys: String, CodingKey {
-        case flow, notPeriod, noMissedPeriod, bbt, lh, mucus, energy
+        case flow, notPeriod, isPeriod, noMissedPeriod, bbt, lh, mucus, energy
         case symptoms, pmsSymptoms, postSymptoms, sympLevels, disturbances
         case hormonalContraception, pbac, pain, discharge, sex, drsp, notes, modifiedAt
     }
@@ -171,6 +175,7 @@ public struct DayEntry: Codable, Equatable, Sendable {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         self.flow = try c.decodeIfPresent(String.self, forKey: .flow)
         self.notPeriod = try c.decodeIfPresent(Bool.self, forKey: .notPeriod) ?? false
+        self.isPeriod = try c.decodeIfPresent(Bool.self, forKey: .isPeriod) ?? false
         self.noMissedPeriod = try c.decodeIfPresent(Bool.self, forKey: .noMissedPeriod) ?? false
         self.bbt = try c.decodeIfPresent(Double.self, forKey: .bbt)
         self.lh = try c.decodeIfPresent(String.self, forKey: .lh)
@@ -521,6 +526,19 @@ public struct RecentPregnancyEndInfo: Codable, Equatable, Sendable {
     }
 }
 
+/// `loggedThroughout`: she logged through the gap, so it is real; false means the card asks instead.
+public struct BleedAfterLongGap: Codable, Equatable, Sendable {
+    public var startedOn: String
+    public var gapDays: Int
+    public var loggedThroughout: Bool
+
+    public init(startedOn: String, gapDays: Int, loggedThroughout: Bool) {
+        self.startedOn = startedOn
+        self.gapDays = gapDays
+        self.loggedThroughout = loggedThroughout
+    }
+}
+
 public struct NoPeriodNote: Codable, Equatable, Sendable {
     public var daysSince: Int
     public var threshold: Int
@@ -529,6 +547,24 @@ public struct NoPeriodNote: Codable, Equatable, Sendable {
         self.daysSince = daysSince
         self.threshold = threshold
     }
+}
+
+/// engine.js noPeriodAskNote and missedDoseNoBleedNote (2026-12-23, E4 and E9).
+public struct DaysSinceNote: Codable, Equatable, Sendable {
+    public var daysSince: Int
+    public init(daysSince: Int) { self.daysSince = daysSince }
+}
+
+/// engine.js emergencyPillLateNote (2026-12-23, E8).
+public struct DaysLateNote: Codable, Equatable, Sendable {
+    public var daysLate: Int
+    public init(daysLate: Int) { self.daysLate = daysLate }
+}
+
+/// engine.js betweenPeriodsBleedNote (2026-12-23, E10).
+public struct BetweenPeriodsBleedNote: Codable, Equatable, Sendable {
+    public var episodes: Int
+    public init(episodes: Int) { self.episodes = episodes }
 }
 
 /// engine.js perimenopausePregnancyNoteFor (2026-11-15): perimenopause, under three periods logged, late.
@@ -756,8 +792,13 @@ public struct AnalyzeResult: Codable, Equatable, Sendable {
     public var injectableLate: InjectableLateInfo?
     public var recentPregnancyEnd: RecentPregnancyEndInfo?
     public var noPeriodNote: NoPeriodNote?
+    public var noPeriodAskNote: DaysSinceNote?
+    public var emergencyPillLateNote: DaysLateNote?
+    public var missedDoseNoBleedNote: DaysSinceNote?
+    public var bleedAfterLongGap: BleedAfterLongGap?
     public var perimenopausePregnancyNote: PerimenopausePregnancyNote?
     public var postcoitalBleedNote: PostcoitalBleedNote?
+    public var betweenPeriodsBleedNote: BetweenPeriodsBleedNote?
     public var offPeriodPainNote: OffPeriodPainNote?
     public var heavyFlowNote: HeavyFlowNote?
     public var pregnancyEndBleedStarts: [String]
@@ -867,8 +908,13 @@ public struct AnalyzeResult: Codable, Equatable, Sendable {
         injectableLate: InjectableLateInfo? = nil,
         recentPregnancyEnd: RecentPregnancyEndInfo? = nil,
         noPeriodNote: NoPeriodNote? = nil,
+        noPeriodAskNote: DaysSinceNote? = nil,
+        emergencyPillLateNote: DaysLateNote? = nil,
+        missedDoseNoBleedNote: DaysSinceNote? = nil,
+        bleedAfterLongGap: BleedAfterLongGap? = nil,
         perimenopausePregnancyNote: PerimenopausePregnancyNote? = nil,
         postcoitalBleedNote: PostcoitalBleedNote? = nil,
+        betweenPeriodsBleedNote: BetweenPeriodsBleedNote? = nil,
         offPeriodPainNote: OffPeriodPainNote? = nil,
         heavyFlowNote: HeavyFlowNote? = nil,
         pregnancyEndBleedStarts: [String] = [],
@@ -977,8 +1023,13 @@ public struct AnalyzeResult: Codable, Equatable, Sendable {
         self.injectableLate = injectableLate
         self.recentPregnancyEnd = recentPregnancyEnd
         self.noPeriodNote = noPeriodNote
+        self.noPeriodAskNote = noPeriodAskNote
+        self.emergencyPillLateNote = emergencyPillLateNote
+        self.missedDoseNoBleedNote = missedDoseNoBleedNote
+        self.bleedAfterLongGap = bleedAfterLongGap
         self.perimenopausePregnancyNote = perimenopausePregnancyNote
         self.postcoitalBleedNote = postcoitalBleedNote
+        self.betweenPeriodsBleedNote = betweenPeriodsBleedNote
         self.offPeriodPainNote = offPeriodPainNote
         self.heavyFlowNote = heavyFlowNote
         self.pregnancyEndBleedStarts = pregnancyEndBleedStarts
@@ -1125,7 +1176,18 @@ public enum CycleEngine: Sendable {
 
     public static let INJECTABLE_LAPSE_DAYS: Int = 112
     public static let INJECTABLE_LATE_THRESHOLD_DAYS: Int = 105
+    /// A floor, not the end: it lasts until her next period starts (engine.js 2026-12-23, E8).
     public static let EC_EFFECT_WINDOW_DAYS: Int = 7
+    // Bleed classification and irregularity limits (engine.js 2026-12-23, provenance §AK).
+    private static let MIN_ON_SCHEDULE_PERIOD_DAYS = 2
+    private static let ON_SCHEDULE_TOLERANCE_DAYS = 7
+    private static let FIGO_SHORTEST_CYCLE_DAYS = 24
+    private static let COLD_START_SPOTTING_MAX_DAYS = 2
+    private static let MAX_AVERAGED_CYCLE_DAYS = 120
+    private static let VERY_LONG_CYCLE_DAYS = 90
+    private static let FIRST_YEAR_DAYS = 365
+    private static let VARIABILITY_WINDOW_CYCLES = 12
+    private static let PERIMENOPAUSE_RECURRENCE_CYCLES = 10
     public static let MISSED_DOSE_WINDOW_DAYS: Int = 7
     public static let DEVELOPMENTAL_DAY_SPAN: Int = 1095
     public static let MENARCHE_HMB_WINDOW_DAYS: Int = 730
@@ -1328,13 +1390,12 @@ public enum CycleEngine: Sendable {
                 }
             }
 
-            // Exception 2: transient drop
+            // Exception 2: transient drop. Only the 2nd or 3rd reading may dip, and the 4th must itself be
+            // at least 0.2 above the coverline (engine.js, 2026-12-22).
             if !baseWeak, let b = b, let c = c, let e = e,
                a.temp > cover && DateCore.diff(a.date, e.date) <= 6 {
-                let seq = [b, c, e]
-                let dips = seq.filter { $0.temp <= cover }.count
-                let elevatedQualify = seq.contains { $0.temp >= cover + 0.2 }
-                if dips == 1 && elevatedQualify {
+                let dips = [b, c].filter { $0.temp <= cover }.count
+                if dips == 1 && e.temp >= cover + 0.2 {
                     return ThermalShiftResult(
                         shiftConfirmedOn: e.date,
                         ovulationDate: DateCore.addISO(a.date, -1),
@@ -1486,10 +1547,11 @@ public enum CycleEngine: Sendable {
         return (stoppedAt, active)
     }
 
-    private static func emergencyContraceptionActiveFor(_ ec: EmergencyContraceptionEvent?, t: String) -> Bool {
+    private static func emergencyContraceptionActiveFor(_ ec: EmergencyContraceptionEvent?, t: String, starts: [String] = []) -> Bool {
         guard let takenOn = ec?.takenOn else { return false }
         let d = DateCore.diff(takenOn, t)
-        return (0...EC_EFFECT_WINDOW_DAYS).contains(d)
+        if d < 0 { return false }
+        return d <= EC_EFFECT_WINDOW_DAYS || !starts.contains { $0 > takenOn }
     }
 
     private static func missedDoseActiveFor(
@@ -1706,6 +1768,7 @@ public enum CycleEngine: Sendable {
                 injectableLate: DrspAndMrsEngine.injectableLateFor(method: contraceptionMethod, since: contraceptionSince, stoppedAtRaw: contraceptionStoppedAtRaw, t: t0),
                 recentPregnancyEnd: recentPregnancyEnd,
                 noPeriodNote: nil,
+                bleedAfterLongGap: nil,
                 postcoitalBleedNote: nil,
                 offPeriodPainNote: nil,
                 heavyFlowNote: nil,
@@ -1833,6 +1896,10 @@ public enum CycleEngine: Sendable {
             return DateCore.diff(runEnd, nextFirst) <= precursorLookahead && runHasRealFlow(nextRun)
         }
 
+        func nextRunIsHeavier(_ idx: Int) -> Bool {
+            idx + 1 < runs.count && clusterMaxRank(runs[idx + 1]) >= 2
+        }
+
         func classifyRuns(_ personalLutealGuess: Int) -> [BleedEpisode] {
             struct Anchor {
                 let nearExpectedMenses: Bool
@@ -1869,7 +1936,11 @@ public enum CycleEngine: Sendable {
                 var classification: String
                 var reason: String
 
-                if !hasReal {
+                if run.contains(where: { days[$0]?.isPeriod == true }) {
+                    // Her own answer beats every rule below (E3).
+                    classification = "period"
+                    reason = "confirmed"
+                } else if !hasReal {
                     classification = "spotting"
                     var refined: String? = nil
                     let anchor = anchorFor(idx, start, lastAcceptedStart)
@@ -1920,7 +1991,15 @@ public enum CycleEngine: Sendable {
                             tooSoon = DateCore.diff(last, start) < shortest
                         }
                         let lengthUnknown = ongoing && baseline != nil && !tooSoon
-                        let brief = lengthUnknown ? false : (baseline != nil ? (Double(len) < baseline!) : (len <= 1))
+                        // A shorter, lighter period that arrives when her period is due IS her period (E3).
+                        let earliestDue = median(acceptedGaps).map { $0 - Double(ON_SCHEDULE_TOLERANCE_DAYS) } ?? Double(FIGO_SHORTEST_CYCLE_DAYS)
+                        let gapSinceLast = lastAcceptedStart.map { Double(DateCore.diff($0, start)) }
+                        let onSchedule = len >= MIN_ON_SCHEDULE_PERIOD_DAYS && (gapSinceLast.map { $0 >= earliestDue } ?? false)
+                        // Two light days before a new user's first real flow are not her first period (E11).
+                        let coldStartSpotting = len <= 1
+                            || (len <= COLD_START_SPOTTING_MAX_DAYS && nextRunIsHeavier(idx) && !followedByRealFlowSoon(idx, end))
+                        let shorterThanUsual = baseline.map { Double(len) < $0 && !onSchedule }
+                        let brief = lengthUnknown ? false : (shorterThanUsual ?? coldStartSpotting)
                         if lightOnly && (brief || corroborated) {
                             classification = "spotting"
                             if corroborated {
@@ -2140,14 +2219,22 @@ public enum CycleEngine: Sendable {
         )
 
         var rawIntervals: [Int] = []
+        var beyondAverage: [(length: Int, logged: Bool)] = [] // too long for any average (E5): the irregularity check only
         var rawIntervalStarts: [String] = [] // the start of the cycle each interval measures
         if starts.count >= 2 {
             for i in 1..<starts.count {
                 if isTransitionInterval(i) { continue }
                 let dd = DateCore.diff(starts[i - 1], starts[i])
-                if (15...120).contains(dd) { rawIntervals.append(dd); rawIntervalStarts.append(starts[i - 1]) }
+                if (15...MAX_AVERAGED_CYCLE_DAYS).contains(dd) { rawIntervals.append(dd); rawIntervalStarts.append(starts[i - 1]) }
+                else if dd > MAX_AVERAGED_CYCLE_DAYS && i >= starts.count - VARIABILITY_WINDOW_CYCLES {
+                    let logged = days[starts[i - 1]]?.noMissedPeriod == true
+                        || DrspAndMrsEngine.activeEveryBlock(days, anchor: starts[i - 1], today: starts[i], daysSince: dd)
+                    beyondAverage.append((length: dd, logged: logged))
+                }
             }
         }
+        // One such gap with nothing logged in it proves nothing; two do, and so does one she logged through or confirmed.
+        let realLongCycles = beyondAverage.filter { $0.logged || beyondAverage.count >= 2 }.map(\.length)
         // Asked, not decided (engine.js 2026-10-28): her `noMissedPeriod` on the cycle's start returns
         // a skip-looking interval to every statistic; unanswered ones are unconfirmedSkippedCycles.
         let skippedFlags = detectSkippedIntervals(rawIntervals).enumerated().map { (idx, k) in
@@ -2190,7 +2277,7 @@ public enum CycleEngine: Sendable {
             DateCore.diff(contraceptionStoppedAt!, t) < contraceptionRecal!.1
 
         let ecTakenOn = emergencyContraception?.takenOn
-        let emergencyContraceptionActive = emergencyContraceptionActiveFor(emergencyContraception, t: t)
+        let emergencyContraceptionActive = emergencyContraceptionActiveFor(emergencyContraception, t: t, starts: starts)
 
         let missedDoseLoggedOn = missedDose?.loggedOn
         let (missedDoseActive, missedDoseManuallyActive) = missedDoseActiveFor(
@@ -2244,6 +2331,24 @@ public enum CycleEngine: Sendable {
             if !irregularitySuppressed && cycleRange > varBand {
                 irregularityReasons.append("variability")
             }
+        }
+        // The same limit on the UNFILTERED cycles (E1): iqr() drops a minority of long ones before the check above sees them.
+        let unfilteredRecent = Array(statsIntervals.suffix(VARIABILITY_WINDOW_CYCLES))
+        var exceedsVariabilityLimit = false
+        var repeatedOutliers = false
+        if unfilteredRecent.count >= 3, let longest = unfilteredRecent.max(), let shortest = unfilteredRecent.min(), let typical = median(unfilteredRecent) {
+            let limit = figoVarBand(menarcheApprox: menarcheApprox, referenceDateISO: t0, developmentallyNormal: developmentallyNormal)
+            exceedsVariabilityLimit = longest - shortest > limit
+            repeatedOutliers = exceedsVariabilityLimit && unfilteredRecent.filter { abs(Double($0) - typical) > Double(limit) }.count >= 2
+            if repeatedOutliers && !irregularitySuppressed && !irregularityReasons.contains("variability") { irregularityReasons.append("variability") }
+        }
+        // One cycle over 90 days counts as irregular from a year after the first period (PCOS guideline 2023; E5).
+        let pastFirstYear = menarcheApprox.map { DateCore.diff("\($0)-01", t0) >= FIRST_YEAR_DAYS } ?? !developmentallyNormal
+        let allCycles = unfilteredRecent + realLongCycles
+        if !irregularitySuppressed && pastFirstYear && irregularityReasons.isEmpty && allCycles.contains(where: { $0 > VERY_LONG_CYCLE_DAYS }) {
+            let mostlyLong = (median(allCycles) ?? 0) > 38
+            irregularityReasons.append(mostlyLong ? "length" : "variability")
+            if mostlyLong { cycleLengthBand = "long" }
         }
         if irregularityReasons.contains("variability") {
             cycleLengthBand = nil
@@ -2460,7 +2565,7 @@ public enum CycleEngine: Sendable {
 
         let offPeriodPainNote = predictionsSuspended ? nil : DrspAndMrsEngine.offPeriodPainNoteFor(days: days, bleedEpisodes: bleedEpisodes, today: t)
         let heavyFlowNote = predictionsSuspended ? nil : DrspAndMrsEngine.heavyFlowNoteFor(days: days, bleedEpisodes: bleedEpisodes)
-        let postcoitalBleedNote = DrspAndMrsEngine.postcoitalBleedNoteFor(days: days, bleedEpisodes: bleedEpisodes, today: t)
+        let (postcoitalBleedNote, betweenPeriodsBleedNote) = DrspAndMrsEngine.bleedAroundSexNotesFor(days: days, bleedEpisodes: bleedEpisodes, today: t)
         let noPeriodNote = DrspAndMrsEngine.noPeriodNoteFor(
             days: days,
             lastStart: lastStart,
@@ -2470,6 +2575,26 @@ public enum CycleEngine: Sendable {
             excluded: predictionsSuspended || contraception || exclusivelyBreastfeeding || perimenopauseFlag,
             pregnancyEpisodes: pregnancyEpisodes
         )
+        let noPeriodAskNote = DrspAndMrsEngine.noPeriodAskNoteFor(DrspAndMrsEngine.NoPeriodAskRequest(
+            lastStart: lastStart, today: t, irregular: isHighlyIrregular && !developmentallyNormal,
+            excluded: noPeriodNote != nil || predictionsSuspended || contraception || exclusivelyBreastfeeding || perimenopauseFlag,
+            pregnancyEpisodes: pregnancyEpisodes))
+        let emergencyPillNoteApplies = emergencyContraceptionActive && !predictionsSuspended && !contraception && !exclusivelyBreastfeeding
+        let emergencyPillLateNote = emergencyPillNoteApplies
+            ? DrspAndMrsEngine.emergencyPillLateNoteFor(takenOn: ecTakenOn, expectedOn: DateCore.addISO(lastStart, cycleLength), today: t) : nil
+        let missedDoseNoteApplies = contraceptionActive && !predictionsSuspended && contraceptionMethod == "shortActing"
+        let missedDoseNoBleedNote = missedDoseNoteApplies
+            ? DrspAndMrsEngine.missedDoseNoBleedNoteFor(days: days, loggedOn: missedDoseLoggedOn, today: t) : nil
+        let currentMethod = ContraceptionState(method: contraceptionMethod, since: contraceptionSince, stoppedAt: contraceptionStoppedAt)
+        let bleedAfterLongGap = DrspAndMrsEngine.bleedAfterLongGapFor(DrspAndMrsEngine.LongGapRequest(
+            days: days,
+            bleedEpisodes: bleedEpisodes,
+            today: t,
+            excluded: predictionsSuspended || contraception || exclusivelyBreastfeeding,
+            births: [postpartumSince].compactMap { $0 } + postpartumHistory.map { $0.since },
+            pregnancyEpisodes: pregnancyEpisodes,
+            contraceptionEpisodes: [currentMethod] + contraceptionHistory.map { ContraceptionState(method: $0.method, since: $0.since, stoppedAt: $0.stoppedAt) }
+        ))
         // perimenopausePregnancyNote (engine.js, 2026-11-15): the under-three-starts counterpart for perimenopause.
         let perimenopausePregnancyNote = DrspAndMrsEngine.perimenopausePregnancyNoteFor(
             days: days, starts: starts, today: t, pregnancyEpisodes: pregnancyEpisodes, gapBuffer: 5,
@@ -2618,7 +2743,12 @@ public enum CycleEngine: Sendable {
         }
 
         let regularity: String
-        if let std = regularityStd {
+        // Never "regular" beyond the medical limit (E1), nor with a cycle over 120 days in the record (E5).
+        if repeatedOutliers || !realLongCycles.isEmpty {
+            regularity = "irregular"
+        } else if exceedsVariabilityLimit, let std = regularityStd, std <= 2.0 {
+            regularity = "fairlyRegular"
+        } else if let std = regularityStd {
             if std <= 2.0 {
                 regularity = "regular"
             } else if std <= 4.0 {
@@ -2916,7 +3046,7 @@ public enum CycleEngine: Sendable {
 
         let perimenopauseSignalSuppressed = contraceptionActive || justStoppedContraception ||
             emergencyContraceptionActive || missedDoseActive || predictionsSuspended || developmentallyNormal
-        let recentRaw = Array(rawIntervals.suffix(6))
+        let recentRaw = Array(rawIntervals.suffix(PERIMENOPAUSE_RECURRENCE_CYCLES)) // STRAW+10's own window (E15)
         var qualifyingDeltaPairs = 0
         if recentRaw.count >= 2 {
             for i in 1..<recentRaw.count {
@@ -3008,8 +3138,13 @@ public enum CycleEngine: Sendable {
             injectableLate: DrspAndMrsEngine.injectableLateFor(method: contraceptionMethod, since: contraceptionSince, stoppedAtRaw: contraceptionStoppedAtRaw, t: t),
             recentPregnancyEnd: recentPregnancyEnd,
             noPeriodNote: noPeriodNote,
+            noPeriodAskNote: noPeriodAskNote,
+            emergencyPillLateNote: emergencyPillLateNote,
+            missedDoseNoBleedNote: missedDoseNoBleedNote,
+            bleedAfterLongGap: bleedAfterLongGap,
             perimenopausePregnancyNote: perimenopausePregnancyNote,
             postcoitalBleedNote: postcoitalBleedNote,
+            betweenPeriodsBleedNote: betweenPeriodsBleedNote,
             offPeriodPainNote: offPeriodPainNote,
             heavyFlowNote: heavyFlowNote,
             pregnancyEndBleedStarts: pregnancyEndBleedStarts,
@@ -3132,7 +3267,7 @@ public enum CycleEngine: Sendable {
             !e.drsp.isEmpty ||
             e.pbac != nil ||
             e.sex?.happened != nil ||
-            e.notPeriod ||
+            e.notPeriod || e.isPeriod ||
             (e.notes != nil && !e.notes!.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
     }
 

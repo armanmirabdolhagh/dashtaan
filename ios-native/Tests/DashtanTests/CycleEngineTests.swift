@@ -245,6 +245,28 @@ struct CycleEngineTests {
         )
     }
 
+    /// Same cases as detect-thermal-shift.test.js (2026-12-22): six readings of 36.3, then these four.
+    @Test("detectThermalShift exception 2 - only the 2nd or 3rd reading may dip and the 4th must be 0.2 above")
+    func detectThermalShiftException2() {
+        let base = "2026-05-01"
+        let cases: [(highs: [Double], rule: String?)] = [
+            ([36.4, 36.6, 36.4, 36.2], nil),
+            ([36.4, 36.2, 36.6, 36.4], nil),
+            ([36.4, 36.2, 36.2, 36.6], nil),
+            ([36.4, 36.2, 36.4, 36.5], "transientDrop"),
+            ([36.4, 36.4, 36.2, 36.5], "transientDrop"),
+            ([36.4, 36.4, 36.4, 36.4], "lowThirdValue"),
+        ]
+        for (highs, rule) in cases {
+            var days: [String: DayEntry] = [:]
+            for (i, t) in (Array(repeating: 36.3, count: 6) + highs).enumerated() {
+                days[DateCore.addISO(base, i)] = DayEntry(bbt: t)
+            }
+            let result = CycleEngine.detectThermalShift(days: days, start: base, end: DateCore.addISO(base, 15))
+            #expect(result?.rule == rule, "\(highs)")
+        }
+    }
+
     @Test("detectThermalShift V5 - disturbed reading and hormonalContraception excluded as missing")
     func detectThermalShiftV5() {
         let base = "2026-05-01"

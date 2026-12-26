@@ -56,7 +56,33 @@ public enum AnalysisModel {
     public struct Run: Equatable, Sendable { public let text: String; public let bold: Bool }
     public struct Tile: Equatable, Sendable { public let value: String; public let unit: String; public let numeric: Bool }
     /// `confirmed`: she said this cycle really was this long (`noMissedPeriod`); its detail offers the undo.
-    public struct Bar: Equatable, Sendable { public let aria: String; public let length: Int; public let start: String; public let periodLen: Int?; public var confirmed: Bool = false }
+    /// `month`: the month the cycle began in, drawn under its bar; nil where it is left out to fit (2026-12-25).
+    public struct Bar: Equatable, Sendable { public let aria: String; public let length: Int; public let start: String; public let periodLen: Int?; public var confirmed: Bool = false; public var month: String? = nil }
+
+    /// CycleAnalysis.jsx CYCLE_BARS_MONTH_LABELS: the month names that fit side by side under the bars.
+    static let cycleBarsMonthLabels = 4
+
+    /// CycleAnalysis.jsx `showsMonth` (2026-12-25): every bar names its month while they fit, then every second or
+    /// third, always counting from the NEWEST one so the latest month is always named.
+    static func barShowsMonth(_ i: Int, count: Int) -> Bool {
+        let step = (count + cycleBarsMonthLabels - 1) / cycleBarsMonthLabels
+        return step > 0 && (count - 1 - i) % step == 0
+    }
+
+    /// The bars' fill (index.css `.cycle-bar-fill`, 2026-12-25): at least 3:1 against the page in both themes
+    /// (WCAG 1.4.11). They were --surface-2 / #333, about 1.1:1 light and 1.5:1 dark.
+    static let barFillLight: UInt32 = 0x8A8A8A
+    static let barFillDark: UInt32 = 0x757575
+
+    /// WCAG contrast ratio of two opaque RGB colours.
+    static func contrast(_ a: UInt32, _ b: UInt32) -> Double {
+        func lum(_ c: UInt32) -> Double {
+            func ch(_ v: UInt32) -> Double { let x = Double(v) / 255; return x <= 0.03928 ? x / 12.92 : pow((x + 0.055) / 1.055, 2.4) }
+            return 0.2126 * ch((c >> 16) & 0xFF) + 0.7152 * ch((c >> 8) & 0xFF) + 0.0722 * ch(c & 0xFF)
+        }
+        let (x, y) = (lum(a), lum(b))
+        return (max(x, y) + 0.05) / (min(x, y) + 0.05)
+    }
     public struct Meter: Equatable, Sendable { public let label: String; public let count: String; public let fill: Double; public let warning: Bool; public let toggle: String?; public let explainer: String? }
 
     public enum Kind: String, Sendable { case note, section, box, guide }
@@ -140,7 +166,8 @@ public enum AnalysisModel {
             let lens = barRows.compactMap(\.cycleLen)
             let bars = barRows.enumerated().map { i, r in
                 Bar(aria: t("cycleHistoryChart.bar.ariaLabel", ["index": i + 1, "days": r.cycleLen ?? 0, "count": r.cycleLen ?? 0]), length: r.cycleLen ?? 0, start: r.start, periodLen: r.periodLen,
-                    confirmed: days[r.start]?.noMissedPeriod == true)
+                    confirmed: days[r.start]?.noMissedPeriod == true,
+                    month: barShowsMonth(i, count: barRows.count) ? DateText.month(r.start, calSystem: req.calSystem) : nil)
             }
             out.append(Block(kind: .section, items: [
                 .head(text: t("insights.cycleLength.title"), icon: "drop"),

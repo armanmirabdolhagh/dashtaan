@@ -9,7 +9,7 @@ public enum DayLog {
         guard let e = e else { return false }
         switch id {
         case "clinical": return e.bbt != nil || !(e.lh ?? "").isEmpty || !e.disturbances.isEmpty
-        case "bleed": return !(e.flow ?? "").isEmpty || CycleEngine.pbacDayScore(e.pbac) > 0 || e.notPeriod
+        case "bleed": return !(e.flow ?? "").isEmpty || CycleEngine.pbacDayScore(e.pbac) > 0 || e.notPeriod || e.isPeriod
         case "discharge": return !(e.mucus ?? "").isEmpty || (e.discharge.map { !($0.consistency ?? "").isEmpty || !($0.odor ?? "").isEmpty } ?? false)
         case "energy": return e.energy != nil || e.drsp.values.contains { $0 > 0 }
         case "symptoms": return !e.symptoms.isEmpty || !e.pmsSymptoms.isEmpty || !e.postSymptoms.isEmpty || e.sympLevels.values.contains { $0 > 0 } || (e.pain != nil && e.pain != PainEntry())

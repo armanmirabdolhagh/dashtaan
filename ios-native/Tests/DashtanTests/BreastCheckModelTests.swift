@@ -93,7 +93,7 @@ struct BreastCheckModelTests {
     @Test("every locale's guide parses")
     func guides() throws {
         let dir = InsightsModelGoldenTests.repoRoot.appendingPathComponent("ios-native/Dashtan/Resources/content")
-        for l in ["fa", "ar", "ur", "ps", "en", "es", "fr"] {
+        for l in ["fa", "ar", "ur", "ps", "en", "es", "fr", "hy"] {
             let g = BreastCheckModel.parseGuide(try Data(contentsOf: dir.appendingPathComponent("breastGuide.\(l).json")))
             #expect(g?.steps.count == 3, "\(l)")
         }

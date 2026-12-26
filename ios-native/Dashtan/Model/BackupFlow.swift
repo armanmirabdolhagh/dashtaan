@@ -38,6 +38,13 @@ public enum BackupFlow {
         case unreadable
     }
 
+    /// The backup inside `file`, keeping the schema version a `data` wrapper holds outside, for `isFromNewerVersion`.
+    private static func contents(of file: [String: JSONValue]) -> [String: JSONValue] {
+        guard var inner = file["data"]?.object else { return file }
+        inner["schemaVersion"] = file["schemaVersion"] ?? inner["schemaVersion"]
+        return inner
+    }
+
     /// DataTab.jsx importBackup: JSON with days is a backup; JSON without days is «not a Dashtan backup»;
     /// anything that is not JSON is an encrypted backup only if it passes the PWA's base64 test, length
     /// included (more than 40 characters, ASCII base64 alphabet), else it is «unreadable».
@@ -45,7 +52,7 @@ public enum BackupFlow {
         let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
         if let parsed = JSONValue.parse(t) {
             guard let obj = parsed.object else { return .notDashtan }
-            let inner = obj["data"]?.object ?? obj
+            let inner = contents(of: obj)
             guard let days = inner["days"]?.object else { return .notDashtan }
             let have = Set(state.days.keys)
             return .plain(backup: inner, fileDays: days.count, haveDays: have.count,
@@ -73,7 +80,7 @@ public enum BackupFlow {
     public static func openEncrypted(_ text: String, passphrase: String, iterations: Int = PwaBackupCodec.PBKDF2_ITERATIONS) -> Restore {
         guard let plain = try? PwaBackupCodec.decryptBlob(text, passphrase: passphrase, iterations: iterations) else { return .failed("dataTab.encrypted.pingWrongPassOrCorrupt") }
         guard let obj = JSONValue.parse(plain)?.object, obj["app"]?.string == "dashtan" else { return .failed("dataTab.encrypted.pingNotDashtan") }
-        let src = obj["data"]?.object ?? obj
+        let src = contents(of: obj)
         guard src["days"]?.object != nil else { return .failed("dataTab.encrypted.pingNotDashtan") }
         return .ready(src)
     }

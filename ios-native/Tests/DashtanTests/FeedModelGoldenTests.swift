@@ -50,5 +50,30 @@ struct FeedModelGoldenTests {
         #expect(cards > 500)
         #expect(failures.isEmpty, "\(failures.count) mismatches\n\(failures.joined(separator: "\n"))")
     }
+
+    /// feed.js longCycleReason (2026-12-23): one card for a long cycle, the most specific first, each with the button and danger signs.
+    @Test("a long cycle gets one card")
+    func oneLongCycleCard() throws {
+        let prevLocale = I18n.locale
+        let bundles = Shared.repoRoot.appendingPathComponent("ios-native/Dashtan/Resources/i18n")
+        I18n.install { l in try? Data(contentsOf: bundles.appendingPathComponent("\(l).json")) }
+        I18n.setLocale("fa")
+        defer { I18n.install(I18n.defaultSource); I18n.setLocale(prevLocale) }
+        let rich = try Shared.load("analyze-rich-golden.json")
+        var base = try Shared.analyze(try #require((rich["cases"] as? [[String: Any]])?.first)).0
+        base.unusuallyLongCycle = true
+        base.noPeriodNote = nil; base.noPeriodAskNote = nil; base.emergencyPillLateNote = nil; base.perimenopausePregnancyNote = nil
+        var pill = base; pill.emergencyPillLateNote = DaysLateNote(daysLate: 9)
+        var ask = pill; ask.noPeriodAskNote = DaysSinceNote(daysSince: 95)
+        var long = base; long.noPeriodNote = NoPeriodNote(daysSince: 95, threshold: 90)
+        let longIds: Set<String> = ["noPeriodLong", "noPeriodAsk", "emergencyPillLate", "periPregnancyTest", "unusuallyLongCycle"]
+        for (a, id) in [(base, "unusuallyLongCycle"), (pill, "emergencyPillLate"), (ask, "noPeriodAsk"), (long, "noPeriodLong")] {
+            let cards = FeedModel.cardsForToday(FeedModel.Request(a: a, days: [:], today: "2026-06-01", visitDue: false, calSystem: "jalali",
+                lastExportMillis: nil, nowMillis: 0, localHour: 12, localDayOfMonth: 1)).filter { longIds.contains($0.id) }
+            #expect(cards.map(\.id) == [id])
+            #expect(cards.first?.action == "openPregnancySettings")
+            #expect(cards.first?.text.hasSuffix(I18n.t("feed.alert.possiblePregnancy.warningSuffix")) == true)
+        }
+    }
 }
 }

@@ -151,6 +151,7 @@ struct Glyph: Identifiable { let id: String; let label: String; let icon: String
     @Published var confirmReplace: (() -> Void)? = nil
     /// The question the replace confirmation asks (plain and encrypted restores word it differently).
     @Published var confirmReplaceKey = "dataTab.encrypted.confirmReplace"
+    @Published var restoreIsNewer = false
     @Published var busy = false
     /// What the one file importer is open for: a Dashtan backup, or another app's file.
     @Published var importKind: ImportKind = .backup
@@ -186,8 +187,8 @@ struct DaySheetScreen: View {
     let onEmergencyContraception: (String?) -> Void
     var onMissedDoseToggle: () -> Void
     var isDecoy = false
-    /// BleedClassificationCard's exclude/restore: `notPeriod` on the episode's first day, not this one.
-    var onNotPeriod: (NotPeriodWrite) -> Void = { _ in }
+    /// BleedClassificationCard's answer (`notPeriod` or `isPeriod`) on the episode's first day, not this one.
+    var onBleedAnswer: (BleedAnswer) -> Void = { _ in }
     /// The fast log's setup footer: closes the sheet and opens «پروفایل من».
     var onOpenProfile: () -> Void = {}
     /// App.jsx seenTours: retires the fast log's setup footer once she has logged through the fast log.
@@ -481,7 +482,7 @@ struct DaySheetScreen: View {
             // PBAC still shows while counts already exist for the day (they must stay reachable).
             let selfDeclaredSpotting = entry.flow == "spotting" && episode?.classification != "period"
             if let ep = episode, BleedClassification.shows(entry.flow, ep) {
-                BleedClassificationCardView(iso: iso, episode: ep, onNotPeriod: onNotPeriod)
+                BleedClassificationCardView(iso: iso, episode: ep, onAnswer: onBleedAnswer)
             }
             if entry.flow != nil && (!selfDeclaredSpotting || CycleEngine.pbacDayScore(entry.pbac) > 0) {
                 PbacCardView(entry: entry, episode: episode, onLog: onLog)
@@ -919,7 +920,8 @@ struct BackupFlowHost: ViewModifier {
     /// What the one drawer shows: the replace question, else the export passphrase, else the picked file.
     @ViewBuilder private var drawer: some View {
         if s.confirmReplace != nil {
-            ConfirmDrawer(question: ConfirmQuestion(message: tr(s.confirmReplaceKey), confirmLabel: tr("dataTab.importDrawer.replaceButton"),
+            let warning = s.restoreIsNewer ? tr("dataTab.importDrawer.newerVersion") + " " : ""
+            ConfirmDrawer(question: ConfirmQuestion(message: warning + tr(s.confirmReplaceKey), confirmLabel: tr("dataTab.importDrawer.replaceButton"),
                                                     cancelLabel: tr("dataTab.passphrase.cancel"), destructive: true),
                           onConfirm: { let go = s.confirmReplace; s.confirmReplace = nil; go?() }, onCancel: { s.confirmReplace = nil })
         } else if s.askPlain {
@@ -932,9 +934,10 @@ struct BackupFlowHost: ViewModifier {
         } else {
             switch s.picked {
             case .plain(let backup, let fileDays, let haveDays, let newDays, let overlap, let foreign):
-                ImportDrawer(fileDays: fileDays, haveDays: haveDays, newDays: newDays, overlap: overlap, foreign: foreign, isDecoy: isDecoy,
+                ImportDrawer(fileDays: fileDays, haveDays: haveDays, newDays: newDays, overlap: overlap, foreign: foreign,
+                             fromNewerVersion: PwaBackupCodec.isFromNewerVersion(backup), isDecoy: isDecoy,
                              onMerge: { apply(backup, .merge, encrypted: false) },
-                             onReplace: { s.picked = nil; s.confirmReplaceKey = "dataTab.importDrawer.replaceConfirm"; s.confirmReplace = { apply(backup, .replace, encrypted: false) } },
+                             onReplace: { s.picked = nil; s.restoreIsNewer = false; s.confirmReplaceKey = "dataTab.importDrawer.replaceConfirm"; s.confirmReplace = { apply(backup, .replace, encrypted: false) } },
                              onCancel: { s.picked = nil })
             case .encrypted(let text):
                 PassphraseDrawer(s: s, export: false, onCancel: { s.picked = nil }) { pass in startRestore(text, pass) }
@@ -989,7 +992,7 @@ struct BackupFlowHost: ViewModifier {
             s.busy = false; s.picked = nil
             switch r {
             case .failed(let key): onPing(key)
-            case .ready(let backup): s.confirmReplaceKey = "dataTab.encrypted.confirmReplace"; s.confirmReplace = { apply(backup, .replace, encrypted: true) }
+            case .ready(let backup): s.restoreIsNewer = PwaBackupCodec.isFromNewerVersion(backup); s.confirmReplaceKey = "dataTab.encrypted.confirmReplace"; s.confirmReplace = { apply(backup, .replace, encrypted: true) }
             }
         }
     }
@@ -1004,6 +1007,8 @@ private struct ImportDrawer: View {
     let newDays: Int
     let overlap: Int
     let foreign: DataTabModel.Foreign?
+    /// Written by a newer app version: warn before importing (PWA 2026-12-23, E12).
+    let fromNewerVersion: Bool
     let isDecoy: Bool
     let onMerge: () -> Void
     let onReplace: () -> Void
@@ -1015,6 +1020,10 @@ private struct ImportDrawer: View {
             DrawerTitle(text: tr("dataTab.importDrawer.title"))
             DrawerSub(text: (foreign?.header ?? "") + tr("dataTab.importDrawer.fileContains", ["count": fileDays])
                       + tr("dataTab.importDrawer.currentlyHave", ["count": haveDays]))
+            if fromNewerVersion {
+                Text(tr("dataTab.importDrawer.newerVersion")).font(.dashtan(DashtanDimens.fsSm)).foregroundStyle(c.signal).cssLine(DashtanDimens.fsSm, 1.9)
+                    .frame(maxWidth: .infinity, alignment: .leading).padding(.bottom, 14)
+            }
             if let lines = foreign?.lines, !lines.isEmpty {
                 // The report box: --surface-2, a --line edge, 8pt corners, 12/10 padding (+ the 1pt border), 12pt dim at 1.9.
                 let box = RoundedRectangle(cornerRadius: 8)

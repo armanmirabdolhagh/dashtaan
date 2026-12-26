@@ -17,6 +17,8 @@ public enum FeedModel {
         /// "openPregnancySettings" | "openReport" | "openBackup" | nil
         public var action: String? = nil
         public var actionLabel: String? = nil
+        /// feed.js lateArticle: the screen adds the pregnancy-test (or first-years) article link.
+        public var lateArticle = false
         public func key(_ today: String) -> String { "\(today):\(id)" }
     }
 
@@ -112,7 +114,20 @@ public enum FeedModel {
         }
     }
 
-    public static let standingIds: Set<String> = ["contraception", "highlyIrregular", "lowAdherence", "backupNudgeAlert"]
+    /// feed.js longCycleReason (2026-12-23): ONE card for a cycle that has run long, the most specific reason first.
+    private static func longCycleReason(_ a: AnalyzeResult) -> (id: String, title: String, text: String)? {
+        if let note = a.noPeriodNote {
+            return ("noPeriodLong", t("feed.alert.noPeriodLong.title"), t("feed.alert.noPeriodLong.text", ["days": note.daysSince, "count": note.daysSince]))
+        }
+        if a.noPeriodAskNote != nil { return ("noPeriodAsk", t("feed.alert.noPeriodAsk.title"), t("feed.alert.noPeriodAsk.text")) }
+        if a.emergencyPillLateNote != nil { return ("emergencyPillLate", t("feed.alert.emergencyPillLate.title"), t("feed.alert.emergencyPillLate.text")) }
+        if a.perimenopausePregnancyNote != nil { return ("periPregnancyTest", t("feed.alert.periPregnancyTest.title"), t("feed.alert.periPregnancyTest.text")) }
+        if a.unusuallyLongCycle { return ("unusuallyLongCycle", t("feed.alert.unusuallyLongCycle.title"), t("feed.alert.unusuallyLongCycle.text")) }
+        return nil
+    }
+
+    public static let standingIds: Set<String> = ["contraception", "highlyIrregular", "lowAdherence", "backupNudgeAlert",
+                                                  "fertileUnconfirmed", "missedDoseNoBleed"]
     public static let standingRearmDays = 7
     public static let readKeepDays = 7
 
@@ -137,6 +152,13 @@ public enum FeedModel {
         prune(read, today).sorted { $0.key > $1.key }.map { ($0.key, $0.value) }
     }
 
+    /// The same list under decoy (NotifCenter.jsx, 2026-12-23, P5): the stored titles and texts can name her pregnancy or
+    /// her method, so it holds only today's decoy cards she has read, in their own words.
+    public static func decoyReadHistory(_ cards: [Card], _ read: ReadMap, today: String) -> [(key: String, entry: NotificationsAndWidgets.NotifReadEntry)] {
+        cards.filter { read[$0.key(today)] != nil }
+            .map { ($0.key(today), NotificationsAndWidgets.NotifReadEntry(title: $0.title, readAt: today, text: $0.text)) }
+    }
+
     private static func prune(_ read: ReadMap, _ today: String) -> ReadMap {
         read.filter { k, _ in
             let day = String(k.prefix(10))
@@ -149,12 +171,11 @@ public enum FeedModel {
     private static let phaseTipKeys: [String: [String]] = [
         "menstrual": ["feed.phaseTip.menstrual.0", "feed.phaseTip.menstrual.1", "feed.phaseTip.menstrual.2"],
         "follicular": ["feed.phaseTip.follicular.0", "feed.phaseTip.follicular.1", "feed.phaseTip.follicular.2"],
-        "ovulation": ["feed.phaseTip.ovulation.0", "feed.phaseTip.ovulation.1"],
         "luteal": ["feed.phaseTip.luteal.0", "feed.phaseTip.luteal.1", "feed.phaseTip.luteal.2"],
         "pms": ["feed.phaseTip.pms.0", "feed.phaseTip.pms.1", "feed.phaseTip.pms.2"],
     ]
     private static let phaseTitleKeys = [
-        "menstrual": "feed.phaseTitle.menstrual", "follicular": "feed.phaseTitle.follicular", "ovulation": "feed.phaseTitle.ovulation",
+        "menstrual": "feed.phaseTitle.menstrual", "follicular": "feed.phaseTitle.follicular",
         "luteal": "feed.phaseTitle.luteal", "pms": "feed.phaseTitle.pms",
     ]
 
@@ -171,7 +192,7 @@ public enum FeedModel {
         if ySymptoms.contains("anxiety") || ySymptoms.contains("mood_swings") {
             out.append(Card(id: "cognitive_load", tone: "plain", icon: "note", title: t("feed.nudge.cognitiveLoad.title"), text: t("feed.nudge.cognitiveLoad.text")))
         }
-        if ySymptoms.contains("cramps") || ySymptoms.contains("backache") {
+        if ySymptoms.contains("cramps") {
             out.append(Card(id: "physical_friction", tone: "plain", icon: "sun", title: t("feed.nudge.physicalFriction.title"), text: t("feed.nudge.physicalFriction.text")))
         }
         // Not while pregnant or postpartum: her goal can still read 'conceive'.
@@ -217,10 +238,11 @@ public enum FeedModel {
     private static func alerts(_ req: Request) -> [Card] {
         let a = req.a
         var out: [Card] = []
+        let daysToNext = ForecastAndProfile.reminderDaysToNext(a, today: req.today) // the pushes' own rule (feed.js 2026-12-23)
         // Not off stale pre-pregnancy data, not after ~3 months without a period.
-        let showPeriodAlert = !a.predictionsSuspended && a.noPeriodNote == nil && !a.predictionPending && ForecastAndProfile.periodDateApplies(a)
-            && (a.daysToNext.map { (0...3).contains($0) } ?? false)
-        let showPmsAlert = !a.predictionPending && !showPeriodAlert && ForecastAndProfile.claimablePhase(a) == "pms"
+        let showPeriodAlert = !a.predictionsSuspended && a.noPeriodNote == nil
+            && (daysToNext.map { (0...3).contains($0) } ?? false)
+        let showPmsAlert = daysToNext != nil && !showPeriodAlert && ForecastAndProfile.claimablePhase(a) == "pms"
 
         if let sign = a.pregnancyDangerSign {
             let urgent = sign.level == "urgent"
@@ -231,14 +253,14 @@ public enum FeedModel {
         if a.missingDataWarning && a.trackingGoal == "prevent" && !a.isOvulationConfirmed {
             out.append(Card(id: "missingData", tone: "signal", icon: "insight", title: t("feed.alert.missingData.title"), text: t("feed.alert.missingData.text")))
         }
-        if showPeriodAlert, let d = a.daysToNext {
+        if showPeriodAlert, let d = daysToNext {
             let title = d == 0 ? t("feed.alert.periodAlert.title.today") : d == 1 ? t("feed.alert.periodAlert.title.tomorrow") : t("feed.alert.periodAlert.title.inDays", ["days": d, "count": d])
             out.append(Card(id: "periodAlert", tone: "signal", icon: "bell", title: title,
                             text: t("feed.alert.periodAlert.text") + personalizedSuffix("feed.alert.periodAlert.text.personalizedSuffix", a)))
         }
         if showPmsAlert {
             out.append(Card(id: "pmsAlert", tone: "info", icon: "bell", title: t("feed.alert.pmsAlert.title"),
-                            text: t("feed.alert.pmsAlert.text", ["days": a.daysToNext, "count": a.daysToNext]) + personalizedSuffix("feed.alert.pmsAlert.text.personalizedSuffix", a)))
+                            text: t("feed.alert.pmsAlert.text", ["days": daysToNext, "count": daysToNext]) + personalizedSuffix("feed.alert.pmsAlert.text.personalizedSuffix", a)))
         }
         if a.trackingGoal == "prevent" {
             out.append(Card(id: "preventWarning", tone: "signal", icon: "insight", title: t("feed.alert.preventWarning.title"),
@@ -251,27 +273,27 @@ public enum FeedModel {
                             text: t("feed.alert.possiblePregnancy.text", ["days": a.daysSinceShift, "count": a.daysSinceShift]) + iudSuffix + " " + t("feed.alert.possiblePregnancy.warningSuffix"),
                             action: "openPregnancySettings", actionLabel: t("feed.alert.possiblePregnancy.actionLabel")))
         }
-        // In-app only: "your periods have stopped" on a lock screen is both alarming and a disclosure.
-        if let note = a.noPeriodNote {
-            out.append(Card(id: "noPeriodLong", tone: "warn", icon: "insight", title: t("feed.alert.noPeriodLong.title"), text: t("feed.alert.noPeriodLong.text", ["days": note.daysSince, "count": note.daysSince])))
+        if let reason = longCycleReason(a) {
+            out.append(Card(id: reason.id, tone: reason.id == "noPeriodLong" ? "warn" : pregnancyTone, icon: "insight", title: reason.title,
+                            text: reason.text + iudSuffix + " " + t("feed.alert.possiblePregnancy.warningSuffix"),
+                            action: "openPregnancySettings", actionLabel: t("feed.alert.unusuallyLongCycle.actionLabel"), lateArticle: true))
         }
-        // feed.js: perimenopause, under three periods logged, period late — the calm pregnancy-test prompt.
-        if a.perimenopausePregnancyNote != nil {
-            out.append(Card(id: "periPregnancyTest", tone: "info", icon: "insight", title: t("feed.alert.periPregnancyTest.title"),
-                            text: t("feed.alert.periPregnancyTest.text") + " " + t("feed.alert.possiblePregnancy.warningSuffix"),
+        if a.missedDoseNoBleedNote != nil {
+            out.append(Card(id: "missedDoseNoBleed", tone: "info", icon: "insight", title: t("feed.alert.missedDoseNoBleed.title"),
+                            text: t("feed.alert.missedDoseNoBleed.text") + " " + t("feed.alert.possiblePregnancy.warningSuffix"),
                             action: "openPregnancySettings", actionLabel: t("feed.alert.unusuallyLongCycle.actionLabel")))
         }
-        if a.unusuallyLongCycle {
-            out.append(Card(id: "unusuallyLongCycle", tone: pregnancyTone, icon: "insight", title: t("feed.alert.unusuallyLongCycle.title"),
-                            text: t("feed.alert.unusuallyLongCycle.text") + iudSuffix + " " + t("feed.alert.possiblePregnancy.warningSuffix"),
-                            action: "openPregnancySettings", actionLabel: t("feed.alert.unusuallyLongCycle.actionLabel")))
+        // A bleed after a year or more without one (2026-12-22): asks first when she did not log through the gap.
+        if let gap = a.bleedAfterLongGap {
+            out.append(Card(id: "bleedAfterLongGap", tone: "info", icon: "insight", title: t("feed.alert.bleedAfterLongGap.title"),
+                            text: gap.loggedThroughout ? t("feed.alert.bleedAfterLongGap.text") : t("feed.alert.bleedAfterLongGap.textAsk")))
         }
         if a.lowAdherence && a.trackingGoal != "track" {
             out.append(Card(id: "lowAdherence", tone: "info", icon: "insight", title: t("feed.alert.lowAdherence.title"), text: t("feed.alert.lowAdherence.text", ["days": a.bbtLoggedThisCycle, "count": a.bbtLoggedThisCycle])))
         }
         if a.contraception { out.append(Card(id: "contraception", tone: "signal", icon: "insight", title: t("feed.alert.contraception.title"), text: t("feed.alert.contraception.text"))) }
         // Only for the goals that use a morning temperature, and never after ~3 months without a period.
-        if !a.contraception && !a.predictionsSuspended && a.noPeriodNote == nil && a.trackingGoal != "track" && a.predictionPending && (a.cycleDay ?? 0) > a.periodLength {
+        if !a.contraception && !a.predictionsSuspended && a.noPeriodNote == nil && !ForecastAndProfile.longGapHoldsPrediction(a) && a.trackingGoal != "track" && a.predictionPending && (a.cycleDay ?? 0) > a.periodLength {
             out.append(Card(id: "predictionPending", tone: "signal", icon: "insight", title: t("feed.alert.predictionPending.title"),
                             text: t("feed.alert.predictionPending.text", ["date": a.predictionEarliest.map { DateText.format($0, calSystem: req.calSystem) } ?? ""])))
         }
@@ -295,17 +317,16 @@ public enum FeedModel {
         }
         // The fertile window the calendar paints; no fertility claim on a hormonal method (unless re-opened),
         // after a late injection, or unprompted to a developmentally-normal adolescent tracking only.
-        let fertileAllowed = ForecastAndProfile.fertilityClaimApplies(a) && a.injectableLate == nil && !(a.developmentallyNormal && a.trackingGoal == "track")
-        let kind = (!a.predictionsSuspended && a.noPeriodNote == nil && fertileAllowed) ? ForecastAndProfile.fertileDayKind(req.today, a) : nil
+        let kind = (!a.predictionsSuspended && a.noPeriodNote == nil && ForecastAndProfile.fertilityPromptApplies(a)) ? ForecastAndProfile.fertileDayKind(req.today, a) : nil
         if kind == "likely" {
             let textKey = ForecastAndProfile.fertileAlertTextKey(a, req.today)
             out.append(Card(id: "fertileAlert", tone: "info", icon: "bell", title: t("feed.alert.fertileAlert.title"), text: t(textKey)))
         }
         else if kind == "unconfirmed" {
-            // A window held open for a temperature shift has no logged signs behind it (feed.js, 2026-11-15).
-            let held = ForecastAndProfile.currentFertileWindow(a)?.heldForShift == true
+            // Only a signs-based window may say she logged signs (feed.js).
+            let signsLogged = ForecastAndProfile.currentFertileWindow(a)?.basis == "signs"
             out.append(Card(id: "fertileUnconfirmed", tone: "info", icon: "bell", title: t("feed.alert.fertileUnconfirmed.title"),
-                            text: t(held ? "feed.alert.fertileUnconfirmed.textNoSigns" : "feed.alert.fertileUnconfirmed.text")))
+                            text: t(signsLogged ? "feed.alert.fertileUnconfirmed.text" : "feed.alert.fertileUnconfirmed.textNoSigns")))
         }
         if !CycleEngine.hasLoggedDay(req.days[req.today]) && req.localHour >= req.hours.dailyLog {
             out.append(Card(id: "dailyLogAlert", tone: "info", icon: "note", title: t("feed.alert.dailyLogAlert.title"), text: t("feed.alert.dailyLogAlert.text")))

@@ -3,7 +3,7 @@ import os
 
 /// Swift 6 port of `src/locale-core.js` and `LocaleDigits` in `DateCore.kt`.
 ///
-/// Supports all 7 Dashtan locales (`fa`, `ar`, `en`, `ur`, `ps`, `es`, `fr`),
+/// Supports all 8 Dashtan locales (`fa`, `ar`, `en`, `ur`, `ps`, `es`, `fr`, `hy`),
 /// RTL directionality (`fa`, `ar`, `ur`, `ps`), arrow/swipe navigation stepping,
 /// and digit conversions (`toLocaleDigits`, `toPersianDigits`, `toLatinDigits`).
 ///
@@ -19,11 +19,12 @@ public enum LocaleDigits: Sendable {
         "en": latinDigits,
         "es": latinDigits,
         "fr": latinDigits,
+        "hy": latinDigits,
         "ur": persianDigits,
         "ps": persianDigits
     ]
 
-    public static let locales = ["fa", "ar", "en", "ur", "ps", "es", "fr"]
+    public static let locales = ["fa", "ar", "en", "ur", "ps", "es", "fr", "hy"]
     public static let rtlLocales = ["fa", "ar", "ur", "ps"]
 
     private final class Locked<T>: @unchecked Sendable {

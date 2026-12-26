@@ -23,7 +23,7 @@ enum InsightsModel {
         var pbacTotal: Int? = nil
     }
 
-    struct Stat: Equatable, Sendable { let text: String; let kind: String } // "cycle" | "period" | "luteal"
+    struct Stat: Equatable, Sendable { let text: String }
     struct HistoryRow: Equatable, Sendable, Identifiable {
         let start: String; let title: String; let stats: [Stat]; let periodLen: Int?
         var id: String { start }
@@ -165,9 +165,10 @@ enum InsightsModel {
         let fOpenW = track.fertileOpenW
 
         let phase = ForecastAndProfile.claimablePhase(a)
-        var legend: [String] = ForecastAndProfile.fertileTintApplies(a) ? [t("insights.legend.fertile")] : []
+        var legend: [String] = [t("insights.legend.period")] // the bar's own order
+        if ForecastAndProfile.fertileTintApplies(a) { legend.append(t("insights.legend.fertile")) }
         if fOpenW > 0 { legend.append(t("insights.legend.fertileOpen")) }
-        legend += ["PMS", t("insights.legend.today"), t("insights.legend.period")]
+        legend += [t("calendar.legend.pms"), t("insights.legend.today")] // the web's Insights.jsx legend reads calendar.legend.pms
 
         let (historyRows, historyHidden) = history(req)
         return Page(
@@ -202,7 +203,6 @@ enum InsightsModel {
         switch phase {
         case "menstrual": return t("phaseChip.label.menstrual")
         case "follicular": return t("phaseChip.label.follicular")
-        case "ovulation": return t("phaseChip.label.ovulation")
         case "pms": return t("phaseChip.label.pms")
         case "luteal": return t("phaseChip.label.luteal")
         default: return phase
@@ -240,7 +240,6 @@ enum InsightsModel {
         switch phase {
         case "menstrual": keys = ("phase.explain.menstrual.title", "phase.explain.menstrual.text")
         case "follicular": keys = ("phase.explain.follicular.title", "phase.explain.follicular.text")
-        case "ovulation": keys = ("phase.explain.ovulation.title", "phase.explain.ovulation.text")
         case "pms": keys = ("phase.explain.pms.title", "phase.explain.pms.text")
         case "luteal": keys = ("phase.explain.luteal.title", "phase.explain.luteal.text")
         default: return nil
@@ -350,6 +349,9 @@ enum InsightsModel {
         if let n = a.postcoitalBleedNote, !closed(req, "postcoitalBleed") {
             out.append(Note(id: "postcoitalBleed", title: t("insights.postcoital.title"),
                             lines: [t("insights.postcoital.body", ["count": n.episodes])], buttons: [dismiss()]))
+        }
+        if a.betweenPeriodsBleedNote != nil, !closed(req, "betweenPeriodsBleed") {
+            out.append(Note(id: "betweenPeriodsBleed", title: t("insights.betweenPeriods.title"), lines: [t("insights.betweenPeriods.body")], buttons: [dismiss()]))
         }
         if a.spottingPatternNote == "recurring-premenstrual-spotting", !closed(req, "premenstrualSpotting") {
             out.append(Note(id: "premenstrualSpotting", title: t("insights.spotting.title"), lines: [t("insights.spotting.body")], buttons: [dismiss()]))
@@ -465,11 +467,9 @@ enum InsightsModel {
         }.reversed()
         let shown = req.historyExpanded ? all : Array(all.prefix(historyCollapsed))
         let rows = shown.map { r -> HistoryRow in
-            let luteal: Int? = r.cycleLen.flatMap { c in r.periodLen.map { max(0, c - $0) } }
             var stats: [Stat] = []
-            if let c = r.cycleLen { stats.append(Stat(text: t("insights.history.days", ["count": c]), kind: "cycle")) }
-            stats.append(Stat(text: t("insights.history.days", ["count": r.periodLen.map(digits) ?? "?"]), kind: "period"))
-            if let l = luteal { stats.append(Stat(text: t("insights.history.days", ["count": l]), kind: "luteal")) }
+            if let c = r.cycleLen { stats.append(Stat(text: t("insights.hero.cycleLengthLabel") + " " + t("insights.history.days", ["count": c]))) }
+            stats.append(Stat(text: t("insights.hero.periodLengthLabel") + " " + t("insights.history.days", ["count": r.periodLen.map(digits) ?? "?"])))
             return HistoryRow(start: r.start, title: DateText.format(r.start, calSystem: req.calSystem, withYear: true), stats: stats, periodLen: r.periodLen)
         }
         return (rows, all.count - shown.count)

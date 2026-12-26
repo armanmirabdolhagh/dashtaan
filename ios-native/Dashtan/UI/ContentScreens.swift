@@ -67,15 +67,28 @@ private struct ContentPageHead: View {
     }
 }
 
-/// .screen-filter-strip / .wiki-filter-strip: one row of pills that scrolls rather than wraps.
+/// .wiki-filter-strip: one row of pills that scrolls rather than wraps. `wrap` is .screen-filter-strip since
+/// 2026-12-25: the pills wrap onto a second row, 8 apart, so every group is in sight (the fourth showed as a
+/// sliver at the edge nobody could tell was a filter).
 private struct FilterStrip: View {
     let chips: [(id: String, label: String)]
     let selected: String
+    var wrap = false
     let onSelect: (String) -> Void
     @Environment(\.dashtanColors) private var c
     var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
+        if wrap {
+            InsightsFlowLayout(spacing: 8) { chipViews }.frame(maxWidth: .infinity, alignment: .leading).padding(.bottom, 16)
+        } else {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) { chipViews }
+            }
+            // 2pt of padding and 16pt of margin under the strip.
+            .padding(.bottom, 18)
+        }
+    }
+
+    @ViewBuilder private var chipViews: some View {
                 ForEach(chips, id: \.id) { chip in
                     let on = chip.id == selected
                     Button { onSelect(chip.id) } label: {
@@ -87,21 +100,23 @@ private struct FilterStrip: View {
                     }
                     .buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected : [])
                 }
-            }
-        }
-        // 2pt of padding and 16pt of margin under the strip.
-        .padding(.bottom, 18)
     }
 }
 
 /// .screen-tool-badge / .wiki-row-badge: a plain pill carrying no verdict.
+/// `icon` is `.badge-time` (2026-12-25): the drawn clock, 12 wide and 4 before the minutes, in place of the ⏱
+/// emoji the text used to carry.
 private struct MetaBadge: View {
     let text: String
+    var icon: String? = nil
     @Environment(\.dashtanColors) private var c
     var body: some View {
-        // One line that shrinks rather than ending in «…» (S13, 2026-12-04: «۱۹ پرس…», «۱۳ د…» at the largest sizes).
-        Text(text).font(.dashtan(DashtanDimens.fsXs, .medium)).foregroundStyle(c.textDim).lineLimit(1).minimumScaleFactor(0.5)
-            .padding(.horizontal, 9).padding(.vertical, 2).background(c.surface, in: Capsule())
+        HStack(spacing: 4) {
+            if let icon { DIcon(name: icon, size: 12).foregroundStyle(c.textDim).accessibilityHidden(true) }
+            // One line that shrinks rather than ending in «…» (S13, 2026-12-04: «۱۹ پرس…», «۱۳ د…» at the largest sizes).
+            Text(text).font(.dashtan(DashtanDimens.fsXs, .medium)).foregroundStyle(c.textDim).lineLimit(1).minimumScaleFactor(0.5)
+        }
+        .padding(.horizontal, 9).padding(.vertical, 2).background(c.surface, in: Capsule())
     }
 }
 
@@ -255,9 +270,9 @@ struct WikiScreen: View {
                         if !open, let lead = a.lead, !lead.isEmpty {
                             Text(lead).font(.dashtan(DashtanDimens.fsSm)).foregroundStyle(c.textDim).lineLimit(1)
                         }
-                        HStack(spacing: 6) {
+                        InsightsFlowLayout(spacing: 6) { // wraps, as the web's meta row does, rather than cutting a badge
                             MetaBadge(text: tr("wiki.article.itemCount", ["count": a.items.count]))
-                            MetaBadge(text: tr("wiki.article.readTime", ["minutes": WikiModel.readMinutes(a)]))
+                            MetaBadge(text: tr("wiki.article.readTime", ["minutes": WikiModel.readMinutes(a)]), icon: "clock")
                         }
                         .padding(.top, 2)
                     }
@@ -352,6 +367,8 @@ struct ScreeningScreen: View {
                         quiz(model, tool, list.cards[tool.id])
                     } else if let tool = model.readyTools().first(where: { $0.id == s.historyId }) {
                         savedHistory(model, tool, list.cards[tool.id])
+                    } else if model.withheld {
+                        ContentPageHead(title: tr("screening.page.title"), intro: tr("screening.page.withheldNote"))
                     } else {
                         picker(model, list)
                     }
@@ -395,7 +412,7 @@ struct ScreeningScreen: View {
         .padding(.bottom, 16).accessibilityElement(children: .combine)
         FilterStrip(chips: [("all", tr("screening.filter.all", ["count": total]))]
                     + groups.map { ($0.group.id, "\(tr($0.group.titleKey)) (\(LocaleDigits.toLocaleDigits(String($0.tools.count))))") },
-                    selected: s.filter) { s.filter = $0 }
+                    selected: s.filter, wrap: true) { s.filter = $0 }
         ForEach(groups.filter { s.filter == "all" || $0.group.id == s.filter }, id: \.group.id) { g in
             GroupHead(title: tr(g.group.titleKey), icon: Self.groupIcons[g.group.id])
             ForEach(g.tools, id: \.id) { t in
@@ -423,10 +440,10 @@ struct ScreeningScreen: View {
                     Text(card?.title ?? t.title).font(.dashtan(15, .bold)).foregroundStyle(c.text).multilineTextAlignment(.leading)
                     Text(card?.desc ?? t.lead).font(.dashtan(DashtanDimens.fsSm)).foregroundStyle(c.textDim).cssLine(DashtanDimens.fsSm, 1.65)
                         .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-                    HStack(spacing: 6) {
+                    InsightsFlowLayout(spacing: 6) { // .screen-tool-meta{flex-wrap:wrap}: a badge goes to a new row, never «…»
                         if let code = card?.code { MetaBadge(text: code) }
                         MetaBadge(text: tr("screening.tool.meta.questions", ["n": t.questions.count]))
-                        if let m = card?.minutes { MetaBadge(text: tr("screening.tool.meta.minutes", ["n": m])) }
+                        if let m = card?.minutes { MetaBadge(text: tr("screening.tool.meta.minutes", ["n": m]), icon: "clock") }
                     }
                     .padding(.top, 2)
                     // .screen-row-status.screen-saved-last
@@ -538,6 +555,7 @@ struct ScreeningScreen: View {
         .buttonStyle(.plain).padding(.bottom, 12)
         if s.step == 0 && !done {
             ContentPageHead(title: tool.title, intro: tool.lead)
+            TranslationBadge() // Urdu/Pashto: «آزمایشی», never on the result (translationReview.js)
         } else {
             Text(tool.title).font(.dashtan(DashtanDimens.fsSm, .bold)).foregroundStyle(c.textDim).padding(.bottom, 14).accessibilityAddTraits(.isHeader)
         }

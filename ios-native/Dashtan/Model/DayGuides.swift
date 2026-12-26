@@ -40,7 +40,33 @@ public enum DayGuides {
 /// components.jsx `BleedClassificationCard`'s words, as keys: the line it always shows, the reason and
 /// colour note it opens to, and which of its two links applies. Twin of `BleedClassification.kt`.
 public enum BleedClassification {
-    public enum Action: Sendable { case exclude, restore, none }
+    /// `confirm` is «this was my period» and `unconfirm` its undo (PWA 2026-12-23, E3).
+    public enum Action: Sendable {
+        case exclude, restore, confirm, unconfirm, none
+
+        public var labelKey: String? {
+            switch self {
+            case .exclude: "bleed.classification.excludeButton"
+            case .restore: "bleed.classification.restoreButton"
+            case .confirm: "bleed.classification.confirmButton"
+            case .unconfirm: "bleed.classification.unconfirmButton"
+            case .none: nil
+            }
+        }
+
+        /// What the answer writes on the episode's first day: the two flags exclude each other.
+        public func applied(to entry: DayEntry) -> DayEntry {
+            var e = entry
+            switch self {
+            case .exclude: e.notPeriod = true; e.isPeriod = false
+            case .restore: e.notPeriod = false
+            case .confirm: e.isPeriod = true; e.notPeriod = false
+            case .unconfirm: e.isPeriod = false
+            case .none: break
+            }
+            return e
+        }
+    }
     public struct Card: Equatable, Sendable {
         public let isPeriod: Bool; public let headerKey: String; public let reasonKey: String; public let colorNoteKey: String; public let action: Action
     }
@@ -54,6 +80,7 @@ public enum BleedClassification {
         "luteal-anchored": "bleed.classification.reason.luteal_anchored",
         "premenstrual-precursor": "bleed.classification.reason.premenstrual_precursor",
         "postpartum-lochia": "bleed.classification.reason.postpartum_lochia",
+        "confirmed": "bleed.classification.reason.confirmed",
     ]
 
     /// The card for the day `iso` inside `e`.
@@ -69,7 +96,11 @@ public enum BleedClassification {
         else if e.reason == "ovulation-anchored" || e.reason == "fertile-signal" { headerKey = "bleed.classification.header.mid_cycle" }
         else if e.reason == "personal-baseline" || e.reason == "personal-baseline-coldstart" { headerKey = "bleed.classification.header.shorter_than_pattern" }
         else { headerKey = "bleed.classification.header.default" }
-        let action: Action = isPeriod && !manual ? .exclude : (manual ? .restore : .none)
+        let action: Action
+        if manual { action = .restore }
+        else if e.reason == "confirmed" { action = .unconfirm }
+        else if isPeriod { action = .exclude }
+        else { action = e.reason == "postpartum-lochia" ? .none : .confirm }
         let colorNoteKey = isPeriod ? "bleed.classification.colorNote.period" : "bleed.classification.colorNote.spotting"
         return Card(isPeriod: isPeriod, headerKey: headerKey, reasonKey: reasonKey, colorNoteKey: colorNoteKey, action: action)
     }

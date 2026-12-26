@@ -188,7 +188,8 @@ struct CycleAnalysisScreen: View {
                         Button { s.activeBar = s.activeBar == i ? nil : i } label: {
                             VStack(spacing: 0) {
                                 Spacer(minLength: 0)
-                                Capsule().fill(c.isDark ? Color(white: 0.2) : c.surface2)
+                                // At least 3:1 against the page in both themes (AnalysisModel.barFill*, 2026-12-25).
+                                Capsule().fill(Color.hex(c.isDark ? AnalysisModel.barFillDark : AnalysisModel.barFillLight))
                                     .overlay(Capsule().stroke(c.text, lineWidth: s.activeBar == i ? 1.5 : 0))
                                     .frame(height: max(16, plot * CGFloat(bar.length) / maxLen))
                             }
@@ -207,6 +208,19 @@ struct CycleAnalysisScreen: View {
                         .frame(maxWidth: 46).frame(maxWidth: .infinity)
                 }
             }
+            .accessibilityHidden(true)
+            // `.cycle-bars-months`: the month each cycle began in, 2 below the numbers. A name is wider than a bar once
+            // there are many, so it may spill past its slot (no wrap), and the model leaves some out.
+            HStack(spacing: 8) {
+                ForEach(Array(bars.enumerated()), id: \.offset) { _, bar in
+                    Color.clear.frame(height: 18).frame(maxWidth: 46).frame(maxWidth: .infinity)
+                        .overlay {
+                            Text(bar.month ?? "").font(.dashtan(DashtanDimens.fsXs)).foregroundStyle(c.textDim)
+                                .lineLimit(1).fixedSize()
+                        }
+                }
+            }
+            .padding(.top, -6)
             .accessibilityHidden(true)
         }
         .padding(.bottom, 16)

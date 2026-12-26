@@ -74,6 +74,11 @@ public enum PwaBackupCodec {
 
     // MARK: - Ports of src/engine.js
 
+    /// A backup from a newer app version: data this one does not know would be lost silently (PWA 2026-12-23, E12).
+    public static func isFromNewerVersion(_ backup: [String: JSONValue]) -> Bool {
+        (backup["schemaVersion"]?.number ?? 0) > Double(SCHEMA_VERSION)
+    }
+
     /// `migrateBackup`: schema 1 stored a numeric `cramp`; it becomes the `cramps` symptom.
     public static func migrateDays(_ backup: [String: JSONValue]) -> JSONValue {
         let sv: Int = backup["schemaVersion"]?.number.map { Int($0) } ?? (backup["v"]?.number == 2 ? 2 : 1)
@@ -122,6 +127,7 @@ public enum PwaBackupCodec {
         let disturbances = keep(e["disturbances"]?.array.map { $0.compactMap { $0.string }.filter { DISTURBANCES.contains($0) } })
         let hormonal: Bool? = keep(e["hormonalContraception"]?.isTrue == true ? true : nil)
         let notPeriod: Bool? = keep(e["notPeriod"]?.isTrue == true ? true : nil)
+        let isPeriod: Bool? = keep(e["isPeriod"]?.isTrue == true && notPeriod != true ? true : nil)
         let noMissedPeriod: Bool? = keep(e["noMissedPeriod"]?.isTrue == true ? true : nil)
         let sex = keep(e["sex"].flatMap { s -> SexEntry? in
             guard s.isObjectLike, let happened = s["happened"]?.bool else { return nil }
@@ -156,7 +162,7 @@ public enum PwaBackupCodec {
         let pbac = keep(sanitizePbac(e))
         guard any else { return nil }
         return DayEntry(
-            flow: flow, notPeriod: notPeriod == true, noMissedPeriod: noMissedPeriod == true, bbt: bbt, lh: lh, mucus: mucus, energy: energy,
+            flow: flow, notPeriod: notPeriod == true, isPeriod: isPeriod == true, noMissedPeriod: noMissedPeriod == true, bbt: bbt, lh: lh, mucus: mucus, energy: energy,
             symptoms: symptoms ?? [], pmsSymptoms: pms ?? [], postSymptoms: post ?? [], sympLevels: sympLevels ?? [:],
             disturbances: disturbances ?? [], hormonalContraception: hormonal == true, pbac: pbac, pain: pain,
             discharge: discharge, sex: sex, drsp: drsp ?? [:], notes: notes, modifiedAt: modifiedAt
@@ -377,6 +383,7 @@ public enum PwaBackupCodec {
         if !e.disturbances.isEmpty { o["disturbances"] = .array(e.disturbances.map(JSONValue.string)) }
         if e.hormonalContraception { o["hormonalContraception"] = .bool(true) }
         if e.notPeriod { o["notPeriod"] = .bool(true) }
+        if e.isPeriod { o["isPeriod"] = .bool(true) }
         if e.noMissedPeriod { o["noMissedPeriod"] = .bool(true) }
         if let sx = e.sex, let happened = sx.happened {
             let prot: JSONValue = happened ? (sx.protection == "protected" ? .bool(true) : sx.protection == "unprotected" ? .bool(false) : .null) : .null

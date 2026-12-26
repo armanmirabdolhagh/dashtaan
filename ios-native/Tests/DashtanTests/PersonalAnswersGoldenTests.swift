@@ -22,8 +22,8 @@ struct PersonalAnswersGoldenTests {
         return .init(startCycleDay: d, startDate: s, basis: b)
     }
     static func lateNote(_ v: Any?) -> WikiMoments.LateNote? {
-        guard let o = v as? [String: Any], let link = o["link"] as? String, let art = o["article"] as? String else { return nil }
-        return .init(paragraphs: o["paragraphs"] as? [String] ?? [], link: link, article: art)
+        guard let o = v as? [String: Any], let paragraphs = o["paragraphs"] as? [String] else { return nil }
+        return .init(paragraphs: paragraphs)
     }
 
     @Test("lateness, the ovulation-kit day and LatenessNote match the PWA")
@@ -46,12 +46,10 @@ struct PersonalAnswersGoldenTests {
             let late = PersonalAnswers.latenessContext(a, today: today)
             let opk = PersonalAnswers.opkStartDay(a)
             let note = WikiMoments.lateNote(.init(a: a, today: today, lifeStage: g["lifeStage"] as? String, audience: audience))
-            // The Calendar gate (2026-12-05): lateCardOnCalendar per patient, and never under decoy.
-            let card = WikiMoments.showsLateCard(isDecoy: false, a: a)
-            if WikiMoments.showsLateCard(isDecoy: true, a: a), failures.count < 30 { failures.append("seed \(seed): late card under decoy") }
+            let adolescent = WikiMoments.readsAsAdolescent(a, lifeStage: g["lifeStage"] as? String, audience: audience)
             if (late != Self.lateness(g["lateness"]) || opk != Self.opk(g["opk"]) || note != Self.lateNote(g["late"])
-                || card != (g["lateCard"] as? Bool)), failures.count < 30 {
-                failures.append("seed \(seed): js=\(g["lateness"] ?? "nil") \(g["opk"] ?? "nil") \(g["late"] ?? "nil")\n swift=\(String(describing: late)) \(String(describing: opk)) \(String(describing: note)) card=\(card) js card=\(g["lateCard"] ?? "nil")")
+                || adolescent != (g["adolescent"] as? Bool)), failures.count < 30 {
+                failures.append("seed \(seed): js=\(g["lateness"] ?? "nil") \(g["opk"] ?? "nil") \(g["late"] ?? "nil")\n swift=\(String(describing: late)) \(String(describing: opk)) \(String(describing: note)) adolescent=\(adolescent) js=\(g["adolescent"] ?? "nil")")
             }
         }
         #expect(failures.isEmpty, "\(failures.joined(separator: "\n"))")
@@ -63,7 +61,7 @@ struct PersonalAnswersGoldenTests {
         let table = Self.table()
         #expect(WikiMoments.showsBadge(nil), "chooser / signs")
         #expect(!WikiMoments.showsBadge(WikiMoments.outcome(table, path: "afterBirth", ticked: ["postpartumWarning.card.signs.bleeding"])), "emergency")
-        #expect(WikiMoments.showsBadge(WikiMoments.outcome(table, path: "afterBirth", ticked: ["postpartumWarning.card.signs.fever"])), "today")
+        #expect(WikiMoments.showsBadge(WikiMoments.outcome(table, path: "afterBirth", ticked: ["postpartumWarning.card.signs.discharge"])), "today")
         #expect(WikiMoments.showsBadge(WikiMoments.Outcome(level: "watch", anySign: true)), "watch, a sign")
         #expect(WikiMoments.showsBadge(WikiMoments.outcome(table, path: "afterBirth", ticked: [])), "none")
     }
@@ -107,7 +105,6 @@ struct PersonalAnswersGoldenTests {
     func decoy() {
         #expect(!WikiMoments.showsInsightsSearch(isDecoy: true))
         #expect(!WikiMoments.showsDangerCheck(isDecoy: true))
-        // showsLateCard's decoy half is checked per golden patient in golden() (it now needs an analysis).
         #expect(!WikiMoments.showsMissedPillLink(missedDoseActive: true, isDecoy: true))
         #expect(WikiMoments.showsInsightsSearch(isDecoy: false))
         #expect(WikiMoments.showsMissedPillLink(missedDoseActive: true, isDecoy: false))

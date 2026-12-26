@@ -110,6 +110,11 @@ public enum NotificationsAndWidgets: Sendable {
         public var reminderUntil = 22
         public var dailyLogHour = 20
 
+        /// False when every reminder switch she sees is off: she wants no notifications.
+        public var anyReminderOn: Bool {
+            period || pms || ovulation || dailyLog || doctorVisit || dailyQuote || backupNudge || coOccurrence || habitNudge || breastCheck
+        }
+
         public init(
             period: Bool = true, pms: Bool = false, ovulation: Bool = false, dailyLog: Bool = false,
             doctorVisit: Bool = true, dailyQuote: Bool = false, backupNudge: Bool = true, hideContent: Bool = true,
@@ -182,10 +187,13 @@ public enum NotificationsAndWidgets: Sendable {
         public var backupNudge: NudgeAlertState? = nil
         public var habitNudge: NudgeAlertState? = nil
         public var breastCheckKey: String? = nil
+        /// BellPush's state; optional so a vault saved before 2026-12-23 still decodes.
+        public var bellCards: [String: BellPush.CardState]? = nil
         public init(coOccurrence: CoOccurrenceAlertState? = nil, backupNudge: NudgeAlertState? = nil,
-                    habitNudge: NudgeAlertState? = nil, breastCheckKey: String? = nil) {
+                    habitNudge: NudgeAlertState? = nil, breastCheckKey: String? = nil,
+                    bellCards: [String: BellPush.CardState]? = nil) {
             self.coOccurrence = coOccurrence; self.backupNudge = backupNudge
-            self.habitNudge = habitNudge; self.breastCheckKey = breastCheckKey
+            self.habitNudge = habitNudge; self.breastCheckKey = breastCheckKey; self.bellCards = bellCards
         }
     }
 
@@ -508,6 +516,8 @@ public enum NotificationsAndWidgets: Sendable {
         public var cadence = NotifCadence()
         /// Her Data-tab name; only push BODIES carry it (src/nameCopy.js), and the hidden text never does.
         public var profileName = ""
+        /// The notification centre as she would find it (BellPush); nil sends nothing for it.
+        public var bell: BellPush.Bell? = nil
 
         public init(
             analysis: AnalyzeResult, days: [String: DayEntry] = [:], settings: NotificationSettings = NotificationSettings(),
@@ -516,7 +526,7 @@ public enum NotificationsAndWidgets: Sendable {
             lastExportMillis: Int64? = nil, habitNudgeCandidateId: String? = nil,
             habitTitleKey: String? = nil, twinGraceModeActive: Bool = false,
             breastChecks: [BreastCheckTwinAndImporters.BreastCheckRecord] = [], quotes: [String] = [],
-            cadence: NotifCadence = NotifCadence(), profileName: String = ""
+            cadence: NotifCadence = NotifCadence(), profileName: String = "", bell: BellPush.Bell? = nil
         ) {
             self.analysis = analysis; self.days = days; self.settings = settings; self.todayIso = todayIso
             self.currentHour = currentHour; self.nowMillis = nowMillis; self.isDecoy = isDecoy
@@ -524,7 +534,7 @@ public enum NotificationsAndWidgets: Sendable {
             self.lastExportMillis = lastExportMillis
             self.habitNudgeCandidateId = habitNudgeCandidateId; self.habitTitleKey = habitTitleKey
             self.twinGraceModeActive = twinGraceModeActive; self.breastChecks = breastChecks; self.quotes = quotes
-            self.cadence = cadence; self.profileName = profileName
+            self.cadence = cadence; self.profileName = profileName; self.bell = bell
         }
     }
 
@@ -578,9 +588,10 @@ public enum NotificationsAndWidgets: Sendable {
                  NameCopy.tName("feed.alert.dailyLogAlert.text.named", "feed.alert.dailyLogAlert.text", r.profileName))
         }
         // 2. Period tomorrow, and 2b. the predicted day itself.
-        let periodOk = isMorningOrLater && s.period && !a.predictionsSuspended && a.noPeriodNote == nil &&
-            !a.predictionPending && ForecastAndProfile.periodDateApplies(a)
-        if periodOk && a.daysToNext == 1 {
+        let periodOk = isMorningOrLater && s.period && !a.predictionsSuspended && a.noPeriodNote == nil
+        // A steady calendar names a day too (notifications.js 2026-12-23, E2).
+        let toNext = ForecastAndProfile.reminderDaysToNext(a, today: today)
+        if periodOk && toNext == 1 {
             // Her name goes on the generic wording only; the personalized one already carries her pattern.
             let (title, body) = personalizedPhaseSymptom(a) != nil
                 ? phaseAlertCopy(titleKey: "notif.periodAlert.title", genericBodyKey: "notif.periodAlert.body.generic",
@@ -589,12 +600,12 @@ public enum NotificationsAndWidgets: Sendable {
                    NameCopy.tName("notif.periodAlert.body.generic.named", "notif.periodAlert.body.generic", r.profileName))
             emit("period_alert", title, body)
         }
-        if periodOk && a.daysToNext == 0 {
+        if periodOk && toNext == 0 {
             emit("period_today", t("notif.periodAlert.title"),
                  NameCopy.tName("notif.periodAlert.body.today.named", "notif.periodAlert.body.today", r.profileName))
         }
         // 3. First day of the PMS window.
-        if isMorningOrLater && s.pms && !a.predictionPending && ForecastAndProfile.pmsClaimApplies(a) && a.daysToNext == a.pmsDays {
+        if isMorningOrLater && s.pms && ForecastAndProfile.pmsClaimApplies(a) && toNext == a.pmsDays {
             let (title, body) = phaseAlertCopy(titleKey: "notif.pmsAlert.title", genericBodyKey: "notif.pmsAlert.body.generic",
                                                personalizedBodyKey: "notif.pmsAlert.body.personalized", a: a)
             emit("pms_alert", title, body)
@@ -661,6 +672,16 @@ public enum NotificationsAndWidgets: Sendable {
             let step = BreastCheckTwinAndImporters.breastCheckAlertStep(state, schedule)
             if step.write { cadence.breastCheckKey = step.state?.key }
             if step.fire { emit("breast_check", t("notif.breastCheck.title"), t("notif.breastCheck.body")) }
+        }
+        // 12. The bell's other cards: one notification a day at most (BellPush).
+        if a.hasData, var bell = r.bell {
+            bell.cards = BellPush.cardsToAnnounce(bell.cards, a, s)
+            let step = BellPush.step(cadence.bellCards ?? [:], bell, today: today)
+            cadence.bellCards = step.state
+            if !step.due.isEmpty {
+                let text = BellPush.text(step.due)
+                emit("bell_cards", text.title, text.body)
+            }
         }
         return FullNotificationEvaluationResult(notifications: out, nextCadence: cadence)
     }

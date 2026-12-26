@@ -82,7 +82,7 @@ public final class AppNavigationState: ObservableObject {
                                                                 vm: JalaliCalendar.g2jFromISO(DateCore.todayISO()).month)
 
     public let catalog: Catalog? = Catalog.loadShipped()
-    /// wikiAudience.js's adolescent allowlist (the late card's teen branch).
+    /// wikiAudience.js's adolescent allowlist (the long-cycle card's article link).
     let wikiAudience = WikiModel.parseAudience(WikiModel.shippedData("wiki.audience"))
 
     /// Every way into the wiki, or nil under decoy (App.jsx wikiOpeners): the screens show an entry only when this exists.
@@ -168,7 +168,8 @@ public final class AppNavigationState: ObservableObject {
         next.notifCadence = NativeVaultPersistence.loadVaultState(default: next).notifCadence
         let hadPin = vaultState.pinHash != nil
         vaultState = next
-        NativeVaultPersistence.saveVaultState(next)
+        // Said out loud since 2026-12-23 (P12): a failed save was reported in test builds only, and she kept logging into nothing.
+        if !NativeVaultPersistence.saveVaultState(next) { ping("app.alert.saveFailed") }
         let currentAnalysis = analysis
         let snap = NotificationsAndWidgets.buildAndSaveWidgetSnapshot(
             a: currentAnalysis,
@@ -273,6 +274,7 @@ public final class AppNavigationState: ObservableObject {
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { granted, _ in
             Task { @MainActor in
                 if granted { self.applyNotifSetting(key, on) } else { self.ping("notifSettings.pushRelay.permissionDenied") }
+                self.refreshNotificationPermission()
             }
         }
         #else
@@ -310,15 +312,57 @@ public final class AppNavigationState: ObservableObject {
     /// (turned off in Settings after she switched it on), so it would never arrive. Refreshed when the page
     /// appears and after she answers. Twin of Android's `hasNotificationPermission` check.
     @Published public var notificationsBlocked = false
+    /// iOS has not decided (`.notDetermined`): the Calendar ask may show (NotifPermissionPrompt). Refreshed on
+    /// every open and return.
+    @Published public var notifPermissionUndecided = false
+    /// iOS lets notifications through: Settings shows a reminder on only then (NotifPermissionPrompt.shownOn).
+    @Published public var notificationsAllowed = true
 
     public func refreshNotificationPermission() {
         #if canImport(UserNotifications) && os(iOS)
         UNUserNotificationCenter.current().getNotificationSettings { settings in
-            let blocked = settings.authorizationStatus == .denied
-            Task { @MainActor in self.notificationsBlocked = blocked }
+            let status = settings.authorizationStatus
+            let blocked = status == .denied
+            let undecided = status == .notDetermined
+            let allowed = status == .authorized || status == .provisional || status == .ephemeral
+            Task { @MainActor in
+                self.notificationsBlocked = blocked
+                self.notifPermissionUndecided = undecided
+                self.notificationsAllowed = allowed
+            }
         }
         #endif
     }
+
+    /// The Calendar card that explains reminders before iOS's own dialog (NotifPermissionCard.jsx, 2026-12-25).
+    public var notifAskDue: Bool {
+        NotifPermissionPrompt.isDue(.init(
+            isLocked: isLocked, isDecoy: isDecoyMode,
+            setupDone: !CoercionSafeStore.needsProfileSetup(profile: vaultState.profile) && !vaultState.onboardingPending,
+            seen: vaultState.seenTours, settings: vaultState.notifSettings,
+            permissionUndecided: notifPermissionUndecided, tab: headerPage ?? selectedTab.rawValue))
+    }
+
+    private func markNotifAsked() {
+        var next = vaultState
+        next.seenTours.insert(NotifPermissionPrompt.asked)
+        updateVaultState(next)
+    }
+
+    /// «روشن کن»: her tap is what opens iOS's dialog. A refusal says so in the PWA's own words.
+    public func allowNotificationsFromAsk() {
+        markNotifAsked()
+        #if canImport(UserNotifications) && os(iOS)
+        Task { @MainActor in
+            let granted = (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])) ?? false
+            if !granted { self.ping("notifSettings.pushRelay.permissionDenied") }
+            self.refreshNotificationPermission()
+        }
+        #endif
+    }
+
+    /// «فعلاً نه»: nothing is switched off; Settings shows each reminder off while iOS has given no permission.
+    public func declineNotificationsFromAsk() { markNotifAsked() }
 
     /// «اجازه بده»: ask again where iOS still can; once she has refused, iOS never asks twice, so the
     /// only way back is the app's own page in Settings.
@@ -387,6 +431,7 @@ public final class AppNavigationState: ObservableObject {
             hiddenAtMillis = 0
             if !isLocked && vaultState.pinHash != nil { shareWidget() } // back within the minute: unlocked still
             drainPendingWidgetLogsIfSafe() // a widget tap made while she was away (guarded: not locked, not decoy)
+            refreshNotificationPermission() // the Calendar ask and Settings' switches follow what iOS allows now
             runAutoBackupIfDue()
             // App.jsx's lastOpenedAt stamp (the stale-app warning's clock), on the open and on return.
             if let stamp = NotificationsAndWidgets.openStamp(lastOpenedAtMillis: vaultState.lastOpenedAtMillis, nowMillis: now, isLaunch: !launched) {
@@ -879,10 +924,8 @@ public struct ContentView: View {
                         onEmergencyContraception: navigationState.setEmergencyContraception,
                         onMissedDoseToggle: navigationState.toggleMissedDose,
                         isDecoy: navigationState.isDecoyMode,
-                        onNotPeriod: { w in
-                            var e = navigationState.displayDays[w.start] ?? DayEntry()
-                            e.notPeriod = w.notPeriod
-                            navigationState.saveDay(w.start, e)
+                        onBleedAnswer: { w in
+                            navigationState.saveDay(w.start, w.action.applied(to: navigationState.displayDays[w.start] ?? DayEntry()))
                         },
                         onOpenProfile: navigationState.openProfileFromDaySheet,
                         seenTours: navigationState.vaultState.seenTours,
@@ -950,6 +993,9 @@ public struct ContentView: View {
     @Published var pin = ""
     @Published var wrong = false
     @Published var busy = false
+    /// The wait after too many wrong PINs, in milliseconds (PinDelay).
+    @Published var waitLeft: Int64 = 0
+    func refreshWait() { waitLeft = PinDelay.waitLeft(PinTriesStore.read(), nowMillis: Int64(Date().timeIntervalSince1970 * 1000)) }
     /// The column's measured height (it places the column; see PinUnlockView). 314 is its height at the default size.
     @Published var columnHeight: CGFloat = 314
 }
@@ -990,11 +1036,14 @@ struct PinUnlockView: View {
                 // with no PIN refused (caught by a negative control, 2026-12-02).
                 Text(verbatim: " ").font(.dashtan(12)).hidden()
                     .overlay {
-                        if s.wrong {
+                        if s.waitLeft > 0 {
+                            Text(tr("lockScreen.dialog.waitText", ["time": LocaleDigits.toLocaleDigits(PinDelay.format(s.waitLeft), locale: I18n.locale)]))
+                                .font(.dashtan(12)).foregroundStyle(c.signal).fixedSize()
+                        } else if s.wrong {
                             Text(tr("lockScreen.dialog.errorText")).font(.dashtan(12)).foregroundStyle(c.signal).fixedSize()
                         }
                     }
-                PwaButton(label: tr("lockScreen.dialog.unlockButton"), icon: nil, kind: .plain, enabled: !s.busy, action: submit)
+                PwaButton(label: tr("lockScreen.dialog.unlockButton"), icon: nil, kind: .plain, enabled: !s.busy && s.waitLeft == 0, action: submit)
                     // At accessibility sizes the label wrapped at 180pt and the taller button reached under the keyboard.
                     .frame(width: typeSize.isAccessibilitySize ? nil : 180)
                     .frame(maxWidth: typeSize.isAccessibilitySize ? 320 : nil)
@@ -1012,10 +1061,15 @@ struct PinUnlockView: View {
         // unlock button all as «قفل برنامه» (found by DashtanUITests, 2026-12-01).
         .accessibilityElement(children: .contain)
         .accessibilityLabel(tr("lockScreen.dialog.ariaLabel"))
+        .task(id: s.waitLeft > 0) {
+            s.refreshWait()
+            while s.waitLeft > 0 && !Task.isCancelled { try? await Task.sleep(nanoseconds: 1_000_000_000); s.refreshWait() }
+        }
     }
 
     private func submit() {
-        guard !s.pin.isEmpty, !s.busy else { UnlockTrace.mark("submit.ignored empty=\(s.pin.isEmpty) busy=\(s.busy)"); return }
+        s.refreshWait()
+        guard !s.pin.isEmpty, !s.busy, s.waitLeft == 0 else { UnlockTrace.mark("submit.ignored empty=\(s.pin.isEmpty) busy=\(s.busy)"); return }
         UnlockTrace.begin()
         s.busy = true
         let candidate = s.pin, vault = navigationState.vaultState
@@ -1036,6 +1090,7 @@ struct PinUnlockView: View {
             let opened = await seedDecoyPinForUITests(outcome, unlocked)
             UnlockTrace.mark("main.resumed")
             s.busy = false
+            if outcome == .invalidPin { PinTriesStore.recordWrong(nowMillis: Int64(Date().timeIntervalSince1970 * 1000)) } else { PinTriesStore.clear() }
             switch outcome {
             case .realUnlock, .noPinConfigured:
                 if let opened { navigationState.vaultState = opened }
@@ -1047,7 +1102,7 @@ struct PinUnlockView: View {
                 navigationState.isDecoyMode = true
                 navigationState.isLocked = false
             case .invalidPin:
-                s.wrong = true; s.pin = ""
+                s.wrong = true; s.pin = ""; s.refreshWait()
             }
         }
     }

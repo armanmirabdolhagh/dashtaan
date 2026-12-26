@@ -13,12 +13,9 @@ public enum WikiMoments {
     public static func showsInsightsSearch(isDecoy: Bool) -> Bool { !isDecoy }
     /// The danger-sign check's openers (Insights link, warning cards, the three articles).
     public static func showsDangerCheck(isDecoy: Bool) -> Bool { !isDecoy }
-    /// The «past your usual date» card on Calendar: never under decoy (her own lateness must not be on screen
-    /// then), and only once the headline itself escalates — PersonalAnswers.jsx `lateCardOnCalendar`
-    /// (2026-12-05): an unusually long cycle, or a confirmed date already passed. The article keeps the card.
-    public static func showsLateCard(isDecoy: Bool, a: AnalyzeResult) -> Bool {
-        !isDecoy && (a.unusuallyLongCycle || (!a.predictionPending && (a.daysToNext ?? 0) < 0))
-    }
+    /// Calendar.jsx (2026-12-23): in an unusually long cycle the headline opens the bell, whose card holds the advice.
+    /// The «past your usual date» card that stood under it is gone; the pregnancy-test article keeps it.
+    public static func headlineOpensBell(_ a: AnalyzeResult) -> Bool { a.unusuallyLongCycle }
     /// The missed-pill article link in «پروفایل من», while a missed dose is active (`a.missedDoseActive`).
     public static func showsMissedPillLink(missedDoseActive: Bool, isDecoy: Bool) -> Bool { !isDecoy && missedDoseActive }
 
@@ -40,11 +37,14 @@ public enum WikiMoments {
         }
     }
 
-    /// LatenessNote: the facts paragraph, the next step, the link and the article it opens.
+    /// LatenessNote: the facts paragraph and the next step.
     public struct LateNote: Equatable, Sendable {
         public var paragraphs: [String]
-        public var link: String
-        public var article: String
+    }
+
+    /// NotifCenter.jsx: the article a long-cycle card links to, the first-years one for an adolescent.
+    public static func lateLink(adolescent: Bool) -> (label: String, article: String) {
+        adolescent ? (t("wikiMoment.late.pubertyLink"), "puberty-menarche") : (t("wikiMoment.late.pregnancyLink"), "pregnancy-tests")
     }
 
     /// Nil when LatenessNote renders nothing: the injectable's date does not apply, the engine's «no period
@@ -62,9 +62,7 @@ public enum WikiMoments {
         }
         let facts = [t("personal.late.daysPast", ["count": ctx.daysPast]), verdict]
         return LateNote(
-            paragraphs: [facts.joined(separator: " "), t(teen ? "personal.late.teenNote" : "personal.late.pregnancyStep")],
-            link: t(teen ? "wikiMoment.late.pubertyLink" : "wikiMoment.late.pregnancyLink"),
-            article: teen ? "puberty-menarche" : "pregnancy-tests")
+            paragraphs: [facts.joined(separator: " "), t(teen ? "personal.late.teenNote" : "personal.late.pregnancyStep")])
     }
 
     /// OpkStartNote's two sentences; `formatDate` is format.js fmtDate in her calendar. Nil without enough cycles.

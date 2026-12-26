@@ -4,7 +4,8 @@ import Foundation
 
 /// Which text the fertile card and the push carry, against fertiletext-golden.json
 /// (scripts/native-parity-fertiletext-golden.mjs): forecast.js fertileAlertTextKey for hand-built patients that
-/// reach every branch (usual, bleeding-day, irregular calendar-only, its keep-logging form).
+/// reach every branch (usual, bleeding-day, irregular calendar-only, its keep-logging form), and the card under
+/// the calendar that day (forecast.js phaseCardKey).
 /// Twin of `FertileTextGoldenTest.kt`.
 extension DashtanTests {
 @Suite("Fertile text golden", .serialized)
@@ -24,6 +25,9 @@ struct FertileTextGoldenTests {
             let got = ForecastAndProfile.fertileAlertTextKey(a, today)
             let want = c["key"] as? String
             if got != want { failures.append("\(c["name"] ?? ""): js=\(want ?? "nil") swift=\(got)") }
+            let card = ForecastAndProfile.phaseCardKey(a, today)
+            let wantCard = c["card"] as? String
+            if card != wantCard { failures.append("\(c["name"] ?? ""), card: js=\(wantCard ?? "nil") swift=\(card ?? "nil")") }
         }
         #expect(failures.isEmpty, "\(failures.joined(separator: "\n"))")
     }

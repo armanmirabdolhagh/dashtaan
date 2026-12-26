@@ -31,8 +31,12 @@ public struct ScreeningModel: Sendable {
     private var yesNo: [String: JSONValue] { root["yesNoResult"]?.object ?? [:] }
     private var perTool: [String: JSONValue] { root["perToolResult"]?.object ?? [:] }
 
+    /// screeningMeta.js WITHHELD_SCREENING_LANGS: this language's questionnaires are not offered at all.
+    public var withheld: Bool { root["withheld"]?.bool == true }
+
     public func readyTools() -> [Tool] {
-        Self.nativeTools.compactMap { id in
+        if withheld { return [] }
+        return Self.nativeTools.compactMap { id in
             guard let t = tools[id]?.object, perTool[id] != nil || yesNo[id] != nil || Self.likert.contains(id) || Self.weighted.contains(id) else { return nil }
             return Tool(id: id, raw: t)
         }
@@ -96,11 +100,16 @@ public struct ScreeningModel: Sendable {
             out.append(I18n.t("screening.result.score", ["total": total, "max": Self.int(tool.raw["max"]), "band": band?["label"]?.string ?? ""]))
         }
         if Self.likert.contains(tool.id), let cutoff = Self.int(tool.raw["cutoff"]) {
-            out.append(root["likert4Result"]?.object?[total >= cutoff ? "aboveCutoff" : "belowCutoff"]?.string ?? "")
+            // GAD-7 at 8-9: just under the cutoff, where "lower range" reads as all clear (Screening.jsx likertMessage).
+            let messages = root["likert4Result"]?.object ?? [:]
+            let isNear = total >= (Self.int(tool.raw["nearCutoff"]) ?? cutoff) && messages["nearCutoff"] != nil
+            out.append(messages[total >= cutoff ? "aboveCutoff" : isNear ? "nearCutoff" : "belowCutoff"]?.string ?? "")
         }
         if let i = Self.int(tool.raw["selfHarmIndex"]), i < values.count, (values[i] ?? 0) > 0 {
             out.append(root["selfHarmNote"]?.string ?? "")
         }
+        if Self.needsSelfHarmReminder(tool.id, values) { out.append(I18n.t("screening.result.selfHarmNotAsked")) }
+        if tool.id == "perinatal" { out.append(I18n.t("screening.result.afterBirthConfusion")) }
         return out
     }
 
@@ -163,11 +172,10 @@ public struct ScreeningModel: Sendable {
         let f = flagged(tool, values), n = f.count
         func s(_ k: String) -> String? { rule[k]?.string }
         if s("shape") == "countBands" {
-            let bands = rule["bands"]?.array?.compactMap { $0.object } ?? []
-            let band = bands.first { n <= (Self.int($0["max"]) ?? Int.max) } ?? bands.last
             out.append(I18n.t("screening.result.riskFactorCount", ["n": n, "total": tool.questions.count]))
             out += f
-            out.append(band?["msg"]?.string ?? "")
+            let hasMajor = !flaggedInGroup(tool, values) { $0 == "major" }.isEmpty
+            out.append(countBandMessage(rule, n, hasMajor: hasMajor))
             if let extra = s("extra"), !extra.isEmpty { out.append(extra) }
             return
         }
@@ -178,7 +186,21 @@ public struct ScreeningModel: Sendable {
         }
         out.append(s("overrideNote").flatMap { $0.isEmpty ? nil : $0 } ?? I18n.t("screening.result.yesCount", ["n": n]))
         out += f
-        if let m = s("flaggedMsg"), !m.isEmpty { out.append(m) }
+        // IOF: age over 40 as the only yes never suggests a scan (Screening.jsx).
+        let ageOnly = n == 1 && !flaggedInGroup(tool, values) { $0 == "age" }.isEmpty
+        let ageOnlyMsg = ageOnly ? s("ageOnlyMsg") : nil
+        if let m = ageOnlyMsg ?? s("flaggedMsg"), !m.isEmpty { out.append(m) }
+    }
+
+    /// Screening.jsx countBandFor: a question in group "major" (diabetes, high blood pressure) never reads as the low band.
+    private func countBandMessage(_ rule: [String: JSONValue], _ flaggedCount: Int, hasMajor: Bool) -> String {
+        let bands = rule["bands"]?.array?.compactMap { $0.object } ?? []
+        let at = bands.firstIndex { flaggedCount <= (Self.int($0["max"]) ?? Int.max) }
+        if at == 0, hasMajor, bands.count > 1 {
+            if let major = rule["majorMsg"]?.string, !major.isEmpty { return major }
+            return bands[1]["msg"]?.string ?? ""
+        }
+        return (at.map { bands[$0] } ?? bands.last)?["msg"]?.string ?? ""
     }
 
     // MARK: Per-tool results (Screening.jsx: BranchedResult and the bands it is called with, CervicalResult,
@@ -208,12 +230,13 @@ public struct ScreeningModel: Sendable {
         return flaggedCount >= 1 ? 1 : 2
     }
 
-    /// hmbBand: heavy flow with anaemia is high; heavy flow, long duration, life impact or two flags moderate.
+    /// hmbBand: heavy flow with anaemia is high; heavy flow, long duration, life impact or two flags moderate;
+    /// anaemia symptoms alone their own result.
     static func hmbBand(_ v: [Int?], _ flaggedCount: Int) -> Int {
         let heavyFlow = yes(v, 0) || yes(v, 1) || yes(v, 2)
         if heavyFlow && yes(v, 5) { return 0 }
         if heavyFlow || yes(v, 3) || yes(v, 4) || flaggedCount >= 2 { return 1 }
-        return 2
+        return yes(v, 5) ? 3 : 2
     }
 
     /// isiBand: ISI's published cut points.
@@ -229,6 +252,18 @@ public struct ScreeningModel: Sendable {
         if matches(1) { return 2 }
         if matches(2) { return 3 }
         return 4
+    }
+
+    private static let psstPmdd = 0
+    private static let gad2Cutoff = 3
+    /// Screening.jsx needsSelfHarmReminder: results with a raised self-harm risk their own questions never ask about.
+    static func needsSelfHarmReminder(_ toolId: String, _ v: [Int?]) -> Bool {
+        func score(_ i: Int) -> Int { i < v.count ? v[i] ?? 0 : 0 }
+        switch toolId {
+        case "psst": return psstBranch(v) == psstPmdd
+        case "perinatal": return yes(v, 0) || yes(v, 1) || score(3) + score(4) >= gad2Cutoff
+        default: return false
+        }
     }
 
     /// psstBranch: PMDD needs a severe core-mood item, five moderate symptoms and a severe functional item.
@@ -250,10 +285,24 @@ public struct ScreeningModel: Sendable {
         if yes(v, 3) { return 2 }
         if age == 0 { return 3 }
         if yes(v, 5) { return 4 }
-        if age == 3 { return 5 }
-        if age == 1 { return 6 }
-        if lastTest == 0 || lastTest == 3 { return 7 }
-        return 8
+        if age == 3 {
+            if lastTest == 0 { return 5 } // over 59, never tested: stopping does not apply to her
+            return lastTest == 3 ? 6 : 7  // 6: last test over 3 years ago
+        }
+        if age == 1 { return 8 }
+        if lastTest == 0 || lastTest == 3 { return 9 }
+        return 10
+    }
+
+    private static let endoPeriodPain = 0
+    private static let endoBloating = 5
+
+    /// Screening.jsx branchLead: endo's lead names severe period pain, or a pain at all, only when she reported one.
+    private static func branchLead(_ branch: [String: JSONValue], _ values: [Int?]) -> String {
+        if let lead = branch["leadNoPeriodPain"]?.string, !lead.isEmpty, !yes(values, endoPeriodPain) { return lead }
+        let onlyBloating = yes(values, endoBloating) && values.filter { $0 == 0 }.count == 1
+        if let lead = branch["leadBloatingOnly"]?.string, !lead.isEmpty, onlyBloating { return lead }
+        return branch["lead"]?.string ?? ""
     }
 
     private func branchedBlocks(_ tool: Tool, _ values: [Int?], _ at: Int, _ out: inout [String]) {
@@ -263,7 +312,7 @@ public struct ScreeningModel: Sendable {
         let total = values.reduce(0) { $0 + ($1 ?? 0) }
         let title = branch["title"]?.string ?? ""
         out.append(tool.id == "isi" ? I18n.t("screening.result.score", ["total": total, "max": Self.int(tool.raw["max"]), "band": title]) : title)
-        out.append(branch["lead"]?.string ?? "")
+        out.append(Self.branchLead(branch, values))
         if let heading = r["flaggedHeading"]?.string, !heading.isEmpty {
             let f = flagged(tool, values)
             if !f.isEmpty { out.append(heading); out += f }

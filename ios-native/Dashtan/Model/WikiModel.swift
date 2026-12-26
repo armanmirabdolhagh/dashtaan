@@ -31,9 +31,9 @@ public enum WikiModel {
     }
     /// translationReview.js, as `Resources/content/translationReview.json`: the locales whose wiki articles and
     /// clinical guides carry the «آزمایشی» badge, and the articles reviewed out of it. Fails closed: an unreadable
-    /// file keeps the badge on Urdu and Pashto rather than dropping it.
+    /// file keeps the badge on Urdu, Pashto and Armenian rather than dropping it.
     public struct TranslationReview: Decodable, Sendable {
-        public var locales: [String] = ["ur", "ps"]
+        public var locales: [String] = ["ur", "ps", "hy"]
         public var reviewedArticles: [String] = []
         public init() {}
         public init(locales: [String], reviewedArticles: [String]) { self.locales = locales; self.reviewedArticles = reviewedArticles }

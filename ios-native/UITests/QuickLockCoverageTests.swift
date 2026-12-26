@@ -69,7 +69,11 @@ final class QuickLockCoverageTests: DashtanUITestCase {
         },
         "ContentView.swift: navigationState.helpGuideScreen": .open { t in
             t.headerButton("help").tap()
-            t.tapLabelled("helpGuide.tour.openCatalog")
+            // The link is on the tour card, which floats over the tab bar: since the reminders card (68b13544) pushed
+            // the spotlit headline down, the card sits at the foot of the screen, over the dimmed bar. XCUITest still
+            // calls the bar hittable under the scrim, so tapLabelled's "clear of the bar" rule failed, and its swipe
+            // landed on the scrim and closed the tour. Nothing scrolls here: tap the link where it is.
+            t.tapOnOverlay("helpGuide.tour.openCatalog")
         },
         "InsightsScreen.swift: state.briefYear": .open { t in
             t.tapTab("app.tabs.insights")
@@ -84,6 +88,11 @@ final class QuickLockCoverageTests: DashtanUITestCase {
             t.headerButton("settings").tap()
             t.tapLabelled("settings.profileRow.label")
             t.tapLabelled("profileSettings.goal.prevent")
+        },
+        // «شروع دوباره» asks first since 2026-12-23 (P7); a pwaDrawer, so it already draws the quick-lock.
+        "SettingsScreen.swift: s.confirmRestart": .open { t in
+            t.headerButton("settings").tap()
+            t.tapLabelled("settings.restartRow.button")
         },
         "SettingsScreen.swift: s.confirmEnable": .exempt(
             "asks to turn the PIN ON: it is shown only while no PIN exists, so there is nothing to lock yet"),
@@ -202,6 +211,13 @@ final class QuickLockCoverageTests: DashtanUITestCase {
     /// The element labelled with `key`'s words, scrolled to if it is below the fold.
     func tapLabelled(_ key: String) {
         tapElement(labelled(L(key)), key)
+    }
+
+    /// A control on an overlay drawn above the tab bar (the tour card): no scrolling, no tab-bar check.
+    func tapOnOverlay(_ key: String) {
+        let e = labelled(L(key))
+        XCTAssertTrue(e.waitForExistence(timeout: 10) && e.isHittable, "nothing labelled \(key) on the overlay")
+        e.tap()
     }
 
     func tapButton(beginningWith prefix: String) {

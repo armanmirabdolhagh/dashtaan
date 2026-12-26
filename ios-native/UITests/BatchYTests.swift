@@ -71,17 +71,16 @@ final class BatchYTests: DashtanUITestCase {
 
     // MARK: Y2
 
-    /// Y2: under decoy the Calendar shows no pregnancy card and the generic headline instead. (Narengi is drawn
+    /// Y2: under decoy the Calendar shows no pregnancy card and no headline in its place (P3, 2026-12-23). (Narengi is drawn
     /// accessibility-hidden, so XCUITest cannot see which look she has; her decoy input is pinned by
     /// `narengiDisplay(isDecoy:)` in the unit suite, not here.)
     func testY2_decoyCalendarHidesPregnancy() {
         launchWithBothPins(Self.seedVault(pregnant: true))
         let eyebrow = app.staticTexts[L("calendar.pregnantActive.eyebrow")]
         XCTAssertTrue(eyebrow.waitForExistence(timeout: 10), "control: her real Calendar does not show the pregnancy card")
-        XCTAssertFalse(app.staticTexts[L("calendar.decoyHeadline.sub")].exists)
         lockFromHeader()
         unlock(Self.decoyPin)
-        XCTAssertTrue(app.staticTexts[L("calendar.decoyHeadline.sub")].waitForExistence(timeout: 10), "no generic headline under decoy")
+        XCTAssertTrue(app.staticTexts[L("calendar.legend.period")].waitForExistence(timeout: 10), "the decoy Calendar did not open")
         XCTAssertFalse(eyebrow.exists, "the pregnancy card is on the decoy Calendar")
         XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", String(L("calendar.pregnantActive.text").prefix(40)))).firstMatch.exists, "the pregnancy text is on the decoy Calendar")
         keepScreenshot("Y2 decoy Calendar")
@@ -131,33 +130,46 @@ final class BatchYTests: DashtanUITestCase {
 
     // MARK: Y4
 
-    /// Y4: under decoy the year reports have no delete, and no way into the wiki is drawn (the Calendar's late card
-    /// link, Insights' «سؤال داری؟»).
+    /// Y4: under decoy the year reports have no delete, and no way into the wiki is drawn (the long-cycle
+    /// card's link in the notification centre, Insights' «سؤال داری؟»).
     func testY4_decoyHasNoYearDeleteAndNoWikiOpeners() {
-        // Today on cycle day 58: the late card (and its wiki link) shows only for an unusually long cycle since
-        // 486e4e5 (lateCardOnCalendar); the default seed's cycle day 30 no longer draws it.
+        // Today on cycle day 58: only an unusually long cycle has the card.
         launch(Self.seedVault(starts: ["2026-06-12", "2026-07-10", "2026-08-07"]))
         let deletePrefix = L("insights.annualReports.deleteYearAria").components(separatedBy: "{year}")[0]
         let yearDelete = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", deletePrefix)).firstMatch
         let lateLink = app.buttons[L("wikiMoment.late.pregnancyLink")].firstMatch
         let wikiSearch = app.staticTexts[L("wikiEntry.insights.title")]
-        XCTAssertTrue(lateLink.waitForExistence(timeout: 10), "control: her real Calendar has no late-card wiki link")
+        headerButton("bell").tap()
+        XCTAssertTrue(lateLink.waitForExistence(timeout: 10), "control: her real notification centre has no wiki link")
+        // The bell's page is a sheet over the tabs: put it down first, or Insights is never on screen (2026-12-26).
+        dismissSheet()
         openTab("app.tabs.insights")
+        XCTAssertTrue(wikiSearch.waitForExistence(timeout: 10), "control: her real Insights has no wiki search")
+        // A button below the fold may not be in the tree yet: scroll to it here, and scroll the whole page under
+        // decoy so its absence there means something.
+        scrollTo(yearDelete)
         XCTAssertTrue(yearDelete.waitForExistence(timeout: 10), "control: her real year reports have no delete")
-        XCTAssertTrue(wikiSearch.exists, "control: her real Insights has no wiki search")
         openTab("app.tabs.calendar")
 
         setUpRealAndDecoyPins()
         unlock(Self.decoyPin)
         XCTAssertTrue(app.staticTexts[L("calendar.legend.period")].waitForExistence(timeout: 10))
-        XCTAssertFalse(lateLink.exists, "the late card's wiki link is on the decoy Calendar")
+        headerButton("bell").tap()
+        XCTAssertTrue(notifCentre.waitForExistence(timeout: 10))
+        XCTAssertFalse(lateLink.exists, "the long-cycle card's wiki link is in the decoy notification centre")
+        // As above. With the sheet still up, the absence checks below passed whatever Insights drew.
+        dismissSheet()
         openTab("app.tabs.insights")
-        sleep(1)
-        XCTAssertFalse(yearDelete.exists, "a year report can be deleted under decoy")
+        XCTAssertTrue(app.staticTexts[L("insights.hero.title")].waitForExistence(timeout: 10),
+                      "Insights is not on screen under decoy, so the checks below would prove nothing")
         XCTAssertFalse(wikiSearch.exists, "Insights offers the wiki under decoy")
+        scrollTo(yearDelete)   // absent, so this swipes to the end of the page
+        XCTAssertFalse(yearDelete.exists, "a year report can be deleted under decoy")
         openTab("app.tabs.data")
         sleep(1)
-        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", deletePrefix)).firstMatch.exists, "the Data tab offers a year delete under decoy")
+        let dataDelete = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", deletePrefix)).firstMatch
+        scrollTo(dataDelete)   // the whole tab, as above
+        XCTAssertFalse(dataDelete.exists, "the Data tab offers a year delete under decoy")
     }
 
     // MARK: Y5

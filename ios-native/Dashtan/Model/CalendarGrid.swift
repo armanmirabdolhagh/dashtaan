@@ -8,7 +8,10 @@ import Foundation
 /// Precedence among a day's own state is period > spotting > predicted > pms (spotting is its own
 /// state since 2026-12-05, worklist item 7). The fertile window is an
 /// independent overlay: where it crosses a PMS, spotting or predicted run its pill is drawn INSET inside that
-/// run's pill. Runs never cross a week row; a run of one day is not a pill.
+/// run's pill. A pill never crosses a week row: a run that carries on in the next or previous week is
+/// CUT there (`cutStart`/`cutEnd`, Calendar.jsx `.cut-start`/`.cut-end`, 2026-12-25), square and open,
+/// so 11 | 12–18 reads as one range over two rows. A lone day is not a pill unless it is one end of
+/// such a longer run: then it is a one-day pill, so its cut end shows.
 public enum CalendarGrid {
     public enum RunKind: Equatable, Sendable { case period, spotting, predicted, pms, fertile, fertileOpen }
 
@@ -17,6 +20,10 @@ public enum CalendarGrid {
         public let colStart: Int
         public let colEnd: Int
         public let inset: Bool
+        /// The run began in the previous week: the inline-start end is square and open.
+        public var cutStart = false
+        /// The run carries on in the next week: the inline-end end is square and open.
+        public var cutEnd = false
     }
 
     public struct Cell: Equatable, Sendable {
@@ -38,6 +45,20 @@ public enum CalendarGrid {
         /// A day that has not happened: visible, but she cannot log on it.
         public var future = false
         public var isAdjacent: Bool { iso == nil }
+
+        /// The legend entries that describe this day, for VoiceOver (Calendar.jsx dayStateKeys).
+        public var stateKeys: [String] {
+            let states: [(Bool, String)] = [
+                (isToday, "insights.legend.today"),
+                (period, "calendar.legend.period"),
+                (spotting, "calendar.legend.spotting"),
+                (predicted, "calendar.legend.predicted"),
+                (pms, "calendar.legend.pms"),
+                (fertileOpen, "calendar.legend.fertileOpen"),
+                (fertile && !fertileOpen, "calendar.legend.fertile"),
+            ]
+            return states.filter(\.0).map(\.1)
+        }
     }
 
     public struct Row: Equatable, Sendable {
@@ -80,8 +101,8 @@ public enum CalendarGrid {
         var rows: [Row] = []
         for r in 0..<(slots.count / 7) {
             let week = Array(slots[(r * 7)..<(r * 7 + 7)])
-            let statePills = runs(week) { $0?.state.map { RunKey(kind: $0, inset: false) } }
-            let fertilePills = runs(week) { $0?.fertileKey }
+            let statePills = runs(slots, row: r) { $0?.state.map { RunKey(kind: $0, inset: false) } }
+            let fertilePills = runs(slots, row: r) { $0?.fertileKey }
             let inRun = Set((statePills + fertilePills).flatMap { Array($0.colStart...$0.colEnd) })
             let cells: [Cell] = week.enumerated().map { col, meta in
                 guard let meta else {
@@ -117,15 +138,22 @@ public enum CalendarGrid {
         return c
     }
 
-    /// One pill per run of 2+ equal keys within a week row (Calendar.jsx `buildRunSpans`).
-    private static func runs(_ week: [Meta?], _ keyOf: (Meta?) -> RunKey?) -> [Pill] {
+    /// The pills of week row `row` (Calendar.jsx `buildRunSpans`): one per run of equal keys within the
+    /// row, cut where the same key carries on in the day before or after the row. Neighbour-month slots
+    /// are nil, so a run is never cut at the month's edge, as on the web (it scans the month's own days).
+    private static func runs(_ slots: [Meta?], row: Int, _ keyOf: (Meta?) -> RunKey?) -> [Pill] {
         var pills: [Pill] = []
+        let base = row * 7
         var i = 0
-        while i < week.count {
-            guard let key = keyOf(week[i]) else { i += 1; continue }
+        while i < 7 {
+            guard let key = keyOf(slots[base + i]) else { i += 1; continue }
             var j = i
-            while j + 1 < week.count, keyOf(week[j + 1]) == key { j += 1 }
-            if j > i { pills.append(Pill(kind: key.kind, colStart: i, colEnd: j, inset: key.inset)) }
+            while j + 1 < 7, keyOf(slots[base + j + 1]) == key { j += 1 }
+            let cutStart = i == 0 && base > 0 && keyOf(slots[base - 1]) == key
+            let cutEnd = j == 6 && base + 7 < slots.count && keyOf(slots[base + 7]) == key
+            if j > i || cutStart || cutEnd {
+                pills.append(Pill(kind: key.kind, colStart: i, colEnd: j, inset: key.inset, cutStart: cutStart, cutEnd: cutEnd))
+            }
             i = j + 1
         }
         return pills

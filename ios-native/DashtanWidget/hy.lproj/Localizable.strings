@@ -1,0 +1,11 @@
+/* The widget gallery's words (row E1, 2026-12-04). GENERIC on purpose: iOS cannot rename a widget to follow the
+   disguised launcher icon, so no name or description here may say what the app is for (no cycle, period or health
+   word). Hand-written per language, like Android's res/values-<l>/strings.xml launcher words; the log button's own
+   words are the app bundle's widget.log.* keys. Eastern Armenian (2026-12-26), native-speaker review outstanding. */
+"widget.quickLog.name" = "Նշել այսօրը";
+"widget.quickLog.description" = "Միայն մեկ կոճակ։ Էկրանին ոչինչ ցույց չի տալիս։";
+"widget.cycle.name" = "Այսօր";
+"widget.cycle.description" = "Ցույց է տալիս միայն այն, ինչ միացնում ես հավելվածում։ Դատարկ է, քանի դեռ հավելվածը կողպված է։";
+"widget.mascot.name" = "Օրվա ժամը";
+"widget.mascot.description" = "Հերոս, որը փոխվում է օրվա ժամի հետ, և նշելու կոճակ։";
+"intent.log.title" = "Նշել այսօրը";

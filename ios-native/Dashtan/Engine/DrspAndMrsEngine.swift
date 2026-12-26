@@ -11,7 +11,7 @@ import Foundation
  * - MRS (Menopause Rating Scale, Heinemann et al.) 11-item scoring across `somatic`, `psychological`, `urogenital`.
  * - `vaginalSymptomNoteFor`, `painPatternNoteFor` (density-based `timing`, `laterality`, `flags`, and
  *   `coOccurrenceEligible = intensity || worsening || lingering`), `pregnancyDangerSignFor`,
- *   `injectableLateFor`, `recentPregnancyEndFor`, `noPeriodNoteFor`, `postcoitalBleedNoteFor`,
+ *   `injectableLateFor`, `recentPregnancyEndFor`, `noPeriodNoteFor`, `bleedAroundSexNotesFor`,
  *   `offPeriodPainNoteFor`, `heavyFlowNoteFor`, `doctorVisitDue`, and `sanitizeEntry`.
  */
 public enum DrspAndMrsEngine: Sendable {
@@ -692,8 +692,46 @@ public enum DrspAndMrsEngine: Sendable {
         return NoPeriodNote(daysSince: daysSince, threshold: threshold)
     }
 
+    public struct NoPeriodAskRequest: Sendable {
+        let lastStart: String?
+        let today: String
+        let irregular: Bool
+        let excluded: Bool
+        let pregnancyEpisodes: [PregnancyEpisode]
+    }
+
+    /// The same absence for a woman who logged little meanwhile (engine.js 2026-12-23, E4): it asks before it advises.
+    public static func noPeriodAskNoteFor(_ r: NoPeriodAskRequest) -> DaysSinceNote? {
+        guard !r.excluded, let lastStart = r.lastStart else { return nil }
+        let endedAfter = r.pregnancyEpisodes.map { $0.endedOn }.filter { $0 > lastStart }.max()
+        let daysSince = DateCore.diff(endedAfter ?? lastStart, r.today)
+        return daysSince < (r.irregular ? 180 : 90) ? nil : DaysSinceNote(daysSince: daysSince)
+    }
+
+    private static let EC_LATE_PERIOD_DAYS = 7
+    private static let PREGNANCY_TEST_RELIABLE_DAYS = 21
+    private static let MISSED_DOSE_NO_BLEED_DAYS = 28
+    private static let MISSED_DOSE_NOTE_MAX_DAYS = 180
+
+    /// Her period is over a week late after an emergency pill, and a test can be trusted by now (engine.js E8).
+    public static func emergencyPillLateNoteFor(takenOn: String?, expectedOn: String, today: String) -> DaysLateNote? {
+        guard let takenOn else { return nil }
+        let daysLate = DateCore.diff(expectedOn, today)
+        if daysLate <= EC_LATE_PERIOD_DAYS || DateCore.diff(takenOn, today) < PREGNANCY_TEST_RELIABLE_DAYS { return nil }
+        return DaysLateNote(daysLate: daysLate)
+    }
+
+    /// No bleeding for a whole pack after a missed pill, patch or ring (engine.js E9).
+    public static func missedDoseNoBleedNoteFor(days: [String: DayEntry], loggedOn: String?, today: String) -> DaysSinceNote? {
+        guard let loggedOn else { return nil }
+        let daysSince = DateCore.diff(loggedOn, today)
+        guard (MISSED_DOSE_NO_BLEED_DAYS...MISSED_DOSE_NOTE_MAX_DAYS).contains(daysSince) else { return nil }
+        let bledSince = days.contains { $0.key > loggedOn && $0.key <= today && !($0.value.flow ?? "").isEmpty }
+        return bledSince ? nil : DaysSinceNote(daysSince: daysSince)
+    }
+
     /// Every 30-day block from `anchor` to `today` holds a logged day (engine.js activeEveryBlock).
-    private static func activeEveryBlock(_ days: [String: DayEntry], anchor: String, today: String, daysSince: Int) -> Bool {
+    static func activeEveryBlock(_ days: [String: DayEntry], anchor: String, today: String, daysSince: Int) -> Bool {
         let logged = days.compactMap { (d, e) -> String? in
             if d > anchor && d <= today && (CycleEngine.hasLoggedDay(e) || e.discharge != nil || e.hormonalContraception) {
                 return d
@@ -707,6 +745,50 @@ public enum DrspAndMrsEngine: Sendable {
             if !logged.contains(where: { $0 > lo && $0 <= hi }) { return false }
         }
         return true
+    }
+
+    public struct LongGapRequest: Sendable {
+        public var days: [String: DayEntry]
+        public var bleedEpisodes: [BleedEpisode]
+        public var today: String
+        public var excluded: Bool
+        public var births: [String]
+        public var pregnancyEpisodes: [PregnancyEpisode]
+        /// Her current method first, then the past ones.
+        public var contraceptionEpisodes: [ContraceptionState]
+    }
+
+    private static let LONG_GAP_BLEED_DAYS = 365
+    private static let LONG_GAP_CARD_DAYS = 90
+    private static let BIRTH_BEFORE_GAP_DAYS = 42
+
+    /// engine.js bleedAfterLongGapFor (2026-12-22): a bleed a year or more after the last one needs a doctor, not a
+    /// predicted next period. Silent when pregnancy, a birth or a hormonal method explains the gap; NEVER silenced
+    /// for perimenopause or hormone therapy.
+    public static func bleedAfterLongGapFor(_ request: LongGapRequest) -> BleedAfterLongGap? {
+        if request.excluded { return nil }
+        for (previous, bleed) in zip(request.bleedEpisodes, request.bleedEpisodes.dropFirst()).reversed() {
+            let sinceStart = DateCore.diff(bleed.start, request.today)
+            if sinceStart > LONG_GAP_CARD_DAYS { return nil }
+            let gapDays = DateCore.diff(previous.end, bleed.start)
+            if sinceStart < 0 || gapDays < LONG_GAP_BLEED_DAYS { continue }
+            if gapIsExplained(request, from: previous.end, to: bleed.start) { return nil }
+            let dayBefore = DateCore.addISO(bleed.start, -1)
+            let loggedThroughout = activeEveryBlock(
+                request.days, anchor: previous.end, today: dayBefore, daysSince: DateCore.diff(previous.end, dayBefore))
+            return BleedAfterLongGap(startedOn: bleed.start, gapDays: gapDays, loggedThroughout: loggedThroughout)
+        }
+        return nil
+    }
+
+    private static func gapIsExplained(_ request: LongGapRequest, from: String, to: String) -> Bool {
+        let earliestBirth = DateCore.addISO(from, -BIRTH_BEFORE_GAP_DAYS)
+        let bornAround = request.births.contains { $0 >= earliestBirth && $0 <= to }
+        let pregnantAround = request.pregnancyEpisodes.contains { $0.since <= to && $0.endedOn >= from }
+        let hormonalMethodDuring = request.contraceptionEpisodes.contains {
+            CycleEngine.suppressesOvulation($0.method) && ($0.since ?? from) <= to && ($0.stoppedAt ?? to) >= from
+        }
+        return bornAround || pregnantAround || hormonalMethodDuring
     }
 
     private static let PERI_PREGNANCY_PROMPT_DAYS = 60
@@ -733,26 +815,67 @@ public enum DrspAndMrsEngine: Sendable {
         return PerimenopausePregnancyNote(daysSince: daysSince)
     }
 
-    public static func postcoitalBleedNoteFor(
+    private static let POSTCOITAL_MIN_EPISODES = 2
+    private static let POSTCOITAL_EPISODE_GAP = 14
+    private static let POSTCOITAL_LOOKBACK_DAYS = 365
+    private static let POSTCOITAL_CHANCE_LIMIT = 0.05
+
+    /// engine.js bleedAroundSexNotesFor (E10): bleeding after sex when it follows sex more often than chance would for
+    /// HER days, else the neutral note about bleeding between periods.
+    public static func bleedAroundSexNotesFor(
         days: [String: DayEntry],
         bleedEpisodes: [BleedEpisode],
         today: String
-    ) -> PostcoitalBleedNote? {
-        func hadSex(_ iso: String) -> Bool {
-            days[iso]?.sex?.happened == true
+    ) -> (PostcoitalBleedNote?, BetweenPeriodsBleedNote?) {
+        func afterSex(_ iso: String) -> Bool {
+            days[iso]?.sex?.happened == true || days[DateCore.addISO(iso, -1)]?.sex?.happened == true
         }
-        var hits: [String] = []
-        var adjacentStarts: [String] = []
-        for ep in bleedEpisodes {
-            if ep.classification == "period" || ep.reason == "postpartum-lochia" { continue }
-            if DateCore.diff(ep.start, today) > 365 { continue }
-            if !(hadSex(ep.start) || hadSex(DateCore.addISO(ep.start, -1))) { continue }
-            adjacentStarts.append(ep.start)
-            if let last = hits.last, DateCore.diff(last, ep.start) < 14 { continue }
-            hits.append(ep.start)
+        func apart(_ starts: [String]) -> [String] {
+            starts.reduce(into: []) { kept, start in
+                if let last = kept.last, DateCore.diff(last, start) < POSTCOITAL_EPISODE_GAP { return }
+                kept.append(start)
+            }
         }
-        guard hits.count >= 2, let lastHit = hits.last else { return nil }
-        return PostcoitalBleedNote(episodes: hits.count, lastOn: lastHit, adjacentStarts: adjacentStarts)
+        let starts = bleedEpisodes
+            .filter { $0.classification != "period" && $0.reason != "postpartum-lochia" && DateCore.diff($0.start, today) <= POSTCOITAL_LOOKBACK_DAYS }
+            .map { $0.start }
+        let adjacentStarts = starts.filter { afterSex($0) }
+        let hits = apart(adjacentStarts)
+        guard hits.count >= POSTCOITAL_MIN_EPISODES, let lastHit = hits.last else { return (nil, nil) }
+        let episodes = hits.count + apart(starts.filter { !afterSex($0) }).count
+        let share = shareOfDays(days: days, bleedEpisodes: bleedEpisodes, today: today, where: afterSex)
+        if chanceOfAtLeast(hits.count, of: episodes, p: share) <= POSTCOITAL_CHANCE_LIMIT {
+            return (PostcoitalBleedNote(episodes: hits.count, lastOn: lastHit, adjacentStarts: adjacentStarts), nil)
+        }
+        return (nil, BetweenPeriodsBleedNote(episodes: episodes))
+    }
+
+    /// How much of her time outside periods is the day of sex or the day after.
+    private static func shareOfDays(days: [String: DayEntry], bleedEpisodes: [BleedEpisode], today: String, where afterSex: (String) -> Bool) -> Double {
+        let periods = bleedEpisodes.filter { $0.classification == "period" }
+        var iso = max(days.keys.min() ?? today, DateCore.addISO(today, -POSTCOITAL_LOOKBACK_DAYS))
+        var total = 0
+        var exposed = 0
+        while iso <= today {
+            if !periods.contains(where: { iso >= $0.start && iso <= $0.end }) {
+                total += 1
+                if afterSex(iso) { exposed += 1 }
+            }
+            iso = DateCore.addISO(iso, 1)
+        }
+        return total == 0 ? 0 : Double(exposed) / Double(total)
+    }
+
+    /// Binomial upper tail: the chance of `k` or more of `n` episodes landing on such days if they were unrelated.
+    private static func chanceOfAtLeast(_ k: Int, of n: Int, p: Double) -> Double {
+        if p >= 1 { return 1 }
+        var below = 0.0
+        var term = pow(1 - p, Double(n))
+        for i in 0..<k {
+            below += term
+            term *= (Double(n - i) / Double(i + 1)) * (p / (1 - p))
+        }
+        return 1 - below
     }
 
     public static func offPeriodPainNoteFor(
@@ -920,6 +1043,7 @@ public enum DrspAndMrsEngine: Sendable {
         let sanitized = DayEntry(
             flow: flow,
             notPeriod: e.notPeriod,
+            isPeriod: e.isPeriod && !e.notPeriod,
             noMissedPeriod: e.noMissedPeriod,
             bbt: bbt,
             lh: lh,

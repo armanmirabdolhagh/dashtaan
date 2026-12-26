@@ -154,7 +154,7 @@ private struct InsightsPhaseCard: View {
     /// .phase-info-btn: a 20pt «؟» disc with a 44pt hit area.
     private var phaseInfoButton: some View {
         Button { state.phaseOpenFor = phaseOpen ? nil : page.phaseId } label: {
-            Text(I18n.baseLanguage(I18n.locale) == "en" ? "?" : "؟")
+            Text(isRtlLocale(I18n.locale) ? "؟" : "?")
                 .font(.dashtan(DashtanDimens.fsXs)).foregroundStyle(c.textDim)
                 .frame(width: 20, height: 20)
                 .background(c.surface2, in: Circle()).overlay(Circle().stroke(c.lineStrong, lineWidth: 1))
@@ -184,7 +184,7 @@ private struct InsightsPhaseCard: View {
         return Button { state.explainerOpen.toggle() } label: {
             HStack(spacing: 4) {
                 Text(page.confidence)
-                Text(I18n.baseLanguage(I18n.locale) == "en" ? "?" : "؟")
+                Text(isRtlLocale(I18n.locale) ? "؟" : "?")
             }
             .fixedSize()
             .font(.dashtan(DashtanDimens.fsXs, .medium)).foregroundStyle(tint)
@@ -281,11 +281,11 @@ private struct InsightsLegend: View {
     }
 
     @ViewBuilder private func mark(for label: String) -> some View {
-        if label == "PMS" { Circle().fill(c.pms) }
+        if label == tr("calendar.legend.pms") { Circle().fill(c.pms) }
         else if label == tr("insights.legend.period") { Circle().fill(c.signal) }
         else if label == tr("insights.legend.today") { Circle().stroke(c.text, lineWidth: 1.5) }
         else if label == tr("insights.legend.fertileOpen") { Circle().stroke(c.fertileLine, style: StrokeStyle(lineWidth: 1.5, dash: [3, 2])) }
-        else { Circle().stroke(c.fertileLine, lineWidth: 1.5) }
+        else { Circle().fill(c.fertileLine) }
     }
 }
 
@@ -470,8 +470,6 @@ private struct InsightsHistoryRowView: View {
     let catalog: Catalog
     let isOpen: Bool
     let onTap: () -> Void
-    /// Insights.jsx history row: cycle length is the outline drop, period length the filled one.
-    private static let statIcons = ["cycle": "drop", "period": "flow_drop_4", "luteal": "bolt"]
     @Environment(\.dashtanColors) private var c
 
     var body: some View {
@@ -485,7 +483,7 @@ private struct InsightsHistoryRowView: View {
                         Spacer()
                         DIcon(name: "chevron_down", size: 16).padding(4).foregroundStyle(c.text).rotationEffect(.degrees(isOpen ? 180 : 0))
                     }
-                    HStack(spacing: 28) { ForEach(row.stats.indices, id: \.self) { stat(row.stats[$0]) } }
+                    HStack(spacing: 20) { ForEach(row.stats.indices, id: \.self) { stat(row.stats[$0]) } }
                 }
                 .contentShape(Rectangle())
             }
@@ -496,10 +494,7 @@ private struct InsightsHistoryRowView: View {
     }
 
     private func stat(_ s: InsightsModel.Stat) -> some View {
-        HStack(spacing: 6) {
-            DIcon(name: Self.statIcons[s.kind] ?? "drop", size: 14).foregroundStyle(s.kind == "luteal" ? c.pms : c.signal)
-            Text(s.text).font(.dashtan(DashtanDimens.fsXs, s.kind == "cycle" ? .bold : .regular)).foregroundStyle(c.text)
-        }
+        Text(s.text).font(.dashtan(DashtanDimens.fsSm)).foregroundStyle(c.text)
     }
 
     private var detail: some View {
@@ -557,12 +552,30 @@ struct InsightsFlowLayout: Layout {
 
 // MARK: - Disclaimer and the empty state
 
+/// The safety line (Insights.jsx `.safety-note`, 2026-12-25): a box with its own title, because 11px grey text under
+/// the last card was easy to miss and this is the one sentence here that prevents harm. 1pt --signal-line edge, --r-md,
+/// --surface-2, 16 inside, 20 above and 24 below; the info icon at 20 in --signal, 10 before the text; the title on its
+/// own line at --fs-base bold, the body 13 at 1.9. The body is the full text, unchanged.
 private struct InsightsDisclaimer: View {
     let page: InsightsModel.Page
     @Environment(\.dashtanColors) private var c
     var body: some View {
-        (Text(page.disclaimerTitle).bold().foregroundColor(c.text) + Text(" " + page.disclaimerBody))
-            .font(.dashtan(DashtanDimens.fsXs)).foregroundStyle(c.textDim).padding(.top, 8)
+        let shape = RoundedRectangle(cornerRadius: DashtanDimens.rMd)
+        HStack(alignment: .top, spacing: 10) {
+            DIcon(name: "info", size: 20).foregroundStyle(c.signal).padding(.top, 2).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(page.disclaimerTitle).font(.dashtan(DashtanDimens.fsBase, .bold)).foregroundStyle(c.text)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(page.disclaimerBody).font(.dashtan(13)).foregroundStyle(c.text).cssLine(13, 1.9)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(17)
+        .background(c.surface2, in: shape)
+        .overlay(shape.stroke(c.signalLine, lineWidth: 1))
+        .accessibilityElement(children: .combine)
+        .padding(.top, 20).padding(.bottom, 24)
     }
 }
 

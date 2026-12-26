@@ -7,6 +7,7 @@ import UIKit
 @MainActor final class SettingsViewState: ObservableObject {
     @Published var open: String? = nil
     @Published var confirmPrevent = false
+    @Published var confirmRestart = false
     // Lock
     @Published var lockMode: String? = nil // nil | set | off | decoySet
     @Published var p1 = ""
@@ -35,7 +36,9 @@ struct SettingsScreenView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                Text(tr("settings.page.title")).font(.dashtan(DashtanDimens.fsMd, .bold)).foregroundStyle(c.text).padding(.top, 8)
+                // .settings-page-title (2026-12-25): --fs-lg 800, -.3px, margin 4 2 18 (the stack's 14 plus 4 below).
+                Text(tr("settings.page.title")).font(.dashtan(DashtanDimens.fsLg, .heavy)).tracking(-0.3).foregroundStyle(c.text)
+                    .padding(.top, 12).padding(.bottom, 4)
                 SettingsDisclosure(icon: nil, label: tr("settings.language.label"), value: SettingsModel.nativeName(navigationState.catalog, navigationState.locale),
                                    open: binding("language"), blackWhenOpen: true) { languageBody }
                 SettingsCard {
@@ -124,13 +127,20 @@ struct SettingsScreenView: View {
                         HStack {
                             SettingsRowHead(icon: "refresh_dashed", label: tr("settings.restartRow.label"))
                             Spacer()
-                            Button { navigationState.restartOnboarding() } label: {
+                            Button { s.confirmRestart = true } label: {
                                 // .btn-signal draws in the CTA colours since the redesign: ink on light, smoke on dark.
                                 Text(tr("settings.restartRow.button")).font(.dashtan(DashtanDimens.fsSm, .medium)).foregroundStyle(c.ctaText)
                                     .padding(.horizontal, 16).padding(.vertical, 10).frame(minHeight: 44).background(c.cta, in: Capsule())
                             }
                             .buttonStyle(.plain)
                         }
+                    }
+                    // Asked first since 2026-12-23 (P7): the new answers replace her profile, goal and method.
+                    .pwaDrawer(isPresented: $s.confirmRestart) {
+                        ConfirmDrawer(question: ConfirmQuestion(message: tr("settings.restartRow.confirm"), confirmLabel: tr("settings.restartRow.button"),
+                                                                cancelLabel: tr("confirmDialog.button.cancel"), destructive: false),
+                                      onConfirm: { s.confirmRestart = false; navigationState.restartOnboarding() },
+                                      onCancel: { s.confirmRestart = false })
                     }
                 }
                 Color.clear.frame(height: navClearance)
@@ -754,7 +764,7 @@ private struct SettingsLockBody: View {
                             // The PIN layer comes off (the vault first, then the header) before the screen saves.
                             run {
                                 let o = LockModel.disable(state, currentPin: cur)
-                                if case .done(let next, _) = o { NativeVaultPersistence.disablePin(state: next) }
+                                if case .done(let next, _) = o, !NativeVaultPersistence.disablePin(state: next) { return .refused(pingKey: "app.alert.saveFailed") }
                                 return o
                             }
                         }
@@ -775,7 +785,7 @@ private struct SettingsLockBody: View {
                     // The PIN layer goes on with the PIN in hand (header first; PinVault), before the screen saves.
                     run {
                         let o = LockModel.enable(state, pin: a, repeat: b)
-                        if case .done(let next, _) = o { NativeVaultPersistence.enablePin(a, state: next) }
+                        if case .done(let next, _) = o, !NativeVaultPersistence.enablePin(a, state: next) { return .refused(pingKey: "app.alert.saveFailed") }
                         return o
                     }
                 }, onCancel: { s.confirmEnable = false })
@@ -794,6 +804,8 @@ private struct SettingsLockBody: View {
         LockDecoyCard(heading: tr("lockSettings.decoy.heading")) {
             SettingsBoldTemplate(key: "lockSettings.decoy.desc", boldKey: "lockSettings.decoy.desc.bold", color: c.textDim)
         } content: {
+            // What the PIN does not protect, said where she sets it (2026-12-23, P10; Security/DecoyCopy.swift).
+            SettingsHint(text: tr("lockSettings.decoy.deviceCopyNote"))
             if v.decoyHash != nil {
                 LockDecoyActive(label: tr("lockSettings.decoy.activeLabel")) {
                     PwaButton(label: tr("lockSettings.decoy.removeButton"), icon: nil, kind: .danger, small: true) { s.confirmRemoveDecoy = true }
@@ -853,7 +865,10 @@ private struct SettingsNotifBody: View {
     }
 
     private func row(_ label: String, _ desc: String, _ key: String) -> some View {
-        SettingsNotifRow(label: label, desc: desc, on: NotifSettingsModel.isOn(settings, key)) { navigationState.setNotifSetting(key, $0) }
+        // A reminder shows on only while iOS lets it through (NotifPermissionPrompt.shownOn, 2026-12-25): after «فعلاً نه»
+        // on Calendar's ask, or a refusal, no switch here shows on and delivers nothing.
+        SettingsNotifRow(label: label, desc: desc, on: NotifPermissionPrompt.shownOn(NotifSettingsModel.isOn(settings, key), key: key,
+                                                                                    permitted: navigationState.notificationsAllowed)) { navigationState.setNotifSetting(key, $0) }
     }
 
     private var hours: NotificationsAndWidgets.ReminderHours { NotificationsAndWidgets.reminderHours(settings) }
@@ -1186,7 +1201,16 @@ private struct SettingsChoiceRow<Head: View, Control: View>: View {
         if typeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: 8) { head(); control() }.frame(maxWidth: .infinity, alignment: .leading)
         } else {
-            HStack { head(); Spacer(); control() }
+            // .settings-row-calendar{flex-wrap:wrap} .settings-cal-toggle{margin-inline-start:auto}: one line when the
+            // label and the options fit, otherwise the options on their own line at the end. The label is never
+            // squeezed (Android broke the Armenian «Օրացույց» one letter per line that way, 2026-12-26).
+            ViewThatFits(in: .horizontal) {
+                HStack { head().fixedSize(); Spacer(minLength: 12); control().fixedSize() }
+                VStack(spacing: 4) {
+                    head().frame(maxWidth: .infinity, alignment: .leading)
+                    control().frame(maxWidth: .infinity, alignment: .trailing)
+                }
+            }
         }
     }
 }

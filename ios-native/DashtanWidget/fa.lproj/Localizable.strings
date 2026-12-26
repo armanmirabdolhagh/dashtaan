@@ -3,9 +3,9 @@
    word). Hand-written per language, like Android's res/values-<l>/strings.xml launcher words; the log button's own
    words are the app bundle's widget.log.* keys. Native-speaker review outstanding (ur, ps above all). */
 "widget.quickLog.name" = "ثبت امروز";
-"widget.quickLog.description" = "فقط یک دکمه. چیزی روی صفحه نشان نمی‌دهد.";
+"widget.quickLog.description" = "فقط یه دکمه؛ چیزی روی صفحه نشون نمی‌ده.";
 "widget.cycle.name" = "امروز";
-"widget.cycle.description" = "فقط چیزی را نشان می‌دهد که در برنامه روشن کنی. وقتی برنامه قفل است، خالی است.";
-"widget.mascot.name" = "وقتِ روز";
-"widget.mascot.description" = "یک شخصیت که با ساعت روز عوض می‌شود، و یک دکمهٔ ثبت.";
+"widget.cycle.description" = "فقط چیزی رو نشون می‌ده که توی برنامه روشن کرده باشی. وقتی برنامه قفله، خالیه.";
+"widget.mascot.name" = "وقت روز";
+"widget.mascot.description" = "شخصیت دشتان که با ساعت روز عوض می‌شه، و یه دکمهٔ ثبت.";
 "intent.log.title" = "ثبت امروز";

@@ -106,18 +106,15 @@ private struct AnswerText: View {
     }
 }
 
-/// LatenessNote: Calendar shows it under the headline (with the link), the pregnancy-test article at its top (without).
+/// LatenessNote, at the top of the pregnancy-test article (Calendar showed it too until 2026-12-23).
 struct LateNoteCard: View {
     let note: WikiMoments.LateNote
     var inArticle = false
-    var onOpenArticle: ((String) -> Void)? = nil
     var body: some View {
         PersonalCard(title: tr("personal.late.title"), inArticle: inArticle) {
             VStack(alignment: .leading, spacing: 0) {
                 AnswerText(text: note.paragraphs.first ?? "")
                 AnswerText(text: note.paragraphs.dropFirst().first ?? "", strong: true)
-                // .wiki-moment-link: a .btn.btn-ghost, 10pt under the last answer (whose own 8pt collapses into it).
-                if let onOpenArticle { PwaButton(label: note.link, icon: nil, kind: .ghost) { onOpenArticle(note.article) }.padding(.top, 2) }
             }
         }
     }

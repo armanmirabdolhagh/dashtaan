@@ -199,7 +199,9 @@ struct SheetPillGrid: View {
 
     var body: some View {
         // Two to a row at an accessibility text size: three columns of 30pt words do not fit a phone (row S2).
-        let columns = typeSize.isAccessibilitySize ? min(self.columns, 2) : self.columns
+        // index.css `.sheet-pills:lang(hy)`: Armenian words run about a third longer, so two to a row there too (2026-12-26).
+        let armenian = I18n.baseLanguage(I18n.locale) == "hy"
+        let columns = typeSize.isAccessibilitySize || (armenian && self.columns == 3) ? min(self.columns, 2) : self.columns
         let rows = stride(from: 0, to: pills.count, by: columns).map { Array(pills[$0..<min($0 + columns, pills.count)]) }
         VStack(spacing: light ? 10 : 13) {
             ForEach(rows.indices, id: \.self) { r in
@@ -229,13 +231,15 @@ struct SexGrid: View {
     @Environment(\.sheetInsets) private var i
 
     var body: some View {
+        // `.sex-opt:lang(hy){font-size:var(--fs-sm);gap:8px}` (2026-12-26).
+        let armenian = I18n.baseLanguage(I18n.locale) == "hy"
         HStack(spacing: 16) {
             ForEach(items) { g in
                 let ink = g.on ? c.signalText : c.text
                 Button(action: g.onTap) {
-                    HStack(spacing: 10) {
+                    HStack(spacing: armenian ? 8 : 10) {
                         g.picture(ink)
-                        Text(g.label).font(.dashtan(14, g.on ? .bold : .light)).foregroundStyle(ink)
+                        Text(g.label).font(.dashtan(armenian ? 12 : 14, g.on ? .bold : .light)).foregroundStyle(ink)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     .frame(minHeight: 44)

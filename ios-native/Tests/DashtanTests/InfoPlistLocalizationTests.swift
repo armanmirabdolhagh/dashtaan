@@ -5,9 +5,9 @@ import Testing
 /// language, and silently falls back to the Persian in Info.plist when a language's `<l>.lproj/InfoPlist.strings`
 /// is missing or the language is not listed in `CFBundleLocalizations`. A Persian sheet on an English phone looks
 /// broken at the moment the app asks for her trust.
-@Suite("Info.plist: the Health permission reason in all seven languages")
+@Suite("Info.plist: the Health permission reason in all eight languages")
 struct InfoPlistLocalizationTests {
-    static let languages = ["fa", "ar", "en", "ur", "ps", "es", "fr"]
+    static let languages = ["fa", "ar", "en", "ur", "ps", "es", "fr", "hy"]
     static let app = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
         .deletingLastPathComponent().appendingPathComponent("Dashtan")
     static let key = "NSHealthShareUsageDescription"
@@ -30,7 +30,7 @@ struct InfoPlistLocalizationTests {
 
     /// Where the reason starts inside each language's `dataTab.healthKit.desc`: the reason is that text from here on.
     static let reviewedTailStart = ["fa": "فقط «", "ar": "تُقرأ «", "en": "Only \"", "ur": "صرف «", "ps": "یوازې «",
-                                    "es": "Solo se lee", "fr": "Seule la «"]
+                                    "es": "Solo se lee", "fr": "Seule la «", "hy": "Կարդացվում է միայն «"]
 
     @Test("each reason is the Data tab's own sentences: only basal temperature is read, nothing is written")
     func matchesDataTab() throws {
@@ -60,7 +60,7 @@ struct InfoPlistLocalizationTests {
     static let nameKey = "CFBundleDisplayName"
 
     /// The name under the icon is Android's launcher name for the same language (`widget_neutral_title`;
-    /// Persian is Android's default `values/`): «دشتان» in fa/ar/ur/ps, "Dashtaan" in en/es/fr. The English
+    /// Persian is Android's default `values/`): «دشتان» in fa/ar/ur/ps, "Dashtaan" in en/es/fr/hy. The English
     /// copy tells her to find "Dashtaan" in Health › Apps, so a Persian-only name sent her looking for nothing.
     @Test("each language's app name matches Android's for that language")
     func displayNameMatchesAndroid() throws {

@@ -14,9 +14,10 @@ struct CalendarSectionsView: View {
 
     var body: some View {
         let phase = ForecastAndProfile.claimablePhase(analysis)
+        let cardKey = ForecastAndProfile.phaseCardKey(analysis, today)
         // The day of the month of `today` (DateCore's, so `-dashtanToday` pins it), not of the clock: the line it
         // picks used to follow the real date, and a UI test reading the Calendar could pass or fail by the day.
-        let note = CalendarNotes.phaseNote(phase, dayOfMonth: Int(today.suffix(2)) ?? 1)
+        let note = CalendarNotes.phaseNote(cardKey, dayOfMonth: Int(today.suffix(2)) ?? 1)
         // DailyHabit.jsx: under decoy the twin state is not even read, and the card is absent.
         let habit: HabitModel.Request? = navigationState.isDecoyMode ? nil : navigationState.catalog.map { catalog in
             .init(a: analysis, days: displayDays, today: today, hour: Calendar.current.component(.hour, from: Date()),
@@ -30,7 +31,7 @@ struct CalendarSectionsView: View {
             // the 28 over the next COLLAPSE to 28. A VStack adds them (54), so every block takes the 28 above it and
             // only the last keeps the 26 under it.
             if let note {
-                PhaseNoteView(note: note, phase: phase ?? "").padding(.top, 28).padding(.bottom, habitRows.isEmpty && share == nil ? 26 : 0)
+                PhaseNoteView(note: note, cardKey: cardKey ?? "").padding(.top, 28).padding(.bottom, habitRows.isEmpty && share == nil ? 26 : 0)
             }
             if let habit, !habitRows.isEmpty {
                 HabitCardView(navigationState: navigationState, request: habit, rows: habitRows)
@@ -76,19 +77,19 @@ private struct FertileNoteView: View {
     }
 }
 
-/// .micro-section .micro-tip: a soft centred card with the phase's colour as a stripe on the inline end.
+/// .micro-section .micro-tip: a soft card, the text at the start, with the phase's colour as a stripe on the inline start.
 private struct PhaseNoteView: View {
     let note: CalendarNotes.PhaseNote
-    let phase: String
+    let cardKey: String
     @Environment(\.dashtanColors) private var c
 
     var body: some View {
-        let stripe: Color = phase == "luteal" ? c.pms : (phase == "follicular" || phase == "ovulation") ? c.fertileLine : c.signal
+        let stripe: Color = cardKey == "luteal" ? c.pms : (cardKey == "follicular" || cardKey == "fertile") ? c.fertileLine : c.signal
         (Text(tr(note.titleKey) + ": ").bold() + Text(tr(note.lineKey)))
-            .font(.dashtan(DashtanDimens.fsSm)).foregroundStyle(c.text).cssLine(DashtanDimens.fsSm, 2).multilineTextAlignment(.center)
-            .frame(maxWidth: .infinity).padding(.vertical, 20).padding(.horizontal, 22)
+            .font(.dashtan(DashtanDimens.fsSm)).foregroundStyle(c.text).cssLine(DashtanDimens.fsSm, 2).multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 20).padding(.horizontal, 22)
             .background(c.surface2)
-            .overlay(alignment: .trailing) { stripe.frame(width: 5) }  // inset-inline-end
+            .overlay(alignment: .leading) { stripe.frame(width: 5) }  // inset-inline-start
             .clipShape(RoundedRectangle(cornerRadius: DashtanDimens.rCard))
     }
 }

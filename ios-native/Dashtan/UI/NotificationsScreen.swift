@@ -17,11 +17,18 @@ struct NotificationsScreenView: View {
 
     private var cards: [FeedModel.Card] { navigationState.centreCards(analysis: analysis, displayDays: displayDays) }
 
+    private var lateArticle: (label: String, open: () -> Void)? {
+        guard let open = navigationState.wikiOpener else { return nil }
+        let link = WikiMoments.lateLink(adolescent: WikiMoments.readsAsAdolescent(
+            analysis, lifeStage: navigationState.displayProfile?.lifeStage, audience: navigationState.wikiAudience))
+        return (link.label, { open(.article(link.article)) })
+    }
+
     var body: some View {
         let today = DateCore.todayISO()
         let read = navigationState.vaultState.notifRead
         let unread = cards.filter { !FeedModel.isRead($0, today: today, read) }
-        let history = FeedModel.readHistory(read, today: today)
+        let history = navigationState.isDecoyMode ? FeedModel.decoyReadHistory(cards, read, today: today) : FeedModel.readHistory(read, today: today)
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 // .notif-page-title: --fs-lg, 800, -.3pt, margin 4 2 18 (the tab's own 4pt on top).
@@ -42,7 +49,7 @@ struct NotificationsScreenView: View {
                         v.notifRead = FeedModel.markRead(card, today: today, v.notifRead)
                         navigationState.updateVaultState(v)
                         Haptics.pulse(HapticRule.tick)
-                    }, onAction: { action in
+                    }, lateArticle: lateArticle, onAction: { action in
                         // App.jsx opens «پروفایل من» itself for the profile proposals, not just the Settings tab.
                         if FeedExtras.PROFILE_PROPOSAL_ACTIONS.contains(action) && !navigationState.isDecoyMode {
                             navigationState.settingsOpenCard = "profile"
@@ -72,56 +79,70 @@ struct NotificationsScreenView: View {
 private struct UnreadCardView: View {
     let card: FeedModel.Card
     let onRead: () -> Void
+    /// The article link a long-cycle card adds (NotifCenter.jsx); nil under decoy.
+    var lateArticle: (label: String, open: () -> Void)? = nil
     let onAction: (String) -> Void
     @Environment(\.dashtanColors) private var c
-
-    private static let icons: Set<String> = ["insight", "moon", "sun", "bell", "note"]
 
     var body: some View {
         let filled = card.tone != "plain"
         let bg: Color = card.tone == "info" ? cobalt : filled ? tangerine : .clear
         let fg: Color = filled ? .white : c.text
         ZStack(alignment: .topLeading) {
-            // .ncard: 22 18 18 padding; .ncard-title --fs-md 800, 6pt over the text, 36pt clear of the check;
-            // .ncard-text --fs-base at 1.9; .ncard-action a 44pt .btn-sm 12pt under the text.
+            // .ncard: 22 18 18 padding; .ncard-title --fs-md 800, 6pt over the text; .ncard-text --fs-base at 1.9;
+            // .ncard-action a 44pt .btn-sm 12pt under the text. .ncard-check (2026-12-25): a tick alone looked like a
+            // status, not a button, so it is a 44pt row at the bottom with the tick and its words, --fs-sm 600, in the
+            // card's own text colour (black on the filled tones was under 4.5:1 once it became words); margin 4 0 -10.
             VStack(alignment: .leading, spacing: 0) {
-                Text(card.title).font(.dashtan(DashtanDimens.fsMd, .heavy)).foregroundStyle(fg).padding(.trailing, 36).padding(.bottom, 6)
+                Text(card.title).font(.dashtan(DashtanDimens.fsMd, .heavy)).foregroundStyle(fg).padding(.bottom, 6)
                 Text(card.text).font(.dashtan(DashtanDimens.fsBase)).foregroundStyle(fg.opacity(filled ? 0.94 : 1))
                     .cssLine(DashtanDimens.fsBase, 1.9).fixedSize(horizontal: false, vertical: true)
                 if let action = card.action {
-                    Button { onAction(action) } label: {
-                        Text(card.actionLabel ?? tr("notifCenter.action.view")).font(.dashtan(DashtanDimens.fsSm, .medium)).foregroundStyle(fg)
-                            .padding(.horizontal, 14).frame(minHeight: 44)
-                            .background(filled ? Color.white.opacity(0.14) : Color.clear, in: Capsule())
-                            .overlay(Capsule().stroke(filled ? Color.white.opacity(0.5) : c.line, lineWidth: 1))
-                    }
-                    .buttonStyle(.plain).padding(.top, 12)
+                    CardButton(label: card.actionLabel ?? tr("notifCenter.action.view"), filled: filled, fg: fg) { onAction(action) }
                 }
+                if card.lateArticle, let lateArticle {
+                    CardButton(label: lateArticle.label, filled: filled, fg: fg, action: lateArticle.open)
+                }
+                Button(action: onRead) {
+                    HStack(spacing: 6) {
+                        DIcon(name: "check", size: 16).accessibilityHidden(true)
+                        Text(tr("notifCenter.action.markReadAriaLabel")).font(.dashtan(DashtanDimens.fsSm, .semibold))
+                    }
+                    .foregroundStyle(fg).frame(minHeight: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain).padding(.top, 4)
             }
-            .padding(.horizontal, 18).padding(.top, 22).padding(.bottom, 18)
+            .padding(.horizontal, 18).padding(.top, 22).padding(.bottom, 18 - 10)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(bg, in: RoundedRectangle(cornerRadius: DashtanDimens.rCard))
             .overlay(RoundedRectangle(cornerRadius: DashtanDimens.rCard).stroke(filled ? Color.clear : tangerine, lineWidth: 1))
-            // The icon bubble sits on the card's top edge at the inline start; the check at the inline end.
-            DIcon(name: Self.icons.contains(card.icon) ? card.icon : "insight", size: 18)
+            // The icon bubble sits on the card's top edge at the inline start, showing what the card is about.
+            DIcon(name: NotifSubjectIcon.iconFor(id: card.id, feedIcon: card.icon), size: 18)
                 .foregroundStyle(Color(red: 0xDF / 255, green: 0xDF / 255, blue: 0xEC / 255))
                 .frame(width: 46, height: 46)
                 .background(bubble, in: UnevenRoundedRectangle(topLeadingRadius: 16, bottomLeadingRadius: 16, bottomTrailingRadius: 4, topTrailingRadius: 16))
                 .padding(.leading, 16) // leading follows the layout direction; offset would not
                 .offset(y: -22)
-            HStack {
-                Spacer()
-                // .ncard-check: 34pt, 14pt in from the top and the inline end; the tick is ink (#141414) on a filled
-                // card in both themes. Its tap area keeps the 44pt.
-                Button(action: onRead) {
-                    DIcon(name: "check", size: 18).foregroundStyle(filled ? Color.hex(0x141414) : c.text).frame(width: 34, height: 34)
-                        .frame(width: 44, height: 44)
-                }
-                .buttonStyle(.plain).accessibilityLabel(tr("notifCenter.action.markReadAriaLabel"))
-            }
-            .padding(.top, 14 - 5).padding(.trailing, 14 - 5)
         }
         .padding(.top, 30)
+    }
+}
+
+/// .ncard-action: a 44pt .btn-sm pill, 12pt under what is above it.
+private struct CardButton: View {
+    let label: String
+    let filled: Bool
+    let fg: Color
+    let action: () -> Void
+    @Environment(\.dashtanColors) private var c
+    var body: some View {
+        Button(action: action) {
+            Text(label).font(.dashtan(DashtanDimens.fsSm, .medium)).foregroundStyle(fg).multilineTextAlignment(.leading)
+                .padding(.horizontal, 14).frame(minHeight: 44)
+                .background(filled ? Color.white.opacity(0.14) : Color.clear, in: Capsule())
+                .overlay(Capsule().stroke(filled ? Color.white.opacity(0.5) : c.line, lineWidth: 1))
+        }
+        .buttonStyle(.plain).padding(.top, 12)
     }
 }
 

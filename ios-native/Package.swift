@@ -29,7 +29,7 @@ let package = Package(
             // The <l>.lproj folders hold only the app's InfoPlist.strings (the Health permission reason), which the
             // Xcode project builds; as package resources they would need a defaultLocalization the engine does not use.
             exclude: ["Info.plist", "Dashtan.entitlements", "fa.lproj", "ar.lproj", "en.lproj", "ur.lproj", "ps.lproj",
-                      "es.lproj", "fr.lproj"],
+                      "es.lproj", "fr.lproj", "hy.lproj"],
             // Generated copies of the PWA bundles (node scripts/native-i18n.mjs); never edit.
             resources: [.copy("Resources")]
         ),

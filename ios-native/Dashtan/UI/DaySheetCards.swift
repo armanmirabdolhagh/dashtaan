@@ -275,14 +275,14 @@ struct BirthControlGuideCard: View {
     }
 }
 
-/// What the bleed-classification card writes: `notPeriod` on the episode's first day.
-struct NotPeriodWrite { let start: String; let notPeriod: Bool }
+/// Her answer on the bleed-classification card, written on the episode's first day.
+struct BleedAnswer { let start: String; let action: BleedClassification.Action }
 
 /// BleedClassificationCard: the one-line verdict; opened, the reason, the colour note and the exclude/restore link.
 struct BleedClassificationCardView: View {
     let iso: String
     let episode: BleedEpisode
-    let onNotPeriod: (NotPeriodWrite) -> Void
+    let onAnswer: (BleedAnswer) -> Void
     @StateObject private var s = OpenState(false)
     @Environment(\.dashtanColors) private var c
 
@@ -298,13 +298,14 @@ struct BleedClassificationCardView: View {
                 }.frame(minHeight: 32).contentShape(Rectangle())
             }.buttonStyle(.plain).accessibilityAddTraits(s.open ? .isSelected : [])
             if s.open {
-                GuideText(text: "\(tr(card.reasonKey)) \(tr("bleed.classification.reason_suffix"))", bottom: 6)
+                let suffix = card.action == .unconfirm ? "" : " " + tr("bleed.classification.reason_suffix")
+                GuideText(text: tr(card.reasonKey) + suffix, bottom: 6)
                 GuideText(text: tr(card.colorNoteKey), bottom: 0)
-                if card.action != .none {
+                if let labelKey = card.action.labelKey {
                     let exclude = card.action == .exclude
                     Rectangle().fill(c.line).frame(height: 1).padding(.top, 10)
-                    Button { onNotPeriod(NotPeriodWrite(start: episode.start, notPeriod: exclude)) } label: {
-                        Text(tr(exclude ? "bleed.classification.excludeButton" : "bleed.classification.restoreButton"))
+                    Button { onAnswer(BleedAnswer(start: episode.start, action: card.action)) } label: {
+                        Text(tr(labelKey))
                             .font(.dashtan(DashtanDimens.fsSm)).underline().foregroundStyle(exclude ? c.textDim : c.signalText)
                             .frame(minHeight: 32)
                     }.buttonStyle(.plain).padding(.top, 6)

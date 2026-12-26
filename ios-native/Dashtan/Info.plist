@@ -23,6 +23,7 @@
 		<string>ps</string>
 		<string>es</string>
 		<string>fr</string>
+		<string>hy</string>
 	</array>
 	<key>CFBundleDisplayName</key>
 	<string>دشتان</string>
@@ -45,7 +46,7 @@
 	<key>MinimumOSVersion</key>
 	<string>17.0</string>
 	<key>NSHealthShareUsageDescription</key>
-	<string>فقط «دمای پایه» (Basal Body Temperature) خونده می‌شه، نه دمای بدن هنگام تب یا بیماری. دشتان هیچ‌وقت چیزی توی Health نمی‌نویسه.</string>
+	<string>فقط «دمای پایه» (Basal Body Temperature) خونده می‌شه، نه دمای بدن موقع تب یا بیماری. دشتان هیچ‌وقت چیزی توی Health نمی‌نویسه.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

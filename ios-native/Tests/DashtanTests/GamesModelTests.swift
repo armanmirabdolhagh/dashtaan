@@ -82,7 +82,7 @@ struct GamesModelTests {
 
     @Test("every locale's content parses, in the PWA's order")
     func content() throws {
-        for l in ["fa", "ar", "ur", "ps", "en", "es", "fr"] {
+        for l in ["fa", "ar", "ur", "ps", "en", "es", "fr", "hy"] {
             let c = try GamesModel.parseContent(String(contentsOf: Self.content.appendingPathComponent("games.\(l).json"), encoding: .utf8))
             #expect(c.breath.map(\.id) == ["478", "box"])
             #expect(c.poses.count == 5 && c.grounding.count == 5 && c.tracks.count == 4)

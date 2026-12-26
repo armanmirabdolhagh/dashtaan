@@ -62,14 +62,40 @@ struct CalendarGridTests {
         #expect(c.predicted && !c.pms)
     }
 
-    @Test("a run breaks at the week edge; a lone day is no pill")
-    func runsPerRow() {
+    // Second external UI report, 2026-12-25 (Calendar.jsx buildRunSpans cutStart/cutEnd): a run that
+    // carries on in the next week is cut there, square and open on both rows, and a single day at the
+    // week edge is drawn as part of the range. Twin of CalendarGridTest.kt.
+    struct Span: Equatable { let days: [Int]; let cutStart: Bool; let cutEnd: Bool }
+    static func spans(_ rows: [CalendarGrid.Row], _ kind: CalendarGrid.RunKind? = nil) -> [Span] {
+        rows.flatMap { r in r.pills.filter { kind == nil || $0.kind == kind }.map { p in
+            Span(days: (p.colStart...p.colEnd).map { r.cells[$0].dayNumber }, cutStart: p.cutStart, cutEnd: p.cutEnd)
+        } }
+    }
+
+    @Test("a run across the week edge is cut open on both rows")
+    func runsAcrossWeeks() {
         // Rows: [.. 1] [2..8] [9..15] — days 8..14 split into day 8 alone and days 9..14.
         let rows = Self.build(Self.sets(predicted: Self.range(8, 14)))
-        let pills = rows.flatMap { r in r.pills.map { p in (p.colStart...p.colEnd).map { r.cells[$0].dayNumber } } }
-        #expect(pills == [Array(9...14)])
-        #expect(!Self.cell(rows, 8).inRun && Self.cell(rows, 8).predicted)
+        #expect(Self.spans(rows) == [Span(days: [8], cutStart: false, cutEnd: true), Span(days: Array(9...14), cutStart: true, cutEnd: false)])
+        #expect(Self.cell(rows, 8).inRun && Self.cell(rows, 8).predicted)
         #expect((9...14).allSatisfy { Self.cell(rows, $0).inRun })
+    }
+
+    @Test("a lone day is still no pill, and the month's edge is no cut")
+    func loneDayAndMonthEdge() {
+        // Day 29 ends a row and day 30, the month's last, starts the next one, whose following slot is
+        // a neighbour-month day: cut between 29 and 30, not after 30.
+        let rows = Self.build(Self.sets(pms: Set([Self.iso(5)]).union(Self.range(29, 30))))
+        #expect(!Self.cell(rows, 5).inRun)
+        #expect(Self.spans(rows) == [Span(days: [29], cutStart: false, cutEnd: true), Span(days: [30], cutStart: true, cutEnd: false)])
+        let first = Self.build(Self.sets(pms: Self.range(1, 3))).first!.pills
+        #expect(first.count == 1 && first[0].colStart == 6 && first[0].cutEnd && !first[0].cutStart)
+    }
+
+    @Test("a fertile run across the week edge is cut too")
+    func fertileAcrossWeeks() {
+        let s = Self.spans(Self.build(Self.sets(fertile: Self.range(6, 11))), .fertile)
+        #expect(s.map { [$0.cutStart, $0.cutEnd] } == [[false, true], [true, false]])
     }
 
     @Test("fertile inside PMS or prediction is inset")

@@ -27,7 +27,13 @@ struct InsightsModelGoldenTests {
     static func pairs(_ v: Any?) -> [[String]] { (v as? [Any])?.map { strs($0) } ?? [] }
 
     static func analyze(_ c: [String: Any]) throws -> (AnalyzeResult, [String: DayEntry]) {
-        let input = c["input"] as? [String: Any] ?? [:]
+        var input = c["input"] as? [String: Any] ?? [:]
+        // A hand-built golden may give the method without its history (fertiletext-golden's pill case, 2026-12-24).
+        // The PWA and Kotlin read that as no history; Swift's synthesized Decodable would refuse the whole case.
+        if var cs = input["contraceptionState"] as? [String: Any], cs["history"] == nil {
+            cs["history"] = [Any]()
+            input["contraceptionState"] = cs
+        }
         let daysJson = JSONValue.parse(String(decoding: try JSONSerialization.data(withJSONObject: c["days"] ?? [:]), as: UTF8.self))
         let days = PwaBackupCodec.sanitizeDays(daysJson)
         func decode<T: Decodable>(_ key: String, _: T.Type) throws -> T? {

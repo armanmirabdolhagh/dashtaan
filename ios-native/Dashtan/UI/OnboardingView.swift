@@ -42,6 +42,11 @@ struct OnboardingView: View {
     }
     private func goBack() { if pos > 0 { s.currentId = visible[pos - 1] } }
 
+    /// The goals list is longer than a phone screen and takes several answers, so nothing moves her on by
+    /// itself: there the button stays in sight at the bottom while the list scrolls (Onboarding.jsx
+    /// `.onboarding-cta-fixed`, 2026-12-25).
+    private var ctaFixed: Bool { s.currentId == "intent" }
+
     var body: some View {
         ScrollView {
             VStack(spacing: 0) {
@@ -56,7 +61,7 @@ struct OnboardingView: View {
                 VStack(spacing: 0) {
                     question
                     Color.clear.frame(height: 20)
-                    primaryButton
+                    if !ctaFixed { primaryButton }
                     Text(tr("onboarding.footer.note")).font(.dashtan(DashtanDimens.fsXs)).foregroundColor(c.textDim)
                         .multilineTextAlignment(.center).cssLine(DashtanDimens.fsXs, 1.7).padding(.top, 14)
                 }
@@ -70,6 +75,13 @@ struct OnboardingView: View {
             .overlay(RoundedRectangle(cornerRadius: DashtanDimens.rCard).stroke(c.line, lineWidth: 1))
             .padding(.horizontal, DashtanDimens.gutter)
             .padding(.vertical, 32)
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if ctaFixed {
+                // `.onboarding-cta-fixed`: 14 above, 12 + the safe area below, on the page colour.
+                primaryButton.padding(.horizontal, DashtanDimens.gutter).padding(.top, 14).padding(.bottom, 12)
+                    .background(c.bg.ignoresSafeArea(edges: .bottom))
+            }
         }
         .background(c.bg.ignoresSafeArea())
         #if DEBUG
@@ -277,7 +289,7 @@ struct OnboardingView: View {
             title(tr("onboarding.intent.title"))
             sub(tr("onboarding.intent.sub"))
             cards(OnboardingFlow.intentOptionsFor(s.draft.lifeStage).map { o in
-                Card(id: o.id, title: tr(o.labelKey), sub: tr(OnboardingFlow.intentSubKeyFor(o.id, s.draft.lifeStage)), selected: s.draft.intents.contains(o.id)) {
+                Card(id: o.id, title: tr(o.labelKey), sub: tr(OnboardingFlow.intentSubKeyFor(o.id, s.draft.lifeStage)), selected: s.draft.intents.contains(o.id), multi: true) {
                     patch { $0.intents = ForecastAndProfile.toggleIntent($0.intents, o.id) }
                 }
             })
@@ -403,6 +415,9 @@ private struct Card: View {
     let title: String
     let sub: String?
     let selected: Bool
+    /// pickers.jsx SelectableCard `multi` (2026-12-25): a question that takes several answers shows an empty
+    /// square on every card, filled with a tick when chosen; the one-answer questions show a disc only when chosen.
+    var multi = false
     let action: () -> Void
     @Environment(\.dashtanColors) private var c
 
@@ -414,7 +429,15 @@ private struct Card: View {
                     if let sub { Text(sub).font(.dashtan(DashtanDimens.fsSm)).foregroundColor(c.textDim).multilineTextAlignment(.leading) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                if selected {
+                if multi {
+                    let box = RoundedRectangle(cornerRadius: 6)
+                    ZStack {
+                        if selected { box.fill(c.signal); DIcon(name: "check", size: 14).foregroundColor(.white) }
+                        else { box.strokeBorder(c.textDim, lineWidth: 1.5) }
+                    }
+                    .frame(width: 20, height: 20)
+                    .accessibilityHidden(true)
+                } else if selected {
                     DIcon(name: "check", size: 14).foregroundColor(.white).frame(width: 20, height: 20).background(Circle().fill(c.signal))
                 }
             }
@@ -493,10 +516,21 @@ struct DatePickerView: View {
         let after: (CalDate) -> Bool = { x in maxToday && (x.y > t.y || (x.y == t.y && (x.m > t.m || (x.m == t.m && x.d > t.d)))) }
         let emit: (CalDate) -> Void = { x in onChange(CalMath.toIso(cal, after(x) ? t : x)) }
         let shown: (String) -> String = { empty ? "—" : $0 }
+        // While EMPTY every day and month is offered, and the first tap means the most recent such date
+        // (DatePickRules, 2026-12-25).
+        let cal = self.cal
+        let ctx = DatePickRules.Context(today: .init(y: t.y, m: t.m, d: t.d), maxToday: maxToday) { CalMath.daysIn(cal, $0, $1) }
+        let first: (DatePickRules.Ymd) -> Void = { r in onChange(CalMath.toIso(cal, CalDate(y: r.y, m: r.m, d: r.d))) }
+        let dayOptions = empty ? Array(1...31) : (1...CalMath.daysIn(cal, v.y, v.m)).filter { !after(CalDate(y: v.y, m: v.m, d: $0)) }
+        let monthOptions = empty ? Array(1...12) : (1...12).filter { !after(CalDate(y: v.y, m: $0, d: 1)) }
         let day = MenuField(shown: shown(CalMath.digits(v.d)), aria: tr("jalaliPicker.aria.day"), plain: bordered,
-                            options: (1...CalMath.daysIn(cal, v.y, v.m)).filter { !after(CalDate(y: v.y, m: v.m, d: $0)) }.map { ($0, CalMath.digits($0)) }) { d in emit(CalDate(y: v.y, m: v.m, d: d)) }
+                            options: dayOptions.map { ($0, CalMath.digits($0)) }) { d in
+            if empty { first(DatePickRules.firstDay(d, ctx)) } else { emit(CalDate(y: v.y, m: v.m, d: d)) }
+        }
         let month = MenuField(shown: shown(CalMath.monthLabel(cal, v.m)), aria: tr("jalaliPicker.aria.month"), plain: bordered, large: !bordered,
-                              options: (1...12).filter { !after(CalDate(y: v.y, m: $0, d: 1)) }.map { ($0, CalMath.monthLabel(cal, $0)) }) { m in emit(CalDate(y: v.y, m: m, d: v.d)) }
+                              options: monthOptions.map { ($0, CalMath.monthLabel(cal, $0)) }) { m in
+            if empty { first(DatePickRules.firstMonth(m, ctx)) } else { emit(CalDate(y: v.y, m: m, d: v.d)) }
+        }
         let year = MenuField(shown: shown(CalMath.digits(v.y)), aria: tr("jalaliPicker.aria.year"), plain: bordered,
                              options: ((ty - 1)...(maxToday ? ty : ty + 1)).map { ($0, CalMath.digits($0)) }) { y in emit(CalDate(y: y, m: v.m, d: v.d)) }
         // JalaliPicker (9af49f2): plain, day 65 / month the rest at 16pt / year 80, 8 apart; bordered
@@ -516,9 +550,9 @@ struct DatePickerView: View {
                 .overlay(Capsule().stroke(c.signalLine, lineWidth: 1))
             } else {
                 HStack(spacing: 8) {
-                    day.frame(width: 65)
-                    month
-                    year.frame(width: 80)
+                    PickerColumn(label: tr("jalaliPicker.aria.day")) { day }.frame(width: 65)
+                    PickerColumn(label: tr("jalaliPicker.aria.month")) { month }
+                    PickerColumn(label: tr("jalaliPicker.aria.year")) { year }.frame(width: 80)
                 }
                 .fixedSize(horizontal: false, vertical: true)
             }
@@ -547,11 +581,15 @@ private struct MonthPickerView: View {
         let shown: (String) -> String = { value == nil ? "—" : $0 }
         // Onboarding.jsx MonthPicker: the month takes the rest at 16pt, the year 100 wide at 14pt, 8 apart.
         HStack(spacing: 8) {
-            MenuField(shown: shown(CalMath.monthLabel(cal, v.m)), aria: tr("jalaliPicker.aria.month"), large: true,
-                      options: (1...12).filter { !after(v.y, $0, t) }.map { ($0, CalMath.monthLabel(cal, $0)) }) { m in emit(v.y, m, t) }
-            MenuField(shown: shown(CalMath.digits(v.y)), aria: tr("jalaliPicker.aria.year"),
-                      options: (0...yearsBack).map { ty - $0 }.map { ($0, CalMath.digits($0)) }) { y in emit(y, v.m, t) }
-                .frame(width: 100)
+            PickerColumn(label: tr("jalaliPicker.aria.month")) {
+                MenuField(shown: shown(CalMath.monthLabel(cal, v.m)), aria: tr("jalaliPicker.aria.month"), large: true,
+                          options: (1...12).filter { !after(v.y, $0, t) }.map { ($0, CalMath.monthLabel(cal, $0)) }) { m in emit(v.y, m, t) }
+            }
+            PickerColumn(label: tr("jalaliPicker.aria.year")) {
+                MenuField(shown: shown(CalMath.digits(v.y)), aria: tr("jalaliPicker.aria.year"),
+                          options: (0...yearsBack).map { ty - $0 }.map { ($0, CalMath.digits($0)) }) { y in emit(y, v.m, t) }
+            }
+            .frame(width: 100)
         }
         .fixedSize(horizontal: false, vertical: true)
     }
@@ -560,6 +598,22 @@ private struct MonthPickerView: View {
     private func emit(_ y: Int, _ m: Int, _ t: CalDate) {
         let d = after(y, m, t) ? CalDate(y: t.y, m: t.m, d: 1) : CalDate(y: y, m: m, d: 1)
         onChange(String(CalMath.toIso(cal, d).prefix(7)))
+    }
+}
+
+/// pickers.jsx PickerColumn (`.picker-col`, 2026-12-25): the field's name above it, --fs-sm, --text-dim,
+/// centred, 6 apart. The field keeps its own spoken name, so the label is hidden from VoiceOver.
+private struct PickerColumn<Content: View>: View {
+    let label: String
+    @ViewBuilder let content: Content
+    @Environment(\.dashtanColors) private var c
+
+    var body: some View {
+        VStack(spacing: 6) {
+            Text(label).font(.dashtan(DashtanDimens.fsSm)).foregroundColor(c.textDim).lineLimit(1).minimumScaleFactor(0.8)
+                .frame(maxWidth: .infinity).accessibilityHidden(true)
+            content
+        }
     }
 }
 

@@ -424,7 +424,8 @@ public enum NativeBackgroundRefreshCoordinator: Sendable {
             breastChecks: masked.breastChecks,
             quotes: quotes(for: I18n.locale),
             cadence: r.state.notifCadence,
-            profileName: DataTabModel.profileName(masked.backupPassthroughJson)
+            profileName: DataTabModel.profileName(masked.backupPassthroughJson),
+            bell: NotificationPlan.bell(masked, analysis, nowMillis: r.nowMillis, today: r.todayIso, quotes: quotes(for: I18n.locale))
         ))
 
         var dispatched = 0
@@ -540,13 +541,15 @@ public enum NativeVaultPersistence: Sendable {
     private static let cache = Locked<VaultState?>(nil)
     private static let lastRevision = Locked<Int64>(0)
 
-    public static func saveVaultState(_ state: VaultState) {
+    /// False when the write failed; the screen tells her (AppNavigationState.updateVaultState).
+    @discardableResult
+    public static func saveVaultState(_ state: VaultState) -> Bool {
         cache.withLock { $0 = state }
         repository.saveVaultState(state)
         // Monotonic even if the clock moves backwards, so the newest write always wins on load.
         let rev = nextRevision()
         // While locked, PinVault writes only the shell: no screen that runs before she unlocks can touch her data.
-        do { try pinVault.save(state, revision: rev) } catch { assertionFailure("vault write failed: \(error)") }
+        do { try pinVault.save(state, revision: rev); return true } catch { return false }
     }
 
     private static func nextRevision() -> Int64 {
@@ -616,17 +619,20 @@ public enum NativeVaultPersistence: Sendable {
     }
 
     /// A PIN was just set: the PIN layer goes on (header first). Slow (PBKDF2): never on the main thread.
-    public static func enablePin(_ pin: String, state: VaultState) {
-        do { try pinVault.enable(pin: pin, state: state, revision: nextRevision()) } catch { assertionFailure("PIN layer failed: \(error)") }
+    /// False when it could not be written: then no PIN is on, and the caller must say so.
+    public static func enablePin(_ pin: String, state: VaultState) -> Bool {
+        do { try pinVault.enable(pin: pin, state: state, revision: nextRevision()) } catch { return false }
         cache.withLock { $0 = state }
+        return true
     }
 
-    /// The PIN was turned off: the layer comes off (the vault first, then the header).
-    public static func disablePin(state: VaultState) {
+    /// The PIN was turned off: the layer comes off (the vault first, then the header). False when that failed: the PIN stays on.
+    public static func disablePin(state: VaultState) -> Bool {
         if pinVault.mode() == .real {
-            do { try pinVault.disable(state: state, revision: nextRevision()) } catch { assertionFailure("PIN layer removal failed: \(error)") }
+            do { try pinVault.disable(state: state, revision: nextRevision()) } catch { return false }
         }
         cache.withLock { $0 = state }
+        return true
     }
 
     /**
@@ -682,6 +688,7 @@ public enum NativeVaultPersistence: Sendable {
         NativeWidgetStore.wipe()
         NativeHealthKitBbtAdapter.purgeCache()
         UnlockTrace.wipe()
+        PinTriesStore.clear()
         return wiped
     }
 }
