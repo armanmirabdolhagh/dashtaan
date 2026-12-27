@@ -69,12 +69,13 @@ import com.dashtan.nativeapp.ui.theme.DashtanTheme
  * «باردارم» cannot drop her into the app unconfirmed.
  */
 @Composable
-fun OnboardingScreen(onComplete: (Draft) -> Unit) {
+fun OnboardingScreen(locale: String, onLocaleChange: (String) -> Unit, onComplete: (Draft) -> Unit) {
     val c = DashtanTheme.colors
     var draft by remember { mutableStateOf(Draft()) }
     var currentId by remember { mutableStateOf("lifeStage") }
     // How she TYPES the date only; it never becomes the app-wide calendar (buildProfileWrites).
-    var obCal by remember { mutableStateOf("jalali") }
+    // A language picked on the first question brings its calendar to the date pickers too (calendarDefault.js).
+    var obCal by remember(locale) { mutableStateOf(com.dashtan.nativeapp.ui.model.SettingsModel.typingCalFor(locale)) }
     val today = DateCore.todayISO()
 
     val visible = OnboardingFlow.questionsFor(draft)
@@ -119,6 +120,8 @@ fun OnboardingScreen(onComplete: (Draft) -> Unit) {
                     PwaButton(tr("onboarding.footer.backButton"), null, BtnKind.Ghost, small = true, onClick = ::goBack)
                 }
             }
+            // The language switch sits where Back sits on later screens: the first question only (Onboarding.jsx).
+            if (pos == 0) LanguageSwitch(locale, onLocaleChange)
             Progress(visible.size, pos)
             Spacer(Modifier.height(24.dp))
             // Onboarding.jsx: the question, the button and the note sit in `padding: 10px 4px 4px` under the progress.
@@ -153,10 +156,56 @@ fun OnboardingScreen(onComplete: (Draft) -> Unit) {
     }
 }
 
+/**
+ * Onboarding.jsx `LanguageSwitch` (2026-12-13): the interface language on the first question only. A
+ * select, not a row of chips: one stray tap must not flip the whole interface, often RTL to LTR, in front
+ * of someone who may not read the result, so it takes a deliberate second tap. Each option names the
+ * language in ITSELF (LANGUAGE_LABELS), and the label is Settings' own «زبان» key, so no new copy.
+ * `.onboarding-lang`: at the end edge, 8 gap, 8 below, the label 13px --text-dim;
+ * `.onboarding-lang-select`: 44 tall at least, 12 inline padding, r 10, a --line-strong edge on --surface, 14px.
+ */
+/** languageNames.js FIRST_RUN_LANGUAGE_WORD: never translated, so not a message key. */
+internal const val FIRST_RUN_LANGUAGE_WORD = "Language"
+
+@Composable
+private fun LanguageSwitch(locale: String, onChange: (String) -> Unit) {
+    val c = DashtanTheme.colors
+    val codes = I18n.SHIPPED
+    if (codes.size < 2) return
+    val catalog = AppContent.catalog(androidx.compose.ui.platform.LocalContext.current)
+    val base = I18n.baseLanguage(locale)
+    val current = if (base in codes) base else codes[0]
+    // In Persian the label reads «Language», in English (languageNames.js FIRST_RUN_LANGUAGE_WORD, 2026-12-26): the
+    // person who needs the switch is the one who cannot read «زبان». Elsewhere it is that language's own word.
+    val label = if (current == "fa") FIRST_RUN_LANGUAGE_WORD else tr("settings.language.label")
+    val shown = catalog.languageLabels[current] ?: current
+    var open by remember { mutableStateOf(false) }
+    var size by remember { mutableStateOf(IntSize.Zero) }
+    val shape = RoundedCornerShape(10.dp)
+    Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+        verticalAlignment = Alignment.CenterVertically) {
+        Text(label, fontSize = 13.sp, color = c.textDim)
+        Box {
+            Box(
+                Modifier.heightIn(min = 44.dp).widthIn(min = 44.dp).clip(shape).background(c.surface).border(1.dp, c.lineStrong, shape)
+                    .onSizeChanged { size = it }.clickable(role = Role.DropdownList) { open = true }
+                    .semantics { contentDescription = "$label: $shown" }
+                    .padding(horizontal = 12.dp),
+                contentAlignment = Alignment.Center,
+            ) { Text(shown, fontSize = 14.sp, color = c.text, maxLines = 1) }
+            if (open) SelectMenu(size.width, size.height, codes.mapIndexed { i, code -> i to (catalog.languageLabels[code] ?: code) },
+                codes.indexOf(current), { open = false }, { i -> codes.getOrNull(i)?.takeIf { it != current }?.let(onChange) }, fitContent = true)
+        }
+    }
+}
+
 /** The denominator is honest: recomputed on every answer, it can go DOWN when she says she's pregnant. */
 @Composable
 private fun Progress(total: Int, pos: Int) {
     val c = DashtanTheme.colors
+    // Read from the composition, not I18n.locale: with the first question's language switch the locale changes
+    // while this stays on screen, and a read of module state alone does not redraw it (it kept ٦ / ١ in Persian).
+    val locale = LocalLocale.current
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         repeat(total) { i ->
             Box(Modifier.width(if (i == pos) 26.dp else 9.dp).height(9.dp).clip(RoundedCornerShape(5.dp))
@@ -164,7 +213,7 @@ private fun Progress(total: Int, pos: Int) {
         }
     }
     Text(
-        "${LocaleDigits.toLocaleDigits((pos + 1).toString(), I18n.locale)} / ${LocaleDigits.toLocaleDigits(total.toString(), I18n.locale)}",
+        "${LocaleDigits.toLocaleDigits((pos + 1).toString(), locale)} / ${LocaleDigits.toLocaleDigits(total.toString(), locale)}",
         fontSize = DashtanDimens.fsSm, color = c.textDim, modifier = Modifier.padding(top = 8.dp),
     )
 }
@@ -396,7 +445,7 @@ private fun Stepper(value: Int, min: Int, max: Int, onChange: (Int) -> Unit) {
         btn("−", tr("onboarding.stepper.decreaseAriaLabel"), value - 1)
         Text(LocaleDigits.toLocaleDigits(value.toString(), I18n.locale), fontSize = 28.sp, fontWeight = FontWeight.Medium, color = c.text,
             textAlign = TextAlign.Center, modifier = Modifier.widthIn(min = 60.dp))
-        Text(tr("jalaliPicker.aria.day"), fontSize = DashtanDimens.fsBase, color = c.textDim)
+        Text(tr("onboarding.stepper.days", "count" to value), fontSize = DashtanDimens.fsBase, color = c.textDim)
         btn("+", tr("onboarding.stepper.increaseAriaLabel"), value + 1)
     }
 }
@@ -463,19 +512,19 @@ internal fun DatePicker(valueIso: String?, cal: String, today: String, bordered:
     val row = if (bordered) Modifier.fillMaxWidth().clip(CircleShape).border(1.dp, c.signalLine, CircleShape).padding(horizontal = 21.dp) else Modifier.fillMaxWidth()
     // A flex row stretches every select to the tallest (the 16px month): IntrinsicSize.Max + fillMaxHeight.
     Row(row.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
-        PickerColumn(tr("jalaliPicker.aria.day"), !bordered, Modifier.width(if (bordered) 54.dp else 65.dp)) {
+        PickerColumn(tr("jalaliPicker.label.day"), !bordered, Modifier.width(if (bordered) 54.dp else 65.dp)) {
             Select(shown(digits(v.d)), tr("jalaliPicker.aria.day"), dayOptions.map { it to digits(it) }, Modifier.fillMaxWidth(), SelectLook(plain = bordered)) {
                 if (empty) first(DatePickRules.firstDay(it, ctx)) else emit(v.copy(d = it))
             }
         }
         if (bordered) Slash()
-        PickerColumn(tr("jalaliPicker.aria.month"), !bordered, Modifier.weight(1f)) {
+        PickerColumn(tr("jalaliPicker.label.month"), !bordered, Modifier.weight(1f)) {
             Select(shown(monthLabel(cal, v.m)), tr("jalaliPicker.aria.month"), monthOptions.map { it to monthLabel(cal, it) }, Modifier.fillMaxWidth(), SelectLook(plain = bordered, large = !bordered)) {
                 if (empty) first(DatePickRules.firstMonth(it, ctx)) else emit(v.copy(m = it))
             }
         }
         if (bordered) Slash()
-        PickerColumn(tr("jalaliPicker.aria.year"), !bordered, Modifier.width(if (bordered) 68.dp else 80.dp)) {
+        PickerColumn(tr("jalaliPicker.label.year"), !bordered, Modifier.width(if (bordered) 68.dp else 80.dp)) {
             Select(shown(digits(v.y)), tr("jalaliPicker.aria.year"), ((ty - 1)..(if (maxToday) ty else ty + 1)).map { it to digits(it) }, Modifier.fillMaxWidth(), SelectLook(plain = bordered)) { emit(v.copy(y = it)) }
         }
     }
@@ -509,10 +558,10 @@ private fun MonthPicker(value: String?, cal: String, yearsBack: Int = 15, onChan
     val digits = { n: Int -> LocaleDigits.toLocaleDigits(n.toString(), I18n.locale) }
     // Onboarding.jsx MonthPicker: the month takes the rest at 16px, the year 100 wide at 14px, 8 apart.
     Row(Modifier.fillMaxWidth().padding(bottom = 20.dp).height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
-        PickerColumn(tr("jalaliPicker.aria.month"), true, Modifier.weight(1f)) {
+        PickerColumn(tr("jalaliPicker.label.month"), true, Modifier.weight(1f)) {
             Select(shown(monthLabel(cal, v.m)), tr("jalaliPicker.aria.month"), (1..12).filter { !after(v.y, it) }.map { it to monthLabel(cal, it) }, Modifier.fillMaxWidth(), SelectLook(large = true)) { emit(v.y, it) }
         }
-        PickerColumn(tr("jalaliPicker.aria.year"), true, Modifier.width(100.dp)) {
+        PickerColumn(tr("jalaliPicker.label.year"), true, Modifier.width(100.dp)) {
             Select(shown(digits(v.y)), tr("jalaliPicker.aria.year"), (0..yearsBack).map { ty - it }.map { it to digits(it) }, Modifier.fillMaxWidth()) { emit(it, v.m) }
         }
     }

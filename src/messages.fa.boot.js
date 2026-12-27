@@ -2,7 +2,7 @@
 // Run `node scripts/build-sw-messages.cjs` to regenerate; `test/boot-messages.test.js` fails if
 // this file and that script disagree.
 //
-// The Persian keys the FIRST-RUN (onboarding) screen can reach: 160 of 2476 keys in
+// The Persian keys the FIRST-RUN (onboarding) screen can reach: 164 of 2480 keys in
 // messages.fa.js. The APP build serves this in place of messages.fa.js to i18n.js
 // (vite.config.js, serveFaBootSubsetToTheApp), so the full bundle is not on the first-paint
 // critical path; main.jsx loads it as its own chunk right after. Tests and the service worker never
@@ -76,6 +76,9 @@ export const MESSAGES_FA = Object.defineProperty({
   "jalaliPicker.aria.day": "روز",
   "jalaliPicker.aria.month": "ماه",
   "jalaliPicker.aria.year": "سال",
+  "jalaliPicker.label.day": "روز",
+  "jalaliPicker.label.month": "ماه",
+  "jalaliPicker.label.year": "سال",
   "lifeStageOption.menarche.label": "کمتر از سه سال از اولین پریودم می‌گذره",
   "lifeStageOption.menarche.sub": "توی سال‌های اول، نامنظم بودن سیکل‌ها کاملاً طبیعیه.",
   "lifeStageOption.perimenopause.label": "فکر می‌کنم نزدیک یائسگی‌ام",
@@ -167,6 +170,7 @@ export const MESSAGES_FA = Object.defineProperty({
   "onboarding.preventGate.famWarning": "حالت «پیشگیری» بر پایهٔ آگاهی از باروری (FAM) کار می‌کنه و یه روش ضدبارداری قطعی و صددرصدی نیست. این روش ذاتاً خطا داره و، مخصوصاً اگه سیکل‌هات نامنظم باشه، به‌تنهایی قابل‌اعتماد نیست. برای پیشگیری مطمئن باید با پزشک مشورت کنی و کنارش از یه روش پزشکی هم استفاده کنی.",
   "onboarding.preventGate.question": "می‌خوای دشتان روزهای پرخطر رو بهت نشون بده؟",
   "onboarding.preventGate.title": "قبل از اینکه ادامه بدیم",
+  "onboarding.stepper.days": "روز",
   "onboarding.stepper.decreaseAriaLabel": "کم کردن",
   "onboarding.stepper.increaseAriaLabel": "زیاد کردن",
   "postpartumSettings.breastfeeding.desc": "یعنی بدون شیر خشک یا غذای کمکی. برای نشون دادن وضعیت پیشگیری با شیردهی (LAM) لازمه.",

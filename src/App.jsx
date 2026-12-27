@@ -4,7 +4,7 @@ import { getDefaultDoctors } from './defaultDoctors.js';
 import { DEFAULT_GAMES, DEFAULT_ENABLED_TABS, PINNED_TAB_IDS, OPTIONAL_TAB_IDS, sanitizeEnabledTabs, SCHEMA_VERSION, analyze, doctorVisitDue, migrateBackup, sanitizeContraceptionHistory, sanitizeDays, sanitizeDeleted, sanitizeDoctors, sanitizeEnabledSymptoms, sanitizeGames, sanitizeMrsAssessments, sanitizeNotifRead, sanitizePostpartumHistory, sanitizePregnancyHistory, sanitizeProfile, sanitizeProfileName, sanitizeReportInclude, sanitizeTests, sanitizeVisitRecords, sanitizeVisits, symAliases } from './engine.js';
 import { IcoBell, IcoCal, IcoCheck, IcoChecklist, IcoData, IcoGame, IcoHelp, IcoInfo, IcoInsight, IcoLock, IcoSettings, IcoWarning } from './icons.jsx';
 import { store, storagePressure } from './storage.js';
-import { NOTIF_PERMISSION_ASKED, NotifPermissionCard, notifPermissionAskDue, readNotifPermission } from './NotifPermissionCard.jsx';
+import { NOTIF_PERMISSION_ASKED, NotifPermissionCard, notifPermissionAskDue, notifSwitchShownOn, readNotifPermission } from './NotifPermissionCard.jsx';
 import { subscribeToPushRelay, unsubscribeFromPushRelay } from './pushRelay.js';
 import { haptic, TOAST_ERROR } from './lib.js';
 import { InstallBanner, LockScreen, MedicalReport, PrivacyPolicy, notifEngine, useInstallPrompt } from './components.jsx';
@@ -41,6 +41,7 @@ import { ensureContent } from './content.jsx';
 import { sanitizeNoteDismissals, withNoteDismissed } from './noteDismissals.js';
 import { hideStamp, shouldRelock } from './relock.js';
 import { clearPinTries } from './pinDelay.js';
+import { defaultCalSystemFor } from './calendarDefault.js';
 
 // Code-split every tab except Calendar (the default tab — see docs/ARCHITECTURE.md).
 // A user who only ever opens Calendar shouldn't have to download and parse Insights/Games/
@@ -1394,11 +1395,14 @@ function App(){
     saveAll({screeningResults:next});
     return true;
   },[saveAll]);
+  // The browser's notification permission, re-read after each request (NotifPermissionCard, the breast-check switch).
+  const [notifPermission, setNotifPermission] = useState(readNotifPermission);
   // The one place the reminder is switched on from inside the app, so the permission request
   // lives here. Turning it off needs no permission and is also offered in Notification settings.
   const setBreastCheckReminder=useCallback(async checked=>{
     if(checked && 'Notification' in window && Notification.permission!=='granted'){
       const perm=await Notification.requestPermission();
+      setNotifPermission(perm); // the switch shows what the browser now allows
       if(perm!=='granted'){ ping(t('notifSettings.pushRelay.permissionDenied'), TOAST_ERROR); return; }
     }
     const next=withBreastCheckReminder(savedStateRef.current.notifSettings, checked, todayISO());
@@ -1490,7 +1494,6 @@ function App(){
   // wrong.
   // Never while the browser is still undecided (2026-12-25): subscribing would open its permission
   // dialog unannounced. NotifPermissionCard explains first, and her tap is what asks.
-  const [notifPermission, setNotifPermission] = useState(readNotifPermission);
   useEffect(() => {
     if (!(ready && onboarded && notifSettings.pushRelay)) return;
     if (readNotifPermission() === 'default') return;
@@ -1609,6 +1612,9 @@ function App(){
     ping(hasExistingDays ? t('app.ping.profileUpdated') : (WELCOME[welcomeKey] || t('app.ping.profileWelcome')));
     setFirstTourPending(true);
   },[saveAll,ping]);
+  // The onboarding language switch also picks that language's calendar (calendarDefault.js); Settings'
+  // language row does not, so a calendar she chose later is never changed by switching the words.
+  const pickOnboardingLocale=useCallback((next)=>{ setAppLocale(next); saveAll({calSystem:defaultCalSystemFor(next)}); },[setAppLocale,saveAll]);
   useEffect(()=>{
     if(!storeReady||onboarded) return;
     const parked=takeParkedOnboarding();
@@ -1634,7 +1640,7 @@ function App(){
       </div>
       {/* A flow she finished before this file loaded is being saved by the effect above: the
           splash, not question one again, for the frame before it lands. */}
-      {hasParkedOnboarding() ? <BootSplash/> : <Onboarding onComplete={completeOnboarding} locale={locale} onLocaleChange={setAppLocale}
+      {hasParkedOnboarding() ? <BootSplash/> : <Onboarding onComplete={completeOnboarding} locale={locale} onLocaleChange={pickOnboardingLocale}
         installBanner={<InstallBanner mode={installBannerMode} onInstall={installApp} onDismiss={dismissInstall} variant="toast"/>}/>}
     </div>
   );
@@ -1892,7 +1898,7 @@ function App(){
       {tab==='breastcheck' && (
         <BreastCheckPage records={displayBreastChecks} schedule={breastCheckStatus} calSystem={calSystem} isDecoy={isDecoy} ping={ping}
           adolescent={breastCheckAdolescent(displayProfile, a)}
-          reminder={{offered:breastCheckReminderOffered(displayProfile, a), needsProfile:displayProfile==null, enabled:!!notifSettings.breastCheck, onToggle:setBreastCheckReminder, onPermissionDenied:()=>ping(t('notifSettings.pushRelay.permissionDenied'), TOAST_ERROR)}}
+          reminder={{offered:breastCheckReminderOffered(displayProfile, a), needsProfile:displayProfile==null, enabled:notifSwitchShownOn({wanted:notifSettings.breastCheck, key:'breastCheck', permission:notifPermission}), onToggle:setBreastCheckReminder, onPermissionDenied:()=>ping(t('notifSettings.pushRelay.permissionDenied'), TOAST_ERROR)}}
           onSave={saveBreastCheck} onDelete={deleteBreastCheck} onFollowedUp={followUpBreastCheck}
           onOpenDoctor={()=>goTab('doctor')} onOpenProfile={()=>openSubPage(setShowProfileSettings)}/>
       )}

@@ -187,6 +187,9 @@ test('picking a language on the first screen re-renders it at once: words AND di
     const names = [...select.options].map(o => o.textContent);
     for (const endonym of ['فارسی', 'العربية', 'English']) assert.ok(names.includes(endonym), `missing endonym ${endonym}`);
     assert.ok(!bodyText().includes(EN['onboarding.lifeStage.sub']));
+    // In Persian the label is «Language», in English: the one who needs the switch cannot read «زبان» (2026-12-26).
+    const langLabel = () => document.querySelector('.onboarding-lang-label').textContent;
+    assert.equal(langLabel(), 'Language');
 
     await choose(select, 'en');
     assert.ok(bodyText().includes(EN['onboarding.lifeStage.sub']), 'the screen did not switch to English');
@@ -196,6 +199,7 @@ test('picking a language on the first screen re-renders it at once: words AND di
     await choose(langSelect(), 'ar');
     assert.ok(bodyText().includes(AR['onboarding.lifeStage.sub']), 'the screen did not switch to Arabic');
     assert.deepEqual(html(), { lang: 'ar', dir: 'rtl' });
+    assert.equal(langLabel(), AR['settings.language.label'], 'in any other language the label is that language\'s own word');
     assert.ok(!document.body.innerHTML.includes('onboarding.'), 'a raw message key reached the screen');
 
     // Only the first question carries it.
@@ -225,7 +229,7 @@ test('a bundle that cannot load leaves the screen as it was, and detection falls
 // ar case needs: a stray 'fa' has the same direction as 'ar', so a dir check alone cannot see it.
 // Recorded from each mutation's OLD value plus the final one, so values set within one batch are
 // not lost to a callback that only sees the latest.
-for (const [code, dir, messages] of [['en', 'ltr', EN], ['ar', 'rtl', AR]]) {
+for (const [code, dir, messages, cal] of [['en', 'ltr', EN, 'gregorian'], ['ar', 'rtl', AR, 'hijri']]) {
   test(`the choice survives into App after onboarding: stored, and on screen (${code})`, async () => {
     await fresh();
     setPhoneLanguages(['fa-IR']);
@@ -236,6 +240,8 @@ for (const [code, dir, messages] of [['en', 'ltr', EN], ['ar', 'rtl', AR]]) {
       // The contract with App.jsx, checked directly: the parked result carries the language.
       const parked = globalThis.__fl.takeParkedOnboarding();
       assert.equal(parked && parked.writes && parked.writes.locale, code, 'Root must park the chosen locale in writes');
+      // The language brings its calendar (calendarDefault.js, 2026-12-26).
+      assert.equal(parked.writes.calSystem, cal, `Root must park ${code}'s calendar in writes`);
       globalThis.__fl.parkCompletedOnboarding(parked);
       const records = [];
       const observer = new window.MutationObserver(list => records.push(...list));
@@ -254,6 +260,7 @@ for (const [code, dir, messages] of [['en', 'ltr', EN], ['ar', 'rtl', AR]]) {
         `<html lang> left ${code} during the hand-over to App: ${langs.join(' → ')}`);
       const saved = await globalThis.__fl.store.get();
       assert.equal(saved && saved.locale, code, 'App.jsx did not persist the language picked on the first screen');
+      assert.equal(saved.calSystem, cal, `App.jsx did not persist ${code}'s calendar`);
       const nav = document.querySelector('nav.nav');
       assert.ok(nav, 'the main app did not render');
       assert.equal(nav.getAttribute('aria-label'), messages['app.nav.mainAria'], `the main app is not in ${code}`);

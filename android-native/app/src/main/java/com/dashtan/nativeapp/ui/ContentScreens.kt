@@ -82,8 +82,8 @@ private fun ContentPageHead(title: String, intro: String) {
 }
 
 /**
- * .wiki-filter-strip: one row of pills that scrolls rather than wraps, 2px of padding and 16px of margin
- * under it. [wrap] is .screen-filter-strip since 2026-12-25: the pills wrap onto a second row, 8 apart, so
+ * One row of pills that scrolls rather than wraps, 2px of padding and 16px of margin under it (no caller
+ * since 2026-12-26, when .wiki-filter-strip began to wrap too). [wrap] is .screen-filter-strip since 2026-12-25: the pills wrap onto a second row, 8 apart, so
  * every group is in sight (the fourth showed as a sliver at the edge nobody could tell was a filter).
  * A chip is its 8px 16px padding around one --fs-sm line (36px); Compose widens the touch target of a
  * control that small by itself.
@@ -94,25 +94,27 @@ private fun FilterStrip(chips: List<Pair<String, String>>, selected: String, wra
     if (wrap) {
         androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth().padding(bottom = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChips(chips, selected, onSelect)
+            FilterChips(chips, selected, oneLine = false, onSelect)
         }
         return
     }
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom = 18.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        FilterChips(chips, selected, onSelect)
+        FilterChips(chips, selected, oneLine = true, onSelect)
     }
 }
 
 @Composable
-private fun FilterChips(chips: List<Pair<String, String>>, selected: String, onSelect: (String) -> Unit) {
+// `oneLine` = false in the wrapping strip (2026-12-26): a pill wider than the row breaks onto a second line rather than
+// losing its end and its count (Armenian «Վերարտադրողական առողջություն, կոնք և …» at 360dp).
+private fun FilterChips(chips: List<Pair<String, String>>, selected: String, oneLine: Boolean, onSelect: (String) -> Unit) {
     val c = DashtanTheme.colors
     run {
         chips.forEach { (id, label) ->
             val on = id == selected
-            Text(label, style = cssLine(DashtanDimens.fsSm, CssNormalLine), fontWeight = FontWeight.SemiBold, color = if (on) c.signalOnSoft else c.textDim, maxLines = 1,
-                modifier = Modifier.clip(CircleShape).clickable(role = Role.Tab) { onSelect(id) }.semantics { this.selected = on }
+            Text(label, style = cssLine(DashtanDimens.fsSm, CssNormalLine), fontWeight = FontWeight.SemiBold, color = if (on) c.signalOnSoft else c.textDim, maxLines = if (oneLine) 1 else Int.MAX_VALUE,
+                modifier = Modifier.clip(RoundedCornerShape(18.dp)).clickable(role = Role.Tab) { onSelect(id) }.semantics { this.selected = on }
                     .background(if (on) c.signalSoft else c.surface2)
-                    .border(1.dp, if (on) c.signalLine else Color.Transparent, CircleShape).padding(horizontal = 16.dp, vertical = 8.dp))
+                    .border(1.dp, if (on) c.signalLine else Color.Transparent, RoundedCornerShape(18.dp)).padding(horizontal = 16.dp, vertical = 8.dp))
         }
     }
 }
@@ -219,7 +221,7 @@ fun WikiScreen(isDecoy: Boolean = false, lifeStage: String? = null, initialArtic
                 val n = g.ids.count { it in byId }
                 val gid = g.ids.firstOrNull()
                 if (n == 0 || gid == null) null else gid to "${title(g)} (${LocaleDigits.toLocaleDigits(n.toString())})"
-            }, filter) { filter = it }
+            }, filter, wrap = true) { filter = it }
             groups.filter { filter == "all" || it.ids.firstOrNull() == filter }.forEach { g ->
                 val present = g.ids.mapNotNull { byId[it] }
                 if (present.isNotEmpty()) {

@@ -21,8 +21,9 @@ import { monthNames, jalali, pad, toLocaleDigits, todayISO } from './format.js';
 import { JalaliPicker, PickerColumn, SelectableCard } from './pickers.jsx';
 import { LIFE_STAGE_OPTIONS, buildProfileWrites, contraceptionCopyFor, contraceptionOptionsFor, derivedTrackingGoal, intentOptionsFor, intentSubKeyFor, nextQuestionId, questionsFor, seedDaysFromOnboarding, toggleIntent, usesHormonalMethod, welcomePingKey } from './onboardingFlow.js';
 import { availableLocales, t } from './i18n.js';
-import { LANGUAGE_LABELS } from './languageNames.js';
+import { FIRST_RUN_LANGUAGE_WORD, LANGUAGE_LABELS } from './languageNames.js';
 import { T } from './T.jsx';
+import { typingCalFor } from './calendarDefault.js';
 
 // Year+month picker for Q1a. Written here rather than as a JalaliPicker variant on purpose:
 // JalaliPicker's contract is a full 'YYYY-MM-DD' Gregorian ISO date over a hardcoded three-year
@@ -61,14 +62,15 @@ function MonthPicker({ value, onChange, calSystem, yearsBack = 15 }) {
   const empty = !value;
   const blank = empty ? <option value="" disabled>—</option> : null;
   return (
-    <div style={{ display: 'flex', gap: 8, justifyContent: 'center', direction: 'rtl' }}>
-      <PickerColumn label={t('jalaliPicker.aria.month')} style={{ flex: 1 }}>
+    // Follows the page direction (2026-12-26): month at the start side, as JalaliPicker puts the day there.
+    <div style={{ display: 'flex', gap: 8, justifyContent: 'center' }}>
+      <PickerColumn label={t('jalaliPicker.label.month')} style={{ flex: 1 }}>
         <select className="field" style={{ padding: '12px 8px', fontSize: 16, textAlign: 'center', appearance: 'none' }}
           value={empty ? '' : vm} onChange={e => emit(vy, +e.target.value)} aria-label={t('jalaliPicker.aria.month')}>
           {blank}{months.map((m, i) => <option key={i + 1} value={i + 1} disabled={afterThisMonth(vy, i + 1)}>{m}</option>)}
         </select>
       </PickerColumn>
-      <PickerColumn label={t('jalaliPicker.aria.year')} style={{ width: 100 }}>
+      <PickerColumn label={t('jalaliPicker.label.year')} style={{ width: 100 }}>
         <select className="field" style={{ padding: '12px 8px', textAlign: 'center', appearance: 'none' }}
           value={empty ? '' : vy} onChange={e => emit(+e.target.value, vm)} aria-label={t('jalaliPicker.aria.year')}>
           {blank}{years.map(y => <option key={y} value={y}>{fmtN(y)}</option>)}
@@ -99,7 +101,7 @@ function Stepper({ value, onChange, min, max, unit }) {
     <div style={{ display: 'flex', alignItems: 'center', gap: 10, justifyContent: 'center', marginBottom: 20 }}>
       <button type="button" style={btn} onClick={() => onChange(Math.max(min, value - 1))} aria-label={t('onboarding.stepper.decreaseAriaLabel')}>−</button>
       <span style={{ fontSize: 28, fontWeight: 500, minWidth: 60, textAlign: 'center' }} className="num">{toLocaleDigits(value)}</span>
-      <span style={{ fontSize: 14, color: 'var(--text-dim)' }}>{unit ?? t('jalaliPicker.aria.day')}</span>
+      <span style={{ fontSize: 14, color: 'var(--text-dim)' }}>{unit ?? t('onboarding.stepper.days', { count: value })}</span>
       <button type="button" style={btn} onClick={() => onChange(Math.min(max, value + 1))} aria-label={t('onboarding.stepper.increaseAriaLabel')}>+</button>
     </div>
   );
@@ -131,8 +133,15 @@ function Onboarding({ onComplete, locale = null, onLocaleChange = null, installB
     lifeStage: null, menarcheApprox: null, intents: [], effort: null,
     contraceptionMethod: undefined, lastDate: '', lastPeriodSkipped: false, periodLen: 5, cycleLen: 28, cycleStage: null, cycleLengthAnswered: false,
     postpartumSince: null, postpartumBreastfeeding: false,
-    preventConfirmed: false, preventAnswered: false, trackingGoal: 'track', obCal: 'jalali',
+    preventConfirmed: false, preventAnswered: false, trackingGoal: 'track', obCal: typingCalFor(locale),
   });
+  // A language picked on the first question brings its calendar to the date pickers too (calendarDefault.js).
+  const shownLocaleRef = useRef(locale);
+  useEffect(() => {
+    if (shownLocaleRef.current === locale) return;
+    shownLocaleRef.current = locale;
+    setDraft(d => ({ ...d, obCal: typingCalFor(locale) }));
+  }, [locale]);
   const [currentId, setCurrentId] = useState('lifeStage');
   const finishedRef = useRef(false);
 
@@ -461,7 +470,8 @@ function Onboarding({ onComplete, locale = null, onLocaleChange = null, installB
 // chips: Settings learned that seven mixed-script chips wrap raggedly and that one stray tap flips
 // the whole interface, often RTL→LTR, in front of someone who may not read the result. A select
 // needs a deliberate second tap, and its options name each language in ITSELF (languageNames.js).
-// The label reuses Settings' own «زبان» key, so this adds no copy to review. Controlled by the
+// The label reuses Settings' own «زبان» key, so this adds no copy to review — except in Persian,
+// where it reads «Language» (languageNames.js FIRST_RUN_LANGUAGE_WORD). Controlled by the
 // caller's locale, which moves only once the picked bundle has loaded — no frame of fallback text.
 function LanguageSwitch({ locale, onChange }) {
   const codes = availableLocales();
@@ -469,7 +479,9 @@ function LanguageSwitch({ locale, onChange }) {
   const current = codes.includes(locale) ? locale : codes[0];
   return (
     <label className="onboarding-lang">
-      <span className="onboarding-lang-label">{t('settings.language.label')}</span>
+      {current === 'fa'
+        ? <span className="onboarding-lang-label" lang="en" dir="ltr">{FIRST_RUN_LANGUAGE_WORD}</span>
+        : <span className="onboarding-lang-label">{t('settings.language.label')}</span>}
       <select className="onboarding-lang-select" value={current}
         onChange={e => { if (e.target.value !== current) onChange(e.target.value); }}>
         {codes.map(code => <option key={code} value={code} lang={code}>{LANGUAGE_LABELS[code] || code}</option>)}

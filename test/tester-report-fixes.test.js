@@ -175,3 +175,66 @@ test('every language says in the title that Dashtaan is not contraception', () =
     assert.ok(/دشتان|Dashtaan/.test(title) && title.length > 20, `${l}: ${title}`);
   }
 });
+
+// 2026-12-26 re-check: in five languages the text under that title still called the predictions "not a SURE method",
+// which reads as a method that is merely uncertain. It must say not to rely on them. No grading adjective.
+test('the "not contraception" text says not to rely on the predictions, with no "sure method" wording', () => {
+  const grading = { en: /\b(sure|reliable|safe)\b/i, es: /\bseguro\b/i, fr: /\bs[ûu]re\b|fiable/i, hy: /հուսալի/, ps: /غوڅ/, ar: /مؤكد|موثوق/, ur: /یقینی|قابل اعتماد/ };
+  const relies = { en: /do not rely/i, es: /no conf[íi]es/i, fr: /ne comptez pas/i, hy: /Մի՛ ապավինիր/, ps: /تکیه مه کوئ/, ar: /لا ينبغي الاعتماد/, ur: /بھروسا نہ کریں/ };
+  for (const l of Object.keys(grading)) {
+    const body = JSON.parse(fs.readFileSync(`src/messages/${l}.json`, 'utf8'))['insights.disclaimer.body'];
+    assert.doesNotMatch(body, grading[l], `${l}: ${body}`);
+    assert.match(body, relies[l], `${l}: ${body}`);
+  }
+});
+
+// 2026-12-26 re-check: on the goals step a card reached by Tab landed under the sticky button (the browser counts it
+// as in view). The scroll container reserves the button's height while that button is on screen.
+test('onboarding: the sticky goals button reserves scroll padding, so a focused card is not hidden under it', () => {
+  const css = fs.readFileSync('src/index.css', 'utf8');
+  const rule = css.match(/([^{}]*:has\(\.onboarding-cta-fixed\)[^{}]*)\{([^}]*)\}/);
+  assert.ok(rule, 'no rule keyed on .onboarding-cta-fixed');
+  assert.match(rule[1], /\bbody:has/);
+  assert.match(rule[2], /scroll-padding-bottom:\s*calc\([^)]*\)\s*\+\s*\d+px\)|scroll-padding-bottom:\s*calc\(env\(safe-area-inset-bottom,0px\) \+ (\d+)px\)/);
+  const px = +rule[2].match(/\+ (\d+)px/)[1];
+  assert.ok(px >= 80, `padding ${px}px is less than the button's height`);
+});
+
+// 2026-12-26 re-check: the encyclopedia filters still scrolled sideways (three of five off the edge at 360px), and a
+// questionnaire filter wider than the row was cut (Armenian) — on the web it ran off the screen, on Android it lost
+// its end and its count. Both strips wrap, and a chip wider than the row wraps its own text, on all three platforms.
+test('filters: both strips wrap and no chip is held to one line, on web, Android and iPhone', () => {
+  const css = fs.readFileSync('src/index.css', 'utf8');
+  const rule = sel => css.match(new RegExp('\\n\\' + sel + '\\{([^}]*)\\}'))?.[1] ?? assert.fail(`no rule ${sel}`);
+  for (const strip of ['.wiki-filter-strip', '.screen-filter-strip']) {
+    assert.match(rule(strip), /flex-wrap:wrap/, strip);
+    assert.doesNotMatch(rule(strip), /overflow-x/, strip);
+  }
+  for (const chip of ['.wiki-filter-chip', '.screen-filter-chip']) {
+    assert.doesNotMatch(rule(chip), /white-space:nowrap/, chip);
+    assert.match(rule(chip), /max-width:100%/, chip);
+  }
+  const kt = fs.readFileSync('android-native/app/src/main/java/com/dashtan/nativeapp/ui/ContentScreens.kt', 'utf8');
+  const sw = fs.readFileSync('ios-native/Dashtan/UI/ContentScreens.swift', 'utf8');
+  const ktCalls = [...kt.matchAll(/\n\s*FilterStrip\(listOf[\s\S]*?\{ filter = it \}|\n\s*FilterStrip\(listOf[\s\S]*?\) \{/g)].map(m => m[0]);
+  assert.equal(ktCalls.length, 2, 'Android: expected the wiki and screening FilterStrip calls');
+  for (const c of ktCalls) assert.match(c, /wrap = true/, c.slice(0, 80));
+  assert.match(kt, /maxLines = if \(oneLine\) 1 else Int\.MAX_VALUE/);
+  const swCalls = [...sw.matchAll(/\n\s*FilterStrip\(chips:[\s\S]*?\{ s\.filter = \$0 \}|\n\s*FilterStrip\(chips:[\s\S]*?\) \{/g)].map(m => m[0]);
+  assert.equal(swCalls.length, 2, 'iPhone: expected the wiki and screening FilterStrip calls');
+  for (const c of swCalls) assert.match(c, /wrap: true/, c.slice(0, 80));
+  const flow = fs.readFileSync('ios-native/Dashtan/UI/InsightsScreen.swift', 'utf8');
+  assert.match(flow, /size\.width > width[\s\S]{0,120}ProposedViewSize\(width: width, height: nil\)/, 'InsightsFlowLayout offers the row width to a wide item');
+});
+
+// 2026-12-26 re-check: the toast now sits at the bottom, 80px up, which is over the open day sheet's rows. It holds no
+// control, so it lets taps through; a background toast must not block a row she needs for its 3.2s.
+test('toast: taps pass through it, and it holds no control', () => {
+  const css = fs.readFileSync('src/index.css', 'utf8');
+  const rule = css.match(/\n\.toast\{([^}]*)\}/)[1];
+  assert.match(rule, /pointer-events:none/);
+  const app = fs.readFileSync('src/App.jsx', 'utf8');
+  const markup = app.slice(app.indexOf('{toast&&('), app.indexOf('{toast&&(') + 400);
+  assert.ok(markup.includes('className="toast'), 'toast markup anchor');
+  assert.doesNotMatch(markup, /<button|onClick/, 'a control inside the toast would need pointer events back');
+});

@@ -534,7 +534,16 @@ private fun DashtanAppBody(
     // and a completedAt test would walk someone under coercion into the profile questions.
     // Settings «شروع دوباره» (onboardingPending) runs it again, never under decoy (PrivacyModel.showsOnboarding).
     if (com.dashtan.nativeapp.ui.model.PrivacyModel.showsOnboarding(CoercionSafeStore.needsProfileSetup(displayProfile), vaultState.onboardingPending, isDecoyMode)) {
-        OnboardingScreen { draft ->
+        // The first question's language switch writes the same field as Settings' language row (App.jsx
+        // passes setAppLocale), so the choice is hers at once and survives a closed app mid-onboarding.
+        // It also brings that language's calendar (SettingsModel.defaultCalSystemFor); Settings' row does not.
+        OnboardingScreen(
+            locale = vaultState.displayPrefs.locale,
+            onLocaleChange = { l ->
+                updateVaultState(vaultState.copy(displayPrefs = vaultState.displayPrefs.copy(
+                    locale = l, calSystem = com.dashtan.nativeapp.ui.model.SettingsModel.defaultCalSystemFor(l))))
+            },
+        ) { draft ->
             val hadDays = vaultState.days.isNotEmpty()
             updateVaultState(com.dashtan.nativeapp.ui.model.OnboardingFlow.applyTo(vaultState, draft, DateCore.todayISO()).copy(onboardingPending = false))
             firstTourPending = true

@@ -127,10 +127,11 @@ public final class AppNavigationState: ObservableObject {
         updateVaultState(next)
     }
 
-    public func setDisplayPrefs(locale: String? = nil, theme: String? = nil) {
+    public func setDisplayPrefs(locale: String? = nil, theme: String? = nil, calSystem: String? = nil) {
         var next = vaultState
         if let l = locale { next.displayPrefs.locale = l; I18n.setLocale(l) }
         if let t = theme { next.displayPrefs.theme = t }
+        if let cal = calSystem { next.displayPrefs.calSystem = cal }
         updateVaultState(next)
         if locale != nil { seedSuggestedDoctorsIfDue() }
     }
@@ -613,6 +614,9 @@ public final class AppNavigationState: ObservableObject {
 
 public struct ContentView: View {
     @StateObject private var navigationState = AppNavigationState()
+    /// Onboarding's answers, kept here rather than in OnboardingView because the body below is `.id(locale)`:
+    /// the first question's language switch would otherwise reset them.
+    @StateObject private var onboardingState = OnboardingState()
     @Environment(\.scenePhase) private var scenePhase
 
     public typealias TabItem = AppNavigationState.TabItem
@@ -663,7 +667,18 @@ public struct ContentView: View {
                 // First run (App.jsx `!onboarded`). Keyed on the DISPLAY profile being nil, never on
                 // `completedAt == nil`: under decoy displayProfile is DECOY_PROFILE, whose completedAt is
                 // nil, and a completedAt test would walk someone under coercion into the profile questions.
-                OnboardingView { draft in navigationState.completeOnboarding(draft) }
+                // The first question's language switch writes the same field as Settings' language row (App.jsx
+                // passes setAppLocale), so the choice is hers at once and survives a closed app mid-onboarding.
+                OnboardingView(s: onboardingState, locale: locale,
+                               languageLabels: navigationState.catalog?.languageLabels ?? [:],
+                               onLocaleChange: { l in
+                                   // It also brings that language's calendar (calendarDefault.js); Settings' row does not.
+                                   onboardingState.seedTypingCal(for: l, force: true)
+                                   navigationState.setDisplayPrefs(locale: l, calSystem: SettingsModel.defaultCalSystem(for: l))
+                               }) { draft in
+                    navigationState.completeOnboarding(draft)
+                    onboardingState.reset()
+                }
             } else {
                 mainTabsView
             }

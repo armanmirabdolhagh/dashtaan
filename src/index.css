@@ -614,12 +614,18 @@ html[dir="rtl"] input.field:placeholder-shown{direction:rtl;text-align:right}
   width:min(88%,380px);z-index:60;
   background:var(--ink);color:var(--smoke);border:1px solid rgba(255,255,255,.15);border-radius:var(--r-sm);
   padding:12px 16px;font-size:var(--fs-sm);display:flex;align-items:center;gap:10px;
-  box-shadow:none}
+  box-shadow:none;
+  /* It holds no control, so taps pass through (2026-12-26): a background toast (the push relay failing) can land over
+     the open day sheet, 80px up, and must not block the row under it for its 3.2s. */
+  pointer-events:none}
 .toast svg{color:var(--smoke);flex-shrink:0}
 .toast.toast-error svg{color:var(--signal)}
 .onboarding-back{display:block;margin-block-end:8px}
 .onboarding-cta-fixed{position:sticky;bottom:0;z-index:1;padding:14px 0 calc(env(safe-area-inset-bottom,0px) + 12px);
   background:linear-gradient(to top,var(--surface) 80%,transparent)}
+/* A card reached by Tab must not land under that sticky button (2026-12-26): the browser counts a card behind it as in
+   view. The page scrolls on body (html as fallback); the padding is the button's height. :has() missing = old behaviour. */
+html:has(.onboarding-cta-fixed),body:has(.onboarding-cta-fixed){scroll-padding-bottom:calc(env(safe-area-inset-bottom,0px) + 96px)}
 /* First-run language switch (2026-12-13): at the inline END of the first question's card, where
    Back sits on later screens. Logical properties only, so it lands on the correct side in both RTL
    and LTR. The select's 44px is the touch target; the label is plain text beside it. */
@@ -3025,12 +3031,12 @@ html[dir="ltr"] .jalali-picker-pill{direction:ltr}
 /* Same visual idiom as .screen-filter-strip (Screening), duplicated rather than shared across tabs
    — the two are similar enough to look alike on purpose, but keeping them as separate rulesets
    means a future change to one tab's chips can't silently reach into the other's. */
-.wiki-filter-strip{display:flex;gap:8px;overflow-x:auto;margin-bottom:var(--md);
-  padding-bottom:2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-.wiki-filter-strip::-webkit-scrollbar{display:none}
-.wiki-filter-chip{flex:none;font-size:var(--fs-sm);font-weight:600;color:var(--text-dim);
-  background:var(--surface-2);border:1px solid transparent;border-radius:var(--r-full);
-  padding:8px 16px;white-space:nowrap;cursor:pointer;font-family:inherit;
+/* Wraps since 2026-12-26, as .screen-filter-strip does: at 360px three of five groups were off the edge. A chip wider
+   than the row breaks onto a second line (18px corners) rather than running off it. */
+.wiki-filter-strip{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:var(--md)}
+.wiki-filter-chip{flex:none;max-width:100%;font-size:var(--fs-sm);font-weight:600;color:var(--text-dim);
+  background:var(--surface-2);border:1px solid transparent;border-radius:18px;
+  padding:8px 16px;white-space:normal;text-align:start;cursor:pointer;font-family:inherit;
   transition:background .15s,border-color .15s,color .15s}
 .wiki-filter-chip.active{background:var(--signal-soft);border-color:var(--signal-line);
   color:var(--signal-on-soft)}
@@ -3182,9 +3188,11 @@ html[dir="ltr"] .screen-row-chev{transform:scaleX(-1)}
    fourth group showed as a sliver at the edge that nobody could tell was a filter. Same active-state
    idiom as .symp-chip/.flow-btn/.screen-row elsewhere: --surface-2 unselected, --signal-soft selected. */
 .screen-filter-strip{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:var(--md)}
-.screen-filter-chip{flex:none;font-size:var(--fs-sm);font-weight:600;color:var(--text-dim);
-  background:var(--surface-2);border:1px solid transparent;border-radius:var(--r-full);
-  padding:8px 16px;white-space:nowrap;cursor:pointer;font-family:inherit;
+/* A chip wider than the row breaks onto a second line rather than running off it (2026-12-26: Armenian
+   «Վերարտադրողական առողջություն, կոնք և կրծքեր (5)» at 360px). 18px corners: a pill on one line, rounded on two. */
+.screen-filter-chip{flex:none;max-width:100%;font-size:var(--fs-sm);font-weight:600;color:var(--text-dim);
+  background:var(--surface-2);border:1px solid transparent;border-radius:18px;
+  padding:8px 16px;white-space:normal;text-align:start;cursor:pointer;font-family:inherit;
   transition:background .15s,border-color .15s,color .15s}
 .screen-filter-chip.active{background:var(--signal-soft);border-color:var(--signal-line);
   color:var(--signal-on-soft)}

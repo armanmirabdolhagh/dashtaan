@@ -28,7 +28,8 @@ import { I, IcoCheck } from './icon-base.jsx';
 //   on the 4th of دی only days 1-4 were tappable and 31 was missing until she had picked a month. Her
 //   first tap now means the most recent such date: day 20 on 4 دی is 20 آذر, day 31 is 31 شهریور.
 
-// A select with its name above it. The aria-label stays on the select itself.
+// A select with its name above it: a plain noun (jalaliPicker.label.*). The aria-label stays on the select itself,
+// from the jalaliPicker.aria.* keys, which may be a verb («Select day»).
 function PickerColumn({ label, style, children }) {
   return <label className="picker-col" style={style}><span className="picker-col-label">{label}</span>{children}</label>;
 }
@@ -100,18 +101,20 @@ function JalaliPicker({ valueIso, onChangeIso, calSystem='jalali', bordered=fals
 
   const field = { padding: '12px 8px', textAlign: 'center', appearance: 'none' };
   return (
-    <div style={{ display: 'flex', gap: 8, justifyContent: 'center', direction: 'rtl' }}>
-      <PickerColumn label={t('jalaliPicker.aria.day')} style={{ width: 65 }}>
+    // The row follows the page (2026-12-26): day at the start side in every language. A forced `direction: 'rtl'`
+    // put the year first in English, French, Spanish and Armenian.
+    <div style={{ display: 'flex', gap: 8, justifyContent: 'center' }}>
+      <PickerColumn label={t('jalaliPicker.label.day')} style={{ width: 65 }}>
         <select className="field" style={field} value={shown(id)} onChange={e => empty ? pickFirstDay(+e.target.value) : update(iy, im, +e.target.value)} aria-label={t('jalaliPicker.aria.day')}>
           {blank}{Array.from({length: daysInMonth}, (_,i) => i+1).map(d => <option key={d} value={d} disabled={!empty && afterToday(iy, im, d)}>{fmtN(d)}</option>)}
         </select>
       </PickerColumn>
-      <PickerColumn label={t('jalaliPicker.aria.month')} style={{ flex: 1 }}>
+      <PickerColumn label={t('jalaliPicker.label.month')} style={{ flex: 1 }}>
         <select className="field" style={{ ...field, fontSize: 16 }} value={shown(im)} onChange={e => empty ? pickFirstMonth(+e.target.value) : update(iy, +e.target.value, id)} aria-label={t('jalaliPicker.aria.month')}>
           {blank}{months.map((m, i) => <option key={i+1} value={i+1} disabled={!empty && afterToday(iy, i+1, 1)}>{m}</option>)}
         </select>
       </PickerColumn>
-      <PickerColumn label={t('jalaliPicker.aria.year')} style={{ width: 80 }}>
+      <PickerColumn label={t('jalaliPicker.label.year')} style={{ width: 80 }}>
         <select className="field" style={field} value={shown(iy)} onChange={e => update(+e.target.value, im, id)} aria-label={t('jalaliPicker.aria.year')}>
           {blank}{years.map(y => <option key={y} value={y}>{fmtN(y)}</option>)}
         </select>

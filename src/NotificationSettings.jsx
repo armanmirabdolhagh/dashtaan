@@ -7,6 +7,7 @@ import { t } from './i18n.js';
 import { withBreastCheckReminder } from './breastCheck/breastCheck.js';
 import { todayISO } from './format.js';
 import { PageLinkRow } from './settingsRows.jsx';
+import { notifSwitchShownOn, readNotifPermission } from './NotifPermissionCard.jsx';
 
 // User-facing copy for subscribeToPushRelay()'s machine-readable failure reasons (see
 // pushRelay.js's own comment on why it returns a tag rather than a message itself).
@@ -54,6 +55,9 @@ function HourRow({ settingKey, label, desc, value, options, onPick }) {
 // label and description stand in for the page title. The page shell remains the default.
 function NotificationSettings({ notifSettings, setNotifSettings, saveAll, ping, onClose, onOpenBreastCheck, inline = false }) {
   const trap = useFocusTrap(!inline, onClose || (() => {}));
+  // The browser's answer, re-read after each request so a switch she just allowed shows on at once.
+  const [permission, setPermission] = React.useState(readNotifPermission);
+  const ask = async () => { const perm = await window.Notification.requestPermission(); setPermission(perm); return perm; };
 
   const update = (key, value) => {
     const next = { ...notifSettings, [key]: value };
@@ -95,15 +99,18 @@ function NotificationSettings({ notifSettings, setNotifSettings, saveAll, ping, 
         </span>
       </label>
 
+      {/* While the browser refuses, every reminder below shows off; this says why and where to change it. */}
+      {permission === 'denied' && <div className="notif-desc notif-permission-denied" role="note">{t('notifSettings.pushRelay.permissionDenied')}</div>}
+
       {TOGGLES.map(({ key, labelKey, descKey, descFn }) => (
         <label key={key} className={'notif-row notif-row-' + key} data-notif-key={key} style={{ cursor: 'pointer' }}>
           <div className="notif-info"><div className="notif-label">{t(labelKey)}</div><div className="notif-desc">{descFn ? descFn(notifSettings) : t(descKey)}</div></div>
           <span className="toggle">
-            <input type="checkbox" checked={notifSettings[key]} onChange={async e => {
+            <input type="checkbox" checked={notifSwitchShownOn({ wanted: notifSettings[key], key, permission })} onChange={async e => {
               const checked = e.target.checked;
               if (checked && 'Notification' in window) {
                 if (Notification.permission !== 'granted') {
-                  const perm = await Notification.requestPermission();
+                  const perm = await ask();
                   if (perm !== 'granted') {
                     ping(t('notifSettings.pushRelay.permissionDenied'), TOAST_ERROR);
                     return;
@@ -148,7 +155,11 @@ function NotificationSettings({ notifSettings, setNotifSettings, saveAll, ping, 
             <div className="notif-desc">{t('notifSettings.toggles.breastCheck.desc')}</div>
           </div>
           <span className="toggle">
-            <input type="checkbox" checked onChange={e => {
+            <input type="checkbox" checked={notifSwitchShownOn({ wanted: true, key: 'breastCheck', permission })} onChange={async e => {
+              if (e.target.checked && 'Notification' in window && Notification.permission !== 'granted') {
+                if (await ask() !== 'granted') { ping(t('notifSettings.pushRelay.permissionDenied'), TOAST_ERROR); return; }
+                return; // still on in storage; allowing is what she asked for
+              }
               const next = withBreastCheckReminder(notifSettings, e.target.checked, todayISO());
               setNotifSettings(next);
               saveAll({ notifSettings: next });
@@ -172,10 +183,11 @@ function NotificationSettings({ notifSettings, setNotifSettings, saveAll, ping, 
           </div>
         </div>
         <span className="toggle">
-          <input type="checkbox" checked={!!notifSettings.pushRelay} onChange={async e => {
+          <input type="checkbox" checked={notifSwitchShownOn({ wanted: notifSettings.pushRelay, key: 'pushRelay', permission })} onChange={async e => {
             const checked = e.target.checked;
             if (checked) {
               const result = await subscribeToPushRelay();
+              setPermission(readNotifPermission());
               if (!result.ok) {
                 const errKey = PUSH_RELAY_ERROR_KEY_MAP[result.reason];
                 ping(errKey ? t(errKey) : t('notifSettings.pushRelay.genericFail'), TOAST_ERROR);

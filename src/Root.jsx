@@ -33,6 +33,7 @@ import { parkCompletedOnboarding } from './onboardingSession.js';
 import { ensureBundle, ensureOwnBundle } from './i18n.js';
 import { getDirection, setLocale } from './locale-core.js';
 import { FIRST_RUN_FALLBACK_LOCALE, browserLanguages, detectLocale } from './localeDetect.js';
+import { defaultCalSystemFor } from './calendarDefault.js';
 
 const APP_LOAD_ATTEMPTS = 3;
 const APP_LOAD_RETRY_MS = 1500;
@@ -97,7 +98,9 @@ export function Root({ loadApp }) {
   if (route === 'firstRun') {
     return <FirstRunOnboarding locale={locale} onLocaleChange={pickLocale}
       onDone={result => {
-        parkCompletedOnboarding({ ...result, writes: { ...result.writes, locale } });
+        // The calendar comes with the language she started in (calendarDefault.js): nothing is stored on
+        // a clean first run, so there is no calendar of hers to override.
+        parkCompletedOnboarding({ ...result, writes: { ...result.writes, locale, calSystem: defaultCalSystemFor(locale) } });
         setRoute('app');
       }}/>;
   }

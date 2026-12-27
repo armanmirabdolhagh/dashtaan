@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -43,6 +44,8 @@ internal fun SelectMenu(
     selected: Int?,
     onDismiss: () -> Unit,
     onPick: (Int) -> Unit,
+    /** As wide as its longest option (at least the anchor), not as wide as the screen allows: for a small anchor. */
+    fitContent: Boolean = false,
 ) {
     val c = DashtanTheme.colors
     val shape = RoundedCornerShape(DashtanDimens.rMd)
@@ -50,7 +53,8 @@ internal fun SelectMenu(
     Popup(alignment = Alignment.TopStart, offset = IntOffset(0, anchorHeightPx + 4), onDismissRequest = onDismiss,
         properties = PopupProperties(focusable = true)) {
         Column(
-            Modifier.widthIn(min = minWidth).heightIn(max = 320.dp).clip(shape).background(c.surface).border(1.dp, c.line, shape)
+            (if (fitContent) Modifier.width(androidx.compose.foundation.layout.IntrinsicSize.Max) else Modifier)
+                .widthIn(min = minWidth).heightIn(max = 320.dp).clip(shape).background(c.surface).border(1.dp, c.line, shape)
                 .verticalScroll(rememberScrollState()).padding(vertical = 4.dp),
         ) {
             options.forEach { (value, label) ->

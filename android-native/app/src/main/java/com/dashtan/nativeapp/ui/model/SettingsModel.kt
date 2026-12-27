@@ -18,6 +18,26 @@ object SettingsModel {
         else -> "gregorian"
     }
 
+    /**
+     * src/calendarDefault.js (2026-12-26): the calendar a START language brings with it. European languages
+     * and Urdu read Gregorian, Arabic its Hijri (Gregorian where this phone has no Hijri table), Persian and
+     * Pashto Jalali; an unknown language keeps Jalali. Only the onboarding language switch applies it: the
+     * Settings language row must never change a calendar she chose herself.
+     */
+    val LOCALE_CALENDARS: Map<String, String> = mapOf(
+        "fa" to "jalali", "ps" to "jalali", "ar" to "hijri",
+        "ur" to "gregorian", "en" to "gregorian", "es" to "gregorian", "fr" to "gregorian", "hy" to "gregorian",
+    )
+
+    fun defaultCalSystemFor(locale: String, hasHijri: Boolean = "hijri" in CAL_SYSTEMS): String {
+        val cal = LOCALE_CALENDARS[I18n.baseLanguage(locale.trim())] ?: "jalali"
+        return if (cal == "hijri" && !hasHijri) "gregorian" else cal
+    }
+
+    /** How she TYPES a date in onboarding: its toggle offers only شمسی/میلادی, so Hijri types in Gregorian. */
+    fun typingCalFor(locale: String, hasHijri: Boolean = "hijri" in CAL_SYSTEMS): String =
+        if (defaultCalSystemFor(locale, hasHijri) == "jalali") "jalali" else "gregorian"
+
     fun calSystemLabel(id: String): String = when (id) {
         "gregorian" -> I18n.t("settings.calendar.gregorian")
         "hijri" -> I18n.t("settings.calendar.hijri")

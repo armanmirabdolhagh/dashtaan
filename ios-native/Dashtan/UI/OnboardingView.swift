@@ -7,6 +7,17 @@ final class OnboardingState: ObservableObject {
     @Published var currentId = "lifeStage"
     /// How she TYPES the date only; it never becomes the app-wide calendar (buildProfileWrites).
     @Published var obCal = "jalali"
+    /// Whether `obCal` has been set from the language yet (on first appearance; a switch sets it directly).
+    var obCalSeeded = false
+
+    /// Back to the first question with nothing answered: a later run («شروع دوباره») starts clean.
+    func reset() { draft = OnboardingFlow.Draft(); currentId = "lifeStage"; obCal = "jalali"; obCalSeeded = false }
+
+    /// The date pickers follow the language's calendar (calendarDefault.js): on first appearance and on a switch.
+    func seedTypingCal(for locale: String, force: Bool = false) {
+        guard force || !obCalSeeded else { return }
+        obCal = SettingsModel.typingCal(for: locale); obCalSeeded = true
+    }
 }
 
 /// First run (src/Onboarding.jsx): one question per screen, the visible list and every step decided
@@ -14,8 +25,14 @@ final class OnboardingState: ObservableObject {
 /// except on the last question, which always ends on an explicit «شروع کنیم» so a mis-tap on
 /// «باردارم» cannot drop her into the app unconfirmed. Twin of android-native's `ui/OnboardingScreen.kt`.
 struct OnboardingView: View {
+    /// Held by ContentView, ABOVE its `.id(locale)`: a language switch redraws the whole tree, and state
+    /// owned here would be thrown away with it, losing every answer she had given before going Back.
+    @ObservedObject var s: OnboardingState
+    let locale: String
+    /// Each language named in itself (catalogs.json `languageLabels`, Settings.jsx LANGUAGE_LABELS).
+    let languageLabels: [String: String]
+    let onLocaleChange: (String) -> Void
     let onComplete: (OnboardingFlow.Draft) -> Void
-    @StateObject private var s = OnboardingState()
     @Environment(\.dashtanColors) private var c
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -48,6 +65,10 @@ struct OnboardingView: View {
     private var ctaFixed: Bool { s.currentId == "intent" }
 
     var body: some View {
+        content.onAppear { s.seedTypingCal(for: locale) }
+    }
+
+    @ViewBuilder private var content: some View {
         ScrollView {
             VStack(spacing: 0) {
                 if pos > 0 {
@@ -56,6 +77,8 @@ struct OnboardingView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.bottom, 8)
                 }
+                // The language switch sits where Back sits on later screens: the first question only (Onboarding.jsx).
+                if pos == 0 { languageSwitch }
                 progress.padding(.bottom, 24)
                 // Onboarding.jsx: the question, the button and the note sit in `padding: 10px 4px 4px` (3c15cc9).
                 VStack(spacing: 0) {
@@ -393,7 +416,7 @@ struct OnboardingView: View {
         HStack(spacing: 10) {
             stepButton("−", tr("onboarding.stepper.decreaseAriaLabel")) { set(max(range.lowerBound, value - 1)) }
             Text(LocaleDigits.toLocaleDigits(value, locale: I18n.locale)).font(.dashtan(28, .medium)).foregroundColor(c.text).frame(minWidth: 60)
-            Text(tr("jalaliPicker.aria.day")).font(.dashtan(DashtanDimens.fsBase)).foregroundColor(c.textDim)
+            Text(tr("onboarding.stepper.days", ["count": value])).font(.dashtan(DashtanDimens.fsBase)).foregroundColor(c.textDim)
             stepButton("+", tr("onboarding.stepper.increaseAriaLabel")) { set(min(range.upperBound, value + 1)) }
         }
         .padding(.bottom, 20)
@@ -410,6 +433,51 @@ struct OnboardingView: View {
 }
 
 /// components.jsx SelectableCard.
+extension OnboardingView {
+    /// languageNames.js FIRST_RUN_LANGUAGE_WORD: never translated, so not a message key.
+    static let firstRunLanguageWord = "Language"
+
+    /// Onboarding.jsx `LanguageSwitch` (2026-12-13): the interface language on the first question only. A menu,
+    /// not a row of chips: one stray tap must not flip the whole interface, often right-to-left to left-to-right, in
+    /// front of someone who may not read the result, so it takes a deliberate second tap. Each option names the
+    /// language in ITSELF, and the label is Settings' own «زبان» key, so no new copy. `.onboarding-lang`: at the end
+    /// edge, 8 gap, 8 below, the label 13pt --text-dim; `.onboarding-lang-select`: 44 tall at least, 12 inline
+    /// padding, r 10, a --line-strong edge on --surface, 14pt. Android's twin is OnboardingScreen.kt `LanguageSwitch`.
+    @ViewBuilder var languageSwitch: some View {
+        let codes = I18n.shipped
+        if codes.count >= 2 {
+            let base = I18n.baseLanguage(locale)
+            let current = codes.contains(base) ? base : codes[0]
+            // In Persian the label reads «Language», in English (languageNames.js FIRST_RUN_LANGUAGE_WORD, 2026-12-26):
+            // the person who needs the switch is the one who cannot read «زبان». Elsewhere it is that language's own word.
+            let label = current == "fa" ? Self.firstRunLanguageWord : tr("settings.language.label")
+            let shown = languageLabels[current] ?? current
+            let shape = RoundedRectangle(cornerRadius: 10)
+            HStack(spacing: 8) {
+                Text(label).font(.dashtan(13)).foregroundColor(c.textDim)
+                Menu {
+                    ForEach(codes, id: \.self) { code in
+                        Button { if code != current { onLocaleChange(code) } } label: {
+                            let name = languageLabels[code] ?? code
+                            if code == current { Label(name, systemImage: "checkmark") } else { Text(name) }
+                        }
+                    }
+                } label: {
+                    Text(shown).font(.dashtan(14)).foregroundColor(c.text).lineLimit(1)
+                        .padding(.horizontal, 12)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .background(c.surface, in: shape)
+                        .overlay(shape.stroke(c.lineStrong, lineWidth: 1))
+                        .contentShape(shape)
+                }
+                .accessibilityLabel("\(label): \(shown)")
+            }
+            .frame(maxWidth: .infinity, alignment: .trailing)
+            .padding(.bottom, 8)
+        }
+    }
+}
+
 private struct Card: View {
     let id: String
     let title: String
@@ -550,9 +618,9 @@ struct DatePickerView: View {
                 .overlay(Capsule().stroke(c.signalLine, lineWidth: 1))
             } else {
                 HStack(spacing: 8) {
-                    PickerColumn(label: tr("jalaliPicker.aria.day")) { day }.frame(width: 65)
-                    PickerColumn(label: tr("jalaliPicker.aria.month")) { month }
-                    PickerColumn(label: tr("jalaliPicker.aria.year")) { year }.frame(width: 80)
+                    PickerColumn(label: tr("jalaliPicker.label.day")) { day }.frame(width: 65)
+                    PickerColumn(label: tr("jalaliPicker.label.month")) { month }
+                    PickerColumn(label: tr("jalaliPicker.label.year")) { year }.frame(width: 80)
                 }
                 .fixedSize(horizontal: false, vertical: true)
             }
@@ -581,11 +649,11 @@ private struct MonthPickerView: View {
         let shown: (String) -> String = { value == nil ? "—" : $0 }
         // Onboarding.jsx MonthPicker: the month takes the rest at 16pt, the year 100 wide at 14pt, 8 apart.
         HStack(spacing: 8) {
-            PickerColumn(label: tr("jalaliPicker.aria.month")) {
+            PickerColumn(label: tr("jalaliPicker.label.month")) {
                 MenuField(shown: shown(CalMath.monthLabel(cal, v.m)), aria: tr("jalaliPicker.aria.month"), large: true,
                           options: (1...12).filter { !after(v.y, $0, t) }.map { ($0, CalMath.monthLabel(cal, $0)) }) { m in emit(v.y, m, t) }
             }
-            PickerColumn(label: tr("jalaliPicker.aria.year")) {
+            PickerColumn(label: tr("jalaliPicker.label.year")) {
                 MenuField(shown: shown(CalMath.digits(v.y)), aria: tr("jalaliPicker.aria.year"),
                           options: (0...yearsBack).map { ty - $0 }.map { ($0, CalMath.digits($0)) }) { y in emit(y, v.m, t) }
             }

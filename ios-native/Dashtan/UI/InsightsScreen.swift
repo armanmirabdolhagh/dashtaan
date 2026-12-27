@@ -521,7 +521,9 @@ private struct InsightsHistoryRowView: View {
     }
 }
 
-/// Wrapping row (the PWA's flex-wrap chips).
+/// Wrapping row (the PWA's flex-wrap chips). An item wider than the row is offered the row's width, so its text
+/// wraps rather than running past the edge (2026-12-26: an Armenian screening filter at 375pt; `max-width:100%`
+/// on the web). Items that fit keep their natural size.
 struct InsightsFlowLayout: Layout {
     var spacing: CGFloat
 
@@ -530,23 +532,31 @@ struct InsightsFlowLayout: Layout {
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        for (i, p) in rows(bounds.width, subviews).origins.enumerated() {
-            subviews[i].place(at: CGPoint(x: bounds.minX + p.x, y: bounds.minY + p.y), proposal: .unspecified)
+        let r = rows(bounds.width, subviews)
+        for (i, p) in r.origins.enumerated() {
+            subviews[i].place(at: CGPoint(x: bounds.minX + p.x, y: bounds.minY + p.y), proposal: r.proposals[i])
         }
     }
 
-    private func rows(_ width: CGFloat, _ subviews: Subviews) -> (origins: [CGPoint], size: CGSize) {
+    private func rows(_ width: CGFloat, _ subviews: Subviews) -> (origins: [CGPoint], proposals: [ProposedViewSize], size: CGSize) {
         var origins: [CGPoint] = []
+        var proposals: [ProposedViewSize] = []
         var x: CGFloat = 0, y: CGFloat = 0, rowH: CGFloat = 0, maxX: CGFloat = 0
         for s in subviews {
-            let size = s.sizeThatFits(.unspecified)
+            var proposal = ProposedViewSize.unspecified
+            var size = s.sizeThatFits(proposal)
+            if width.isFinite && size.width > width {
+                proposal = ProposedViewSize(width: width, height: nil)
+                size = s.sizeThatFits(proposal)
+            }
             if x > 0 && x + size.width > width { x = 0; y += rowH + spacing; rowH = 0 }
             origins.append(CGPoint(x: x, y: y))
+            proposals.append(proposal)
             x += size.width + spacing
             rowH = max(rowH, size.height)
             maxX = max(maxX, x - spacing)
         }
-        return (origins, CGSize(width: maxX, height: y + rowH))
+        return (origins, proposals, CGSize(width: maxX, height: y + rowH))
     }
 }
 

@@ -1081,6 +1081,13 @@ export const MESSAGES_FA = {
   'jalaliPicker.aria.day': 'روز',
   'jalaliPicker.aria.month': 'ماه',
   'jalaliPicker.aria.year': 'سال',
+  // The visible names over the three date fields (2026-12-26). Not the aria keys above: those name an action for a
+  // screen reader («Select day» in English) and read as a verb when shown. A noun in every language.
+  'jalaliPicker.label.day': 'روز',
+  'jalaliPicker.label.month': 'ماه',
+  'jalaliPicker.label.year': 'سال',
+  // The unit beside the onboarding steppers (period and cycle length). Was jalaliPicker.aria.day, so English read «5 Select day».
+  'onboarding.stepper.days': 'روز',
   'flowPicker.group.ariaLabel': 'شدت خونریزی',
   'flowPicker.hint.text': 'قطرهٔ امروز رو بزن؛ دوباره بزنی پاک می‌شه.',
   'symptomContextCard.header.question': 'این علامت طبیعیه؟',

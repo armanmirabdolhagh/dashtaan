@@ -15,6 +15,14 @@ export function readNotifPermission() {
   return typeof window !== 'undefined' && 'Notification' in window ? window.Notification.permission : 'unsupported';
 }
 
+// What a reminder switch SHOWS in Settings (2026-12-26, the web twin of Android/iPhone NotifPermissionPrompt.shownOn):
+// on only when she wants it AND the browser lets notifications through, so a refusal never leaves a switch showing on
+// that delivers nothing. Her stored choice is kept: allowing later brings back what she had on. hideContent is not a
+// reminder. A browser with no Notification API ('unsupported') is left as it was: there is nothing to allow there.
+export function notifSwitchShownOn({ wanted, key, permission }) {
+  return !!wanted && (permission === 'granted' || permission === 'unsupported' || key === 'hideContent');
+}
+
 // Fails closed: anything but an undecided browser, in her own vault, with reminders wanted, is «no».
 export function notifPermissionAskDue({ permission, isDecoy, relayOn, seenTours, tab }) {
   return permission === 'default' && !isDecoy && !!relayOn && tab === 'calendar'

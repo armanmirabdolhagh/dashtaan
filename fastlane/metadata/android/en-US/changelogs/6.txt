@@ -1,0 +1,4 @@
+- Choose the app's language on the very first question; the calendar follows it.
+- The "not a contraceptive method" box now says plainly: do not rely on the predictions to prevent pregnancy.
+- Date fields have proper names; day, month and year follow the language's direction.
+- Encyclopedia and questionnaire filters wrap on narrow screens.

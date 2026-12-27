@@ -67,8 +67,8 @@ private struct ContentPageHead: View {
     }
 }
 
-/// .wiki-filter-strip: one row of pills that scrolls rather than wraps. `wrap` is .screen-filter-strip since
-/// 2026-12-25: the pills wrap onto a second row, 8 apart, so every group is in sight (the fourth showed as a
+/// One row of pills that scrolls rather than wraps (no caller since 2026-12-26, when .wiki-filter-strip began to wrap
+/// too; a pill wider than the row wraps its text, 18pt corners). `wrap` is .screen-filter-strip since 2026-12-25: the pills wrap onto a second row, 8 apart, so every group is in sight (the fourth showed as a
 /// sliver at the edge nobody could tell was a filter).
 private struct FilterStrip: View {
     let chips: [(id: String, label: String)]
@@ -94,8 +94,8 @@ private struct FilterStrip: View {
                     Button { onSelect(chip.id) } label: {
                         Text(chip.label).font(.dashtan(DashtanDimens.fsSm, .semibold)).foregroundStyle(on ? c.signalOnSoft : c.textDim)
                             .padding(.horizontal, 16).padding(.vertical, 8)
-                            .background(on ? c.signalSoft : c.surface2, in: Capsule())
-                            .overlay(Capsule().stroke(on ? c.signalLine : .clear, lineWidth: 1))
+                            .background(on ? c.signalSoft : c.surface2, in: RoundedRectangle(cornerRadius: 18))
+                            .overlay(RoundedRectangle(cornerRadius: 18).stroke(on ? c.signalLine : .clear, lineWidth: 1))
                             .frame(minHeight: 44)
                     }
                     .buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected : [])
@@ -194,7 +194,7 @@ struct WikiScreen: View {
                         let n = g.ids.filter { byId[$0] != nil }.count
                         guard n > 0, let gid = g.ids.first else { return nil }
                         return (gid, "\(title(g, lang)) (\(LocaleDigits.toLocaleDigits(String(n))))")
-                    }, selected: s.filter) { s.filter = $0 }
+                    }, selected: s.filter, wrap: true) { s.filter = $0 }
                     ForEach(Array(groups.enumerated()), id: \.offset) { _, g in
                         let present = g.ids.compactMap { byId[$0] }
                         if !present.isEmpty && (s.filter == "all" || g.ids.first == s.filter) {
